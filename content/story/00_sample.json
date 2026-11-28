@@ -1,0 +1,14 @@
+{
+  "triggers": [
+    { "id": "t_start", "on": "start", "actions": [
+      { "do": "effect", "kind": "fadeIn", "dur": 2 },
+      { "do": "subtitle", "text": "熄灯了。", "dur": 2.5 },
+      { "do": "chat", "message": "M_GROUP_001" }
+    ] },
+    { "id": "t_rules_read", "on": "docClosed", "target": "D_RULES", "actions": [
+      { "do": "set", "flag": "read_rules", "value": true },
+      { "do": "sound", "sound": "pa_crackle", "pa": true },
+      { "do": "say", "line": "VO_SG_ROLL_INTRO" }
+    ] }
+  ]
+}

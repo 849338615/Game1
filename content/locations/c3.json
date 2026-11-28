@@ -1,0 +1,35 @@
+{
+  "id": "L_C3",
+  "name": "三楼走廊",
+  "floor": 3,
+  "space": "corridor",
+  "surface": "tile",
+  "speakers": [{ "az": 0, "el": 45, "dist": 6 }, { "az": 180, "el": 45, "dist": 8 }],
+  "ambience": [
+    { "sound": "amb_corridor_night", "gain": 0.7 },
+    { "sound": "tube_buzz", "at": { "az": 0, "el": 50, "dist": 3 }, "gain": 0.4 }
+  ],
+  "views": [
+    {
+      "id": "V_C3_302",
+      "label": "outside 302, facing east down the corridor",
+      "yaw": 90,
+      "still": "assets/img/c3/v_c3_302.webp",
+      "depth": "assets/depth/v_c3_302.png",
+      "dark": { "mode": "shader", "level": 0.8 },
+      "turns": { "left": "V_C3_WEST", "right": "V_C3_WEST" },
+      "exits": [
+        { "id": "x_c3_into_302", "to": "V_302_BED", "area": [0.0, 0.2, 0.15, 0.9], "clip": "T_DORMDOOR_IN", "arrow": "door" }
+      ]
+    },
+    {
+      "id": "V_C3_WEST",
+      "label": "outside 302, facing west toward the stairwell",
+      "yaw": 270,
+      "still": "assets/img/c3/v_c3_west.webp",
+      "depth": "assets/depth/v_c3_west.png",
+      "dark": { "mode": "shader", "level": 0.8 },
+      "turns": { "left": "V_C3_302", "right": "V_C3_302" }
+    }
+  ]
+}

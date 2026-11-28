@@ -1,0 +1,9 @@
+[
+  { "id": "L_302_WINDOW", "kind": "loop", "file": "assets/video/l_302_window.mp4", "duration": 4, "from": "V_302_WINDOW", "to": "V_302_WINDOW", "region": [0.3, 0.05, 0.75, 0.6] },
+  { "id": "T_DORMDOOR_OUT", "kind": "transition", "file": "assets/video/t_dormdoor_out.mp4", "duration": 2.4, "from": "V_302_BED", "to": "V_C3_302",
+    "cues": [ { "t": 0.2, "sound": "sfx_door_handle" }, { "t": 0.5, "sound": "sfx_door_creak", "at": { "az": 0, "dist": 1 } } ] },
+  { "id": "T_DORMDOOR_IN", "kind": "transition", "file": "assets/video/t_dormdoor_in.mp4", "duration": 2.4, "from": "V_C3_302", "to": "V_302_BED",
+    "cues": [ { "t": 0.3, "sound": "sfx_door_creak", "at": { "az": 0, "dist": 1 } } ] },
+  { "id": "I_LOCKER_OPEN", "kind": "interaction", "file": "assets/video/i_locker_open.mp4", "duration": 1.6, "from": "V_302_BED", "to": "C_302_LOCKER",
+    "cues": [ { "t": 0.1, "sound": "sfx_locker_open" } ] }
+]

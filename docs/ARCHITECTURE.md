@@ -1,0 +1,67 @@
+# Engine architecture
+
+Read this before touching engine code. Also read docs/TECH_PLAN.md, which covers the reasoning behind these choices.
+
+## Contracts are law
+
+- `src/content/schema.ts` defines the content data types and zod schemas. Every asset path, story beat and string lives in `content/**.json`.
+- `src/core/contracts.ts` defines the module interfaces: Renderer, AudioEngine, UI, StoryEngine, ActionHost, EventBus, ResolvedView, GameState and Settings.
+- Modules talk to each other **only** through these interfaces and the event bus (`src/core/bus.ts`).
+- **Do not edit either file.** If a contract really blocks you, you may add an *optional* field or method, but never rename or remove anything. List every change in your final report.
+
+## Module ownership (one owner per directory)
+
+| Directory | Owner | Implements |
+|---|---|---|
+| `src/render/` | render agent | `Renderer` (WebGL2 compositor, video pool, image cache, text overlay, CCTV look, effects, turn, flashlight) |
+| `src/audio/` | audio agent | `AudioEngine` (Web Audio graph, HRTF, procedural impulse responses, occlusion, ambience, scheduler, tension, PA chain, voice, iOS handling) |
+| `src/ui/` | UI agent | `UI` (Preact overlays: title, phone, chat, notes, document reader, subtitles, choice, trace, notifications, settings, endings, rotate overlay, loading) and `src/ui/platform.ts` (fullscreen, wake lock, motion permission, gesture prevention) |
+| `src/core/` (besides contracts and bus) | core agent | `StoryEngine`, `Game` controller (navigation, input, orchestration, preloading), save/load, `src/main.ts` bootstrap |
+| `scripts/`, `tests/` | tools agent | placeholders, asset build, asset check, content check (+ reference integrity + Latin-letter lint), font subsetting, headless story runner |
+| `src/dev/` | dev agent | hotspot editor, sound radar, hour/view jump, flag inspector, asset overlay (lazy-loaded only when `?dev` is present) |
+
+You may read any file. Write only inside your own directory, plus your own tests. The only exception is the core agent, which writes `src/main.ts`, `index.html` and `vite.config.ts`.
+
+## Runtime flow
+
+1. `main.ts` loads the bundled content (`loadBundledContent()`) and validates it in dev, then creates the bus, Renderer, AudioEngine, UI, StoryEngine and Game.
+2. On the title screen, the tap that starts or continues the game calls `audio.unlock()`, requests motion permission and fullscreen, and acquires the wake lock, all inside that same gesture.
+3. `Game.enterView(id)` performs these steps:
+   1. Resolve the view's variants against the state into a `ResolvedView`.
+   2. Ask the renderer to show it.
+   3. Tell audio the location, the yaw and the view sounds.
+   4. Preload every exit's clip and target still, and release assets more than 2 hops away.
+   5. Emit `enterView` and `enterLocation` triggers.
+4. **Taps** go through `renderer.screenToFrame`. Hotspots and exits are hit-tested first (`needsLight` hotspots also require `renderer.isLit`). Then come turn zones: the left 12% of the frame, the right 12%, and the bottom 10% for back. On a close-up, the bottom zone or the back button returns.
+5. **Exits:**
+   1. Run the exit's `actions`.
+   2. Call `renderer.transition(clip, to, { onStart })`. `onStart` schedules the clip's `cues` on the audio clock, and footsteps go to audio.
+   3. Enter the target view and advance the clock by 1–2 minutes in beats mode, capped below the next chapter.
+6. **Turns:** call `renderer.turn(...)` and `audio.setYaw(...)` over the same duration, at about 450 ms.
+7. **Story:** the StoryEngine matches triggers to events, and the sequencer awaits blocking actions through the `ActionHost`, which is implemented by Game. Flag changes trigger `audio.refresh()` and a re-resolve of the current view. If the view's visible content changed, the renderer cross-dissolves to the new variant.
+
+## iPad Safari rules (everyone)
+
+- **Touch:** use pointer events with `touch-action: none` on the game surface. Never rely on hover. Hit targets must be at least 44 px.
+- **Full screen and overscroll:** the page never scrolls or zooms. Use `position: fixed` and `overscroll-behavior: none`, and prevent `gesturestart`.
+- **Safe areas:** UI respects `env(safe-area-inset-*)`.
+- **Audio:**
+  - Create or resume the `AudioContext` inside a user gesture.
+  - Set `navigator.audioSession.type = 'playback'` where available.
+  - Recover from the `interrupted` state.
+  - Decode only short sounds; stream long beds through media elements.
+- **Video:**
+  - Use `muted playsinline` and `preload="auto"` elements.
+  - Keep at most 6 elements with a `src` at once.
+  - Release with `removeAttribute('src'); load()`.
+  - Never negative `playbackRate`; reversed clips are separate files.
+  - Never let a black frame show.
+- **Memory:** stills at 2048×1536 are about 12.6 MB each as textures. Budget about 160 MB of textures, and use LRU caching.
+- **Paths:** pass every content path through `assetUrl()` (`src/core/assets.ts`). The app is deployed under a sub-path.
+- **Text:** no Latin letters in any player-visible string. Game text comes from content; UI strings come from `game.strings`.
+
+## Testing
+
+- `npm run typecheck`, `npm test` (Vitest), and `npm run check:content`.
+- **Browser checks:** Playwright Chromium is pre-installed (`require('playwright')`; `chromium.launch()` needs no options). Emulate an iPad in landscape with `viewport {width: 1180, height: 820}`, `hasTouch: true` and `isMobile: true`. Start Vite on your own port (`npx vite --port <unique> --strictPort`) to avoid colliding with other agents. Stop it when you're done.
+- **Placeholders:** `npm run placeholders` makes stand-in files for every referenced asset, so the game runs before any real assets exist.

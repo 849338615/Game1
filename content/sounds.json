@@ -1,0 +1,17 @@
+[
+  { "id": "amb_room_night", "files": ["assets/audio/amb_room_night.m4a"], "bus": "amb", "loop": true, "stream": true, "positional": false },
+  { "id": "amb_corridor_night", "files": ["assets/audio/amb_corridor_night.m4a"], "bus": "amb", "loop": true, "stream": true, "positional": false },
+  { "id": "radiator_tick", "files": ["assets/audio/radiator_tick.m4a"], "bus": "amb", "loop": true },
+  { "id": "tube_buzz", "files": ["assets/audio/tube_buzz.m4a"], "bus": "amb", "loop": true },
+  { "id": "breath_roommate_1", "files": ["assets/audio/breath_roommate_1.m4a"], "bus": "amb", "loop": true },
+  { "id": "sfx_bunk_creak", "files": ["assets/audio/sfx_bunk_creak_01.m4a", "assets/audio/sfx_bunk_creak_02.m4a"], "bus": "sfx" },
+  { "id": "sfx_door_handle", "files": ["assets/audio/sfx_door_handle.m4a"], "bus": "sfx" },
+  { "id": "sfx_door_creak", "files": ["assets/audio/sfx_door_creak.m4a"], "bus": "sfx" },
+  { "id": "sfx_locker_open", "files": ["assets/audio/sfx_locker_open.m4a"], "bus": "sfx" },
+  { "id": "pa_crackle", "files": ["assets/audio/pa_crackle.m4a"], "bus": "sfx" },
+  { "id": "ui_flashlight", "files": ["assets/audio/ui_flashlight.m4a"], "bus": "ui", "positional": false },
+  { "id": "ui_phone", "files": ["assets/audio/ui_phone.m4a"], "bus": "ui", "positional": false },
+  { "id": "heartbeat", "files": ["assets/audio/heartbeat.m4a"], "bus": "sfx", "loop": true, "positional": false },
+  { "id": "player_breath", "files": ["assets/audio/player_breath.m4a"], "bus": "sfx", "loop": true, "positional": false },
+  { "id": "step_tile", "files": ["assets/audio/step_tile_01.m4a", "assets/audio/step_tile_02.m4a", "assets/audio/step_tile_03.m4a"], "bus": "sfx", "positional": false }
+]

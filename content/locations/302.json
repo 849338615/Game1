@@ -1,0 +1,56 @@
+{
+  "id": "L_302",
+  "name": "302寝室",
+  "floor": 3,
+  "space": "room",
+  "surface": "tile",
+  "speakers": [{ "az": 0, "el": 40, "dist": 3 }],
+  "ambience": [
+    { "sound": "amb_room_night", "gain": 0.6 },
+    { "sound": "radiator_tick", "at": { "az": 150, "el": -20, "dist": 2 }, "gain": 0.4, "tension": [0, 0.7] }
+  ],
+  "oneShots": [
+    { "id": "bunk_creaks", "sounds": ["sfx_bunk_creak"], "minGap": 14, "maxGap": 40, "az": [-120, 120], "el": [10, 40], "dist": [1.5, 4], "noRepeat": 1, "gain": 0.6 }
+  ],
+  "views": [
+    {
+      "id": "V_302_BED",
+      "label": "from 周宁's desk, facing the door",
+      "yaw": 0,
+      "still": "assets/img/302/v_302_bed.webp",
+      "depth": "assets/depth/v_302_bed.png",
+      "dark": { "mode": "shader", "level": 0.9 },
+      "turns": { "left": "V_302_WINDOW", "right": "V_302_WINDOW" },
+      "exits": [
+        { "id": "x_302_door", "to": "V_C3_302", "area": [0.4, 0.15, 0.62, 0.9], "clip": "T_DORMDOOR_OUT", "arrow": "door" }
+      ],
+      "hotspots": [
+        { "id": "h_locker", "area": [0.05, 0.25, 0.22, 0.9], "clip": "I_LOCKER_OPEN", "closeup": "C_302_LOCKER" }
+      ],
+      "sounds": [
+        { "sound": "breath_roommate_1", "at": { "az": -60, "el": 25, "dist": 2.2 }, "occlusion": 0.3 }
+      ]
+    },
+    {
+      "id": "V_302_WINDOW",
+      "label": "facing the balcony window",
+      "yaw": 180,
+      "still": "assets/img/302/v_302_window.webp",
+      "depth": "assets/depth/v_302_window.png",
+      "dark": { "mode": "shader", "level": 0.85 },
+      "loop": { "clip": "L_302_WINDOW", "region": [0.3, 0.05, 0.75, 0.6] },
+      "turns": { "left": "V_302_BED", "right": "V_302_BED" }
+    },
+    {
+      "id": "C_302_LOCKER",
+      "label": "close-up: inside 周宁's locker",
+      "kind": "closeup",
+      "still": "assets/img/302/c_302_locker.webp",
+      "dark": { "mode": "shader", "level": 0.92 },
+      "backClip": "I_LOCKER_OPEN",
+      "hotspots": [
+        { "id": "h_rules", "area": [0.3, 0.15, 0.7, 0.75], "doc": "D_RULES" }
+      ]
+    }
+  ]
+}

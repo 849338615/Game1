@@ -1,0 +1,11 @@
+{
+  "threads": [
+    { "id": "G_CLASS", "name": "高三（7）班", "members": [
+      { "id": "me", "name": "周宁" },
+      { "id": "xj", "name": "许静", "deleted": true }
+    ] }
+  ],
+  "messages": [
+    { "id": "M_GROUP_001", "thread": "G_CLASS", "from": "xj", "text": "302的，都在吗" }
+  ]
+}

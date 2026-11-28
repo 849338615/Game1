@@ -1,0 +1,32 @@
+{
+  "name": "dorm7",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "npm run check:content && tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check:content": "tsx scripts/check-content.ts",
+    "placeholders": "tsx scripts/placeholders.ts",
+    "assets:build": "tsx scripts/build-assets.ts",
+    "assets:check": "tsx scripts/check-assets.ts",
+    "fonts": "tsx scripts/subset-fonts.ts"
+  },
+  "dependencies": {
+    "preact": "^11.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "sharp": "^0.35.6",
+    "subset-font": "^2.9.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}
