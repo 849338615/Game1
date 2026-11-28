@@ -1,0 +1,10 @@
+/*
+ * Font stacks. The @font-face rules for the content hands (game.json hands → public/fonts/<font>.woff2) are generated
+ * from content at boot by src/core/fonts.ts, so this file names no font files; the stacks below fall back to the
+ * iPad's system faces when a family is not in the content.
+ */
+:root {
+  --font-ui: -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  --font-serif: 'NotoSerifSC', 'Songti SC', 'STSong', 'Noto Serif SC', 'Source Han Serif SC', serif;
+  --font-hand: 'LXGWWenKai', 'Kaiti SC', 'STKaiti', 'KaiTi', serif;
+}

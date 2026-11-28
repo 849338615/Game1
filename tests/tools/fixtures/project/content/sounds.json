@@ -1,0 +1,8 @@
+[
+  { "id": "amb_corridor", "files": ["assets/audio/amb_corridor.m4a"], "bus": "amb", "loop": true, "stream": true },
+  { "id": "tube_buzz", "files": ["assets/audio/tube_buzz.m4a"], "bus": "amb", "loop": true },
+  { "id": "sfx_creak", "files": ["assets/audio/sfx_creak_01.m4a", "assets/audio/sfx_creak_02.m4a"], "bus": "sfx" },
+  { "id": "sfx_hit", "files": ["assets/audio/sfx_hit.m4a"], "bus": "sfx" },
+  { "id": "music_exercise", "files": ["assets/audio/music_exercise.m4a"], "bus": "music", "loop": true },
+  { "id": "ui_tap", "files": ["assets/audio/ui_tap.m4a"], "bus": "ui", "positional": false }
+]

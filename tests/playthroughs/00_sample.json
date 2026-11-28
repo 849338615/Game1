@@ -1,0 +1,19 @@
+{
+  "name": "sample content: read the rules, walk the corridor",
+  "requires": ["V_302_BED", "C_302_LOCKER", "V_C3_302", "D_RULES"],
+  "settings": { "jumpScares": true },
+  "steps": [
+    { "expectView": "V_302_BED", "expectHour": "23:00", "expectChat": ["M_GROUP_001"] },
+    { "hotspot": "h_locker", "expectView": "C_302_LOCKER", "expectSeen": ["h_locker"] },
+    { "hotspot": "h_rules", "expectFlag": { "read_rules": true }, "expectSeen": ["h_rules", "D_RULES"] },
+    { "back": true, "expectView": "V_302_BED" },
+    { "turn": "left", "expectView": "V_302_WINDOW" },
+    { "turn": "right", "expectView": "V_302_BED" },
+    { "exit": "x_302_door", "expectView": "V_C3_302", "expectBlocked": false },
+    { "turn": "left", "expectView": "V_C3_WEST" },
+    { "turn": "right", "expectView": "V_C3_302" },
+    { "exit": "x_c3_into_302", "expectView": "V_302_BED", "expectHour": "23:00" },
+    { "advance": 60, "expectHour": "00:00" },
+    { "dwell": 3, "expectView": "V_302_BED", "expectFlag": { "read_rules": true, "never_set": null } }
+  ]
+}

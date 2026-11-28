@@ -4,3 +4,4 @@ assets/src/
 *.log
 .DS_Store
 /tmp/
+assets/fonts-src/

@@ -1,0 +1,1 @@
+{ "id": "D_NOTE", "title": "纸条", "paper": "lined", "pages": [ { "image": "assets/img/doc/d_note.webp", "blocks": [ { "id": "N1", "text": "不要回头。", "hand": "hand_a", "markable": true } ] } ] }

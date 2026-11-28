@@ -1,0 +1,17 @@
+{
+  "title": "测试楼",
+  "subtitle": "工具测试",
+  "start": { "view": "V_A", "hour": "23:00" },
+  "hands": [
+    { "id": "print", "font": "NotoSerifSC" },
+    { "id": "hand_a", "font": "LXGWWenKai" }
+  ],
+  "strings": { "title.start": "开始", "loading": "加载中" },
+  "sequences": {
+    "seq_scare": [
+      { "do": "jumpScare", "id": "js_mirror", "clip": "J_SCARE", "image": "assets/img/js/js_mirror.webp", "sound": "sfx_hit",
+        "fallback": [ { "do": "subtitle", "text": "镜子里有人。" } ] }
+    ]
+  },
+  "credits": ["测试"]
+}

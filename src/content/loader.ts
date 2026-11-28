@@ -61,6 +61,7 @@ export function validateContent(bundle: unknown): string[] {
 
 /** Load the bundle in the browser (eager JSON import via Vite). */
 export function loadBundledContent(): Bundle {
-  const files = import.meta.glob('/content/**/*.json', { eager: true }) as Record<string, Json>
+  // import: 'default' yields the parsed JSON itself, whatever Vite's json.namedExports setting is
+  const files = import.meta.glob('/content/**/*.json', { eager: true, import: 'default' }) as Record<string, Json>
   return assembleContent(files)
 }

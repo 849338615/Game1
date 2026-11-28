@@ -1,0 +1,2 @@
+{ "threads": [ { "id": "G1", "name": "高三（7）班", "members": [ { "id": "me", "name": "周宁" }, { "id": "xj", "name": "许静", "avatar": "assets/img/chat/xj.webp" } ], "history": ["M1"] } ],
+  "messages": [ { "id": "M1", "thread": "G1", "from": "xj", "text": "在吗" }, { "id": "M2", "thread": "G1", "from": "xj", "image": "assets/img/chat/m2.webp" } ] }

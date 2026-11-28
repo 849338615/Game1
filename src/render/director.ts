@@ -1,0 +1,970 @@
+/**
+ * Director: the Renderer implementation shared by both backends. It owns the scene graph (current view,
+ * incoming view, clip scenes, CCTV), sequences navigation (show / turn / transition / move / playClip /
+ * CCTV are serialized; effects, overlays and flash images run concurrently), drives animations from the
+ * frame loop with timer safety nets, and keeps the DOM layers (text, hints, CCTV label) in sync.
+ * A backend (WebGL2 or DOM) only turns the per-frame state into pixels.
+ */
+import type { Area } from '../content/schema'
+import type {
+  ClipPlayOptions, EffectKind, EventBus, RenderStats, Renderer, ResolvedClipRef, ResolvedView, TurnDir,
+} from '../core/contracts'
+import { Effects, type FxUniforms } from './effects'
+import { computeFit, distFrame, frameToScreen as fitFrameToScreen, IDENTITY_PARALLAX, screenToFrame as fitScreenToFrame, type Fit, type ParallaxMap } from './fit'
+import { BEAM_RADIUS, Flashlight, type Beam } from './flashlight'
+import { HintsLayer } from './hints'
+import type { ImageHandle } from './images'
+import { warnOnce } from './log'
+import {
+  clamp01, easeInCubic, easeInOutCubic, easeInOutCubicVel, easeInOutSine, easeInQuad, easeOutCubic, smoothK, smoothstep,
+} from './math'
+import { ParallaxMotion } from './parallax'
+import { QualityController, type QualityMode } from './quality'
+import {
+  darkOf, Scene, specForCctv, specFromView, specSignature, type Backend, type DisplayState, type FrameState, type SceneSpec,
+} from './scene'
+import { CctvLabel } from './cctv'
+import { injectStyles } from './styles'
+import { TextLayer } from './text'
+import { isImagePath, isMapPath, isVideoPath, VideoPool, type VideoEntry } from './video'
+
+export interface DirectorOptions {
+  hands: Record<string, string>
+  testMode: boolean
+  /** backend factory; 'dom' is always available */
+  createBackend: (kind: 'webgl2' | 'dom') => Backend
+  preferDom?: boolean
+}
+
+interface Anim {
+  t0: number
+  ms: number
+  fn: (t: number) => void
+  resolve: () => void
+  timer: ReturnType<typeof setTimeout> | null
+  done: boolean
+}
+
+const FIRST_FRAME_TIMEOUT = 1500
+const TURN_MS = 450
+const BACK_MS = 760
+
+const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms))
+const race = <T>(p: Promise<T>, ms: number): Promise<T | undefined> =>
+  Promise.race([p, sleep(ms).then(() => undefined)])
+
+function freshDisplay(): DisplayState {
+  return {
+    a: null, b: null, slide: false, mix: 0, offA: [0, 0], offB: [0, 0], zoomA: 1, zoomB: 1, rollA: 0, rollB: 0,
+    blur: [0, 0], radial: 0, bright: 1,
+  }
+}
+
+export class Director implements Renderer {
+  private backend: Backend | null = null
+  private pool!: VideoPool
+  private canvas!: HTMLCanvasElement
+  private layer!: HTMLDivElement
+  private holder!: HTMLDivElement
+  private fit: Fit = computeFit(1, 1)
+  private screenFit: Fit = computeFit(1, 1)
+  private resizeDirty = true
+  private current: Scene | null = null
+  private d: DisplayState = freshDisplay()
+  private cctvScene: Scene | null = null
+  private cctvStatic = 0
+  private flash: { img: ImageHandle<unknown>; alpha: number } | null = null
+  private scenes = new Set<Scene>()
+  private opPins = new Set<Scene>()
+  private opChain: Promise<void> = Promise.resolve()
+  private opsPending = 0
+  private anims = new Set<Anim>()
+  private presentCbs: (() => void)[] = []
+  private parallax = new ParallaxMotion()
+  private beam = new Flashlight()
+  private beamState: Beam = { on: false, x: 0.5, y: 0.5, radius: BEAM_RADIUS, intensity: 0 }
+  private fx = new Effects()
+  private fxState: FxUniforms = new Effects().sample(0)
+  private quality = new QualityController()
+  private text!: TextLayer
+  private hints!: HintsLayer
+  private label!: CctvLabel
+  private textVis = 0
+  private raf = 0
+  private startT = 0
+  private lastT = 0
+  private frameNo = 0
+  private fps = 0
+  private fpsFrames = 0
+  private fpsT0 = 0
+  private disposers: (() => void)[] = []
+  private ctxLostTimer: ReturnType<typeof setTimeout> | null = null
+  private initialized = false
+
+  constructor(private bus: EventBus, private opts: DirectorOptions) {}
+
+  // ================================================================ setup
+
+  async init(canvas: HTMLCanvasElement, overlayRoot: HTMLElement): Promise<void> {
+    if (this.initialized) return
+    this.initialized = true
+    injectStyles()
+    this.canvas = canvas
+    const cs = canvas.style
+    cs.display = 'block'
+    cs.touchAction = 'none'
+    try {
+      // an unstyled canvas becomes a full-screen layer; a canvas the page already positions is left alone
+      if (getComputedStyle(canvas).position === 'static') {
+        Object.assign(cs, { position: 'fixed', left: '0', top: '0', width: '100%', height: '100%' })
+      }
+    } catch { /* detached canvas */ }
+
+    this.holder = document.createElement('div')
+    this.holder.className = 'r7-videos'
+    this.holder.setAttribute('aria-hidden', 'true')
+    const parent = canvas.parentNode ?? document.body
+    parent.insertBefore(this.holder, canvas.parentNode ? canvas : null)
+    this.layer = document.createElement('div')
+    this.layer.className = 'r7-layer'
+    overlayRoot.appendChild(this.layer)
+
+    this.pool = new VideoPool(this.holder)
+    this.text = new TextLayer(this.layer, this.opts.hands)
+    this.hints = new HintsLayer(this.layer)
+    this.label = new CctvLabel(this.layer)
+
+    const wantDom = this.opts.preferDom || /[?&]render=dom\b/.test(location.search)
+    this.backend = wantDom ? null : this.tryBackend('webgl2')
+    if (!this.backend) this.backend = this.tryBackend('dom')
+    if (!this.backend) throw new Error('no render backend')
+
+    this.listen()
+    this.startT = performance.now()
+    this.applySize()
+    this.raf = requestAnimationFrame(this.loop)
+  }
+
+  private tryBackend(kind: 'webgl2' | 'dom'): Backend | null {
+    try {
+      const b = this.opts.createBackend(kind)
+      b.init(this.canvas, this.layer, this.pool, { testMode: this.opts.testMode })
+      b.onLost = lost => this.onContextLost(lost)
+      if (kind === 'dom') this.canvas.style.opacity = '0'
+      return b
+    } catch (err) {
+      if (kind === 'webgl2') warnOnce('no-webgl2', 'WebGL2 unavailable, using the DOM renderer', err instanceof Error ? err.message : err)
+      else warnOnce('no-dom', 'DOM renderer failed', err)
+      return null
+    }
+  }
+
+  private onContextLost(lost: boolean): void {
+    if (lost) {
+      if (this.ctxLostTimer) clearTimeout(this.ctxLostTimer)
+      // give Safari a moment to restore; otherwise fall back to the DOM renderer for the rest of the session
+      this.ctxLostTimer = setTimeout(() => this.swapBackend('dom'), 2500)
+    } else {
+      if (this.ctxLostTimer) clearTimeout(this.ctxLostTimer)
+      this.ctxLostTimer = null
+      this.rebindScenes()
+      this.resizeDirty = true
+    }
+  }
+
+  private swapBackend(kind: 'webgl2' | 'dom'): void {
+    const old = this.backend
+    const next = this.tryBackend(kind)
+    if (!next) return
+    this.backend = next
+    this.rebindScenes()
+    if (old) {
+      try { old.dispose() } catch { /* ignore */ }
+    }
+    this.resizeDirty = true
+  }
+
+  private rebindScenes(): void {
+    const b = this.backend
+    if (!b) return
+    for (const s of this.scenes) s.bind(b.images)
+    if (this.flash) this.flash = null
+  }
+
+  private listen(): void {
+    const on = <K extends keyof WindowEventMap>(type: K, fn: (e: WindowEventMap[K]) => void, o?: AddEventListenerOptions) => {
+      window.addEventListener(type, fn, o)
+      this.disposers.push(() => window.removeEventListener(type, fn, o))
+    }
+    const dirty = () => { this.resizeDirty = true }
+    on('resize', dirty)
+    on('orientationchange', dirty)
+    if (window.visualViewport) {
+      const vv = window.visualViewport
+      vv.addEventListener('resize', dirty)
+      this.disposers.push(() => vv.removeEventListener('resize', dirty))
+    }
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(dirty)
+      ro.observe(this.canvas)
+      this.disposers.push(() => ro.disconnect())
+    }
+    const vis = () => {
+      if (document.visibilityState === 'visible') {
+        this.lastT = 0
+        this.resizeDirty = true
+      }
+    }
+    document.addEventListener('visibilitychange', vis)
+    this.disposers.push(() => document.removeEventListener('visibilitychange', vis))
+    // let the pooled videos play once inside early user gestures (iOS Low Power Mode / gesture rules)
+    let blessings = 0
+    const bless = () => {
+      this.pool.bless()
+      if (++blessings >= 4) {
+        window.removeEventListener('touchend', bless, true)
+        window.removeEventListener('pointerup', bless, true)
+      }
+    }
+    window.addEventListener('touchend', bless, true)
+    window.addEventListener('pointerup', bless, true)
+    this.disposers.push(() => {
+      window.removeEventListener('touchend', bless, true)
+      window.removeEventListener('pointerup', bless, true)
+    })
+
+    this.disposers.push(this.bus.on('input:drag', p => {
+      if (!p || p.phase === 'end') return
+      const f = this.screenToFrame(p.x, p.y)
+      if (f) this.beam.moveTo(f[0], f[1])
+    }))
+    this.disposers.push(this.bus.on('ui:settings', s => {
+      if (s && typeof s.quality === 'string') this.setQuality(s.quality)
+    }))
+  }
+
+  private applySize(): void {
+    this.resizeDirty = false
+    const r = this.canvas.getBoundingClientRect()
+    const w = r.width || this.canvas.clientWidth || window.innerWidth || 1
+    const h = r.height || this.canvas.clientHeight || window.innerHeight || 1
+    this.fit = computeFit(w, h)
+    this.screenFit = { ...this.fit, ox: this.fit.ox + r.left, oy: this.fit.oy + r.top }
+    this.backend?.resize(w, h, window.devicePixelRatio || 1, this.quality.scale)
+  }
+
+  // ================================================================ frame loop
+
+  private loop = (now: number): void => {
+    this.raf = requestAnimationFrame(this.loop)
+    try {
+      this.frame(now)
+    } catch (err) {
+      warnOnce('frame', 'render frame failed', err)
+    }
+  }
+
+  private frame(now: number): void {
+    const dtMs = this.lastT ? now - this.lastT : 1000 / 60
+    this.lastT = now
+    if (this.quality.sample(dtMs, now)) this.resizeDirty = true
+    if (this.resizeDirty) this.applySize()
+    const t = (now - this.startT) / 1000
+    const dt = Math.min(0.1, Math.max(0, dtMs / 1000))
+    this.parallax.update(t, dt)
+    this.beamState = this.beam.update(t, dt)
+    this.fxState = this.fx.sample(now)
+    this.stepAnims(now)
+    this.pool.tick(now)
+    this.updateScenes(dt)
+    const b = this.backend
+    if (b) b.draw(this.frameState(now, t))
+    this.frameNo++
+    this.updateDom(now, dt)
+    this.fpsFrames++
+    if (now - this.fpsT0 >= 1000) {
+      this.fps = Math.round((this.fpsFrames * 1000) / (now - this.fpsT0))
+      this.fpsFrames = 0
+      this.fpsT0 = now
+    }
+    if (this.presentCbs.length) {
+      const cbs = this.presentCbs
+      this.presentCbs = []
+      for (const cb of cbs) {
+        try { cb() } catch (err) { warnOnce('present-cb', 'present callback failed', err) }
+      }
+    }
+  }
+
+  private frameState(now: number, t: number): FrameState {
+    const lvl = this.quality.level
+    return {
+      ...this.d,
+      now, time: t, frame: this.frameNo, fit: this.fit,
+      par: [this.parallax.x, this.parallax.y],
+      beam: this.beamState,
+      fx: this.fxState,
+      flash: this.flash,
+      cctv: this.cctvScene && this.d.a === this.cctvScene ? 1 : 0,
+      cctvStatic: this.cctvStatic,
+      post: { grain: lvl === 'low' ? 0.06 : 0.075, vignette: 0.55, chroma: lvl === 'low' ? 0 : 1.6 },
+    }
+  }
+
+  private updateScenes(dt: number): void {
+    const b = this.backend
+    if (!b) return
+    const k = smoothK(dt, 0.07)
+    for (const s of [this.d.a, this.d.b]) {
+      if (!s || s.disposed) continue
+      if (s.loop) s.loopAlpha += ((b.videoReady(s.loop) ? 1 : 0) - s.loopAlpha) * k
+      const ov = s.overlayOverride?.entry ?? s.overlay
+      if (ov) s.overlayAlpha += ((b.videoReady(ov) ? 1 : 0) - s.overlayAlpha) * k
+      if (s.baseVideo) {
+        const el = s.baseVideo.el
+        const dur = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : 0
+        if (dur) s.baseProgress = clamp01(el.currentTime / dur)
+      }
+    }
+  }
+
+  private updateDom(now: number, dt: number): void {
+    const fx = this.fxState
+    const resting = !!this.current && this.d.a === this.current && !this.d.b && !this.cctvScene && !this.flash
+    this.textVis += ((resting ? 1 : 0) - this.textVis) * smoothK(dt, resting ? 0.09 : 0.04)
+    if (Math.abs(this.textVis - (resting ? 1 : 0)) < 0.01) this.textVis = resting ? 1 : 0
+    const vis = this.textVis * (1 - fx.fade) * this.d.bright * (1 - fx.white)
+    const map = this.mapFor(this.current)
+    const cur = this.current
+    if (cur && this.text.count) {
+      const dark = cur.darkness().mode !== 0
+      this.text.update(this.screenFit, map, vis, dark, this.beamState)
+    }
+    this.hints.update(this.screenFit, map, vis)
+    this.label.update(now, this.cctvScene && this.d.a === this.cctvScene ? 1 - fx.fade : 0)
+  }
+
+  private mapFor(s: Scene | null): ParallaxMap {
+    if (!s) return IDENTITY_PARALLAX
+    return s.parallaxMap(this.parallax.x, this.parallax.y)
+  }
+
+  // ================================================================ animation helpers
+
+  /** run fn(t) for t 0→1 over ms, stepped by the frame loop; a timer finishes it if frames stop */
+  private animate(ms: number, fn: (t: number) => void): Promise<void> {
+    return new Promise(resolve => {
+      const a: Anim = { t0: performance.now(), ms: Math.max(1, ms), fn, resolve, timer: null, done: false }
+      try { fn(0) } catch { /* ignore */ }
+      a.timer = setTimeout(() => this.finishAnim(a), a.ms + 600)
+      this.anims.add(a)
+    })
+  }
+
+  private stepAnims(now: number): void {
+    for (const a of [...this.anims]) {
+      const t = clamp01((now - a.t0) / a.ms)
+      if (t >= 1) this.finishAnim(a)
+      else {
+        try { a.fn(t) } catch (err) { warnOnce('anim', 'animation step failed', err); this.finishAnim(a) }
+      }
+    }
+  }
+
+  private finishAnim(a: Anim): void {
+    if (a.done) return
+    a.done = true
+    if (a.timer) clearTimeout(a.timer)
+    this.anims.delete(a)
+    try { a.fn(1) } catch { /* ignore */ }
+    a.resolve()
+  }
+
+  /** resolves after the next frame has been drawn (or after a timeout if frames stopped) */
+  private presented(): Promise<void> {
+    return new Promise(resolve => {
+      let done = false
+      const fin = () => { if (!done) { done = true; resolve() } }
+      this.presentCbs.push(fin)
+      setTimeout(fin, 400)
+    })
+  }
+
+  // ================================================================ scene bookkeeping
+
+  private enqueue(name: string, fn: () => Promise<void>): Promise<void> {
+    this.opsPending++
+    const p = this.opChain
+      .then(fn)
+      .catch(err => { warnOnce('op:' + name + String(err), `${name} failed`, err) })
+      .finally(() => {
+        this.opsPending--
+        this.opPins.clear()
+        this.gc()
+      })
+    this.opChain = p
+    return p
+  }
+
+  private makeScene(spec: SceneSpec, view: ResolvedView | null, videos = true): Scene {
+    const s = new Scene(spec, view, this.pool)
+    if (this.backend) s.bind(this.backend.images)
+    if (videos) s.bindVideos()
+    this.scenes.add(s)
+    this.opPins.add(s)
+    return s
+  }
+
+  private makeClipScene(entry: VideoEntry, key: string, from: ResolvedView | null, to: ResolvedView | null): Scene {
+    const fromDark = darkOf(from?.dark)
+    const toDark = darkOf((to ?? from)?.dark)
+    const s = this.makeScene({ key: 'clip:' + key, dark: { mode: 'none' }, lightOnly: [], parallax: 1 }, null, false)
+    s.baseVideo = entry
+    s.baseRamp = { fromMix: fromDark.mix, toMix: toDark.mix, fromLevel: fromDark.level, toLevel: toDark.level }
+    return s
+  }
+
+  private gc(): void {
+    const keep = new Set<Scene>()
+    for (const s of [this.current, this.d.a, this.d.b, this.cctvScene]) if (s) keep.add(s)
+    for (const s of this.opPins) keep.add(s)
+    for (const s of [...this.scenes]) {
+      if (keep.has(s)) continue
+      this.scenes.delete(s)
+      this.backend?.forget(s)
+      s.dispose()
+    }
+    this.syncPlayback()
+  }
+
+  /** shown scenes' loops/overlays play; everything else pauses (its frame-0 seek is kept by the pool) */
+  private syncPlayback(): void {
+    const shown = [this.d.a, this.d.b].filter(Boolean) as Scene[]
+    const used = new Set<VideoEntry>()
+    for (const s of shown) {
+      for (const e of [s.loop, s.overlayOverride ? null : s.overlay]) {
+        if (!e) continue
+        used.add(e)
+        if (!e.wantPlay) void this.pool.play(e)
+      }
+      if (s.overlayOverride) used.add(s.overlayOverride.entry)
+      if (s.baseVideo) used.add(s.baseVideo)
+    }
+    for (const s of this.scenes) {
+      for (const e of [s.loop, s.overlay]) {
+        if (e && !used.has(e) && e.wantPlay) this.pool.pause(e)
+      }
+    }
+  }
+
+  private setCurrent(s: Scene): void {
+    this.current = s
+    this.text.set(s.view?.text ?? [])
+  }
+
+  private async ready(s: Scene, ms: number): Promise<void> {
+    await race(s.ready, ms)
+  }
+
+  private resetDisplay(a: Scene | null): void {
+    const bright = this.d.bright
+    this.d = freshDisplay()
+    this.d.a = a
+    this.d.bright = bright
+  }
+
+  // ================================================================ Renderer: views
+
+  showView(view: ResolvedView, style: 'cut' | 'fade' | 'black' = 'cut'): Promise<void> {
+    return this.enqueue('showView', async () => {
+      if (!view) return
+      const spec = specFromView(view)
+      const cur = this.current
+      if (cur && cur.view?.id === view.id && cur.sig === specSignature(spec) && (this.d.a === cur || this.cctvScene)) {
+        // same picture: only the text / interactive data changed
+        cur.view = view
+        this.text.set(view.text ?? [])
+        return
+      }
+      const scene = this.makeScene(spec, view)
+      await this.ready(scene, 4000)
+      if (this.cctvScene) {
+        this.setCurrent(scene)
+        return
+      }
+      if (!this.d.a) {
+        this.setCurrent(scene)
+        this.resetDisplay(scene)
+        this.syncPlayback()
+        if (style === 'cut') {
+          this.d.bright = 1
+          await this.presented()
+        } else {
+          if (style === 'black') this.fx.resetFade()
+          await this.animate(style === 'black' ? 700 : 450, t => { this.d.bright = easeInOutSine(t) })
+        }
+        return
+      }
+      await this.swapTo(scene, style)
+    })
+  }
+
+  /** replace the displayed scene with `scene` using a simple style */
+  private async swapTo(scene: Scene, style: 'cut' | 'fade' | 'black' | 'walk'): Promise<void> {
+    if (style === 'cut' || !this.d.a) {
+      this.setCurrent(scene)
+      this.resetDisplay(scene)
+      this.syncPlayback()
+      await this.presented()
+      return
+    }
+    if (style === 'black') {
+      await this.animate(320, t => { this.d.bright = 1 - easeInCubic(t) })
+      this.setCurrent(scene)
+      this.resetDisplay(scene)
+      this.d.bright = 0
+      this.fx.resetFade()
+      this.syncPlayback()
+      await sleep(120)
+      await this.animate(420, t => { this.d.bright = easeOutCubic(t) })
+      return
+    }
+    if (style === 'walk') {
+      this.d.b = scene
+      this.d.slide = false
+      this.syncPlayback()
+      await this.animate(850, t => {
+        this.d.zoomA = 1 + 0.24 * easeInQuad(t)
+        this.d.zoomB = 1.05 - 0.05 * easeOutCubic(t)
+        this.d.radial = 0.075 * Math.sin(Math.PI * Math.min(1, t * 1.15))
+        this.d.mix = smoothstep(0.32, 0.95, t)
+      })
+    } else {
+      this.d.b = scene
+      this.d.slide = false
+      this.syncPlayback()
+      await this.animate(450, t => { this.d.mix = easeInOutSine(t) })
+    }
+    this.setCurrent(scene)
+    this.resetDisplay(scene)
+    this.syncPlayback()
+  }
+
+  turn(to: ResolvedView, dir: TurnDir, durationMs?: number): Promise<void> {
+    return this.enqueue('turn', async () => {
+      if (!to) return
+      const scene = this.makeScene(specFromView(to), to)
+      await this.ready(scene, 2500)
+      if (!this.d.a || this.cctvScene) {
+        this.setCurrent(scene)
+        if (!this.cctvScene) { this.resetDisplay(scene); this.syncPlayback() }
+        return
+      }
+      const back = dir === 'back'
+      const ms = Number.isFinite(durationMs) && (durationMs as number) > 50 ? (durationMs as number) : back ? BACK_MS : TURN_MS
+      // turning left swings the picture to the right
+      const s = dir === 'left' ? 1 : -1
+      this.d.b = scene
+      this.d.slide = true
+      this.d.mix = 1
+      this.syncPlayback()
+      await this.animate(ms, t => {
+        const p = easeInOutCubic(t)
+        const v = easeInOutCubicVel(t)
+        this.d.offA = [s * p, 0]
+        this.d.offB = [s * (p - 1), 0]
+        this.d.blur = [s * v * (back ? 0.05 : 0.034), 0]
+        const roll = -s * (back ? 0.03 : 0.018) * Math.sin(Math.PI * t)
+        this.d.rollA = roll
+        this.d.rollB = roll
+        this.d.zoomA = this.d.zoomB = 1 + (back ? 0.04 : 0.02) * Math.sin(Math.PI * t)
+        if (back) this.d.bright = 1 - 0.55 * Math.pow(Math.sin(Math.PI * t), 2)
+      })
+      this.setCurrent(scene)
+      this.resetDisplay(scene)
+      this.d.bright = 1
+      this.syncPlayback()
+    })
+  }
+
+  move(to: ResolvedView, style: 'cut' | 'fade' | 'black' | 'walk'): Promise<void> {
+    return this.enqueue('move', () => this.doMove(to, style))
+  }
+
+  private async doMove(to: ResolvedView, style: 'cut' | 'fade' | 'black' | 'walk'): Promise<void> {
+    if (!to) return
+    const scene = this.makeScene(specFromView(to), to)
+    await this.ready(scene, 3000)
+    if (this.cctvScene) { this.setCurrent(scene); return }
+    if (!this.d.a) {
+      this.setCurrent(scene)
+      this.resetDisplay(scene)
+      this.syncPlayback()
+      await this.presented()
+      return
+    }
+    await this.swapTo(scene, style)
+    this.parallax.setGain(1, 0.6)
+  }
+
+  transition(clip: ResolvedClipRef, to: ResolvedView, opts?: ClipPlayOptions): Promise<void> {
+    const t0 = performance.now()
+    // start decoding right now if nothing is queued: keeps us inside the tap's user gesture
+    if (!this.pool) return Promise.resolve()
+    const early = clip && clip.file && this.opsPending === 0 ? this.pool.acquire(clip.file) : null
+    let earlyPlay: Promise<boolean> | null = null
+    let earlySerial = 0
+    if (early && this.pool.hasFrame(early)) {
+      earlySerial = early.frameSerial
+      this.pool.rewind(early)
+      earlyPlay = this.pool.play(early)
+    }
+    return this.enqueue('transition', async () => {
+      if (!to) { this.pool.unpin(early); return }
+      if (!clip || !clip.file) { await this.doMove(to, 'walk'); return }
+      const entry = early ?? this.pool.acquire(clip.file)
+      const target = this.makeScene(specFromView(to), to)
+      // the 1.5 s budget starts when this op starts (not while it waited behind another one)
+      const start = early ? t0 : performance.now()
+      const budget = () => Math.max(0, (this.pool.playBlocked ? 400 : FIRST_FRAME_TIMEOUT) - (performance.now() - start))
+      const fail = async (why: string) => {
+        warnOnce('transition-fallback:' + clip.file + why, `transition ${clip.id} → walk (${why})`)
+        if (entry) { this.pool.pause(entry); this.pool.unpin(entry) }
+        await this.doMove(to, 'walk')
+      }
+      if (!entry || !this.d.a || this.cctvScene) {
+        if (!entry) return fail('no video slot')
+        this.pool.unpin(entry)
+        await this.doMove(to, 'cut')
+        return
+      }
+      if (!earlyPlay) {
+        const loaded = await this.pool.whenLoaded(entry, budget())
+        if (!loaded) return fail('not loaded')
+        this.pool.rewind(entry)
+      }
+      const serial = entry.frameSerial
+      const playing = await race(earlyPlay ?? this.pool.play(entry), budget() + 50)
+      if (!playing) return fail('play refused')
+      const mt = await this.pool.nextFrame(entry, earlyPlay ? earlySerial : serial, budget())
+      if (mt == null) return fail('no first frame')
+
+      // first frame decoded: crossfade from whatever is on screen into the clip
+      const from = this.current?.view ?? null
+      const clipScene = this.makeClipScene(entry, clip.id, from, to)
+      this.parallax.setGain(0, 0.12)
+      this.d.b = clipScene
+      this.d.slide = false
+      this.d.mix = 0
+      this.notifyStart(clipScene, entry, opts)
+      await this.animate(200, t => { this.d.mix = easeInOutSine(t) })
+      this.resetDisplay(clipScene)
+
+      const el = entry.el
+      const dur = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : clip.duration
+      const left = Math.max(0, dur - el.currentTime)
+      await this.pool.whenEnded(entry, left * 1000 + 4000)
+      // hold the clip's last frame until the target is decoded
+      await this.ready(target, 3000)
+      this.d.b = target
+      this.d.mix = 0
+      this.syncPlayback()
+      await this.animate(130, t => { this.d.mix = easeInOutSine(t) })
+      this.setCurrent(target)
+      this.resetDisplay(target)
+      this.syncPlayback()
+      this.parallax.setGain(1, 0.9)
+      // the clip scene (and with it the clip's pin) is released by gc once this op ends
+    })
+  }
+
+  /** call onStart once the clip's first frame is actually on screen; t0 is when clip time 0 was shown */
+  private notifyStart(scene: Scene, entry: VideoEntry, opts?: ClipPlayOptions): void {
+    const cb = opts?.onStart
+    if (!cb) return
+    const wait = () => {
+      if (scene.disposed) return
+      const b = this.backend
+      if (b && !b.videoReady(entry)) { this.presentCbs.push(wait); return }
+      const mt = b ? b.videoMediaTime(entry) : 0
+      try { cb(performance.now() - Math.max(0, mt) * 1000) } catch (err) { warnOnce('onStart', 'onStart callback failed', err) }
+    }
+    this.presentCbs.push(wait)
+  }
+
+  playClip(clip: ResolvedClipRef, opts?: ClipPlayOptions): Promise<void> {
+    if (!clip || !clip.file) return Promise.resolve()
+    if (!this.pool) return Promise.resolve()
+    if (opts?.layer === 'overlay') return this.playOverlay(clip, opts)
+    const t0 = performance.now()
+    const early = this.opsPending === 0 ? this.pool.acquire(clip.file) : null
+    let earlyPlay: Promise<boolean> | null = null
+    let earlySerial = 0
+    if (early && this.pool.hasFrame(early)) {
+      earlySerial = early.frameSerial
+      this.pool.rewind(early)
+      earlyPlay = this.pool.play(early)
+    }
+    return this.enqueue('playClip', async () => {
+      const entry = early ?? this.pool.acquire(clip.file)
+      if (!entry) return
+      const start = early ? t0 : performance.now()
+      const budget = () => Math.max(0, (this.pool.playBlocked ? 400 : FIRST_FRAME_TIMEOUT) - (performance.now() - start))
+      const giveUp = (why: string) => {
+        warnOnce('clip-skip:' + clip.file + why, `clip ${clip.id} skipped (${why})`)
+        this.pool.pause(entry)
+        this.pool.unpin(entry)
+      }
+      if (!earlyPlay) {
+        if (!(await this.pool.whenLoaded(entry, budget()))) return giveUp('not loaded')
+        this.pool.rewind(entry)
+      }
+      const serial = entry.frameSerial
+      if (!(await race(earlyPlay ?? this.pool.play(entry), budget() + 50))) return giveUp('play refused')
+      const mt = await this.pool.nextFrame(entry, earlyPlay ? earlySerial : serial, budget())
+      if (mt == null) return giveUp('no first frame')
+      const view = this.current?.view ?? null
+      const clipScene = this.makeClipScene(entry, clip.id, view, view)
+      this.parallax.setGain(0, 0.12)
+      if (this.d.a && !this.cctvScene) {
+        this.d.b = clipScene
+        this.d.mix = 0
+        this.notifyStart(clipScene, entry, opts)
+        await this.animate(200, t => { this.d.mix = easeInOutSine(t) })
+      } else {
+        this.notifyStart(clipScene, entry, opts)
+      }
+      this.resetDisplay(clipScene)
+      const el = entry.el
+      const dur = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : clip.duration
+      await this.pool.whenEnded(entry, Math.max(0, dur - el.currentTime) * 1000 + 4000)
+      // the clip's last frame stays on screen (paused) until the next showView / move / turn / transition
+      this.parallax.setGain(1, 1.2)
+    })
+  }
+
+  private async playOverlay(clip: ResolvedClipRef, opts?: ClipPlayOptions): Promise<void> {
+    const scene = this.current
+    if (!scene || scene.disposed) return
+    const entry = this.pool.acquire(clip.file)
+    if (!entry) return
+    let attached = false
+    try {
+      if (!(await this.pool.whenLoaded(entry, FIRST_FRAME_TIMEOUT))) {
+        warnOnce('overlay-skip:' + clip.file, `overlay clip ${clip.id} skipped (not loaded)`)
+        return
+      }
+      if (scene.disposed) return
+      if (scene.overlayOverride) {
+        const prev = scene.overlayOverride.entry
+        scene.overlayOverride = null
+        this.pool.pause(prev)
+        this.pool.unpin(prev)
+      }
+      this.pool.rewind(entry)
+      this.pool.setLoop(entry, false)
+      const ov = { entry, region: clip.region, fade: 0 }
+      scene.overlayOverride = ov
+      scene.overlayAlpha = 0
+      attached = true
+      const serial = entry.frameSerial
+      if (!(await this.pool.play(entry))) return
+      const mt = await this.pool.nextFrame(entry, serial, FIRST_FRAME_TIMEOUT)
+      if (mt == null) return
+      this.notifyStart(scene, entry, opts)
+      await this.animate(120, t => { ov.fade = t })
+      const el = entry.el
+      const dur = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : clip.duration
+      await this.pool.whenEnded(entry, Math.max(0, dur - el.currentTime) * 1000 + 4000)
+      await this.animate(160, t => { ov.fade = 1 - t })
+    } finally {
+      if (!attached) {
+        this.pool.unpin(entry)
+      } else if (scene.overlayOverride?.entry === entry) {
+        scene.overlayOverride = null
+        this.pool.pause(entry)
+        this.pool.unpin(entry)
+        this.syncPlayback()
+      }
+      // otherwise it was replaced or the scene was disposed, and that path already unpinned it
+    }
+  }
+
+  async flashImage(path: string, durationMs: number): Promise<void> {
+    const ms = Number.isFinite(durationMs) ? Math.max(0, durationMs) : 600
+    const b = this.backend
+    if (!b || !path) { await sleep(ms); return }
+    const h = b.images.acquire(path, 'rgba')
+    try {
+      await race(h.ready, 1000)
+      if (h.value == null || h.failed) { await sleep(ms); return }
+      const f = { img: h, alpha: 1 }
+      this.flash = f
+      await this.presented()
+      await sleep(ms)
+      await this.animate(90, t => { f.alpha = 1 - t })
+      if (this.flash === f) this.flash = null
+    } finally {
+      b.images.unpin(h)
+    }
+  }
+
+  setCctv(feed: { view: ResolvedView; name: string; time: string; overlay?: ResolvedClipRef } | null): Promise<void> {
+    return this.enqueue('cctv', async () => {
+      if (feed && feed.view) {
+        const scene = this.makeScene(specForCctv(feed.view, feed.overlay), feed.view)
+        await this.ready(scene, 3000)
+        await this.animate(this.cctvScene ? 90 : 150, t => { this.cctvStatic = easeInOutSine(t) })
+        this.cctvScene = scene
+        this.resetDisplay(scene)
+        this.d.bright = 1
+        this.label.show(feed.name ?? '', feed.time ?? '', performance.now())
+        this.syncPlayback()
+        await this.presented()
+        await this.animate(280, t => { this.cctvStatic = 1 - easeInOutSine(t) })
+      } else if (this.cctvScene) {
+        await this.animate(120, t => { this.cctvStatic = easeInOutSine(t) })
+        this.label.hide()
+        this.cctvScene = null
+        this.resetDisplay(this.current)
+        this.syncPlayback()
+        await this.presented()
+        await this.animate(240, t => { this.cctvStatic = 1 - easeInOutSine(t) })
+      }
+      this.cctvStatic = 0
+    })
+  }
+
+  // ================================================================ Renderer: caches
+
+  preload(paths: string[]): void {
+    const b = this.backend
+    if (!b || !Array.isArray(paths)) return
+    for (const p of paths) {
+      if (typeof p !== 'string' || !p) continue
+      if (isVideoPath(p)) this.pool.preload(p)
+      else if (isImagePath(p)) b.images.preload(p, isMapPath(p) ? 'map' : 'rgba')
+    }
+  }
+
+  release(paths: string[]): void {
+    const b = this.backend
+    if (!b || !Array.isArray(paths)) return
+    for (const p of paths) {
+      if (typeof p !== 'string' || !p) continue
+      if (isVideoPath(p)) this.pool.release(p)
+      else b.images.release(p)
+    }
+  }
+
+  // ================================================================ Renderer: flashlight, parallax, effects
+
+  setFlashlight(state: { on: boolean; x?: number; y?: number; flicker?: number }): void {
+    if (state) this.beam.set(state)
+  }
+
+  getFlashlight(): { on: boolean; x: number; y: number; radius: number } {
+    const [x, y] = this.beam.centre
+    return { on: this.beam.on, x, y, radius: BEAM_RADIUS }
+  }
+
+  isLit(fx: number, fy: number): boolean {
+    if (this.cctvScene) return true
+    const s = this.current
+    if (!s) return true
+    if (s.darkness().mode === 0) return true
+    const amb = s.amb?.grid
+    if (amb && amb.sample(fx, fy) > 0.5) return true
+    if (this.beam.on && this.beamState.intensity > 0.2) {
+      const [cx, cy] = this.beam.centre
+      return distFrame(fx, fy, cx, cy) <= BEAM_RADIUS * 0.9
+    }
+    return false
+  }
+
+  effect(kind: EffectKind, opts?: { dur?: number; strength?: number }): Promise<void> {
+    return this.fx.start(kind, opts?.dur, opts?.strength)
+  }
+
+  setParallaxInput(x: number, y: number): void {
+    this.parallax.setInput(x, y)
+  }
+
+  setHints(on: boolean, areas: { area: Area; kind: 'hotspot' | 'exit' | 'turn' }[]): void {
+    this.hints?.set(!!on, Array.isArray(areas) ? areas : [])
+  }
+
+  // ================================================================ Renderer: geometry, quality, stats
+
+  screenToFrame(x: number, y: number): [number, number] | null {
+    if (this.resizeDirty && this.canvas) this.applySize()
+    return fitScreenToFrame(this.screenFit, this.mapFor(this.d.a ?? this.current), x, y)
+  }
+
+  frameToScreen(fx: number, fy: number): [number, number] {
+    if (this.resizeDirty && this.canvas) this.applySize()
+    return fitFrameToScreen(this.screenFit, this.mapFor(this.d.a ?? this.current), fx, fy)
+  }
+
+  setQuality(q: QualityMode): void {
+    if (q !== 'auto' && q !== 'high' && q !== 'medium' && q !== 'low') return
+    if (q === this.quality.mode) return
+    this.quality.setMode(q, performance.now())
+    this.resizeDirty = true
+  }
+
+  stats(): RenderStats {
+    const img = this.backend?.images.stats() ?? { count: 0, bytes: 0 }
+    return {
+      fps: this.fps,
+      textures: img.count,
+      textureMB: Math.round((img.bytes / (1024 * 1024)) * 10) / 10,
+      videos: this.pool?.count ?? 0,
+      quality: this.quality.label(),
+      backend: this.backend?.kind ?? 'dom',
+    }
+  }
+
+  // ================================================================ extras (not part of the contract)
+
+  /** test / dev introspection */
+  debug(): {
+    probe: { mean: number; max: number } | null
+    scenes: number
+    videos: { path: string; pins: number; state: string; playing: boolean }[]
+    display: { a: string | null; b: string | null; mix: number; slide: boolean }
+    current: string | null
+    backing: [number, number]
+  } {
+    return {
+      probe: this.backend?.probe?.() ?? null,
+      scenes: this.scenes.size,
+      videos: this.pool.list().map(e => ({ path: e.path, pins: e.pins, state: e.state, playing: !e.el.paused })),
+      display: { a: this.d.a?.spec.key ?? null, b: this.d.b?.spec.key ?? null, mix: this.d.mix, slide: this.d.slide },
+      current: this.current?.spec.key ?? null,
+      backing: [this.canvas?.width ?? 0, this.canvas?.height ?? 0],
+    }
+  }
+
+  dispose(): void {
+    cancelAnimationFrame(this.raf)
+    for (const d of this.disposers) d()
+    this.disposers = []
+    for (const a of [...this.anims]) this.finishAnim(a)
+    this.fx.clear()
+    for (const s of this.scenes) s.dispose()
+    this.scenes.clear()
+    this.current = null
+    this.d = freshDisplay()
+    this.backend?.dispose()
+    this.backend = null
+    this.pool?.dispose()
+    this.text?.dispose()
+    this.hints?.dispose()
+    this.label?.dispose()
+    this.layer?.remove()
+    this.holder?.remove()
+    this.initialized = false
+  }
+}
+

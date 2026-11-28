@@ -1,0 +1,11 @@
+{ "triggers": [
+  { "id": "t_start", "on": "start", "actions": [ { "do": "subtitle", "text": "熄灯了。" }, { "do": "note", "note": "N_FIRST" } ] },
+  { "id": "t_b", "on": "enterView", "target": "V_B", "actions": [
+    { "do": "chat", "message": "M2" },
+    { "do": "choice", "prompt": "回头吗？", "options": [
+      { "label": "回头", "actions": [ { "do": "run", "seq": "seq_scare" } ] },
+      { "label": "不回头", "actions": [ { "do": "say", "line": "VO_WHISPER" }, { "do": "sound", "sound": "sfx_hit" } ] }
+    ] }
+  ] },
+  { "id": "t_doc", "on": "docClosed", "target": "D_NOTE", "actions": [ { "do": "say", "line": "VO_PA" }, { "do": "sound", "sound": "music_exercise", "pa": true }, { "do": "sound", "sound": "ui_tap" } ] }
+] }

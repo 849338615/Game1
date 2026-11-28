@@ -1,0 +1,96 @@
+[
+ {
+  "id": "L_A",
+  "kind": "loop",
+  "file": "assets/video/l_a.mp4",
+  "duration": 2,
+  "from": "V_A",
+  "to": "V_A",
+  "region": [
+   0.25,
+   0.1,
+   0.75,
+   0.6
+  ]
+ },
+ {
+  "id": "L_A_PP",
+  "kind": "loop",
+  "file": "assets/video/l_a_pp.mp4",
+  "duration": 3.967,
+  "derive": {
+   "pingpongOf": "L_A"
+  },
+  "region": [
+   0.25,
+   0.1,
+   0.75,
+   0.6
+  ]
+ },
+ {
+  "id": "T_AB",
+  "kind": "transition",
+  "file": "assets/video/t_ab.mp4",
+  "duration": 1.5,
+  "from": "V_A",
+  "to": "V_B",
+  "cues": [
+   {
+    "t": 0.2,
+    "sound": "sfx_creak",
+    "at": {
+     "az": 0,
+     "dist": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "T_BA",
+  "kind": "transition",
+  "file": "assets/video/t_ba.mp4",
+  "duration": 1.5,
+  "from": "V_B",
+  "to": "V_A",
+  "derive": {
+   "reverseOf": "T_AB"
+  }
+ },
+ {
+  "id": "T_AB_SLOW",
+  "kind": "transition",
+  "file": "assets/video/t_ab_slow.mp4",
+  "duration": 2.5,
+  "derive": {
+   "retimeOf": "T_AB",
+   "speed": 0.6
+  }
+ },
+ {
+  "id": "I_BOX",
+  "kind": "interaction",
+  "file": "assets/video/i_box.mp4",
+  "duration": 1,
+  "from": "V_A",
+  "to": "C_BOX"
+ },
+ {
+  "id": "S_FIGURE",
+  "kind": "story",
+  "file": "assets/video/s_figure.mp4",
+  "duration": 1.2,
+  "region": [
+   0.6,
+   0.2,
+   0.9,
+   0.8
+  ]
+ },
+ {
+  "id": "J_SCARE",
+  "kind": "jumpscare",
+  "file": "assets/video/j_scare.mp4",
+  "duration": 0.8
+ }
+]

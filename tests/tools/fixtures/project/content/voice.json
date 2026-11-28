@@ -1,0 +1,5 @@
+[
+  { "id": "VO_PA", "file": "assets/audio/vo/vo_pa.m4a", "speaker": "宿管", "text": "三零二，点名。", "at": "pa", "fx": "pa" },
+  { "id": "VO_WHISPER", "file": "assets/audio/vo/vo_whisper.m4a", "speaker": "？", "text": "周宁。", "at": "inner", "fx": "whisper",
+    "subs": [ { "t": 0, "text": "周……" }, { "t": 0.5, "text": "周宁。" } ] }
+]

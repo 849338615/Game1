@@ -1,0 +1,253 @@
+{
+ "id": "L_A",
+ "name": "测试走廊",
+ "floor": 3,
+ "space": "corridor",
+ "surface": "tile",
+ "ambience": [
+  {
+   "sound": "amb_corridor",
+   "gain": 0.6
+  },
+  {
+   "sound": "tube_buzz",
+   "at": {
+    "az": 0,
+    "el": 40,
+    "dist": 3
+   }
+  }
+ ],
+ "oneShots": [
+  {
+   "id": "creaks",
+   "sounds": [
+    "sfx_creak"
+   ],
+   "minGap": 10,
+   "maxGap": 20,
+   "az": [
+    -90,
+    90
+   ],
+   "dist": [
+    2,
+    4
+   ]
+  }
+ ],
+ "views": [
+  {
+   "id": "V_A",
+   "label": "corridor start",
+   "yaw": 0,
+   "still": "assets/img/a/v_a.webp",
+   "depth": "assets/depth/v_a.png",
+   "dark": {
+    "mode": "image",
+    "image": "assets/img/a/v_a.dark.webp",
+    "ambientMask": "assets/img/a/v_a.amb.png"
+   },
+   "lightOnly": [
+    {
+     "image": "assets/img/a/v_a.light.webp"
+    }
+   ],
+   "loop": {
+    "clip": "L_A",
+    "region": [
+     0.25,
+     0.1,
+     0.75,
+     0.6
+    ]
+   },
+   "turns": {
+    "left": "V_B",
+    "right": "V_B"
+   },
+   "exits": [
+    {
+     "id": "x_ab",
+     "to": "V_B",
+     "area": [
+      0.4,
+      0.2,
+      0.6,
+      0.9
+     ],
+     "clip": "T_AB",
+     "arrow": "forward"
+    }
+   ],
+   "hotspots": [
+    {
+     "id": "h_box",
+     "area": [
+      [
+       0.05,
+       0.5
+      ],
+      [
+       0.2,
+       0.5
+      ],
+      [
+       0.2,
+       0.8
+      ],
+      [
+       0.05,
+       0.8
+      ]
+     ],
+     "clip": "I_BOX",
+     "closeup": "C_BOX"
+    },
+    {
+     "id": "h_run",
+     "area": [
+      0.8,
+      0.1,
+      0.95,
+      0.3
+     ],
+     "actions": [
+      {
+       "do": "goto",
+       "view": "V_B",
+       "clip": "T_AB_SLOW"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": "var_late",
+     "when": {
+      "hour": {
+       "gte": "01:00"
+      }
+     },
+     "still": "assets/img/a/v_a.late.webp",
+     "depth": "assets/depth/v_a.late.png",
+     "lightOnly": [
+      {
+       "image": "assets/img/a/v_a.late.light.webp"
+      }
+     ],
+     "dark": {
+      "mode": "image",
+      "image": "assets/img/a/v_a.late.dark.webp"
+     },
+     "hideHotspots": [
+      "h_box"
+     ]
+    },
+    {
+     "id": "var_pp",
+     "when": {
+      "flag": "curtain_open"
+     },
+     "loop": {
+      "clip": "L_A_PP",
+      "region": [
+       0.25,
+       0.1,
+       0.75,
+       0.6
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "V_B",
+   "label": "corridor end",
+   "yaw": 180,
+   "still": "assets/img/a/v_b.webp",
+   "overlayClip": {
+    "clip": "S_FIGURE",
+    "region": [
+     0.6,
+     0.2,
+     0.9,
+     0.8
+    ]
+   },
+   "turns": {
+    "left": "V_A",
+    "right": "V_A"
+   },
+   "exits": [
+    {
+     "id": "x_ba",
+     "to": "V_A",
+     "area": [
+      0.4,
+      0.2,
+      0.6,
+      0.9
+     ],
+     "clip": "T_BA"
+    },
+    {
+     "id": "x_cctv",
+     "to": "V_CCTV",
+     "area": [
+      0.8,
+      0.3,
+      0.95,
+      0.7
+     ],
+     "style": "fade"
+    }
+   ]
+  },
+  {
+   "id": "C_BOX",
+   "label": "close-up: box",
+   "kind": "closeup",
+   "still": "assets/img/a/c_box.webp",
+   "backClip": "I_BOX",
+   "hotspots": [
+    {
+     "id": "h_doc",
+     "area": [
+      0.3,
+      0.3,
+      0.7,
+      0.7
+     ],
+     "doc": "D_NOTE"
+    }
+   ]
+  },
+  {
+   "id": "V_CCTV",
+   "label": "monitor",
+   "kind": "cctv",
+   "still": "assets/img/a/v_cctv.webp",
+   "feeds": [
+    {
+     "id": "F1",
+     "name": "监控 01",
+     "view": "V_A",
+     "still": "assets/img/a/feed_1.webp"
+    }
+   ],
+   "exits": [
+    {
+     "id": "x_back",
+     "to": "V_B",
+     "area": [
+      0,
+      0.9,
+      1,
+      1
+     ]
+    }
+   ]
+  }
+ ]
+}
