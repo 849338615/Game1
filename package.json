@@ -14,7 +14,8 @@
     "assets:build": "tsx scripts/build-assets.ts",
     "assets:crops": "tsx scripts/build-crops.ts",
     "assets:check": "tsx scripts/check-assets.ts",
-    "fonts": "tsx scripts/subset-fonts.ts"
+    "fonts": "tsx scripts/subset-fonts.ts",
+    "deploy": "bash scripts/deploy.sh"
   },
   "dependencies": {
     "preact": "^11.2.0",
