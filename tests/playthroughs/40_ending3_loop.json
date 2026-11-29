@@ -1,0 +1,17 @@
+{
+  "name": "ending 3 and the loop: no name → 又是熄灯; the pencil lines zn1 then zn2 and mem_* carry over; loop-night chat and the loose 4F chain",
+  "requires": ["V_302_DOOR", "G3_2252_LOOP", "GC_DEL_L_0000", "D_RULES"],
+  "settings": { "jumpScares": false },
+  "steps": [
+    { "expectView": "V_302_DOOR", "expectHour": "23:00", "expectMinute": -10 },
+    { "set": { "mem_2300": true, "bed6_warmed": true }, "advance": 400, "expectEnding": "loop" },
+    { "expectView": "V_302_DOOR", "expectHour": "23:00", "expectMinute": -10,
+      "expectFlag": { "zn1": true, "zn2": null, "mem_2300": true, "bed6_warmed": true, "erasure": 0, "record_held": null } },
+    { "advance": 2, "expectChat": ["G3_2252_LOOP"] },
+    { "advance": 70, "expectHour": "00:00", "expectFlag": { "gate_4f_open": true } },
+    { "signal": 2, "expectChat": ["GC_DEL_L_0000"] },
+    { "signal": null },
+    { "set": { "rollcall_2300": "answered" }, "advance": 330, "expectEnding": "loop" },
+    { "expectHour": "23:00", "expectMinute": -10, "expectFlag": { "zn1": true, "zn2": true, "zn3": null, "mem_2300": true } }
+  ]
+}

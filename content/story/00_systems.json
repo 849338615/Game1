@@ -1,0 +1,788 @@
+{
+  "triggers": [
+    {
+      "id": "sys_start",
+      "on": "start",
+      "actions": [
+        {"do": "timer", "id": "stuck"},
+        {"do": "timer", "id": "breath"},
+        {"do": "hold", "minute": 28},
+        {"do": "tension", "set": 0.2},
+        {"do": "set", "flag": "floor", "value": 3}
+      ]
+    },
+    {
+      "id": "sys_lying_on",
+      "on": "enterView",
+      "target": "V_302_LYING",
+      "once": false,
+      "actions": [{"do": "set", "flag": "lying", "value": true}]
+    },
+    {
+      "id": "sys_lying_off",
+      "on": "leaveView",
+      "target": "V_302_LYING",
+      "once": false,
+      "actions": [{"do": "set", "flag": "lying", "value": false}]
+    },
+    {
+      "id": "sys_bed4",
+      "on": "hotspot",
+      "target": "h_302_bed4",
+      "once": false,
+      "cutscene": true,
+      "actions": [{"do": "run", "seq": "bed4_choice"}]
+    },
+    {
+      "id": "sys_bed4_door",
+      "on": "hotspot",
+      "target": "h_302_door_bed4",
+      "once": false,
+      "cutscene": true,
+      "actions": [{"do": "run", "seq": "bed4_choice"}]
+    },
+    {
+      "id": "sys_breath_puff",
+      "on": "condition",
+      "when": {"all": [{"timer": "breath", "gte": 7}, {"flag": "erasure", "lt": 2}, {"not": {"at": "office"}}]},
+      "once": false,
+      "background": true,
+      "actions": [{"do": "effect", "kind": "breath"}, {"do": "timer", "id": "breath"}]
+    },
+    {
+      "id": "sys_tally",
+      "on": "enterLocation",
+      "target": "302",
+      "when": {"flag": "lights_out"},
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"flag": "erasure", "eq": 0},
+          "then": [
+            {
+              "do": "sound",
+              "sound": "GS_TALLY_CLICK",
+              "at": {"az": 0, "el": 0, "dist": 2},
+              "gain": 0.6,
+              "occlusion": 0.4
+            }
+          ]
+        },
+        {
+          "do": "if",
+          "when": {"flag": "erasure", "eq": 1},
+          "then": [
+            {
+              "do": "sound",
+              "sound": "GS_TALLY_CLICK",
+              "at": {"az": 0, "el": 0, "dist": 2},
+              "gain": 0.12,
+              "occlusion": 0.4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sys_r21",
+      "on": "enterView",
+      "target": "V_302_RIGHT",
+      "when": {"all": [{"flag": "erasure", "gte": 2}, {"flag": "lights_out"}]},
+      "actions": [{"do": "say", "line": "R21"}]
+    },
+    {
+      "id": "sys_quiet3",
+      "on": "flag",
+      "target": "erasure",
+      "when": {"flag": "erasure", "gte": 3},
+      "once": false,
+      "actions": [{"do": "tension", "add": -0.2}]
+    },
+    {
+      "id": "sys_lines_0000",
+      "on": "chapter",
+      "target": "00:00",
+      "background": true,
+      "actions": [
+        {"do": "set", "flag": "line_count8", "value": true},
+        {"do": "wait", "sec": 2},
+        {"do": "sound", "sound": "OB_PHONE_VIBRATE"},
+        {"do": "notify", "text": "守则上好像多了一行字", "icon": "chat"}
+      ]
+    },
+    {
+      "id": "sys_lines_0100",
+      "on": "chapter",
+      "target": "01:00",
+      "background": true,
+      "actions": [
+        {"do": "set", "flag": "line_count7", "value": true},
+        {"do": "set", "flag": "line_xu1", "value": true},
+        {"do": "wait", "sec": 2},
+        {"do": "sound", "sound": "OB_PHONE_VIBRATE"},
+        {"do": "notify", "text": "守则上好像多了一行字", "icon": "chat"}
+      ]
+    },
+    {
+      "id": "sys_lines_0300",
+      "on": "chapter",
+      "target": "03:00",
+      "background": true,
+      "actions": [
+        {"do": "set", "flag": "line_count6", "value": true},
+        {"do": "set", "flag": "line_xu2", "value": true},
+        {"do": "wait", "sec": 2},
+        {"do": "sound", "sound": "OB_PHONE_VIBRATE"},
+        {"do": "notify", "text": "守则上好像多了一行字", "icon": "chat"}
+      ]
+    },
+    {
+      "id": "sys_lines_0444",
+      "on": "chapter",
+      "target": "04:44",
+      "background": true,
+      "actions": [
+        {"do": "set", "flag": "line_xu3", "value": true},
+        {"do": "wait", "sec": 16},
+        {"do": "sound", "sound": "OB_PHONE_VIBRATE"},
+        {"do": "notify", "text": "守则上好像多了一行字", "icon": "chat"}
+      ]
+    },
+    {
+      "id": "sys_rules_photo",
+      "on": "docClosed",
+      "target": "D_RULES",
+      "actions": [
+        {"do": "if", "when": {"flag": "line_count8"}, "then": [{"do": "set", "flag": "photo_count8", "value": true}]},
+        {"do": "if", "when": {"flag": "line_count7"}, "then": [{"do": "set", "flag": "photo_count7", "value": true}]},
+        {"do": "if", "when": {"flag": "line_count6"}, "then": [{"do": "set", "flag": "photo_count6", "value": true}]},
+        {"do": "if", "when": {"flag": "line_xu1"}, "then": [{"do": "set", "flag": "photo_xu1", "value": true}]},
+        {"do": "if", "when": {"flag": "line_xu2"}, "then": [{"do": "set", "flag": "photo_xu2", "value": true}]},
+        {"do": "if", "when": {"flag": "line_xu3"}, "then": [{"do": "set", "flag": "photo_xu3", "value": true}]},
+        {"do": "set", "flag": "rules_photo", "value": true},
+        {"do": "sound", "sound": "OB_CAMERA_SHUTTER"},
+        {"do": "notify", "text": "已拍下：宿舍守则", "icon": "clock"},
+        {"do": "note", "note": "D_RULES_PHOTO"}
+      ]
+    },
+    {
+      "id": "sys_rules_xu3",
+      "on": "docClosed",
+      "target": "D_RULES",
+      "when": {"flag": "line_xu3"},
+      "once": false,
+      "actions": [{"do": "set", "flag": "xu_char_known", "value": true}]
+    },
+    {
+      "id": "sys_doc_dutylog",
+      "on": "docClosed",
+      "target": "D_DUTYLOG",
+      "actions": [{"do": "set", "flag": "log_read", "value": true}, {"do": "note", "note": "N_Q_LOG"}]
+    },
+    {
+      "id": "sys_doc_transfer",
+      "on": "docClosed",
+      "target": "D_TRANSFER",
+      "actions": [{"do": "set", "flag": "forged_seen", "value": true}]
+    },
+    {
+      "id": "sys_doc_essay",
+      "on": "docClosed",
+      "target": "D_ESSAY",
+      "actions": [{"do": "set", "flag": "xu_char_known", "value": true}]
+    },
+    {
+      "id": "sys_doc_wall",
+      "on": "docClosed",
+      "target": "D_WALL",
+      "actions": [{"do": "set", "flag": "wall_read", "value": true}, {"do": "set", "flag": "xu_char_known", "value": true}]
+    },
+    {
+      "id": "sys_doc_rednote",
+      "on": "docClosed",
+      "target": "D_REDNOTE",
+      "actions": [{"do": "set", "flag": "notebook_read", "value": true}]
+    },
+    {
+      "id": "sys_doc_page99",
+      "on": "docClosed",
+      "target": "D_PAGE99",
+      "actions": [{"do": "set", "flag": "xu_name_heard", "value": true}]
+    },
+    {
+      "id": "sys_name_q",
+      "on": "condition",
+      "when": {"all": [{"flag": "xu_name_heard"}, {"not": {"flag": "xu_char_known"}}]},
+      "actions": [{"do": "note", "note": "N_Q_NAME"}]
+    },
+    {
+      "id": "sys_descent",
+      "on": "enterView",
+      "target": "V_ST_DOWN",
+      "when": {"flag": "descent", "ne": ""},
+      "once": false,
+      "cutscene": true,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"flag": "descent", "eq": "first"},
+          "then": [{"do": "run", "seq": "descent_first_chain"}]
+        },
+        {"do": "if", "when": {"flag": "descent", "eq": "late"}, "then": [{"do": "run", "seq": "descent_late_chain"}]}
+      ]
+    },
+    {
+      "id": "sys_nudge1",
+      "on": "condition",
+      "when": {"all": [{"timer": "stuck", "gte": 240}, {"hour": {"lt": "05:30"}}]},
+      "once": false,
+      "background": true,
+      "actions": [
+        {"do": "if", "when": {"hour": {"eq": "23:00"}}, "then": [{"do": "run", "seq": "nudge1_2300"}]},
+        {"do": "if", "when": {"hour": {"eq": "00:00"}}, "then": [{"do": "run", "seq": "nudge1_0000"}]},
+        {"do": "if", "when": {"hour": {"eq": "01:00"}}, "then": [{"do": "run", "seq": "nudge1_0100"}]},
+        {"do": "if", "when": {"hour": {"eq": "02:00"}}, "then": [{"do": "run", "seq": "nudge1_0200"}]},
+        {"do": "if", "when": {"hour": {"eq": "03:00"}}, "then": [{"do": "run", "seq": "nudge1_0300"}]},
+        {"do": "if", "when": {"hour": {"eq": "04:44"}}, "then": [{"do": "run", "seq": "nudge1_0444"}]}
+      ]
+    },
+    {
+      "id": "sys_nudge2",
+      "on": "condition",
+      "when": {"all": [{"timer": "stuck", "gte": 480}, {"hour": {"lt": "05:30"}}]},
+      "once": false,
+      "background": true,
+      "actions": [
+        {"do": "if", "when": {"hour": {"eq": "23:00"}}, "then": [{"do": "run", "seq": "nudge2_2300"}]},
+        {"do": "if", "when": {"hour": {"eq": "00:00"}}, "then": [{"do": "run", "seq": "nudge2_0000"}]},
+        {"do": "if", "when": {"hour": {"eq": "01:00"}}, "then": [{"do": "run", "seq": "nudge2_0100"}]},
+        {"do": "if", "when": {"hour": {"eq": "02:00"}}, "then": [{"do": "run", "seq": "nudge2_0200"}]},
+        {"do": "if", "when": {"hour": {"eq": "03:00"}}, "then": [{"do": "run", "seq": "nudge2_0300"}]},
+        {"do": "if", "when": {"hour": {"eq": "04:44"}}, "then": [{"do": "run", "seq": "nudge2_0444"}]}
+      ]
+    },
+    {
+      "id": "sys_nudge3",
+      "on": "condition",
+      "when": {"all": [{"timer": "stuck", "gte": 720}, {"hour": {"lt": "05:30"}}]},
+      "once": false,
+      "background": true,
+      "actions": [
+        {"do": "if", "when": {"hour": {"eq": "23:00"}}, "then": [{"do": "run", "seq": "nudge3_2300"}]},
+        {"do": "if", "when": {"hour": {"eq": "00:00"}}, "then": [{"do": "run", "seq": "nudge3_0000"}]},
+        {"do": "if", "when": {"hour": {"eq": "01:00"}}, "then": [{"do": "run", "seq": "nudge3_0100"}]},
+        {"do": "if", "when": {"hour": {"eq": "02:00"}}, "then": [{"do": "run", "seq": "nudge3_0200"}]},
+        {"do": "if", "when": {"hour": {"eq": "03:00"}}, "then": [{"do": "run", "seq": "nudge3_0300"}]},
+        {"do": "if", "when": {"hour": {"eq": "04:44"}}, "then": [{"do": "run", "seq": "nudge3_0444"}]}
+      ]
+    },
+    {
+      "id": "sys_prog_rules_photo",
+      "on": "flag",
+      "target": "rules_photo",
+      "once": false,
+      "actions": [{"do": "timer", "id": "stuck"}, {"do": "set", "flag": "beacon_loud", "value": false}]
+    },
+    {
+      "id": "sys_prog_rollcall_2300",
+      "on": "flag",
+      "target": "rollcall_2300",
+      "once": false,
+      "actions": [{"do": "timer", "id": "stuck"}, {"do": "set", "flag": "beacon_loud", "value": false}]
+    },
+    {
+      "id": "sys_prog_check_done",
+      "on": "flag",
+      "target": "check_done",
+      "once": false,
+      "actions": [{"do": "timer", "id": "stuck"}, {"do": "set", "flag": "beacon_loud", "value": false}]
+    },
+    {
+      "id": "sys_prog_loop3f_lap",
+      "on": "flag",
+      "target": "loop3f_lap",
+      "once": false,
+      "actions": [{"do": "timer", "id": "stuck"}, {"do": "set", "flag": "beacon_loud", "value": false}]
+    },
+    {
+      "id": "sys_prog_loop3f_broken",
+      "on": "flag",
+      "target": "loop3f_broken",
+      "once": false,
+      "actions": [{"do": "timer", "id": "stuck"}, {"do": "set", "flag": "beacon_loud", "value": false}]
+    },
+    {
+      "id": "sys_prog_mirror",
+      "on": "flag",
+      "target": "mirror",
+      "once": false,
+      "actions": [{"do": "timer", "id": "stuck"}, {"do": "set", "flag": "beacon_loud", "value": false}]
+    },
+    {
+      "id": "sys_prog_bed6_warmed",
+      "on": "flag",
+      "target": "bed6_warmed",
+      "once": false,
+      "actions": [{"do": "timer", "id": "stuck"}, {"do": "set", "flag": "beacon_loud", "value": false}]
+    },
+    {
+      "id": "sys_prog_call_0110",
+      "on": "flag",
+      "target": "call_0110",
+      "once": false,
+      "actions": [{"do": "timer", "id": "stuck"}, {"do": "set", "flag": "beacon_loud", "value": false}]
+    },
+    {
+      "id": "sys_prog_log_read",
+      "on": "flag",
+      "target": "log_read",
+      "once": false,
+      "actions": [{"do": "timer", "id": "stuck"}, {"do": "set", "flag": "beacon_loud", "value": false}]
+    },
+    {
+      "id": "sys_prog_key_4f",
+      "on": "flag",
+      "target": "key_4f",
+      "once": false,
+      "actions": [{"do": "timer", "id": "stuck"}, {"do": "set", "flag": "beacon_loud", "value": false}]
+    },
+    {
+      "id": "sys_prog_door_0200",
+      "on": "flag",
+      "target": "door_0200",
+      "once": false,
+      "actions": [{"do": "timer", "id": "stuck"}, {"do": "set", "flag": "beacon_loud", "value": false}]
+    },
+    {
+      "id": "sys_prog_frontdoor_0200",
+      "on": "flag",
+      "target": "frontdoor_0200",
+      "once": false,
+      "actions": [{"do": "timer", "id": "stuck"}, {"do": "set", "flag": "beacon_loud", "value": false}]
+    },
+    {
+      "id": "sys_prog_gate_4f_open",
+      "on": "flag",
+      "target": "gate_4f_open",
+      "once": false,
+      "actions": [{"do": "timer", "id": "stuck"}, {"do": "set", "flag": "beacon_loud", "value": false}]
+    },
+    {
+      "id": "sys_prog_loop4f_lap",
+      "on": "flag",
+      "target": "loop4f_lap",
+      "once": false,
+      "actions": [{"do": "timer", "id": "stuck"}, {"do": "set", "flag": "beacon_loud", "value": false}]
+    },
+    {
+      "id": "sys_prog_loop4f_broken",
+      "on": "flag",
+      "target": "loop4f_broken",
+      "once": false,
+      "actions": [{"do": "timer", "id": "stuck"}, {"do": "set", "flag": "beacon_loud", "value": false}]
+    },
+    {
+      "id": "sys_prog_record_found",
+      "on": "flag",
+      "target": "record_found",
+      "once": false,
+      "actions": [{"do": "timer", "id": "stuck"}, {"do": "set", "flag": "beacon_loud", "value": false}]
+    },
+    {
+      "id": "sys_prog_name_written",
+      "on": "flag",
+      "target": "name_written",
+      "once": false,
+      "actions": [{"do": "timer", "id": "stuck"}, {"do": "set", "flag": "beacon_loud", "value": false}]
+    },
+    {"id": "sys_cmp_xu1", "on": "compare", "target": "r_xu1|D_ESSAY", "actions": [{"do": "note", "note": "N_CMP_XU"}]},
+    {"id": "sys_cmp_xu2", "on": "compare", "target": "r_xu2|D_ESSAY", "actions": [{"do": "note", "note": "N_CMP_XU"}]},
+    {"id": "sys_cmp_xu3", "on": "compare", "target": "r_xu3|D_ESSAY", "actions": [{"do": "note", "note": "N_CMP_XU"}]},
+    {"id": "sys_cmp_xu1n", "on": "compare", "target": "r_xu1|D_NOTE", "actions": [{"do": "note", "note": "N_CMP_XU"}]},
+    {
+      "id": "sys_cmp_hanA",
+      "on": "compare",
+      "target": "r_hanA|D_DUTYLOG",
+      "actions": [{"do": "note", "note": "N_CMP_HAN"}]
+    },
+    {
+      "id": "sys_cmp_hanC",
+      "on": "compare",
+      "target": "r_hanC|D_DUTYLOG",
+      "actions": [{"do": "note", "note": "N_CMP_HAN"}]
+    },
+    {
+      "id": "sys_cmp_cheng4",
+      "on": "compare",
+      "target": "r_cheng4|D_FORUM",
+      "actions": [{"do": "note", "note": "N_CMP_CHENG"}]
+    },
+    {
+      "id": "sys_cmp_count6",
+      "on": "compare",
+      "target": "r_count6|D_DUTYLOG",
+      "actions": [{"do": "note", "note": "N_CMP_BOOK"}]
+    }
+  ],
+  "sequences": {
+    "bed4_choice": [
+      {
+        "do": "if",
+        "when": {
+          "all": [
+            {"loop": {"gte": 1}},
+            {
+              "any": [
+                {"all": [{"hour": {"eq": "23:00"}}, {"flag": "mem_2300"}, {"flag": "check_done"}]},
+                {"all": [{"hour": {"eq": "00:00"}}, {"flag": "mem_0000"}]},
+                {"all": [{"hour": {"eq": "01:00"}}, {"flag": "mem_0100"}]},
+                {"all": [{"hour": {"eq": "02:00"}}, {"flag": "mem_0200"}, {"flag": "knock_done"}]}
+              ]
+            }
+          ]
+        },
+        "then": [
+          {
+            "do": "choice",
+            "options": [
+              {
+                "label": "躺下",
+                "actions": [
+                  {"do": "sound", "sound": "FS_BUNK_LADDER", "at": {"az": 315, "el": 10, "dist": 1.2}},
+                  {"do": "goto", "view": "V_302_LYING", "style": "fade"}
+                ]
+              },
+              {
+                "label": "躺下，等到下一个整点",
+                "actions": [
+                  {"do": "sound", "sound": "FS_BUNK_LADDER", "at": {"az": 315, "el": 10, "dist": 1.2}},
+                  {"do": "goto", "view": "V_302_LYING", "style": "fade"},
+                  {"do": "run", "seq": "skip_hour"}
+                ]
+              },
+              {"label": "算了", "actions": []}
+            ],
+            "timeout": 8
+          }
+        ],
+        "else": [
+          {
+            "do": "choice",
+            "options": [
+              {
+                "label": "躺下",
+                "actions": [
+                  {"do": "sound", "sound": "FS_BUNK_LADDER", "at": {"az": 315, "el": 10, "dist": 1.2}},
+                  {"do": "goto", "view": "V_302_LYING", "style": "fade"}
+                ]
+              },
+              {"label": "算了", "actions": []}
+            ],
+            "timeout": 8
+          }
+        ]
+      }
+    ],
+    "erase": [{"do": "if", "when": {"flag": "erasure", "lt": 3}, "then": [{"do": "inc", "flag": "erasure"}]}],
+    "erase_rc2300": [{"do": "set", "flag": "elog_rc2300", "value": true}, {"do": "run", "seq": "erase"}],
+    "erase_check2330": [{"do": "set", "flag": "elog_check2330", "value": true}, {"do": "run", "seq": "erase"}],
+    "erase_toilet": [{"do": "set", "flag": "elog_toilet", "value": true}, {"do": "run", "seq": "erase"}],
+    "erase_door0200": [
+      {"do": "set", "flag": "door_0200", "value": "opened"},
+      {"do": "set", "flag": "elog_door0200", "value": true},
+      {"do": "run", "seq": "erase"}
+    ],
+    "erase_book_answer": [
+      {"do": "inc", "flag": "count_calls_answered"},
+      {
+        "do": "if",
+        "when": {"flag": "count_calls_answered", "gte": 2},
+        "then": [{"do": "set", "flag": "erasure", "value": 3}, {"do": "set", "flag": "elog_book2", "value": true}],
+        "else": [
+          {"do": "set", "flag": "elog_book1", "value": true},
+          {"do": "if", "when": {"flag": "erasure", "lt": 2}, "then": [{"do": "set", "flag": "erasure", "value": 2}]},
+          {"do": "phone", "ring": true, "caller": "孙婷"},
+          {"do": "wait", "sec": 1.2},
+          {"do": "phone", "ring": false},
+          {"do": "say", "line": "R19"}
+        ]
+      }
+    ],
+    "erase_rc0530": [{"do": "set", "flag": "elog_rc0530", "value": true}, {"do": "set", "flag": "erasure", "value": 3}],
+    "recover_sunting": [
+      {
+        "do": "if",
+        "when": {"not": {"flag": "rec_sunting"}},
+        "then": [
+          {"do": "set", "flag": "rec_sunting", "value": true},
+          {"do": "set", "flag": "elog_recover_sunting", "value": true},
+          {"do": "if", "when": {"flag": "erasure", "gt": 0}, "then": [{"do": "inc", "flag": "erasure", "by": -1}]}
+        ]
+      }
+    ],
+    "recover_chat": [
+      {
+        "do": "if",
+        "when": {"not": {"flag": "rec_chat"}},
+        "then": [
+          {"do": "set", "flag": "rec_chat", "value": true},
+          {"do": "set", "flag": "elog_recover_chat", "value": true},
+          {"do": "if", "when": {"flag": "erasure", "gt": 0}, "then": [{"do": "inc", "flag": "erasure", "by": -1}]}
+        ]
+      }
+    ],
+    "hc_0000": [
+      {"do": "set", "flag": "pipes_off", "value": true},
+      {"do": "set", "flag": "beacon_loud", "value": false},
+      {"do": "silence", "dur": 4},
+      {"do": "sound", "sound": "EL_PA_CRACKLE", "pa": true},
+      {"do": "wait", "sec": 0.8},
+      {"do": "card", "text": "零点", "hand": "print", "dur": 3.5},
+      {"do": "chapter", "hour": "00:00"},
+      {"do": "set", "flag": "pipes_off", "value": false},
+      {"do": "timer", "id": "stuck"},
+      {"do": "save"}
+    ],
+    "hc_0100": [
+      {"do": "set", "flag": "pipes_off", "value": true},
+      {"do": "set", "flag": "beacon_loud", "value": false},
+      {"do": "silence", "dur": 4},
+      {"do": "sound", "sound": "EL_PA_CRACKLE", "pa": true},
+      {"do": "wait", "sec": 0.8},
+      {"do": "card", "text": "一点", "hand": "print", "dur": 3.5},
+      {"do": "chapter", "hour": "01:00"},
+      {"do": "set", "flag": "pipes_off", "value": false},
+      {"do": "timer", "id": "stuck"},
+      {"do": "save"}
+    ],
+    "hc_0200": [
+      {"do": "set", "flag": "pipes_off", "value": true},
+      {"do": "set", "flag": "beacon_loud", "value": false},
+      {"do": "silence", "dur": 4},
+      {"do": "sound", "sound": "EL_PA_CRACKLE", "pa": true},
+      {"do": "wait", "sec": 0.8},
+      {"do": "card", "text": "两点", "sub": "查寝", "hand": "print", "dur": 3.5},
+      {"do": "chapter", "hour": "02:00"},
+      {"do": "set", "flag": "pipes_off", "value": false},
+      {"do": "timer", "id": "stuck"},
+      {"do": "save"}
+    ],
+    "hc_0300": [
+      {"do": "set", "flag": "pipes_off", "value": true},
+      {"do": "set", "flag": "beacon_loud", "value": false},
+      {"do": "silence", "dur": 4},
+      {"do": "sound", "sound": "EL_PA_CRACKLE", "pa": true},
+      {"do": "wait", "sec": 0.8},
+      {"do": "card", "text": "三点", "hand": "print", "dur": 3.5},
+      {"do": "chapter", "hour": "03:00"},
+      {"do": "set", "flag": "pipes_off", "value": false},
+      {"do": "timer", "id": "stuck"},
+      {"do": "save"}
+    ],
+    "hc_0444": [
+      {"do": "set", "flag": "pipes_off", "value": true},
+      {"do": "set", "flag": "beacon_loud", "value": false},
+      {"do": "silence", "dur": 10},
+      {"do": "sound", "sound": "EL_PA_CRACKLE", "pa": true},
+      {"do": "wait", "sec": 0.8},
+      {"do": "card", "text": "四点四十四", "hand": "print", "dur": 3.5},
+      {"do": "chapter", "hour": "04:44"},
+      {"do": "set", "flag": "pipes_off", "value": false},
+      {"do": "timer", "id": "stuck"},
+      {"do": "save"}
+    ],
+    "pa_real_open": [
+      {"do": "sound", "sound": "GS_PA_CHIME", "pa": true},
+      {"do": "wait", "sec": 1.2},
+      {"do": "sound", "sound": "BR_THROAT_CLEAR", "pa": true},
+      {"do": "sound", "sound": "EL_RADIO_STATIC", "gain": 0.25, "pa": true},
+      {"do": "wait", "sec": 1.8}
+    ],
+    "phone_call_1999": [
+      {"do": "set", "flag": "phone_ringing", "value": false},
+      {"do": "stopSound", "sound": "EL_PHONE_BELL_OLD", "fade": 0.1},
+      {"do": "set", "flag": "pipes_off", "value": true},
+      {"do": "sound", "sound": "EL_PHONE_PICKUP"},
+      {"do": "say", "line": "P01", "wait": false},
+      {"do": "wait", "sec": 15},
+      {
+        "do": "if",
+        "when": {"hour": {"eq": "01:00"}},
+        "then": [
+          {"do": "set", "flag": "cctv_shape", "value": true},
+          {"do": "cctv", "open": true, "feed": "ch1_shape"},
+          {"do": "wait", "sec": 3},
+          {"do": "cctv", "open": false},
+          {"do": "set", "flag": "cctv_shape", "value": false},
+          {"do": "wait", "sec": 8.4}
+        ],
+        "else": [{"do": "wait", "sec": 11.4}]
+      },
+      {"do": "say", "line": "Y04"},
+      {"do": "sound", "sound": "EL_DIAL_TONE"},
+      {"do": "wait", "sec": 2},
+      {"do": "stopSound", "sound": "EL_DIAL_TONE"},
+      {"do": "set", "flag": "call_0110", "value": "heard"},
+      {"do": "set", "flag": "xu_name_heard", "value": true},
+      {"do": "set", "flag": "pipes_off", "value": false}
+    ],
+    "listen_bed1": [
+      {"do": "subtitle", "text": "〔李佳怡：慢，鼻子里轻轻哨响〕", "dur": 3.5},
+      {"do": "set", "flag": "breath_1", "value": true},
+      {"do": "note", "note": "N_BR_1"}
+    ],
+    "listen_bed2": [
+      {"do": "subtitle", "text": "〔王小雨：快，吸鼻子〕", "dur": 3.5},
+      {"do": "set", "flag": "breath_2", "value": true},
+      {"do": "note", "note": "N_BR_2"}
+    ],
+    "listen_bed3": [
+      {"do": "subtitle", "text": "〔孙婷：打小呼噜〕", "dur": 3.5},
+      {"do": "set", "flag": "breath_3", "value": true},
+      {"do": "note", "note": "N_BR_3"}
+    ],
+    "listen_bed5": [
+      {"do": "subtitle", "text": "〔马晓蕾：很轻，吸气时一顿〕", "dur": 3.5},
+      {"do": "set", "flag": "breath_5", "value": true},
+      {"do": "note", "note": "N_BR_5"}
+    ],
+    "listen_bed6": [
+      {"do": "subtitle", "text": "〔六号床：发抖的呼吸〕", "dur": 3.5},
+      {"do": "set", "flag": "breath_6", "value": true},
+      {"do": "note", "note": "N_BR_6"}
+    ],
+    "pull_bed1": [
+      {"do": "sound", "sound": "MV_DUVET_RUSTLE", "at": {"az": 45, "el": 25, "dist": 2.5}},
+      {"do": "set", "flag": "curtain1_pulled", "value": true},
+      {"do": "subtitle", "text": "李佳怡侧躺着，睡得正沉。手电一晃，她皱着眉嘟囔了一声，把脸埋进了被子。", "dur": 4},
+      {"do": "note", "note": "N_PULL_1"}
+    ],
+    "pull_bed2": [
+      {"do": "sound", "sound": "MV_DUVET_RUSTLE", "at": {"az": 90, "el": 25, "dist": 2.5}},
+      {"do": "subtitle", "text": "王小雨蜷在被窝里，吸了吸鼻子，迷迷糊糊地翻了个身。", "dur": 3.5},
+      {"do": "note", "note": "N_PULL_2"}
+    ],
+    "pull_bed3": [
+      {"do": "sound", "sound": "MV_DUVET_RUSTLE", "at": {"az": 135, "el": 25, "dist": 2.5}},
+      {"do": "say", "line": "R09"},
+      {"do": "subtitle", "text": "孙婷在床上，手机屏幕还亮着。", "dur": 3},
+      {"do": "note", "note": "N_PULL_3"}
+    ],
+    "pull_bed5": [
+      {"do": "sound", "sound": "MV_DUVET_RUSTLE", "at": {"az": 270, "el": 25, "dist": 2}},
+      {"do": "subtitle", "text": "马晓蕾裹着被子睡着，呼吸很轻，一动也没动。", "dur": 3.5},
+      {"do": "note", "note": "N_PULL_5"}
+    ],
+    "pull_bed6": [
+      {"do": "set", "flag": "bed6_curtain_pulled", "value": true},
+      {"do": "sound", "sound": "OB_NET_RUSTLE", "at": {"az": 225, "el": 25, "dist": 2}},
+      {"do": "sound", "sound": "GS_NET_SIGH", "at": {"az": 225, "el": 25, "dist": 2}},
+      {"do": "goto", "view": "V_302_RIGHT", "style": "cut"},
+      {"do": "wait", "sec": 1},
+      {"do": "subtitle", "text": "蚊帐掉了下来。床板上，一圈霜，蜷成一个人的样子。", "dur": 4.5}
+    ],
+    "fill_bottle": [
+      {"do": "sound", "sound": "OB_THERMOS_CAP", "at": {"az": 300, "el": -20, "dist": 0.8}},
+      {"do": "wait", "sec": 1.2},
+      {"do": "sound", "sound": "OB_THERMOS_POUR", "at": {"az": 300, "el": -20, "dist": 0.8}},
+      {"do": "wait", "sec": 3.5},
+      {"do": "sound", "sound": "OB_HOTWATER_BOTTLE", "at": {"az": 300, "el": -20, "dist": 0.8}},
+      {"do": "set", "flag": "bottle_filled", "value": true},
+      {"do": "subtitle", "text": "暖水袋灌满了，烫手。", "dur": 3}
+    ],
+    "warm_bed6": [
+      {"do": "sound", "sound": "OB_HOTWATER_BOTTLE", "at": {"az": 225, "el": 25, "dist": 2}},
+      {"do": "set", "flag": "bed6_warmed", "value": true},
+      {"do": "subtitle", "text": "把暖水袋从蚊帐底下塞了进去。", "dur": 3},
+      {"do": "wait", "sec": 3},
+      {"do": "subtitle", "text": "那边的呼吸，慢慢平了下来。", "dur": 3.5}
+    ],
+    "descent_first_chain": [
+      {"do": "set", "flag": "descent", "value": ""},
+      {"do": "effect", "kind": "fadeIn"},
+      {"do": "wait", "sec": 0.6},
+      {"do": "set", "flag": "floor", "value": 2},
+      {"do": "goto", "view": "V_ST_DOWN", "clip": "T_ST_DOWN_FAST"},
+      {"do": "wait", "sec": 0.4},
+      {"do": "goto", "view": "V_HALL_ST_DOWN", "clip": "T_ST_DOWN_FAST"},
+      {"do": "set", "flag": "floor", "value": 1}
+    ],
+    "descent_late_chain": [
+      {"do": "set", "flag": "descent", "value": ""},
+      {"do": "effect", "kind": "fadeIn"},
+      {"do": "wait", "sec": 0.4},
+      {
+        "do": "if",
+        "when": {"flag": "floor", "gte": 3},
+        "then": [
+          {"do": "inc", "flag": "floor", "by": -1},
+          {"do": "goto", "view": "V_ST_DOWN", "clip": "T_ST_DOWN_FAST"},
+          {"do": "wait", "sec": 0.3}
+        ]
+      },
+      {
+        "do": "if",
+        "when": {"flag": "floor", "gte": 3},
+        "then": [
+          {"do": "inc", "flag": "floor", "by": -1},
+          {"do": "goto", "view": "V_ST_DOWN", "clip": "T_ST_DOWN_FAST"},
+          {"do": "wait", "sec": 0.3}
+        ]
+      },
+      {
+        "do": "if",
+        "when": {"flag": "floor", "gte": 3},
+        "then": [
+          {"do": "inc", "flag": "floor", "by": -1},
+          {"do": "goto", "view": "V_ST_DOWN", "clip": "T_ST_DOWN_FAST"},
+          {"do": "wait", "sec": 0.3}
+        ]
+      },
+      {
+        "do": "if",
+        "when": {"flag": "floor", "gte": 3},
+        "then": [
+          {"do": "inc", "flag": "floor", "by": -1},
+          {"do": "goto", "view": "V_ST_DOWN", "clip": "T_ST_DOWN_FAST"},
+          {"do": "wait", "sec": 0.3}
+        ]
+      },
+      {"do": "goto", "view": "V_HALL_ST_DOWN", "clip": "T_ST_DOWN_FAST"},
+      {"do": "set", "flag": "floor", "value": 1}
+    ],
+    "skip_hour": [
+      {"do": "effect", "kind": "fadeOut"},
+      {"do": "wait", "sec": 1.5},
+      {
+        "do": "if",
+        "when": {"hour": {"eq": "23:00"}},
+        "then": [{"do": "run", "seq": "hc_0000"}],
+        "else": [
+          {
+            "do": "if",
+            "when": {"hour": {"eq": "00:00"}},
+            "then": [{"do": "run", "seq": "hc_0100"}],
+            "else": [
+              {
+                "do": "if",
+                "when": {"hour": {"eq": "01:00"}},
+                "then": [
+                  {
+                    "do": "if",
+                    "when": {"flag": "call_0110", "eq": "none"},
+                    "then": [{"do": "set", "flag": "call_0110", "value": "missed"}]
+                  },
+                  {"do": "set", "flag": "phone_ringing", "value": false},
+                  {"do": "run", "seq": "hc_0200"}
+                ],
+                "else": [{"do": "if", "when": {"hour": {"eq": "02:00"}}, "then": [{"do": "run", "seq": "hc_0300"}]}]
+              }
+            ]
+          }
+        ]
+      },
+      {"do": "effect", "kind": "fadeIn"}
+    ]
+  }
+}

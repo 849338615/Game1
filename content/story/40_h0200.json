@@ -1,0 +1,1545 @@
+{
+  "triggers": [
+    {
+      "id": "h02_chapter",
+      "on": "chapter",
+      "target": "02:00",
+      "actions": [
+        {
+          "do": "tension",
+          "set": 0.6
+        },
+        {
+          "do": "set",
+          "flag": "knock_below",
+          "value": false
+        },
+        {
+          "do": "set",
+          "flag": "glass_ready",
+          "value": false
+        },
+        {
+          "do": "chat",
+          "message": "GC_DEL_0200"
+        }
+      ]
+    },
+    {
+      "id": "h02_knock",
+      "on": "condition",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "02:00"
+            }
+          },
+          {
+            "at": "302"
+          },
+          {
+            "not": {
+              "flag": "knock_done"
+            }
+          }
+        ]
+      },
+      "cutscene": true,
+      "actions": [
+        {
+          "do": "run",
+          "seq": "knock_0200"
+        }
+      ]
+    },
+    {
+      "id": "h02_knock_loop",
+      "on": "condition",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "02:00"
+            }
+          },
+          {
+            "flag": "knock_below"
+          },
+          {
+            "timer": "knock",
+            "gte": 12
+          }
+        ]
+      },
+      "once": false,
+      "background": true,
+      "actions": [
+        {
+          "do": "timer",
+          "id": "knock"
+        },
+        {
+          "do": "if",
+          "when": {
+            "at": "302"
+          },
+          "then": [
+            {
+              "do": "if",
+              "when": {
+                "flag": "beacon_loud"
+              },
+              "then": [
+                {
+                  "do": "sound",
+                  "sound": "GS_KNOCK_XU_GLASS",
+                  "at": {
+                    "az": 0,
+                    "el": -70,
+                    "dist": 12
+                  },
+                  "gain": 1.4,
+                  "occlusion": 0.4
+                }
+              ],
+              "else": [
+                {
+                  "do": "sound",
+                  "sound": "GS_KNOCK_XU_GLASS",
+                  "at": {
+                    "az": 0,
+                    "el": -70,
+                    "dist": 12
+                  },
+                  "occlusion": 0.8
+                }
+              ]
+            }
+          ],
+          "else": [
+            {
+              "do": "if",
+              "when": {
+                "at": "c3"
+              },
+              "then": [
+                {
+                  "do": "if",
+                  "when": {
+                    "flag": "beacon_loud"
+                  },
+                  "then": [
+                    {
+                      "do": "sound",
+                      "sound": "GS_KNOCK_XU_GLASS",
+                      "at": {
+                        "az": 90,
+                        "el": -70,
+                        "dist": 12
+                      },
+                      "gain": 1.4,
+                      "occlusion": 0.4
+                    }
+                  ],
+                  "else": [
+                    {
+                      "do": "sound",
+                      "sound": "GS_KNOCK_XU_GLASS",
+                      "at": {
+                        "az": 90,
+                        "el": -70,
+                        "dist": 12
+                      },
+                      "occlusion": 0.8
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "do": "if",
+                  "when": {
+                    "at": "bal"
+                  },
+                  "then": [
+                    {
+                      "do": "if",
+                      "when": {
+                        "flag": "beacon_loud"
+                      },
+                      "then": [
+                        {
+                          "do": "sound",
+                          "sound": "GS_KNOCK_XU_GLASS",
+                          "at": {
+                            "az": 170,
+                            "el": -60,
+                            "dist": 14
+                          },
+                          "gain": 1.4,
+                          "occlusion": 0.3
+                        }
+                      ],
+                      "else": [
+                        {
+                          "do": "sound",
+                          "sound": "GS_KNOCK_XU_GLASS",
+                          "at": {
+                            "az": 170,
+                            "el": -60,
+                            "dist": 14
+                          },
+                          "occlusion": 0.5
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "do": "if",
+                      "when": {
+                        "at": "wash"
+                      },
+                      "then": [
+                        {
+                          "do": "if",
+                          "when": {
+                            "flag": "beacon_loud"
+                          },
+                          "then": [
+                            {
+                              "do": "sound",
+                              "sound": "GS_KNOCK_XU_GLASS",
+                              "at": {
+                                "az": 90,
+                                "el": -50,
+                                "dist": 30
+                              },
+                              "gain": 1.2,
+                              "occlusion": 0.7
+                            }
+                          ],
+                          "else": [
+                            {
+                              "do": "sound",
+                              "sound": "GS_KNOCK_XU_GLASS",
+                              "at": {
+                                "az": 90,
+                                "el": -50,
+                                "dist": 30
+                              },
+                              "occlusion": 0.9
+                            }
+                          ]
+                        }
+                      ],
+                      "else": [
+                        {
+                          "do": "if",
+                          "when": {
+                            "at": "st"
+                          },
+                          "then": [
+                            {
+                              "do": "if",
+                              "when": {
+                                "flag": "floor",
+                                "eq": 2
+                              },
+                              "then": [
+                                {
+                                  "do": "if",
+                                  "when": {
+                                    "flag": "beacon_loud"
+                                  },
+                                  "then": [
+                                    {
+                                      "do": "sound",
+                                      "sound": "GS_KNOCK_XU_GLASS",
+                                      "at": {
+                                        "az": 0,
+                                        "el": -45,
+                                        "dist": 6
+                                      },
+                                      "gain": 1.2,
+                                      "occlusion": 0.3
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "do": "sound",
+                                      "sound": "GS_KNOCK_XU_GLASS",
+                                      "at": {
+                                        "az": 0,
+                                        "el": -45,
+                                        "dist": 6
+                                      },
+                                      "occlusion": 0.5
+                                    }
+                                  ]
+                                },
+                                {
+                                  "do": "sound",
+                                  "sound": "DR_GLASS_DOOR_RATTLE",
+                                  "at": {
+                                    "az": 0,
+                                    "el": -45,
+                                    "dist": 6
+                                  },
+                                  "occlusion": 0.5
+                                },
+                                {
+                                  "do": "effect",
+                                  "kind": "shake",
+                                  "dur": 0.4,
+                                  "strength": 0.2
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "do": "if",
+                                  "when": {
+                                    "flag": "floor",
+                                    "eq": 3
+                                  },
+                                  "then": [
+                                    {
+                                      "do": "if",
+                                      "when": {
+                                        "flag": "beacon_loud"
+                                      },
+                                      "then": [
+                                        {
+                                          "do": "sound",
+                                          "sound": "GS_KNOCK_XU_GLASS",
+                                          "at": {
+                                            "az": 0,
+                                            "el": -70,
+                                            "dist": 12
+                                          },
+                                          "gain": 1.4,
+                                          "occlusion": 0.4
+                                        }
+                                      ],
+                                      "else": [
+                                        {
+                                          "do": "sound",
+                                          "sound": "GS_KNOCK_XU_GLASS",
+                                          "at": {
+                                            "az": 0,
+                                            "el": -70,
+                                            "dist": 12
+                                          },
+                                          "occlusion": 0.8
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "do": "if",
+                                      "when": {
+                                        "flag": "beacon_loud"
+                                      },
+                                      "then": [
+                                        {
+                                          "do": "sound",
+                                          "sound": "GS_KNOCK_XU_GLASS",
+                                          "at": {
+                                            "az": 0,
+                                            "el": -75,
+                                            "dist": 16
+                                          },
+                                          "gain": 1.4,
+                                          "occlusion": 0.5
+                                        }
+                                      ],
+                                      "else": [
+                                        {
+                                          "do": "sound",
+                                          "sound": "GS_KNOCK_XU_GLASS",
+                                          "at": {
+                                            "az": 0,
+                                            "el": -75,
+                                            "dist": 16
+                                          },
+                                          "occlusion": 0.85
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h02_hall_arrive",
+      "on": "enterLocation",
+      "target": "hall",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "02:00"
+            }
+          },
+          {
+            "flag": "knock_below"
+          },
+          {
+            "flag": "frontdoor_0200",
+            "eq": "heard"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "do": "set",
+          "flag": "knock_below",
+          "value": false
+        },
+        {
+          "do": "set",
+          "flag": "glass_ready",
+          "value": true
+        },
+        {
+          "do": "set",
+          "flag": "pipes_off",
+          "value": true
+        },
+        {
+          "do": "timer",
+          "id": "knock"
+        }
+      ]
+    },
+    {
+      "id": "h02_glass",
+      "on": "enterView",
+      "target": "C_GLASS",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "02:00"
+            }
+          },
+          {
+            "flag": "glass_ready"
+          }
+        ]
+      },
+      "cutscene": true,
+      "actions": [
+        {
+          "do": "set",
+          "flag": "glass_ready",
+          "value": false
+        },
+        {
+          "do": "run",
+          "seq": "glass_0200"
+        }
+      ]
+    },
+    {
+      "id": "h02_glass_beacon",
+      "on": "condition",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "02:00"
+            }
+          },
+          {
+            "flag": "glass_ready"
+          },
+          {
+            "flag": "beacon_loud"
+          },
+          {
+            "at": "hall"
+          },
+          {
+            "not": {
+              "at": "C_GLASS"
+            }
+          },
+          {
+            "timer": "knock",
+            "gte": 15
+          }
+        ]
+      },
+      "once": false,
+      "background": true,
+      "actions": [
+        {
+          "do": "timer",
+          "id": "knock"
+        },
+        {
+          "do": "sound",
+          "sound": "GS_KNOCK_XU_GLASS",
+          "at": {
+            "az": 180,
+            "el": 0,
+            "dist": 5
+          },
+          "gain": 0.6,
+          "occlusion": 0.4
+        }
+      ]
+    },
+    {
+      "id": "h02_reenact",
+      "on": "cctvFeed",
+      "target": "ch1_live",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "02:00"
+            }
+          },
+          {
+            "not": {
+              "flag": "reenact_done"
+            }
+          }
+        ]
+      },
+      "background": true,
+      "actions": [
+        {
+          "do": "set",
+          "flag": "reenact_done",
+          "value": true
+        },
+        {
+          "do": "set",
+          "flag": "cctv_1999",
+          "value": true
+        },
+        {
+          "do": "wait",
+          "sec": 1.5
+        },
+        {
+          "do": "say",
+          "line": "X08"
+        },
+        {
+          "do": "wait",
+          "sec": 2
+        },
+        {
+          "do": "set",
+          "flag": "cctv_1999",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "h02_key",
+      "on": "hotspot",
+      "target": "h_off_key4f",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "gte": "02:00"
+            }
+          },
+          {
+            "flag": "key_4f",
+            "eq": "board"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "do": "set",
+          "flag": "key_4f",
+          "value": "taken"
+        },
+        {
+          "do": "sound",
+          "sound": "DR_KEYS_JINGLE",
+          "at": {
+            "az": 270,
+            "el": 0,
+            "dist": 1
+          }
+        },
+        {
+          "do": "subtitle",
+          "text": "四楼。钥匙牌磨得发亮。",
+          "dur": 3
+        }
+      ]
+    },
+    {
+      "id": "h02_key_b",
+      "on": "hotspot",
+      "target": "h_keyboard_key4f",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "gte": "02:00"
+            }
+          },
+          {
+            "flag": "key_4f",
+            "eq": "board"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "do": "set",
+          "flag": "key_4f",
+          "value": "taken"
+        },
+        {
+          "do": "sound",
+          "sound": "DR_KEYS_JINGLE",
+          "at": {
+            "az": 270,
+            "el": 0,
+            "dist": 1
+          }
+        },
+        {
+          "do": "subtitle",
+          "text": "四楼。钥匙牌磨得发亮。",
+          "dur": 3
+        }
+      ]
+    },
+    {
+      "id": "h02_glass_look",
+      "on": "hotspot",
+      "target": "h_glass_look",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "02:00"
+            }
+          },
+          {
+            "not": {
+              "flag": "glass_ready"
+            }
+          }
+        ]
+      },
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {
+            "flag": "frontdoor_0200",
+            "eq": "answered"
+          },
+          "then": [
+            {
+              "do": "subtitle",
+              "text": "霜又慢慢结上了。玻璃那边，没有声音了。",
+              "dur": 3.5
+            }
+          ],
+          "else": [
+            {
+              "do": "if",
+              "when": {
+                "flag": "frontdoor_0200",
+                "eq": "silent"
+              },
+              "then": [
+                {
+                  "do": "subtitle",
+                  "text": "玻璃那边什么也看不清。只有门斗那盏灯。",
+                  "dur": 3.5
+                }
+              ],
+              "else": [
+                {
+                  "do": "subtitle",
+                  "text": "霜结得很厚。门斗里黑乎乎的，台阶上那个暖壶还在。",
+                  "dur": 3.5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h02_chat_0217",
+      "on": "minute",
+      "target": "02:00",
+      "after": 197,
+      "actions": [
+        {
+          "do": "chat",
+          "message": "GC_0217"
+        }
+      ]
+    },
+    {
+      "id": "h02_gate",
+      "on": "condition",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "02:00"
+            }
+          },
+          {
+            "any": [
+              {
+                "flag": "key_4f",
+                "eq": "taken"
+              },
+              {
+                "flag": "frontdoor_0200",
+                "eq": "answered"
+              },
+              {
+                "flag": "frontdoor_0200",
+                "eq": "silent"
+              }
+            ]
+          },
+          {
+            "flag": "lying"
+          },
+          {
+            "any": [
+              {
+                "timer": "chapter",
+                "gte": 420
+              },
+              {
+                "loop": {
+                  "gte": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "cutscene": true,
+      "actions": [
+        {
+          "do": "set",
+          "flag": "mem_0200",
+          "value": true
+        },
+        {
+          "do": "set",
+          "flag": "knock_below",
+          "value": false
+        },
+        {
+          "do": "set",
+          "flag": "glass_ready",
+          "value": false
+        },
+        {
+          "do": "run",
+          "seq": "hc_0300"
+        }
+      ]
+    },
+    {
+      "id": "h02_cap",
+      "on": "condition",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "02:00"
+            }
+          },
+          {
+            "timer": "chapter",
+            "gte": 840
+          }
+        ]
+      },
+      "cutscene": true,
+      "actions": [
+        {
+          "do": "set",
+          "flag": "knock_below",
+          "value": false
+        },
+        {
+          "do": "set",
+          "flag": "glass_ready",
+          "value": false
+        },
+        {
+          "do": "run",
+          "seq": "hc_0300"
+        }
+      ]
+    }
+  ],
+  "sequences": {
+    "knock_0200": [
+      {
+        "do": "set",
+        "flag": "pipes_off",
+        "value": true
+      },
+      {
+        "do": "tension",
+        "set": 0.8
+      },
+      {
+        "do": "set",
+        "flag": "hold_1",
+        "value": true
+      },
+      {
+        "do": "wait",
+        "sec": 2
+      },
+      {
+        "do": "set",
+        "flag": "hold_2",
+        "value": true
+      },
+      {
+        "do": "wait",
+        "sec": 2
+      },
+      {
+        "do": "set",
+        "flag": "hold_3",
+        "value": true
+      },
+      {
+        "do": "wait",
+        "sec": 2
+      },
+      {
+        "do": "set",
+        "flag": "hold_5",
+        "value": true
+      },
+      {
+        "do": "wait",
+        "sec": 2
+      },
+      {
+        "do": "set",
+        "flag": "frost_creep",
+        "value": true
+      },
+      {
+        "do": "sound",
+        "sound": "GS_FROST_CREEP",
+        "at": {
+          "az": 0,
+          "el": -30,
+          "dist": 3
+        }
+      },
+      {
+        "do": "wait",
+        "sec": 2.5
+      },
+      {
+        "do": "set",
+        "flag": "knock_active",
+        "value": true
+      },
+      {
+        "do": "sound",
+        "sound": "GS_KNOCK_CHECK",
+        "at": {
+          "az": 0,
+          "el": 0,
+          "dist": 2
+        },
+        "occlusion": 0.5
+      },
+      {
+        "do": "wait",
+        "sec": 1.4
+      },
+      {
+        "do": "say",
+        "line": "Y01"
+      },
+      {
+        "do": "if",
+        "when": {
+          "at": "V_302_DOOR"
+        },
+        "then": [
+          {
+            "do": "playClip",
+            "clip": "S_HANDLE",
+            "layer": "overlay"
+          }
+        ],
+        "else": [
+          {
+            "do": "sound",
+            "sound": "DR_HANDLE_TURN",
+            "at": {
+              "az": 0,
+              "el": 0,
+              "dist": 2
+            }
+          },
+          {
+            "do": "wait",
+            "sec": 2
+          }
+        ]
+      },
+      {
+        "do": "say",
+        "line": "R13"
+      },
+      {
+        "do": "chat",
+        "message": "G3_0200_A"
+      },
+      {
+        "do": "chat",
+        "message": "G3_0200_B"
+      },
+      {
+        "do": "choice",
+        "options": [
+          {
+            "label": "开门",
+            "actions": [
+              {
+                "do": "run",
+                "seq": "knock_open_0200"
+              }
+            ]
+          },
+          {
+            "label": "不开",
+            "actions": [
+              {
+                "do": "run",
+                "seq": "knock_refused_0200"
+              }
+            ]
+          }
+        ],
+        "timeout": 20,
+        "onTimeout": [
+          {
+            "do": "run",
+            "seq": "knock_refused_0200"
+          }
+        ]
+      },
+      {
+        "do": "chat",
+        "message": "G3_0201"
+      },
+      {
+        "do": "set",
+        "flag": "knock_active",
+        "value": false
+      },
+      {
+        "do": "silence",
+        "dur": 3
+      },
+      {
+        "do": "sound",
+        "sound": "GS_KNOCK_XU_GLASS",
+        "at": {
+          "az": 0,
+          "el": -70,
+          "dist": 12
+        },
+        "occlusion": 0.8
+      },
+      {
+        "do": "set",
+        "flag": "frontdoor_0200",
+        "value": "heard"
+      },
+      {
+        "do": "set",
+        "flag": "knock_below",
+        "value": true
+      },
+      {
+        "do": "timer",
+        "id": "knock"
+      },
+      {
+        "do": "set",
+        "flag": "prints_forming",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "hold_1",
+        "value": false
+      },
+      {
+        "do": "set",
+        "flag": "hold_2",
+        "value": false
+      },
+      {
+        "do": "set",
+        "flag": "hold_3",
+        "value": false
+      },
+      {
+        "do": "set",
+        "flag": "hold_5",
+        "value": false
+      },
+      {
+        "do": "set",
+        "flag": "frost_creep",
+        "value": false
+      },
+      {
+        "do": "set",
+        "flag": "knock_done",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "pipes_off",
+        "value": false
+      }
+    ],
+    "knock_open_0200": [
+      {
+        "do": "set",
+        "flag": "knock_active",
+        "value": false
+      },
+      {
+        "do": "run",
+        "seq": "erase_door0200"
+      },
+      {
+        "do": "sound",
+        "sound": "DR_DORM_OPEN",
+        "at": {
+          "az": 0,
+          "el": 0,
+          "dist": 1.2
+        }
+      },
+      {
+        "do": "set",
+        "flag": "glimpse_1999",
+        "value": true
+      },
+      {
+        "do": "goto",
+        "view": "V_C_WEST",
+        "style": "cut"
+      },
+      {
+        "do": "say",
+        "line": "Y03"
+      },
+      {
+        "do": "wait",
+        "sec": 4
+      },
+      {
+        "do": "set",
+        "flag": "glimpse_1999",
+        "value": false
+      },
+      {
+        "do": "goto",
+        "view": "V_302_DOOR",
+        "style": "cut"
+      },
+      {
+        "do": "sound",
+        "sound": "DR_DORM_CLOSE",
+        "at": {
+          "az": 0,
+          "el": 0,
+          "dist": 1.5
+        }
+      }
+    ],
+    "knock_refused_0200": [
+      {
+        "do": "set",
+        "flag": "door_0200",
+        "value": "refused"
+      },
+      {
+        "do": "set",
+        "flag": "xu_name_heard",
+        "value": true
+      },
+      {
+        "do": "say",
+        "line": "Y02",
+        "wait": false
+      },
+      {
+        "do": "wait",
+        "sec": 6.3
+      },
+      {
+        "do": "sound",
+        "sound": "OB_PEN_WRITE",
+        "at": {
+          "az": 0,
+          "el": 0,
+          "dist": 1.5
+        },
+        "gain": 0.6,
+        "occlusion": 0.45
+      },
+      {
+        "do": "wait",
+        "sec": 1.9
+      },
+      {
+        "do": "sound",
+        "sound": "FS_1999_COTTON",
+        "at": {
+          "az": 0,
+          "el": 0,
+          "dist": 2
+        },
+        "reverb": 0,
+        "to": {
+          "az": 270,
+          "el": 0,
+          "dist": 25
+        },
+        "move": 12
+      },
+      {
+        "do": "sound",
+        "sound": "GS_KNOCK_CHECK",
+        "at": {
+          "az": 280,
+          "el": 0,
+          "dist": 8
+        },
+        "gain": 0.6,
+        "occlusion": 0.6
+      },
+      {
+        "do": "wait",
+        "sec": 4
+      },
+      {
+        "do": "sound",
+        "sound": "GS_KNOCK_CHECK",
+        "at": {
+          "az": 270,
+          "el": 0,
+          "dist": 16
+        },
+        "gain": 0.35,
+        "occlusion": 0.6
+      },
+      {
+        "do": "wait",
+        "sec": 4
+      },
+      {
+        "do": "sound",
+        "sound": "GS_KNOCK_CHECK",
+        "at": {
+          "az": 265,
+          "el": 0,
+          "dist": 25
+        },
+        "gain": 0.15,
+        "occlusion": 0.6
+      },
+      {
+        "do": "wait",
+        "sec": 3
+      }
+    ],
+    "glass_0200": [
+      {
+        "do": "silence",
+        "dur": 6
+      },
+      {
+        "do": "jumpScare",
+        "id": "JS2",
+        "image": "assets/img/c_glass_palms.webp",
+        "sound": "GS_PALM_SLAM",
+        "fallback": [
+          {
+            "do": "set",
+            "flag": "palms_bloom",
+            "value": true
+          },
+          {
+            "do": "sound",
+            "sound": "GS_KNOCK_XU_GLASS",
+            "at": {
+              "az": 180,
+              "el": 0,
+              "dist": 1
+            },
+            "fadeIn": 10
+          },
+          {
+            "do": "wait",
+            "sec": 10
+          }
+        ]
+      },
+      {
+        "do": "tension",
+        "set": 0.9
+      },
+      {
+        "do": "if",
+        "when": {
+          "setting": "jumpScares",
+          "eq": true
+        },
+        "then": [
+          {
+            "do": "set",
+            "flag": "palms_bloom",
+            "value": true
+          },
+          {
+            "do": "sound",
+            "sound": "DR_CHAIN_RATTLE",
+            "at": {
+              "az": 180,
+              "el": 0,
+              "dist": 1
+            }
+          },
+          {
+            "do": "wait",
+            "sec": 6
+          }
+        ],
+        "else": [
+          {
+            "do": "wait",
+            "sec": 2
+          }
+        ]
+      },
+      {
+        "do": "set",
+        "flag": "palms_bloom",
+        "value": false
+      },
+      {
+        "do": "say",
+        "line": "X03"
+      },
+      {
+        "do": "choice",
+        "options": [
+          {
+            "label": "嗯，三〇二的",
+            "actions": [
+              {
+                "do": "run",
+                "seq": "glass_answer_0200"
+              }
+            ]
+          }
+        ],
+        "timeout": 8,
+        "onTimeout": [
+          {
+            "do": "set",
+            "flag": "frontdoor_0200",
+            "value": "silent"
+          },
+          {
+            "do": "sound",
+            "sound": "GS_SHIVER_BREATH",
+            "at": {
+              "az": 180,
+              "el": 0,
+              "dist": 0.6
+            },
+            "occlusion": 0.6
+          },
+          {
+            "do": "wait",
+            "sec": 4
+          },
+          {
+            "do": "stopSound",
+            "sound": "GS_SHIVER_BREATH",
+            "fade": 2
+          }
+        ]
+      },
+      {
+        "do": "tension",
+        "set": 0.6
+      },
+      {
+        "do": "set",
+        "flag": "pipes_off",
+        "value": false
+      }
+    ],
+    "glass_answer_0200": [
+      {
+        "do": "set",
+        "flag": "frontdoor_0200",
+        "value": "answered"
+      },
+      {
+        "do": "say",
+        "line": "X04"
+      },
+      {
+        "do": "set",
+        "flag": "xu_name_heard",
+        "value": true
+      },
+      {
+        "do": "say",
+        "line": "X05"
+      },
+      {
+        "do": "say",
+        "line": "X06"
+      },
+      {
+        "do": "choice",
+        "options": [
+          {
+            "label": "把手贴在玻璃上",
+            "actions": [
+              {
+                "do": "set",
+                "flag": "palms_melt",
+                "value": true
+              },
+              {
+                "do": "wait",
+                "sec": 6
+              },
+              {
+                "do": "set",
+                "flag": "palms_melt",
+                "value": false
+              }
+            ]
+          },
+          {
+            "label": "算了",
+            "actions": []
+          }
+        ],
+        "timeout": 10
+      }
+    ],
+    "nudge1_0200": [
+      {
+        "do": "set",
+        "flag": "beacon_loud",
+        "value": true
+      }
+    ],
+    "nudge2_0200": [
+      {
+        "do": "if",
+        "when": {
+          "flag": "knock_done"
+        },
+        "then": [
+          {
+            "do": "note",
+            "note": "N_Q_0200"
+          }
+        ]
+      },
+      {
+        "do": "chat",
+        "message": "GC_DEL_N2_0200"
+      }
+    ],
+    "nudge3_0200": [
+      {
+        "do": "chat",
+        "message": "GC_DEL_N3_0200",
+        "force": true
+      }
+    ],
+    "dev.02:00": [
+      {
+        "do": "set",
+        "flag": "rules_photo",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "rollcall_2300",
+        "value": "answered"
+      },
+      {
+        "do": "set",
+        "flag": "rc2300_over",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "lights_out",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "check_done",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "check_phase",
+        "value": "done"
+      },
+      {
+        "do": "set",
+        "flag": "in_bed_2330",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "line_count8",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "line_count7",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "line_xu1",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "breath_1",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "breath_2",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "breath_3",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "breath_5",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "breath_6",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "toilet_fake",
+        "value": "refused"
+      },
+      {
+        "do": "set",
+        "flag": "loop3f_broken",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "mirror",
+        "value": "left"
+      },
+      {
+        "do": "set",
+        "flag": "gate_3f_open",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "first_descent_done",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "call_0110",
+        "value": "heard"
+      },
+      {
+        "do": "set",
+        "flag": "xu_name_heard",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "log_read",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "sleeptalk_done",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "floor",
+        "value": 3
+      },
+      {
+        "do": "goto",
+        "view": "V_302_DOOR",
+        "style": "cut"
+      }
+    ]
+  }
+}

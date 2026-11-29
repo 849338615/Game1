@@ -1,0 +1,1033 @@
+{
+  "triggers": [
+    {
+      "id": "end_padlock",
+      "on": "hotspot",
+      "target": "h_hall_padlock",
+      "when": {
+        "all": [
+          {
+            "flag": "end1_door"
+          },
+          {
+            "not": {
+              "flag": "chain_off"
+            }
+          }
+        ]
+      },
+      "cutscene": true,
+      "actions": [
+        {
+          "do": "run",
+          "seq": "end_1_out"
+        }
+      ]
+    },
+    {
+      "id": "end_door_beacon",
+      "on": "condition",
+      "when": {
+        "all": [
+          {
+            "flag": "end1_door"
+          },
+          {
+            "not": {
+              "flag": "chain_off"
+            }
+          },
+          {
+            "timer": "end1",
+            "gte": 30
+          }
+        ]
+      },
+      "once": false,
+      "background": true,
+      "actions": [
+        {
+          "do": "timer",
+          "id": "end1"
+        },
+        {
+          "do": "if",
+          "when": {
+            "at": "hall"
+          },
+          "then": [
+            {
+              "do": "sound",
+              "sound": "DR_CHAIN_RATTLE",
+              "at": {
+                "az": 180,
+                "el": 0,
+                "dist": 3
+              },
+              "gain": 0.5
+            }
+          ],
+          "else": [
+            {
+              "do": "if",
+              "when": {
+                "at": "office"
+              },
+              "then": [
+                {
+                  "do": "sound",
+                  "sound": "DR_CHAIN_RATTLE",
+                  "at": {
+                    "az": 120,
+                    "el": 0,
+                    "dist": 6
+                  },
+                  "gain": 0.6,
+                  "occlusion": 0.6
+                }
+              ],
+              "else": [
+                {
+                  "do": "if",
+                  "when": {
+                    "at": "st"
+                  },
+                  "then": [
+                    {
+                      "do": "sound",
+                      "sound": "DR_CHAIN_RATTLE",
+                      "at": {
+                        "az": 0,
+                        "el": -70,
+                        "dist": 12
+                      },
+                      "occlusion": 0.8
+                    }
+                  ],
+                  "else": [
+                    {
+                      "do": "if",
+                      "when": {
+                        "at": "c3"
+                      },
+                      "then": [
+                        {
+                          "do": "sound",
+                          "sound": "DR_CHAIN_RATTLE",
+                          "at": {
+                            "az": 90,
+                            "el": -70,
+                            "dist": 15
+                          },
+                          "occlusion": 0.85
+                        }
+                      ],
+                      "else": [
+                        {
+                          "do": "if",
+                          "when": {
+                            "at": "302"
+                          },
+                          "then": [
+                            {
+                              "do": "sound",
+                              "sound": "DR_CHAIN_RATTLE",
+                              "at": {
+                                "az": 0,
+                                "el": -70,
+                                "dist": 15
+                              },
+                              "occlusion": 0.9
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sequences": {
+    "eval_0530": [
+      {
+        "do": "if",
+        "when": {
+          "flag": "erasure",
+          "gte": 3
+        },
+        "then": [
+          {
+            "do": "run",
+            "seq": "end_2"
+          }
+        ],
+        "else": [
+          {
+            "do": "if",
+            "when": {
+              "flag": "name_written"
+            },
+            "then": [
+              {
+                "do": "run",
+                "seq": "end_1"
+              }
+            ],
+            "else": [
+              {
+                "do": "run",
+                "seq": "end_3"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "end_1": [
+      {
+        "do": "stopSound",
+        "sound": "AMB_RADIO_COUNTY",
+        "fade": 0.3
+      },
+      {
+        "do": "stopSound",
+        "sound": "EL_RADIO_STATIC",
+        "fade": 0.3
+      },
+      {
+        "do": "sound",
+        "sound": "OB_LIGHT_SWITCH",
+        "gain": 0.6,
+        "pa": true
+      },
+      {
+        "do": "set",
+        "flag": "pipes_off",
+        "value": true
+      },
+      {
+        "do": "silence",
+        "dur": 8
+      },
+      {
+        "do": "say",
+        "line": "V17"
+      },
+      {
+        "do": "say",
+        "line": "X09"
+      },
+      {
+        "do": "say",
+        "line": "V19"
+      },
+      {
+        "do": "tension",
+        "set": 0.2
+      },
+      {
+        "do": "run",
+        "seq": "end_1_door"
+      }
+    ],
+    "end_1_door": [
+      {
+        "do": "goto",
+        "view": "V_HALL_WINDOW",
+        "style": "black"
+      },
+      {
+        "do": "effect",
+        "kind": "fadeIn"
+      },
+      {
+        "do": "wait",
+        "sec": 1
+      },
+      {
+        "do": "set",
+        "flag": "end1_keys",
+        "value": true
+      },
+      {
+        "do": "sound",
+        "sound": "DR_SERVICE_WINDOW",
+        "at": {
+          "az": 270,
+          "el": 0,
+          "dist": 2
+        }
+      },
+      {
+        "do": "sound",
+        "sound": "DR_KEYS_JINGLE",
+        "at": {
+          "az": 270,
+          "el": 0,
+          "dist": 1.5
+        }
+      },
+      {
+        "do": "wait",
+        "sec": 1.5
+      },
+      {
+        "do": "say",
+        "line": "V20"
+      },
+      {
+        "do": "set",
+        "flag": "end1_door",
+        "value": true
+      },
+      {
+        "do": "timer",
+        "id": "end1"
+      }
+    ],
+    "end_1_out": [
+      {
+        "do": "sound",
+        "sound": "GS_CHAIN_DRAW",
+        "at": {
+          "az": 180,
+          "el": 0,
+          "dist": 1
+        }
+      },
+      {
+        "do": "set",
+        "flag": "chain_off",
+        "value": true
+      },
+      {
+        "do": "wait",
+        "sec": 3
+      },
+      {
+        "do": "playClip",
+        "clip": "SC_FRONTDOOR",
+        "wait": false
+      },
+      {
+        "do": "wait",
+        "sec": 0.6
+      },
+      {
+        "do": "set",
+        "flag": "doors_open",
+        "value": true
+      },
+      {
+        "do": "wait",
+        "sec": 6.9
+      },
+      {
+        "do": "set",
+        "flag": "end1_ext",
+        "value": true
+      },
+      {
+        "do": "goto",
+        "view": "V_EXT_PORCH",
+        "style": "cut"
+      },
+      {
+        "do": "wait",
+        "sec": 1.5
+      },
+      {
+        "do": "sound",
+        "sound": "FS_SNOW_CRUNCH",
+        "at": {
+          "az": 180,
+          "el": 0,
+          "dist": 2
+        },
+        "gain": 0.5,
+        "to": {
+          "az": 180,
+          "el": 0,
+          "dist": 16
+        },
+        "move": 6
+      },
+      {
+        "do": "wait",
+        "sec": 6
+      },
+      {
+        "do": "set",
+        "flag": "end1_mother",
+        "value": true
+      },
+      {
+        "do": "wait",
+        "sec": 3
+      },
+      {
+        "do": "say",
+        "line": "M01"
+      },
+      {
+        "do": "wait",
+        "sec": 1
+      },
+      {
+        "do": "say",
+        "line": "X10"
+      },
+      {
+        "do": "wait",
+        "sec": 1
+      },
+      {
+        "do": "sound",
+        "sound": "OS_TUBE_CLUNK_ON",
+        "at": {
+          "az": 0,
+          "el": 20,
+          "dist": 6
+        },
+        "gain": 0.7
+      },
+      {
+        "do": "wait",
+        "sec": 0.5
+      },
+      {
+        "do": "sound",
+        "sound": "OS_TUBE_CLUNK_ON",
+        "at": {
+          "az": 0,
+          "el": 28,
+          "dist": 7
+        },
+        "gain": 0.7
+      },
+      {
+        "do": "wait",
+        "sec": 0.5
+      },
+      {
+        "do": "sound",
+        "sound": "OS_TUBE_CLUNK_ON",
+        "at": {
+          "az": 0,
+          "el": 36,
+          "dist": 8
+        },
+        "gain": 0.7
+      },
+      {
+        "do": "wait",
+        "sec": 0.5
+      },
+      {
+        "do": "sound",
+        "sound": "OS_TUBE_CLUNK_ON",
+        "at": {
+          "az": 0,
+          "el": 44,
+          "dist": 9
+        },
+        "gain": 0.7
+      },
+      {
+        "do": "wait",
+        "sec": 0.5
+      },
+      {
+        "do": "sound",
+        "sound": "OS_TUBE_CLUNK_ON",
+        "at": {
+          "az": 0,
+          "el": 52,
+          "dist": 10
+        },
+        "gain": 0.7
+      },
+      {
+        "do": "wait",
+        "sec": 0.5
+      },
+      {
+        "do": "sound",
+        "sound": "OS_TUBE_CLUNK_ON",
+        "at": {
+          "az": 0,
+          "el": 60,
+          "dist": 11
+        },
+        "gain": 0.7
+      },
+      {
+        "do": "wait",
+        "sec": 2
+      },
+      {
+        "do": "run",
+        "seq": "end_1_coda"
+      }
+    ],
+    "end_1_coda": [
+      {
+        "do": "set",
+        "flag": "end1_coda",
+        "value": true
+      },
+      {
+        "do": "goto",
+        "view": "V_302_RIGHT",
+        "style": "fade"
+      },
+      {
+        "do": "sound",
+        "sound": "M_END_THEME"
+      },
+      {
+        "do": "wait",
+        "sec": 2
+      },
+      {
+        "do": "say",
+        "line": "R23"
+      },
+      {
+        "do": "wait",
+        "sec": 2
+      },
+      {
+        "do": "phone",
+        "open": true,
+        "app": "chat",
+        "thread": "G_CLASS"
+      },
+      {
+        "do": "chat",
+        "message": "GC_DEL_DAO_END",
+        "force": true
+      },
+      {
+        "do": "wait",
+        "sec": 1.5
+      },
+      {
+        "do": "set",
+        "flag": "del_left",
+        "value": true
+      },
+      {
+        "do": "chat",
+        "message": "GC_DEL_LEFT",
+        "force": true
+      },
+      {
+        "do": "wait",
+        "sec": 2
+      },
+      {
+        "do": "chat",
+        "message": "GC_0532_A",
+        "force": true
+      },
+      {
+        "do": "wait",
+        "sec": 1.5
+      },
+      {
+        "do": "chat",
+        "message": "GC_0532_B",
+        "force": true
+      },
+      {
+        "do": "wait",
+        "sec": 1.5
+      },
+      {
+        "do": "chat",
+        "message": "GC_0533",
+        "force": true
+      },
+      {
+        "do": "wait",
+        "sec": 2.5
+      },
+      {
+        "do": "chat",
+        "message": "GC_0602_A",
+        "force": true
+      },
+      {
+        "do": "wait",
+        "sec": 2
+      },
+      {
+        "do": "chat",
+        "message": "GC_0602_B",
+        "force": true
+      },
+      {
+        "do": "wait",
+        "sec": 4
+      },
+      {
+        "do": "phone",
+        "open": false
+      },
+      {
+        "do": "goto",
+        "view": "C_RULES_HALL",
+        "style": "fade"
+      },
+      {
+        "do": "wait",
+        "sec": 5
+      },
+      {
+        "do": "ending",
+        "id": "counted"
+      }
+    ],
+    "end_2": [
+      {
+        "do": "if",
+        "when": {
+          "flag": "name_written"
+        },
+        "then": [
+          {
+            "do": "stopSound",
+            "sound": "EL_RADIO_STATIC",
+            "fade": 0.5
+          },
+          {
+            "do": "set",
+            "flag": "pipes_off",
+            "value": true
+          },
+          {
+            "do": "silence",
+            "dur": 8
+          },
+          {
+            "do": "say",
+            "line": "V17"
+          },
+          {
+            "do": "say",
+            "line": "X09"
+          },
+          {
+            "do": "say",
+            "line": "V23"
+          }
+        ],
+        "else": [
+          {
+            "do": "say",
+            "line": "V22"
+          },
+          {
+            "do": "stopSound",
+            "sound": "EL_RADIO_STATIC",
+            "fade": 1.5
+          }
+        ]
+      },
+      {
+        "do": "run",
+        "seq": "end_2_morning"
+      }
+    ],
+    "end_2_morning": [
+      {
+        "do": "set",
+        "flag": "ending2",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "end2_morning",
+        "value": true
+      },
+      {
+        "do": "goto",
+        "view": "V_302_RIGHT",
+        "style": "fade"
+      },
+      {
+        "do": "sound",
+        "sound": "OB_SUITCASE_WHEELS",
+        "at": {
+          "az": 0,
+          "el": 0,
+          "dist": 3
+        }
+      },
+      {
+        "do": "wait",
+        "sec": 2
+      },
+      {
+        "do": "say",
+        "line": "R25"
+      },
+      {
+        "do": "wait",
+        "sec": 2
+      },
+      {
+        "do": "chat",
+        "message": "G3_END2_KICK",
+        "force": true
+      },
+      {
+        "do": "phone",
+        "open": true,
+        "app": "chat",
+        "thread": "G_302"
+      },
+      {
+        "do": "wait",
+        "sec": 4
+      },
+      {
+        "do": "phone",
+        "open": false
+      },
+      {
+        "do": "cctv",
+        "open": true,
+        "feed": "ch2_morning"
+      },
+      {
+        "do": "wait",
+        "sec": 7
+      },
+      {
+        "do": "cctv",
+        "open": false
+      },
+      {
+        "do": "if",
+        "when": {
+          "flag": "name_written"
+        },
+        "then": [
+          {
+            "do": "ending",
+            "id": "erased",
+            "variant": "b"
+          }
+        ],
+        "else": [
+          {
+            "do": "ending",
+            "id": "erased",
+            "variant": "a"
+          }
+        ]
+      }
+    ],
+    "end_3": [
+      {
+        "do": "say",
+        "line": "V24"
+      },
+      {
+        "do": "wait",
+        "sec": 2
+      },
+      {
+        "do": "say",
+        "line": "X01_FAINT"
+      },
+      {
+        "do": "wait",
+        "sec": 1
+      },
+      {
+        "do": "say",
+        "line": "A02"
+      },
+      {
+        "do": "run",
+        "seq": "zn_line"
+      },
+      {
+        "do": "phone",
+        "open": true,
+        "app": "home"
+      },
+      {
+        "do": "time",
+        "minute": 330
+      },
+      {
+        "do": "wait",
+        "sec": 0.15
+      },
+      {
+        "do": "time",
+        "minute": 270
+      },
+      {
+        "do": "wait",
+        "sec": 0.15
+      },
+      {
+        "do": "time",
+        "minute": 210
+      },
+      {
+        "do": "wait",
+        "sec": 0.15
+      },
+      {
+        "do": "time",
+        "minute": 150
+      },
+      {
+        "do": "wait",
+        "sec": 0.15
+      },
+      {
+        "do": "time",
+        "minute": 90
+      },
+      {
+        "do": "wait",
+        "sec": 0.15
+      },
+      {
+        "do": "time",
+        "minute": 30
+      },
+      {
+        "do": "wait",
+        "sec": 0.15
+      },
+      {
+        "do": "time",
+        "minute": 0
+      },
+      {
+        "do": "wait",
+        "sec": 0.15
+      },
+      {
+        "do": "time",
+        "minute": -10
+      },
+      {
+        "do": "wait",
+        "sec": 0.6
+      },
+      {
+        "do": "phone",
+        "open": false
+      },
+      {
+        "do": "set",
+        "flag": "lights_out",
+        "value": false
+      },
+      {
+        "do": "sound",
+        "sound": "OS_TUBE_CLUNK_ON"
+      },
+      {
+        "do": "wait",
+        "sec": 0.4
+      },
+      {
+        "do": "ending",
+        "id": "loop"
+      }
+    ],
+    "dev.end1": [
+      {
+        "do": "set",
+        "flag": "rules_photo",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "rollcall_2300",
+        "value": "answered"
+      },
+      {
+        "do": "set",
+        "flag": "check_done",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "loop3f_broken",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "call_0110",
+        "value": "heard"
+      },
+      {
+        "do": "set",
+        "flag": "knock_done",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "door_0200",
+        "value": "refused"
+      },
+      {
+        "do": "set",
+        "flag": "lights_out",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "record_found",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "record_held",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "name_written",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "true_silence",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "erasure",
+        "value": 0
+      },
+      {
+        "do": "chapter",
+        "hour": "05:30"
+      }
+    ],
+    "dev.end2": [
+      {
+        "do": "set",
+        "flag": "rules_photo",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "rollcall_2300",
+        "value": "answered"
+      },
+      {
+        "do": "set",
+        "flag": "check_done",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "loop3f_broken",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "call_0110",
+        "value": "heard"
+      },
+      {
+        "do": "set",
+        "flag": "knock_done",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "door_0200",
+        "value": "refused"
+      },
+      {
+        "do": "set",
+        "flag": "lights_out",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "record_found",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "erasure",
+        "value": 3
+      },
+      {
+        "do": "chapter",
+        "hour": "05:30"
+      }
+    ],
+    "dev.end3": [
+      {
+        "do": "set",
+        "flag": "rules_photo",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "rollcall_2300",
+        "value": "answered"
+      },
+      {
+        "do": "set",
+        "flag": "check_done",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "loop3f_broken",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "call_0110",
+        "value": "heard"
+      },
+      {
+        "do": "set",
+        "flag": "knock_done",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "door_0200",
+        "value": "refused"
+      },
+      {
+        "do": "set",
+        "flag": "lights_out",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "erasure",
+        "value": 0
+      },
+      {
+        "do": "chapter",
+        "hour": "05:30"
+      }
+    ]
+  }
+}

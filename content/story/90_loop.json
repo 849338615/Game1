@@ -1,0 +1,488 @@
+{
+  "triggers": [
+    {
+      "id": "loop_chat_2252",
+      "on": "minute",
+      "target": "23:00",
+      "after": -8,
+      "when": {
+        "loop": {
+          "gte": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "chat",
+          "message": "G3_2252_LOOP"
+        }
+      ]
+    },
+    {
+      "id": "loop_del_0000",
+      "on": "chapter",
+      "target": "00:00",
+      "when": {
+        "loop": {
+          "gte": 1
+        }
+      },
+      "priority": 1,
+      "actions": [
+        {
+          "do": "chat",
+          "message": "GC_DEL_L_0000"
+        },
+        {
+          "do": "set",
+          "flag": "gate_4f_open",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "loop_echo_1",
+      "on": "condition",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "00:00"
+            }
+          },
+          {
+            "any": [
+              {
+                "loop": {
+                  "eq": 1
+                }
+              },
+              {
+                "loop": {
+                  "gte": 3
+                }
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "at": "302"
+              },
+              {
+                "at": "c3"
+              }
+            ]
+          },
+          {
+            "timer": "chapter",
+            "gte": 30
+          },
+          {
+            "not": {
+              "flag": "js1_armed"
+            }
+          },
+          {
+            "any": [
+              {
+                "flag": "loop3f_lap",
+                "lt": 2
+              },
+              {
+                "flag": "loop3f_broken"
+              }
+            ]
+          }
+        ]
+      },
+      "background": true,
+      "actions": [
+        {
+          "do": "sound",
+          "sound": "AMB_TAPE_HISS",
+          "gain": 0.3
+        },
+        {
+          "do": "if",
+          "when": {
+            "at": "c3"
+          },
+          "then": [
+            {
+              "do": "sound",
+              "sound": "FS_GIRLS_RUN",
+              "at": {
+                "az": 90,
+                "el": 0,
+                "dist": 14
+              },
+              "reverb": 0,
+              "to": {
+                "az": 90,
+                "el": -30,
+                "dist": 9
+              },
+              "move": 4
+            }
+          ],
+          "else": [
+            {
+              "do": "sound",
+              "sound": "FS_GIRLS_RUN",
+              "at": {
+                "az": 30,
+                "el": 0,
+                "dist": 10
+              },
+              "occlusion": 0.6,
+              "reverb": 0
+            }
+          ]
+        },
+        {
+          "do": "wait",
+          "sec": 1.5
+        },
+        {
+          "do": "say",
+          "line": "E01"
+        },
+        {
+          "do": "wait",
+          "sec": 1
+        },
+        {
+          "do": "say",
+          "line": "E02"
+        },
+        {
+          "do": "stopSound",
+          "sound": "AMB_TAPE_HISS",
+          "fade": 2
+        }
+      ]
+    },
+    {
+      "id": "loop_echo_2",
+      "on": "chapter",
+      "target": "03:00",
+      "when": {
+        "any": [
+          {
+            "loop": {
+              "eq": 2
+            }
+          },
+          {
+            "loop": {
+              "gte": 3
+            }
+          }
+        ]
+      },
+      "background": true,
+      "actions": [
+        {
+          "do": "wait",
+          "sec": 4
+        },
+        {
+          "do": "sound",
+          "sound": "EL_PA_CRACKLE",
+          "pa": true
+        },
+        {
+          "do": "say",
+          "line": "X12"
+        }
+      ]
+    }
+  ],
+  "sequences": {
+    "zn_line": [
+      {
+        "do": "if",
+        "when": {
+          "all": [
+            {
+              "not": {
+                "flag": "zn1"
+              }
+            },
+            {
+              "any": [
+                {
+                  "not": {
+                    "flag": "rollcall_2300",
+                    "eq": "answered"
+                  }
+                },
+                {
+                  "flag": "elog_rc0530"
+                }
+              ]
+            }
+          ]
+        },
+        "then": [
+          {
+            "do": "set",
+            "flag": "zn1",
+            "value": true
+          }
+        ],
+        "else": [
+          {
+            "do": "if",
+            "when": {
+              "all": [
+                {
+                  "not": {
+                    "flag": "zn2"
+                  }
+                },
+                {
+                  "any": [
+                    {
+                      "flag": "toilet_fake",
+                      "eq": "followed"
+                    },
+                    {
+                      "not": {
+                        "all": [
+                          {
+                            "flag": "breath_1"
+                          },
+                          {
+                            "flag": "breath_2"
+                          },
+                          {
+                            "flag": "breath_3"
+                          },
+                          {
+                            "flag": "breath_5"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "then": [
+              {
+                "do": "set",
+                "flag": "zn2",
+                "value": true
+              }
+            ],
+            "else": [
+              {
+                "do": "if",
+                "when": {
+                  "all": [
+                    {
+                      "not": {
+                        "flag": "zn3"
+                      }
+                    },
+                    {
+                      "flag": "door_0200",
+                      "eq": "opened"
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "do": "set",
+                    "flag": "zn3",
+                    "value": true
+                  }
+                ],
+                "else": [
+                  {
+                    "do": "if",
+                    "when": {
+                      "all": [
+                        {
+                          "not": {
+                            "flag": "zn4"
+                          }
+                        },
+                        {
+                          "not": {
+                            "flag": "record_found"
+                          }
+                        }
+                      ]
+                    },
+                    "then": [
+                      {
+                        "do": "set",
+                        "flag": "zn4",
+                        "value": true
+                      }
+                    ],
+                    "else": [
+                      {
+                        "do": "if",
+                        "when": {
+                          "all": [
+                            {
+                              "not": {
+                                "flag": "zn5"
+                              }
+                            },
+                            {
+                              "not": {
+                                "flag": "name_written"
+                              }
+                            }
+                          ]
+                        },
+                        "then": [
+                          {
+                            "do": "set",
+                            "flag": "zn5",
+                            "value": true
+                          }
+                        ],
+                        "else": [
+                          {
+                            "do": "if",
+                            "when": {
+                              "all": [
+                                {
+                                  "not": {
+                                    "flag": "zn6"
+                                  }
+                                },
+                                {
+                                  "flag": "count_calls_answered",
+                                  "gte": 1
+                                }
+                              ]
+                            },
+                            "then": [
+                              {
+                                "do": "set",
+                                "flag": "zn6",
+                                "value": true
+                              }
+                            ],
+                            "else": [
+                              {
+                                "do": "if",
+                                "when": {
+                                  "not": {
+                                    "flag": "zn1"
+                                  }
+                                },
+                                "then": [
+                                  {
+                                    "do": "set",
+                                    "flag": "zn1",
+                                    "value": true
+                                  }
+                                ],
+                                "else": [
+                                  {
+                                    "do": "if",
+                                    "when": {
+                                      "not": {
+                                        "flag": "zn2"
+                                      }
+                                    },
+                                    "then": [
+                                      {
+                                        "do": "set",
+                                        "flag": "zn2",
+                                        "value": true
+                                      }
+                                    ],
+                                    "else": [
+                                      {
+                                        "do": "if",
+                                        "when": {
+                                          "not": {
+                                            "flag": "zn3"
+                                          }
+                                        },
+                                        "then": [
+                                          {
+                                            "do": "set",
+                                            "flag": "zn3",
+                                            "value": true
+                                          }
+                                        ],
+                                        "else": [
+                                          {
+                                            "do": "if",
+                                            "when": {
+                                              "not": {
+                                                "flag": "zn4"
+                                              }
+                                            },
+                                            "then": [
+                                              {
+                                                "do": "set",
+                                                "flag": "zn4",
+                                                "value": true
+                                              }
+                                            ],
+                                            "else": [
+                                              {
+                                                "do": "if",
+                                                "when": {
+                                                  "not": {
+                                                    "flag": "zn5"
+                                                  }
+                                                },
+                                                "then": [
+                                                  {
+                                                    "do": "set",
+                                                    "flag": "zn5",
+                                                    "value": true
+                                                  }
+                                                ],
+                                                "else": [
+                                                  {
+                                                    "do": "if",
+                                                    "when": {
+                                                      "not": {
+                                                        "flag": "zn6"
+                                                      }
+                                                    },
+                                                    "then": [
+                                                      {
+                                                        "do": "set",
+                                                        "flag": "zn6",
+                                                        "value": true
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

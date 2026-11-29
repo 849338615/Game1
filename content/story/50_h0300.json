@@ -1,0 +1,1772 @@
+{
+  "triggers": [
+    {
+      "id": "h03_chapter",
+      "on": "chapter",
+      "target": "03:00",
+      "actions": [
+        {
+          "do": "tension",
+          "set": 0.6
+        },
+        {
+          "do": "set",
+          "flag": "knock_below",
+          "value": false
+        },
+        {
+          "do": "set",
+          "flag": "glass_ready",
+          "value": false
+        },
+        {
+          "do": "if",
+          "when": {
+            "loop": {
+              "gte": 1
+            }
+          },
+          "then": [
+            {
+              "do": "chat",
+              "message": "GC_DEL_L_0300"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h03_lhx_0302",
+      "on": "minute",
+      "target": "03:00",
+      "after": 242,
+      "background": true,
+      "actions": [
+        {
+          "do": "chat",
+          "message": "PL_0302_A"
+        },
+        {
+          "do": "wait",
+          "sec": 2
+        },
+        {
+          "do": "chat",
+          "message": "PL_0302_B"
+        }
+      ]
+    },
+    {
+      "id": "h03_lhx_0304",
+      "on": "minute",
+      "target": "03:00",
+      "after": 244,
+      "actions": [
+        {
+          "do": "chat",
+          "message": "PL_0304"
+        }
+      ]
+    },
+    {
+      "id": "h03_invite",
+      "on": "condition",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "03:00"
+            }
+          },
+          {
+            "at": "302"
+          },
+          {
+            "flag": "toilet_real",
+            "eq": "none"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "any": [
+                    {
+                      "loop": {
+                        "eq": 2
+                      }
+                    },
+                    {
+                      "loop": {
+                        "gte": 3
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "timer": "chapter",
+                "gte": 15
+              }
+            ]
+          }
+        ]
+      },
+      "cutscene": true,
+      "actions": [
+        {
+          "do": "run",
+          "seq": "invite_0300"
+        }
+      ]
+    },
+    {
+      "id": "h03_sunting",
+      "on": "condition",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "03:00"
+            }
+          },
+          {
+            "at": "302"
+          },
+          {
+            "flag": "erasure",
+            "gte": 1
+          },
+          {
+            "not": {
+              "flag": "rec_sunting"
+            }
+          },
+          {
+            "flag": "toilet_real",
+            "ne": "none"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "any": [
+                    {
+                      "loop": {
+                        "eq": 2
+                      }
+                    },
+                    {
+                      "loop": {
+                        "gte": 3
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "timer": "chapter",
+                "gte": 15
+              }
+            ]
+          }
+        ]
+      },
+      "actions": [
+        {
+          "do": "say",
+          "line": "R18"
+        },
+        {
+          "do": "choice",
+          "options": [
+            {
+              "label": "是我",
+              "actions": [
+                {
+                  "do": "run",
+                  "seq": "recover_sunting"
+                }
+              ]
+            },
+            {
+              "label": "算了",
+              "actions": []
+            }
+          ],
+          "timeout": 10
+        }
+      ]
+    },
+    {
+      "id": "h03_r20",
+      "on": "dwell",
+      "target": "302",
+      "after": 40,
+      "when": {
+        "hour": {
+          "eq": "03:00"
+        }
+      },
+      "background": true,
+      "actions": [
+        {
+          "do": "say",
+          "line": "R20"
+        }
+      ]
+    },
+    {
+      "id": "h03_out_chat",
+      "on": "condition",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "03:00"
+            }
+          },
+          {
+            "minute": {
+              "gte": 245
+            }
+          },
+          {
+            "not": {
+              "at": "302"
+            }
+          },
+          {
+            "flag": "erasure",
+            "lt": 3
+          },
+          {
+            "not": {
+              "flag": "toilet_trip"
+            }
+          }
+        ]
+      },
+      "background": true,
+      "actions": [
+        {
+          "do": "chat",
+          "message": "PS_0305"
+        },
+        {
+          "do": "wait",
+          "sec": 20
+        },
+        {
+          "do": "if",
+          "when": {
+            "flag": "erasure",
+            "gte": 1
+          },
+          "then": [
+            {
+              "do": "chat",
+              "message": "PS_0306_A_E"
+            }
+          ],
+          "else": [
+            {
+              "do": "chat",
+              "message": "PS_0306_A"
+            }
+          ]
+        },
+        {
+          "do": "wait",
+          "sec": 4
+        },
+        {
+          "do": "chat",
+          "message": "PS_0306_B"
+        }
+      ]
+    },
+    {
+      "id": "h03_confession",
+      "on": "minute",
+      "target": "03:00",
+      "after": 250,
+      "actions": [
+        {
+          "do": "set",
+          "flag": "confession_sent",
+          "value": true
+        },
+        {
+          "do": "chat",
+          "message": "PL_CONF_01"
+        },
+        {
+          "do": "chat",
+          "message": "PL_CONF_02"
+        },
+        {
+          "do": "chat",
+          "message": "PL_CONF_03"
+        },
+        {
+          "do": "chat",
+          "message": "PL_CONF_04"
+        },
+        {
+          "do": "chat",
+          "message": "PL_CONF_05"
+        },
+        {
+          "do": "chat",
+          "message": "PL_CONF_06"
+        },
+        {
+          "do": "chat",
+          "message": "PL_CONF_07"
+        },
+        {
+          "do": "chat",
+          "message": "PL_CONF_08"
+        },
+        {
+          "do": "chat",
+          "message": "PL_CONF_09"
+        },
+        {
+          "do": "chat",
+          "message": "PL_CONF_10"
+        },
+        {
+          "do": "chat",
+          "message": "PL_CONF_11"
+        }
+      ]
+    },
+    {
+      "id": "h03_conf_delivered",
+      "on": "condition",
+      "when": {
+        "all": [
+          {
+            "flag": "confession_sent"
+          },
+          {
+            "signal": {
+              "gte": 2
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "do": "set",
+          "flag": "conf_delivered",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "h03_conf_read",
+      "on": "chatOpen",
+      "target": "P_LHX",
+      "when": {
+        "all": [
+          {
+            "flag": "confession_sent"
+          },
+          {
+            "any": [
+              {
+                "flag": "conf_delivered"
+              },
+              {
+                "flag": "confession_forced"
+              }
+            ]
+          }
+        ]
+      },
+      "once": false,
+      "actions": [
+        {
+          "do": "set",
+          "flag": "confession_read",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "h03_call_0333",
+      "on": "minute",
+      "target": "03:00",
+      "after": 273,
+      "when": {
+        "flag": "call_0110",
+        "eq": "missed"
+      },
+      "background": true,
+      "actions": [
+        {
+          "do": "set",
+          "flag": "pipes_off",
+          "value": true
+        },
+        {
+          "do": "silence",
+          "dur": 3
+        },
+        {
+          "do": "set",
+          "flag": "phone_ringing",
+          "value": true
+        },
+        {
+          "do": "timer",
+          "id": "ring",
+          "set": 9.2
+        }
+      ]
+    },
+    {
+      "id": "h03_ring_end",
+      "on": "condition",
+      "when": {
+        "all": [
+          {
+            "flag": "phone_ringing"
+          },
+          {
+            "any": [
+              {
+                "hour": {
+                  "gte": "04:44"
+                }
+              },
+              {
+                "all": [
+                  {
+                    "hour": {
+                      "eq": "03:00"
+                    }
+                  },
+                  {
+                    "minute": {
+                      "gte": 300
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "actions": [
+        {
+          "do": "set",
+          "flag": "phone_ringing",
+          "value": false
+        },
+        {
+          "do": "stopSound",
+          "sound": "EL_PHONE_BELL_OLD",
+          "fade": 1
+        },
+        {
+          "do": "set",
+          "flag": "pipes_off",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "h03_pickup",
+      "on": "hotspot",
+      "target": "h_off_phone",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "03:00"
+            }
+          },
+          {
+            "flag": "phone_ringing"
+          }
+        ]
+      },
+      "once": false,
+      "cutscene": true,
+      "actions": [
+        {
+          "do": "run",
+          "seq": "phone_call_1999"
+        }
+      ]
+    },
+    {
+      "id": "h03_chain_drop",
+      "on": "condition",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "03:00"
+            }
+          },
+          {
+            "timer": "chapter",
+            "gte": 720
+          },
+          {
+            "not": {
+              "flag": "gate_4f_open"
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "do": "run",
+          "seq": "chain_drop"
+        }
+      ]
+    },
+    {
+      "id": "h03_lap3",
+      "on": "flag",
+      "target": "loop4f_lap",
+      "when": {
+        "all": [
+          {
+            "flag": "loop4f_lap",
+            "eq": 3
+          },
+          {
+            "not": {
+              "flag": "loop4f_broken"
+            }
+          }
+        ]
+      },
+      "once": false,
+      "background": true,
+      "actions": [
+        {
+          "do": "wait",
+          "sec": 2
+        },
+        {
+          "do": "set",
+          "flag": "pipes_off",
+          "value": true
+        },
+        {
+          "do": "silence",
+          "dur": 4
+        },
+        {
+          "do": "sound",
+          "sound": "GS_KNOCK_XU_WOOD",
+          "at": {
+            "az": 90,
+            "el": 0,
+            "dist": 6
+          }
+        },
+        {
+          "do": "tension",
+          "set": 0.7
+        }
+      ]
+    },
+    {
+      "id": "h03_warm_lap",
+      "on": "flag",
+      "target": "loop4f_lap",
+      "when": {
+        "all": [
+          {
+            "flag": "loop4f_lap",
+            "eq": 1
+          },
+          {
+            "flag": "bed6_warmed"
+          },
+          {
+            "not": {
+              "flag": "loop4f_broken"
+            }
+          }
+        ]
+      },
+      "background": true,
+      "actions": [
+        {
+          "do": "wait",
+          "sec": 2
+        },
+        {
+          "do": "note",
+          "note": "N_4F_OPEN"
+        },
+        {
+          "do": "sound",
+          "sound": "GS_KNOCK_XU_WOOD",
+          "at": {
+            "az": 90,
+            "el": 0,
+            "dist": 6
+          },
+          "gain": 0.7
+        }
+      ]
+    },
+    {
+      "id": "h03_4f_broken",
+      "on": "flag",
+      "target": "loop4f_broken",
+      "when": {
+        "all": [
+          {
+            "flag": "loop4f_broken"
+          },
+          {
+            "hour": {
+              "eq": "03:00"
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "do": "set",
+          "flag": "pipes_off",
+          "value": false
+        },
+        {
+          "do": "tension",
+          "set": 0.6
+        }
+      ]
+    },
+    {
+      "id": "h03_414",
+      "on": "enterLocation",
+      "target": "414",
+      "when": {
+        "hour": {
+          "eq": "03:00"
+        }
+      },
+      "actions": [
+        {
+          "do": "tension",
+          "set": 0.5
+        }
+      ]
+    },
+    {
+      "id": "h03_basin",
+      "on": "dwell",
+      "target": "414",
+      "after": 45,
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "03:00"
+            }
+          },
+          {
+            "not": {
+              "flag": "basin_down"
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "do": "if",
+          "when": {
+            "at": "V_414_LEFT"
+          },
+          "then": [
+            {
+              "do": "playClip",
+              "clip": "S_BASIN",
+              "layer": "overlay",
+              "wait": false
+            },
+            {
+              "do": "wait",
+              "sec": 1.2
+            },
+            {
+              "do": "sound",
+              "sound": "OB_ENAMEL_BASIN",
+              "at": {
+                "az": 90,
+                "el": 30,
+                "dist": 2.5
+              }
+            },
+            {
+              "do": "wait",
+              "sec": 1.8
+            }
+          ],
+          "else": [
+            {
+              "do": "sound",
+              "sound": "OB_ENAMEL_BASIN",
+              "at": {
+                "az": 90,
+                "el": 30,
+                "dist": 2.5
+              }
+            }
+          ]
+        },
+        {
+          "do": "set",
+          "flag": "basin_down",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "h03_tin",
+      "on": "hotspot",
+      "target": "h_desk6_drawer",
+      "actions": [
+        {
+          "do": "set",
+          "flag": "record_found",
+          "value": true
+        },
+        {
+          "do": "set",
+          "flag": "record_held",
+          "value": true
+        },
+        {
+          "do": "sound",
+          "sound": "OB_PAPER_HANDLE",
+          "at": {
+            "az": 225,
+            "el": -20,
+            "dist": 0.8
+          }
+        },
+        {
+          "do": "if",
+          "when": {
+            "hour": {
+              "eq": "03:00"
+            }
+          },
+          "then": [
+            {
+              "do": "tension",
+              "set": 0.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h03_step_out",
+      "on": "enterView",
+      "target": "V_4F_EAST",
+      "when": {
+        "flag": "js3_pending"
+      },
+      "cutscene": true,
+      "actions": [
+        {
+          "do": "set",
+          "flag": "js3_pending",
+          "value": false
+        },
+        {
+          "do": "run",
+          "seq": "hc_0444"
+        }
+      ]
+    },
+    {
+      "id": "h03_tin_early",
+      "on": "condition",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "03:00"
+            }
+          },
+          {
+            "flag": "record_held"
+          },
+          {
+            "flag": "lying"
+          },
+          {
+            "loop": {
+              "gte": 1
+            }
+          }
+        ]
+      },
+      "cutscene": true,
+      "actions": [
+        {
+          "do": "run",
+          "seq": "hc_0444"
+        }
+      ]
+    },
+    {
+      "id": "h03_roof",
+      "on": "enterLocation",
+      "target": "roof",
+      "when": {
+        "hour": {
+          "gte": "03:00"
+        }
+      },
+      "background": true,
+      "actions": [
+        {
+          "do": "chat",
+          "message": "GC_DEL_DAO_1999"
+        },
+        {
+          "do": "wait",
+          "sec": 0.4
+        },
+        {
+          "do": "chat",
+          "message": "GC_DEL_DAO_2000"
+        },
+        {
+          "do": "wait",
+          "sec": 0.4
+        },
+        {
+          "do": "chat",
+          "message": "GC_DEL_DAO_2001"
+        },
+        {
+          "do": "wait",
+          "sec": 0.4
+        },
+        {
+          "do": "chat",
+          "message": "GC_DEL_DAO_2002"
+        },
+        {
+          "do": "wait",
+          "sec": 0.4
+        },
+        {
+          "do": "chat",
+          "message": "GC_DEL_DAO_2003"
+        },
+        {
+          "do": "wait",
+          "sec": 0.4
+        },
+        {
+          "do": "chat",
+          "message": "GC_DEL_DAO_2004"
+        },
+        {
+          "do": "wait",
+          "sec": 0.4
+        },
+        {
+          "do": "chat",
+          "message": "GC_DEL_DAO_2005"
+        },
+        {
+          "do": "wait",
+          "sec": 0.4
+        },
+        {
+          "do": "chat",
+          "message": "GC_DEL_DAO_2006"
+        },
+        {
+          "do": "wait",
+          "sec": 0.4
+        },
+        {
+          "do": "chat",
+          "message": "GC_DEL_DAO_2007"
+        },
+        {
+          "do": "wait",
+          "sec": 0.4
+        },
+        {
+          "do": "chat",
+          "message": "GC_DEL_DAO_2008"
+        },
+        {
+          "do": "wait",
+          "sec": 0.4
+        },
+        {
+          "do": "chat",
+          "message": "GC_DEL_DAO_2009"
+        },
+        {
+          "do": "wait",
+          "sec": 0.4
+        },
+        {
+          "do": "chat",
+          "message": "GC_DEL_DAO_2010"
+        },
+        {
+          "do": "wait",
+          "sec": 0.4
+        },
+        {
+          "do": "chat",
+          "message": "GC_DEL_DAO_2011"
+        },
+        {
+          "do": "wait",
+          "sec": 0.4
+        },
+        {
+          "do": "chat",
+          "message": "GC_DEL_DAO_2012"
+        },
+        {
+          "do": "wait",
+          "sec": 0.4
+        },
+        {
+          "do": "chat",
+          "message": "GC_DEL_DAO_2013"
+        },
+        {
+          "do": "wait",
+          "sec": 0.4
+        },
+        {
+          "do": "chat",
+          "message": "GC_DEL_DAO_2014"
+        },
+        {
+          "do": "wait",
+          "sec": 0.4
+        },
+        {
+          "do": "chat",
+          "message": "GC_DEL_DAO_2015"
+        },
+        {
+          "do": "wait",
+          "sec": 0.4
+        },
+        {
+          "do": "chat",
+          "message": "GC_DEL_DAO_2016"
+        },
+        {
+          "do": "wait",
+          "sec": 0.4
+        },
+        {
+          "do": "chat",
+          "message": "GC_DEL_DAO_2017"
+        },
+        {
+          "do": "wait",
+          "sec": 0.4
+        },
+        {
+          "do": "chat",
+          "message": "GC_DEL_DAO_2018"
+        },
+        {
+          "do": "wait",
+          "sec": 0.4
+        },
+        {
+          "do": "chat",
+          "message": "GC_DEL_ROOF_414"
+        },
+        {
+          "do": "if",
+          "when": {
+            "not": {
+              "flag": "confession_sent"
+            }
+          },
+          "then": [
+            {
+              "do": "set",
+              "flag": "confession_sent",
+              "value": true
+            },
+            {
+              "do": "chat",
+              "message": "PL_CONF_01"
+            },
+            {
+              "do": "chat",
+              "message": "PL_CONF_02"
+            },
+            {
+              "do": "chat",
+              "message": "PL_CONF_03"
+            },
+            {
+              "do": "chat",
+              "message": "PL_CONF_04"
+            },
+            {
+              "do": "chat",
+              "message": "PL_CONF_05"
+            },
+            {
+              "do": "chat",
+              "message": "PL_CONF_06"
+            },
+            {
+              "do": "chat",
+              "message": "PL_CONF_07"
+            },
+            {
+              "do": "chat",
+              "message": "PL_CONF_08"
+            },
+            {
+              "do": "chat",
+              "message": "PL_CONF_09"
+            },
+            {
+              "do": "chat",
+              "message": "PL_CONF_10"
+            },
+            {
+              "do": "chat",
+              "message": "PL_CONF_11"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h03_cap",
+      "on": "condition",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "03:00"
+            }
+          },
+          {
+            "timer": "chapter",
+            "gte": 840
+          }
+        ]
+      },
+      "cutscene": true,
+      "actions": [
+        {
+          "do": "run",
+          "seq": "hc_0444"
+        }
+      ]
+    },
+    {
+      "id": "h03_r_4f_barrier",
+      "on": "hotspot",
+      "target": "h_4f_barrier",
+      "once": false,
+      "actions": [
+        {
+          "do": "subtitle",
+          "text": "危房。过不去。",
+          "dur": 2.5
+        }
+      ]
+    },
+    {
+      "id": "h03_r_414_window",
+      "on": "hotspot",
+      "target": "h_414_window",
+      "once": false,
+      "actions": [
+        {
+          "do": "subtitle",
+          "text": "窗花冻得厚厚的。刮开一小块往下看：门斗的灯亮着，台阶上那个暖壶还在。",
+          "dur": 4.5
+        }
+      ]
+    },
+    {
+      "id": "h03_r_414_mug",
+      "on": "hotspot",
+      "target": "h_414_mug",
+      "once": false,
+      "actions": [
+        {
+          "do": "subtitle",
+          "text": "冰的。",
+          "dur": 2
+        }
+      ]
+    },
+    {
+      "id": "h03_r_desk6_mug",
+      "on": "hotspot",
+      "target": "h_desk6_mug",
+      "once": false,
+      "actions": [
+        {
+          "do": "subtitle",
+          "text": "冰的。茶面上结了一层薄冰，还闻得见茉莉花茶的味儿。",
+          "dur": 4
+        }
+      ]
+    },
+    {
+      "id": "h03_r_desk6_prints",
+      "on": "hotspot",
+      "target": "h_desk6_prints",
+      "once": false,
+      "actions": [
+        {
+          "do": "subtitle",
+          "text": "椅子周围一圈小小的鞋印。是棉鞋。灰上的印子还是新的。",
+          "dur": 4
+        }
+      ]
+    },
+    {
+      "id": "h03_r_414_roster",
+      "on": "hotspot",
+      "target": "h_414_roster",
+      "once": false,
+      "actions": [
+        {
+          "do": "subtitle",
+          "text": "一九九九年一月的值日表。只排了五个人。",
+          "dur": 3.5
+        }
+      ]
+    },
+    {
+      "id": "h03_r_textbox_cutout",
+      "on": "hotspot",
+      "target": "h_textbox_cutout",
+      "once": false,
+      "actions": [
+        {
+          "do": "subtitle",
+          "text": "每本书的封面上，都剪掉了一个小方块。正好是写名字的地方。",
+          "dur": 4
+        }
+      ]
+    },
+    {
+      "id": "h03_r_cal_look",
+      "on": "hotspot",
+      "target": "h_cal_look",
+      "once": false,
+      "actions": [
+        {
+          "do": "subtitle",
+          "text": "一九九九年的挂历。一月，一天画一个叉，一直画到二十号。",
+          "dur": 4
+        }
+      ]
+    },
+    {
+      "id": "h03_r_countdown_look",
+      "on": "hotspot",
+      "target": "h_countdown_look",
+      "once": false,
+      "actions": [
+        {
+          "do": "subtitle",
+          "text": "距高考还有168天。卡片的角都翘起来了。",
+          "dur": 3.5
+        }
+      ]
+    },
+    {
+      "id": "h03_r_roof_horn",
+      "on": "hotspot",
+      "target": "h_roof_horn",
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {
+            "hour": {
+              "lt": "04:44"
+            }
+          },
+          "then": [
+            {
+              "do": "subtitle",
+              "text": "广播喇叭。电线顺着杆子，一直扯到楼下。",
+              "dur": 3.5
+            }
+          ],
+          "else": [
+            {
+              "do": "subtitle",
+              "text": "喇叭里沙沙地响。",
+              "dur": 2.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h03_r_roofedge_rect",
+      "on": "hotspot",
+      "target": "h_roofedge_rect",
+      "once": false,
+      "actions": [
+        {
+          "do": "note",
+          "note": "N_ROOF_RECT"
+        },
+        {
+          "do": "subtitle",
+          "text": "暖壶旁边有一小块地方，雪落不上去。",
+          "dur": 3.5
+        }
+      ]
+    }
+  ],
+  "sequences": {
+    "invite_0300": [
+      {
+        "do": "set",
+        "flag": "xy_out",
+        "value": true
+      },
+      {
+        "do": "say",
+        "line": "R11"
+      },
+      {
+        "do": "choice",
+        "options": [
+          {
+            "label": "陪她去",
+            "actions": [
+              {
+                "do": "set",
+                "flag": "toilet_real",
+                "value": "went"
+              },
+              {
+                "do": "set",
+                "flag": "toilet_trip",
+                "value": true
+              },
+              {
+                "do": "sound",
+                "sound": "DR_DORM_OPEN",
+                "at": {
+                  "az": 0,
+                  "el": 0,
+                  "dist": 1.2
+                }
+              },
+              {
+                "do": "goto",
+                "view": "V_WC_STALLS",
+                "style": "fade"
+              },
+              {
+                "do": "set",
+                "flag": "xy_in_stall",
+                "value": true
+              },
+              {
+                "do": "wait",
+                "sec": 2
+              },
+              {
+                "do": "say",
+                "line": "R12"
+              },
+              {
+                "do": "set",
+                "flag": "xu_name_heard",
+                "value": true
+              },
+              {
+                "do": "wait",
+                "sec": 2
+              },
+              {
+                "do": "set",
+                "flag": "xy_in_stall",
+                "value": false
+              },
+              {
+                "do": "goto",
+                "view": "V_302_RIGHT",
+                "style": "fade"
+              },
+              {
+                "do": "sound",
+                "sound": "DR_DORM_CLOSE",
+                "at": {
+                  "az": 0,
+                  "el": 0,
+                  "dist": 1.5
+                }
+              },
+              {
+                "do": "set",
+                "flag": "xy_out",
+                "value": false
+              },
+              {
+                "do": "set",
+                "flag": "toilet_trip",
+                "value": false
+              }
+            ]
+          },
+          {
+            "label": "不去",
+            "actions": [
+              {
+                "do": "set",
+                "flag": "toilet_real",
+                "value": "refused"
+              },
+              {
+                "do": "sound",
+                "sound": "FS_SLIPPERS_PASS",
+                "at": {
+                  "az": 0,
+                  "el": 0,
+                  "dist": 3
+                }
+              },
+              {
+                "do": "sound",
+                "sound": "DR_DORM_CLOSE",
+                "at": {
+                  "az": 0,
+                  "el": 0,
+                  "dist": 3
+                }
+              }
+            ]
+          }
+        ],
+        "timeout": 15,
+        "onTimeout": [
+          {
+            "do": "set",
+            "flag": "toilet_real",
+            "value": "refused"
+          },
+          {
+            "do": "sound",
+            "sound": "FS_SLIPPERS_PASS",
+            "at": {
+              "az": 0,
+              "el": 0,
+              "dist": 3
+            }
+          },
+          {
+            "do": "sound",
+            "sound": "DR_DORM_CLOSE",
+            "at": {
+              "az": 0,
+              "el": 0,
+              "dist": 3
+            }
+          }
+        ]
+      }
+    ],
+    "chain_drop": [
+      {
+        "do": "set",
+        "flag": "gate_4f_open",
+        "value": true
+      },
+      {
+        "do": "if",
+        "when": {
+          "all": [
+            {
+              "at": "st"
+            },
+            {
+              "flag": "floor",
+              "eq": 4
+            }
+          ]
+        },
+        "then": [
+          {
+            "do": "sound",
+            "sound": "DR_CHAIN_RATTLE",
+            "at": {
+              "az": 270,
+              "el": 0,
+              "dist": 1
+            }
+          },
+          {
+            "do": "sound",
+            "sound": "DR_PADLOCK",
+            "at": {
+              "az": 270,
+              "el": 0,
+              "dist": 1
+            }
+          }
+        ],
+        "else": [
+          {
+            "do": "if",
+            "when": {
+              "at": "st"
+            },
+            "then": [
+              {
+                "do": "if",
+                "when": {
+                  "flag": "floor",
+                  "lt": 4
+                },
+                "then": [
+                  {
+                    "do": "sound",
+                    "sound": "DR_CHAIN_RATTLE",
+                    "at": {
+                      "az": 270,
+                      "el": 50,
+                      "dist": 6
+                    },
+                    "occlusion": 0.4
+                  }
+                ],
+                "else": [
+                  {
+                    "do": "sound",
+                    "sound": "DR_CHAIN_RATTLE",
+                    "at": {
+                      "az": 270,
+                      "el": -50,
+                      "dist": 6
+                    },
+                    "occlusion": 0.4
+                  }
+                ]
+              }
+            ],
+            "else": [
+              {
+                "do": "if",
+                "when": {
+                  "at": "c3"
+                },
+                "then": [
+                  {
+                    "do": "sound",
+                    "sound": "DR_CHAIN_RATTLE",
+                    "at": {
+                      "az": 90,
+                      "el": 60,
+                      "dist": 12
+                    },
+                    "occlusion": 0.6
+                  }
+                ],
+                "else": [
+                  {
+                    "do": "if",
+                    "when": {
+                      "at": "302"
+                    },
+                    "then": [
+                      {
+                        "do": "sound",
+                        "sound": "DR_CHAIN_RATTLE",
+                        "at": {
+                          "az": 0,
+                          "el": 60,
+                          "dist": 12
+                        },
+                        "occlusion": 0.7
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "nudge1_0300": [
+      {
+        "do": "if",
+        "when": {
+          "not": {
+            "flag": "record_found"
+          }
+        },
+        "then": [
+          {
+            "do": "set",
+            "flag": "beacon_loud",
+            "value": true
+          }
+        ]
+      }
+    ],
+    "nudge2_0300": [
+      {
+        "do": "if",
+        "when": {
+          "not": {
+            "flag": "record_found"
+          }
+        },
+        "then": [
+          {
+            "do": "note",
+            "note": "N_Q_0300"
+          },
+          {
+            "do": "chat",
+            "message": "GC_DEL_N2_0300"
+          }
+        ]
+      }
+    ],
+    "nudge3_0300": [
+      {
+        "do": "if",
+        "when": {
+          "not": {
+            "flag": "record_found"
+          }
+        },
+        "then": [
+          {
+            "do": "if",
+            "when": {
+              "not": {
+                "flag": "gate_4f_open"
+              }
+            },
+            "then": [
+              {
+                "do": "run",
+                "seq": "chain_drop"
+              }
+            ]
+          },
+          {
+            "do": "set",
+            "flag": "loop4f_straight",
+            "value": true
+          },
+          {
+            "do": "set",
+            "flag": "loop4f_broken",
+            "value": true
+          },
+          {
+            "do": "set",
+            "flag": "drawer_half",
+            "value": true
+          },
+          {
+            "do": "chat",
+            "message": "GC_DEL_N3_0300",
+            "force": true
+          }
+        ]
+      }
+    ],
+    "dev.03:00": [
+      {
+        "do": "set",
+        "flag": "rules_photo",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "rollcall_2300",
+        "value": "answered"
+      },
+      {
+        "do": "set",
+        "flag": "rc2300_over",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "lights_out",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "check_done",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "check_phase",
+        "value": "done"
+      },
+      {
+        "do": "set",
+        "flag": "in_bed_2330",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "line_count8",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "line_count7",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "line_xu1",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "breath_1",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "breath_2",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "breath_3",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "breath_5",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "breath_6",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "toilet_fake",
+        "value": "refused"
+      },
+      {
+        "do": "set",
+        "flag": "loop3f_broken",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "mirror",
+        "value": "left"
+      },
+      {
+        "do": "set",
+        "flag": "gate_3f_open",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "first_descent_done",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "call_0110",
+        "value": "heard"
+      },
+      {
+        "do": "set",
+        "flag": "xu_name_heard",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "log_read",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "sleeptalk_done",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "knock_done",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "door_0200",
+        "value": "refused"
+      },
+      {
+        "do": "set",
+        "flag": "frontdoor_0200",
+        "value": "answered"
+      },
+      {
+        "do": "set",
+        "flag": "prints_forming",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "reenact_done",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "key_4f",
+        "value": "taken"
+      },
+      {
+        "do": "set",
+        "flag": "floor",
+        "value": 3
+      },
+      {
+        "do": "goto",
+        "view": "V_302_RIGHT",
+        "style": "cut"
+      }
+    ]
+  }
+}

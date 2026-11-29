@@ -106,4 +106,33 @@ whole file):** what DESIGN needs, what the content does instead, and the fix tha
 
 ## STORY-EARLY
 
+1. **Scripted media are not warmed (33 ids).** CONTENT_GUIDE §11.4: `say` / `sound` media load only through a view
+   `preload` (WORLD-owned), location ambience/pools or clip cues. The 23:00 roll call (V01–V09, R01–R04, ZN01,
+   OS_BREAKER_CLUNK, GS_PA_CHIME, BR_THROAT_CLEAR), the prologue chatter (R05, R06), A01, A02, GS_WIND_DIES, R10,
+   R14–R17, R19, FS_BUNK_LADDER, OB_CAMERA_SHUTTER, OB_PHONE_VIBRATE, OB_THERMOS_POUR and OB_TAP_SQUEAK are in none of
+   them, so on a first (uncached) run a voice line can fall back to subtitles only and a one-shot can be dropped.
+   Content does nothing extra (story files cannot preload). Fix (zero cost): WORLD adds the ids to the views listed in
+   CONTENT_PLAN "Additions by STORY-EARLY author" → "Preload requests".
+2. **The phone bell file holds its own tick and two rings** (EL_PHONE_BELL_OLD, 10.1 s). DESIGN's "a tick of the
+   bell, then a normal ring" is therefore inside the file; the ring repeats every 9.2 s (not the plan's 5.5 s, which
+   would overlap the file with itself). STORY-LATE's 03:33 ring should start its timer at 9.2 too.
+3. **No breathing loop can sit behind 周宁's drawn curtain** (DESIGN §4.4 程二 break: "周宁's curtain is closed with
+   breathing behind it"). Every breath loop is already a 302 placement, and `stopSound` on it would mute that
+   placement for the rest of the visit. Workaround: on entering V_302_RIGHT while `bed4_shut`, a one-shot
+   MV_DUVET_RUSTLE at bed 4 and the subtitle "我的床帘拉上了。帘子里，有人在喘气。". Fix: a dedicated breath file
+   (none exists), or a placement on V_302_RIGHT with `when: bed4_shut` (WORLD, e.g. BR_SLEEP_FAINT at {315,25,1.5}).
+4. **"The view drifts, inviting the turn"** before JS1 (DESIGN §9.1) has no engine feature (no camera drift action).
+   The lap-3 beat uses the steps stopping at the player's back, the pipes stopping and a 5 s silence instead.
+5. **"Something changed" on each loop restart** (DESIGN §4.4 程五) has no stills. Workaround: a sound or a subtitle per
+   restart (a far door closing; the mop bucket by a door; "又是这条走廊。"), counted by `loop3f_rounds`.
+6. **The 23:30 check with the player outside 302** (the soft-cap path) has no DESIGN staging. The clicks come from the
+   corridor's stair end (c3) or far and occluded (水房, balcony), so 韩 is never at arm's length (no encounter).
+7. **Listening to a curtain** cannot raise that one bed's breathing placement; the fingerprint is carried by the
+   subtitle tag (〔李佳怡：慢，鼻子里轻轻哨响〕 …) and the 呼吸 note, as DESIGN §2.2 allows for players without sound.
+8. **The real roll call's radio bed** (EL_RADIO_STATIC through the PA, started by `pa_real_open`) is a loop that runs
+   until stopped; 10 stops it after V08. STORY-LATE must stop it after the 05:30 roll call (or in `end_1`, where the
+   radio is "switched off for the first time all night").
+9. **C_BED6_NET has no net-down state**: pulling the net from the close-up cuts back to V_302_RIGHT so the
+   VAR_302_RIGHT_NETDOWN still is seen (DESIGN "the net drops away on frosted slats").
+
 ## STORY-LATE

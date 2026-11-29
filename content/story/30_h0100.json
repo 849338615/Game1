@@ -1,0 +1,631 @@
+{
+  "triggers": [
+    {
+      "id": "h01_chapter",
+      "on": "chapter",
+      "target": "01:00",
+      "actions": [
+        {"do": "hold", "minute": 129},
+        {"do": "set", "flag": "gate_3f_open", "value": true},
+        {"do": "if", "when": {"flag": "tap_running"}, "then": [{"do": "set", "flag": "prints_early", "value": true}]},
+        {"do": "set", "flag": "mirror_two", "value": false},
+        {"do": "set", "flag": "fog_write", "value": false},
+        {"do": "set", "flag": "bed4_shut", "value": false},
+        {"do": "if", "when": {"not": {"at": "302"}}, "then": [{"do": "set", "flag": "door_left_open", "value": true}]},
+        {"do": "chat", "message": "GC_DEL_0100"},
+        {"do": "tension", "set": 0.5},
+        {"do": "sound", "sound": "GS_WIND_DIES"},
+        {"do": "say", "line": "A02"}
+      ]
+    },
+    {
+      "id": "h01_hold_release",
+      "on": "condition",
+      "when": {"all": [{"hour": {"eq": "01:00"}}, {"minute": {"gte": 129}}, {"any": [{"at": "hall"}, {"at": "office"}]}]},
+      "actions": [{"do": "hold"}]
+    },
+    {
+      "id": "h01_ring_start",
+      "on": "minute",
+      "target": "01:00",
+      "after": 130,
+      "background": true,
+      "actions": [
+        {"do": "set", "flag": "pipes_off", "value": true},
+        {"do": "silence", "dur": 3},
+        {"do": "set", "flag": "phone_ringing", "value": true},
+        {"do": "timer", "id": "ring", "set": 9.2}
+      ]
+    },
+    {
+      "id": "h01_ring",
+      "on": "condition",
+      "when": {"all": [{"flag": "phone_ringing"}, {"timer": "ring", "gte": 9.2}]},
+      "once": false,
+      "background": true,
+      "actions": [
+        {"do": "timer", "id": "ring"},
+        {
+          "do": "if",
+          "when": {"at": "office"},
+          "then": [{"do": "sound", "sound": "EL_PHONE_BELL_OLD", "at": {"az": 90, "el": 0, "dist": 1}}],
+          "else": [
+            {
+              "do": "if",
+              "when": {"at": "hall"},
+              "then": [{"do": "sound", "sound": "EL_PHONE_BELL_OLD", "at": {"az": 270, "el": 0, "dist": 6}, "occlusion": 0.6}],
+              "else": [
+                {
+                  "do": "if",
+                  "when": {"any": [{"at": "laundry"}, {"at": "b1"}]},
+                  "then": [
+                    {
+                      "do": "sound",
+                      "sound": "EL_PHONE_BELL_OLD",
+                      "at": {"az": 0, "el": 40, "dist": 10},
+                      "occlusion": 0.85
+                    }
+                  ],
+                  "else": [
+                    {
+                      "do": "if",
+                      "when": {"all": [{"loop": {"gte": 3}}, {"any": [{"at": "302"}, {"at": "c3"}, {"at": "st"}]}]},
+                      "then": [
+                        {
+                          "do": "sound",
+                          "sound": "EL_PHONE_BELL_OLD",
+                          "at": {"az": 0, "el": -80, "dist": 20},
+                          "occlusion": 0.9
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h01_phone_look",
+      "on": "hotspot",
+      "target": "h_off_phone",
+      "when": {
+        "any": [
+          {"not": {"flag": "phone_ringing"}},
+          {"all": [{"not": {"hour": {"eq": "01:00"}}}, {"not": {"hour": {"eq": "03:00"}}}]}
+        ]
+      },
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"flag": "call_0110", "eq": "heard"},
+          "then": [{"do": "subtitle", "text": "听筒放回去了。刚才电话里那个人，问她到了没有。", "dur": 4}],
+          "else": [{"do": "subtitle", "text": "一部米黄色的老电话，电话线缠成一团。", "dur": 3}]
+        }
+      ]
+    },
+    {
+      "id": "h01_pickup",
+      "on": "hotspot",
+      "target": "h_off_phone",
+      "when": {"all": [{"hour": {"eq": "01:00"}}, {"flag": "phone_ringing"}]},
+      "once": false,
+      "cutscene": true,
+      "actions": [{"do": "run", "seq": "phone_call_1999"}, {"do": "tension", "set": 0.6}]
+    },
+    {
+      "id": "h01_missed",
+      "on": "condition",
+      "when": {"all": [{"hour": {"eq": "01:00"}}, {"minute": {"gte": 161}}, {"flag": "phone_ringing"}]},
+      "actions": [
+        {"do": "set", "flag": "phone_ringing", "value": false},
+        {"do": "set", "flag": "call_0110", "value": "missed"},
+        {"do": "set", "flag": "pipes_off", "value": false}
+      ]
+    },
+    {
+      "id": "h01_han_office",
+      "on": "condition",
+      "when": {
+        "all": [
+          {"hour": {"eq": "01:00"}},
+          {"minute": {"gte": 160}},
+          {"not": {"at": "hall"}},
+          {"not": {"at": "office"}},
+          {"not": {"at": "laundry"}}
+        ]
+      },
+      "actions": [{"do": "set", "flag": "han_in_office", "value": true}]
+    },
+    {
+      "id": "h01_keys_rise",
+      "on": "minute",
+      "target": "01:00",
+      "after": 160,
+      "when": {"any": [{"at": "b1"}, {"at": "hall"}]},
+      "background": true,
+      "actions": [
+        {
+          "do": "sound",
+          "sound": "FS_COTTON_SHUFFLE",
+          "at": {"az": 200, "el": -20, "dist": 8},
+          "occlusion": 0.85,
+          "to": {"az": 270, "el": 20, "dist": 8},
+          "move": 8
+        },
+        {
+          "do": "sound",
+          "sound": "DR_KEYS_JINGLE",
+          "at": {"az": 200, "el": -20, "dist": 8},
+          "occlusion": 0.85,
+          "to": {"az": 235, "el": 0, "dist": 8},
+          "move": 3
+        },
+        {"do": "wait", "sec": 4},
+        {
+          "do": "sound",
+          "sound": "DR_KEYS_JINGLE",
+          "at": {"az": 240, "el": 0, "dist": 8},
+          "occlusion": 0.85,
+          "to": {"az": 270, "el": 20, "dist": 8},
+          "move": 3
+        }
+      ]
+    },
+    {
+      "id": "h01_v10",
+      "on": "dwell",
+      "target": "V_B1_BUNKS",
+      "after": 6,
+      "when": {"all": [{"hour": {"eq": "01:00"}}, {"minute": {"lt": 160}}, {"not": {"flag": "v10_heard"}}]},
+      "actions": [{"do": "run", "seq": "v10_listen"}]
+    },
+    {
+      "id": "h01_boiler",
+      "on": "hotspot",
+      "target": "h_b1_boiler",
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"all": [{"hour": {"eq": "01:00"}}, {"minute": {"lt": 160}}, {"not": {"flag": "v10_heard"}}]},
+          "then": [{"do": "run", "seq": "v10_listen"}],
+          "else": [
+            {"do": "sound", "sound": "DR_IRON_DOOR_FAR", "at": {"az": 200, "el": 0, "dist": 3}},
+            {
+              "do": "if",
+              "when": {"all": [{"hour": {"eq": "01:00"}}, {"minute": {"lt": 160}}]},
+              "then": [{"do": "subtitle", "text": "锁着。门那边有人在咳嗽。", "dur": 3}],
+              "else": [{"do": "subtitle", "text": "锁着。", "dur": 2}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h01_door_open",
+      "on": "leaveLocation",
+      "target": "302",
+      "when": {"hour": {"eq": "01:00"}},
+      "actions": [{"do": "set", "flag": "door_left_open", "value": true}]
+    },
+    {
+      "id": "h01_chat_0102",
+      "on": "condition",
+      "when": {
+        "all": [
+          {"hour": {"eq": "01:00"}},
+          {"minute": {"gte": 122}},
+          {"flag": "door_left_open"},
+          {"flag": "erasure", "lt": 3}
+        ]
+      },
+      "background": true,
+      "actions": [
+        {"do": "chat", "message": "G3_0102"},
+        {"do": "wait", "sec": 30},
+        {"do": "if", "when": {"flag": "erasure", "lt": 3}, "then": [{"do": "chat", "message": "G3_0103"}]}
+      ]
+    },
+    {
+      "id": "h01_chat_0130",
+      "on": "minute",
+      "target": "01:00",
+      "after": 150,
+      "actions": [{"do": "chat", "message": "GC_0130"}]
+    },
+    {
+      "id": "h01_chat_0131",
+      "on": "minute",
+      "target": "01:00",
+      "after": 151,
+      "actions": [{"do": "chat", "message": "GC_0131"}]
+    },
+    {
+      "id": "h01_sleeptalk",
+      "on": "condition",
+      "when": {
+        "all": [
+          {"hour": {"eq": "01:00"}},
+          {"flag": "call_0110", "eq": "heard"},
+          {"at": "302"},
+          {"not": {"flag": "sleeptalk_done"}}
+        ]
+      },
+      "once": false,
+      "background": true,
+      "actions": [
+        {"do": "wait", "sec": 6},
+        {
+          "do": "if",
+          "when": {
+            "all": [
+              {"hour": {"eq": "01:00"}},
+              {"flag": "call_0110", "eq": "heard"},
+              {"at": "302"},
+              {"not": {"flag": "sleeptalk_done"}}
+            ]
+          },
+          "then": [
+            {"do": "set", "flag": "pipes_off", "value": true},
+            {"do": "tension", "set": 0.6},
+            {"do": "say", "line": "R14"},
+            {"do": "set", "flag": "xu_name_heard", "value": true},
+            {"do": "say", "line": "R15"},
+            {"do": "say", "line": "R16"},
+            {"do": "say", "line": "R17"},
+            {"do": "wait", "sec": 0.3},
+            {"do": "sound", "sound": "MV_DUVET_RUSTLE", "at": {"az": 45, "el": 25, "dist": 2.5}},
+            {"do": "wait", "sec": 0.1},
+            {"do": "sound", "sound": "MV_DUVET_RUSTLE", "at": {"az": 90, "el": 25, "dist": 2.5}},
+            {"do": "wait", "sec": 0.1},
+            {"do": "sound", "sound": "MV_DUVET_RUSTLE", "at": {"az": 135, "el": 25, "dist": 2.5}},
+            {"do": "wait", "sec": 0.1},
+            {"do": "sound", "sound": "MV_DUVET_RUSTLE", "at": {"az": 270, "el": 25, "dist": 2}},
+            {"do": "set", "flag": "pipes_off", "value": false},
+            {"do": "set", "flag": "sleeptalk_done", "value": true}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h01_net_sil",
+      "on": "dwell",
+      "target": "V_302_RIGHT",
+      "after": 8,
+      "when": {
+        "all": [
+          {"hour": {"gte": "01:00"}},
+          {"hour": {"lt": "03:00"}},
+          {"not": {"flag": "bed6_curtain_pulled"}},
+          {"not": {"flag": "bed6_warmed"}}
+        ]
+      },
+      "actions": [{"do": "playClip", "clip": "S_NET_SIL", "layer": "overlay", "wait": false}]
+    },
+    {
+      "id": "h01_gate",
+      "on": "condition",
+      "when": {
+        "all": [
+          {"hour": {"eq": "01:00"}},
+          {"flag": "call_0110", "eq": "heard"},
+          {"flag": "sleeptalk_done"},
+          {"at": "302"},
+          {"any": [{"timer": "chapter", "gte": 540}, {"loop": {"gte": 1}}]}
+        ]
+      },
+      "cutscene": true,
+      "actions": [{"do": "set", "flag": "mem_0100", "value": true}, {"do": "run", "seq": "hc_0200"}]
+    },
+    {
+      "id": "h01_cap",
+      "on": "condition",
+      "when": {"all": [{"hour": {"eq": "01:00"}}, {"timer": "chapter", "gte": 840}]},
+      "cutscene": true,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"flag": "call_0110", "eq": "none"},
+          "then": [{"do": "set", "flag": "call_0110", "value": "missed"}]
+        },
+        {"do": "set", "flag": "phone_ringing", "value": false},
+        {"do": "stopSound", "sound": "EL_PHONE_BELL_OLD", "fade": 0.5},
+        {"do": "run", "seq": "hc_0200"}
+      ]
+    },
+    {
+      "id": "h01_r_st_gate",
+      "on": "hotspot",
+      "target": "h_st_gate",
+      "once": false,
+      "actions": [
+        {"do": "sound", "sound": "DR_CHAIN_RATTLE", "at": {"az": 270, "el": 0, "dist": 1}},
+        {
+          "do": "if",
+          "when": {"flag": "floor", "eq": 4},
+          "then": [
+            {
+              "do": "if",
+              "when": {"all": [{"flag": "key_4f", "eq": "taken"}, {"hour": {"lt": "03:00"}}]},
+              "then": [{"do": "subtitle", "text": "钥匙插进锁眼，拧不动，像是冻住了。", "dur": 3.5}],
+              "else": [{"do": "subtitle", "text": "锁着。还多了一把锁。", "dur": 3}]
+            }
+          ],
+          "else": [{"do": "subtitle", "text": "铁门锁着，链子缠了两道。", "dur": 3}]
+        }
+      ]
+    },
+    {
+      "id": "h01_r_st_gate4f_dust",
+      "on": "hotspot",
+      "target": "h_st_gate4f_dust",
+      "once": false,
+      "actions": [{"do": "subtitle", "text": "手电照过去，灰里有一串鞋印，一直走到铁门跟前。", "dur": 4}, {"do": "note", "note": "N_DUST_PRINTS"}]
+    },
+    {
+      "id": "h01_padlock",
+      "on": "hotspot",
+      "target": "h_hall_padlock",
+      "when": {"not": {"flag": "end1_door"}},
+      "once": false,
+      "actions": [
+        {"do": "sound", "sound": "DR_CHAIN_RATTLE", "at": {"az": 180, "el": 0, "dist": 1}},
+        {"do": "subtitle", "text": "锁着。链子缠了好几道。", "dur": 3}
+      ]
+    },
+    {
+      "id": "h01_r_hall_thermos",
+      "on": "hotspot",
+      "target": "h_hall_thermos",
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"hour": {"lt": "02:00"}},
+          "then": [{"do": "subtitle", "text": "门斗外面的台阶上放着一个暖壶。听说是韩姨给野猫留的。", "dur": 4}],
+          "else": [{"do": "subtitle", "text": "暖壶还立在台阶上，壶盖上落了一层雪。", "dur": 3.5}]
+        }
+      ]
+    },
+    {
+      "id": "h01_r_hall_window",
+      "on": "hotspot",
+      "target": "h_hall_window",
+      "when": {"hour": {"lt": "04:44"}},
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"hour": {"eq": "01:00"}},
+          "then": [
+            {
+              "do": "if",
+              "when": {"flag": "han_in_office"},
+              "then": [{"do": "subtitle", "text": "值班室的玻璃后面，有个人影在倒热水。", "dur": 3.5}],
+              "else": [{"do": "subtitle", "text": "值班室的台灯亮着，椅子上没人。收音机还开着。", "dur": 3.5}]
+            }
+          ],
+          "else": [{"do": "subtitle", "text": "值班室黑着灯，只有监控屏幕在闪。", "dur": 3}]
+        }
+      ]
+    },
+    {
+      "id": "h01_r_glass_look",
+      "on": "hotspot",
+      "target": "h_glass_look",
+      "when": {"not": {"hour": {"eq": "02:00"}}},
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"hour": {"gte": "04:44"}},
+          "then": [{"do": "subtitle", "text": "霜太厚了，外面什么也看不清。", "dur": 3}],
+          "else": [
+            {
+              "do": "if",
+              "when": {"hour": {"eq": "03:00"}},
+              "then": [{"do": "subtitle", "text": "霜又厚了一层。门斗里空空的。", "dur": 3}],
+              "else": [{"do": "subtitle", "text": "玻璃上结满了霜。门斗里空空的，台阶上那个暖壶还在。", "dur": 4}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h01_r_off_keyboard_empty",
+      "on": "hotspot",
+      "target": "h_off_keyboard_empty",
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"flag": "key_4f", "eq": "taken"},
+          "then": [{"do": "subtitle", "text": "四楼的钥匙在我兜里。", "dur": 2.5}],
+          "else": [{"do": "subtitle", "text": "钥匙板上，写着四楼的那个钩子是空的。牌子磨得发亮。", "dur": 4}, {"do": "note", "note": "N_HOOK_EMPTY"}]
+        }
+      ]
+    },
+    {
+      "id": "h01_r_off_curtain",
+      "on": "hotspot",
+      "target": "h_off_curtain",
+      "when": {"hour": {"lt": "04:44"}},
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"any": [{"hour": {"eq": "02:00"}}, {"hour": {"eq": "03:00"}}]},
+          "then": [{"do": "subtitle", "text": "帘子后面传出很沉的呼噜声。", "dur": 3}],
+          "else": [{"do": "subtitle", "text": "里屋挂着碎花布帘，后面黑着，没有人。", "dur": 3}]
+        }
+      ]
+    },
+    {
+      "id": "h01_r_off_coat",
+      "on": "hotspot",
+      "target": "h_off_coat",
+      "once": false,
+      "actions": [{"do": "subtitle", "text": "军大衣挂在钩子上，领子上一股烟味。", "dur": 3}]
+    },
+    {
+      "id": "h01_r_off_heater",
+      "on": "hotspot",
+      "target": "h_off_heater",
+      "once": false,
+      "actions": [{"do": "subtitle", "text": "小太阳烤得小腿发烫。", "dur": 2.5}]
+    },
+    {
+      "id": "h01_r_off_radio",
+      "on": "hotspot",
+      "target": "h_off_radio",
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"all": [{"hour": {"eq": "01:00"}}, {"minute": {"lt": 161}}]},
+          "then": [{"do": "subtitle", "text": "红色的收音机，调在县台。节目已经播完了，只剩沙沙声。", "dur": 4}],
+          "else": [
+            {
+              "do": "if",
+              "when": {"hour": {"gte": "04:44"}},
+              "then": [{"do": "subtitle", "text": "桌上的收音机关着。帘子后面，还有一台在响。", "dur": 3.5}],
+              "else": [{"do": "subtitle", "text": "收音机没关，一直沙沙地响。", "dur": 3}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h01_r_off_tea",
+      "on": "hotspot",
+      "target": "h_off_tea",
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"hour": {"eq": "01:00"}},
+          "then": [{"do": "subtitle", "text": "搪瓷缸里的茉莉花茶还烫着。人刚走不久。", "dur": 3.5}],
+          "else": [
+            {
+              "do": "if",
+              "when": {"hour": {"gte": "04:44"}},
+              "then": [{"do": "subtitle", "text": "茶又换成热的了。", "dur": 2.5}],
+              "else": [{"do": "subtitle", "text": "茶早就凉透了。", "dur": 2.5}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h01_r_off_tally",
+      "on": "hotspot",
+      "target": "h_off_tally",
+      "once": false,
+      "actions": [{"do": "sound", "sound": "GS_TALLY_CLICK", "at": {"az": 90, "el": -20, "dist": 0.6}}]
+    },
+    {
+      "id": "h01_r_off_mic",
+      "on": "hotspot",
+      "target": "h_off_mic",
+      "when": {"hour": {"lt": "04:44"}},
+      "once": false,
+      "actions": [{"do": "subtitle", "text": "广播话筒，指示灯是灭的。", "dur": 2.5}]
+    },
+    {
+      "id": "h01_r_off_drawer",
+      "on": "hotspot",
+      "target": "h_off_drawer",
+      "when": {"hour": {"lt": "04:44"}},
+      "once": false,
+      "actions": [{"do": "subtitle", "text": "抽屉锁着，拉不开。", "dur": 2.5}]
+    },
+    {
+      "id": "h01_r_book_row6",
+      "on": "hotspot",
+      "target": "h_book_row6",
+      "when": {"hour": {"lt": "04:44"}},
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"flag": "xu_name_heard"},
+          "then": [{"do": "subtitle", "text": "你知道她叫什么，可笔尖落不下去。", "dur": 3.5}],
+          "else": [{"do": "subtitle", "text": "六号，空着。", "dur": 2.5}]
+        }
+      ]
+    },
+    {
+      "id": "h01_r_lostfound_coat",
+      "on": "hotspot",
+      "target": "h_lostfound_coat",
+      "once": false,
+      "actions": [
+        {"do": "set", "flag": "coat_seen", "value": true},
+        {"do": "subtitle", "text": "化肥袋里叠着一件蓝碎花的新棉袄，针脚很密。标签上写着：三〇二　许　待领。", "dur": 5},
+        {"do": "note", "note": "N_COAT"}
+      ]
+    },
+    {
+      "id": "h01_r_carving",
+      "on": "hotspot",
+      "target": "h_carving",
+      "once": false,
+      "actions": [
+        {"do": "set", "flag": "xu_char_known", "value": true},
+        {"do": "subtitle", "text": "梯子上刻着：302　一个不能少　96.9。下面六个名字，最后一个是许静，言午许。", "dur": 5},
+        {"do": "note", "note": "N_CARVING"}
+      ]
+    },
+    {
+      "id": "h01_r_bunktags_read",
+      "on": "hotspot",
+      "target": "h_bunktags_read",
+      "once": false,
+      "actions": [
+        {"do": "subtitle", "text": "铁牌子上写着七-302-5、七-302-6。这一摞是三〇二的床，一共六张。", "dur": 4},
+        {"do": "note", "note": "N_BUNKTAGS"}
+      ]
+    }
+  ],
+  "sequences": {
+    "v10_listen": [
+      {"do": "set", "flag": "v10_heard", "value": true},
+      {"do": "say", "line": "V10"},
+      {"do": "wait", "sec": 1},
+      {"do": "sound", "sound": "BR_COUGH_OLD", "at": {"az": 200, "el": 0, "dist": 6}, "occlusion": 0.85}
+    ],
+    "nudge1_0100": [{"do": "set", "flag": "beacon_loud", "value": true}],
+    "nudge2_0100": [
+      {
+        "do": "if",
+        "when": {"flag": "call_0110", "eq": "none"},
+        "then": [{"do": "note", "note": "N_Q_0100"}, {"do": "chat", "message": "GC_DEL_N2_0100"}]
+      }
+    ],
+    "nudge3_0100": [
+      {
+        "do": "if",
+        "when": {"flag": "call_0110", "eq": "none"},
+        "then": [{"do": "chat", "message": "GC_DEL_N3_0100", "force": true}]
+      }
+    ],
+    "dev.01:00": [
+      {"do": "set", "flag": "lights_out", "value": true},
+      {"do": "set", "flag": "rules_photo", "value": true},
+      {"do": "set", "flag": "rollcall_2300", "value": "answered"},
+      {"do": "set", "flag": "del_joined", "value": true},
+      {"do": "set", "flag": "check_phase", "value": "done"},
+      {"do": "set", "flag": "check_done", "value": true},
+      {"do": "set", "flag": "in_bed_2330", "value": true},
+      {"do": "set", "flag": "line_count8", "value": true},
+      {"do": "set", "flag": "loop3f_broken", "value": true},
+      {"do": "set", "flag": "toilet_fake", "value": "refused"},
+      {"do": "set", "flag": "mirror", "value": "left"},
+      {"do": "goto", "view": "V_C_EAST", "style": "cut"}
+    ]
+  }
+}

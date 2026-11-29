@@ -2349,3 +2349,70 @@ row 2 y 0.60–0.70: 五楼 六楼 锅炉房, brass 四楼 at x 0.675–0.775, y
 y 0.36 (row 6 = y 0.68–0.744, matching `h_book_row6`); 应到 / 实到 at y 0.37 / 0.45 on the right page, the
 correction lines at x 0.75 (五→六) and y 0.53 (修改人：周宁). C_414_WALL lines are slanted quads spread over
 x 0.12–0.88, y 0.13–0.84. V_414_DOOR `t_roster` sits in the top of the roster frame [0.405,0.395,0.465,0.44].
+
+---
+
+## Additions by STORY-EARLY author
+
+Everything below lives in `content/story/00_systems.json`, `10_h2300.json`, `20_h0000.json`, `30_h0100.json` and
+`tests/playthroughs/10_early_hours.json`. Every id of §4.1–§4.4 and §5.1–§5.4 exists as written; nothing was renamed.
+
+**New ids (owner's own files):**
+- Triggers: `h23_chat_302` (10; flag `rc2300_over`: the 「302小窝」 messages after the roll call, see below),
+  `h23_curtain1_reset` (10; the §5.2 `leaveView V_302_LEFT` reset), `h00_bed4shut_see` (20; entering V_302_RIGHT while
+  `bed4_shut`: a rustle at bed 4 and the subtitle "我的床帘拉上了。帘子里，有人在喘气。"), `h00_lap1` (20; lap 1 entered:
+  stops the tape hiss, pipes back on, the "something changed" detail per restart), `h00_loop_broken` (20; stops the
+  tape hiss and restores the pipes when the loop breaks without JS1, i.e. by the Tier-3 straight walk).
+- Sequences: `bed4_choice` (00; the 躺下 choice shared by `sys_bed4` / `sys_bed4_door`), `overhead_4f` (10; the 4F
+  crossing, also run by 20's `h00_overhead_d/_e`), `v10_listen` (30; shared by `h01_v10` and `h01_boiler`).
+- Flags: `rc2300_over` (bool, set at the very end of `rollcall_2300`), `loop3f_rounds` (int, +1 each time lap 1 is
+  entered; 2 / 3 / ≥ 4 pick the restart detail: a far door closing, the mop bucket, "又是这条走廊。").
+
+**Implementation details that differ from the letter of §4 / §5 (all deliberate):**
+- **Phone ring cadence.** EL_PHONE_BELL_OLD (10.1 s) already holds the soft-onset tick plus two rings 4.6 s apart, so
+  `h01_ring` re-rings at `timer ring` ≥ **9.2** (not 5.5) and `h01_ring_start` starts the timer with
+  `{ "do": "timer", "id": "ring", "set": 9.2 }` so the first ring is immediate. **STORY-LATE:** for the 03:33 ring use
+  the same `timer ring set 9.2` (with a plain `timer ring` the first ring comes 9.2 s late).
+- **`pa_real_open` ends with `wait 1.8`** so the first name follows the throat-clear instead of overlapping it, and it
+  leaves **EL_RADIO_STATIC looping** through the PA (an unpositioned loop runs until stopped). `rollcall_2300` stops
+  it after V08 (`stopSound EL_RADIO_STATIC fade 1.5`). **STORY-LATE:** stop it after `rollcall_0530`'s last line, or
+  in `end_1` where "the radio is switched off" before V17.
+- **23:00 chat split.** `h23_chat_after` (flag `rollcall_2300`) sends only the class-group lines (DELJOIN at the
+  moment of the answer). The 「302小窝」 lines ("刚才谁答了两遍" etc.) wait for `rc2300_over` (`h23_chat_302`), because
+  the sixth 到 (X01) comes ~8 s after 周宁's answer and the messages must not arrive before it.
+- **`sys_lines_*` are background** (they never hold the queue). `sys_lines_0444` sets `line_xu3` at once but buzzes
+  after `wait 16`, so the notify lands after JS3's blast / fallback swell instead of in the middle of it.
+- **Compressed descents** set `floor 1` *after* the final `goto V_HALL_ST_DOWN` (V_ST_DOWN has no floor-1 variant, so
+  setting it before would flash the base "3"). The first-descent chain holds 0.4 s on "2".
+- **Cutscene flags added:** `sys_bed4` / `sys_bed4_door` (the skip path fades to black), `h00_toilet_fake` (keeps the
+  player in 302 while R10 plays), `h00_mirror` (the shape beat). **Background added:** `h01_chat_0102` (it waits 30 s),
+  `h01_sleeptalk` (∞; it re-checks `{ at: 302 }` after its 6 s wait and re-arms when the player left; `sleeptalk_done`
+  is set last so the 01:00 gate never cuts the replay).
+- `h01_phone_look` is declared **before** `h01_pickup` (the pickup clears `phone_ringing`, which would let a later look
+  trigger run right after the call).
+- **23:30 check placement:** 韩 comes from the stairwell end (east): in 302 the shuffle/keys glide az 70 → 0; when the
+  cap runs the check with the player outside 302, the clicks come from the corridor's stair end (c3, 10 m) or far and
+  occluded (wash, balcony), never at arm's length (no encounter).
+- **Lap 3 order:** the echo-less steps arrive at the player's back first (4 s), stop, then the 5 s silence (DESIGN
+  §9.3 "drop 5 s, then the scare"); every lap beat waits 2.5 s for the lap clip to finish before it plays.
+- `pull_bed6` cuts to V_302_RIGHT (`goto … style cut`) so the player sees VAR_302_RIGHT_NETDOWN, then the subtitle.
+- `h00_chapter` sends `GC_DEL_L_0000` (你还在。) itself on loop nights, ahead of the 三〇二 / 冷 / 门口 burst, as §5.10
+  wants; 90's `loop_del_0000` sending it again is a no-op (chat dedupes by id).
+- `h01_chapter` sets `door_left_open` when the hour turns with the player outside 302 (the 00:00 gate usually fires in
+  the corridor, so "宿舍门咋开着" needs it). `G3_0102` / `G3_0103` are guarded by erasure < 3 (they address 老周).
+- **Nudge guards:** `nudge2_2300` only after the roll call; the 00:00 tiers only while the loop is unbroken (and the
+  N_Q_0000 note only once the player has walked it); the 01:00 Tier 2/3 only while `call_0110` = "none".
+
+**Preload requests for WORLD (CONTENT_GUIDE §11.4; story `say` / `sound` media are not warmed automatically).**
+These scripted ids are in no view `preload`, location ambience, pool or clip cue, so on a first run they can arrive
+late (a one-shot is dropped after 0.3 s, a voice line becomes subtitles-only after 2.5 s):
+- every 302 view and V_C_EAST / V_C_WEST / V_C_DOOR / V_WR_TAPS / V_BAL (where the 22:58–23:00 beats can start):
+  `V01 V02 V03 V04 V05 V06 V07 V08 V09 R01 R02 R03 R04 ZN01 R05 R06 OS_BREAKER_CLUNK GS_PA_CHIME BR_THROAT_CLEAR
+  OB_PHONE_VIBRATE`, plus `A01` and `A02` (radio through the floor at 23:50 / at the 01:00 card) and `GS_WIND_DIES`;
+- the 302 views: `R10` (00:20), `R14 R15 R16 R17` (sleep-talk), `FS_BUNK_LADDER` (V_302_RIGHT, V_302_DOOR);
+- C_LOCKER: `OB_CAMERA_SHUTTER`; C_DESK4: `OB_THERMOS_POUR` (with `OB_THERMOS_CAP`, `OB_HOTWATER_BOTTLE`);
+  V_WR_TAPS: `OB_TAP_SQUEAK`; every view where the 04:44 book calls can be answered: `R19`.
+
+**Playthrough** `10_early_hours` (jump scares off): 22:50 → read the rules → answer → lie down for the check →
+00:00 → three laps and the turn (JS1 fallback) → 01:00 → first descent → office → the 01:10 call → duty log →
+back to 302 → sleep-talk → 02:00. It passes against the current content.

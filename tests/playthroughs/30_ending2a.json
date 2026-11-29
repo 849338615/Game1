@@ -1,0 +1,24 @@
+{
+  "name": "ending 2a: no name; answer two 04:44 book calls (erasure 2, then 3); 05:30 周宁 is not called (jump scares off)",
+  "requires": ["V_302_DOOR", "V_302_RIGHT", "C_CCTV", "GC_DEL_0444", "PS_0444", "G3_END2_KICK"],
+  "settings": { "jumpScares": false },
+  "steps": [
+    { "expectView": "V_302_DOOR", "expectHour": "23:00", "expectMinute": -10 },
+    {
+      "set": {
+        "rules_photo": true, "rollcall_2300": "answered", "rc2300_over": true, "lights_out": true,
+        "check_done": true, "check_phase": "done", "loop3f_broken": true, "gate_3f_open": true,
+        "call_0110": "heard", "knock_done": true, "door_0200": "refused", "xu_name_heard": true
+      },
+      "advance": 354,
+      "expectHour": "04:44",
+      "expectMinute": 344,
+      "expectFlag": { "late_route": true, "gate_4f_open": true, "loop4f_broken": true, "js3_pulse": false, "confession_forced": true }
+    },
+    { "real": 55, "expectFlag": { "count_calls_answered": 0 } },
+    { "choose": 0, "expectFlag": { "count_calls_answered": 1, "erasure": 2, "elog_book1": true } },
+    { "real": 72, "expectFlag": { "erasure": 2 } },
+    { "choose": 0, "expectFlag": { "count_calls_answered": 2, "erasure": 3, "elog_book2": true } },
+    { "advance": 40, "expectEnding": "erased" }
+  ]
+}

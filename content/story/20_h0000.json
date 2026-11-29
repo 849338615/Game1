@@ -1,0 +1,476 @@
+{
+  "triggers": [
+    {
+      "id": "h00_chapter",
+      "on": "chapter",
+      "target": "00:00",
+      "actions": [
+        {"do": "tension", "set": 0.4},
+        {"do": "if", "when": {"loop": {"gte": 1}}, "then": [{"do": "chat", "message": "GC_DEL_L_0000"}]},
+        {"do": "chat", "message": "GC_DEL_0000_A"},
+        {"do": "chat", "message": "GC_DEL_0000_B"},
+        {"do": "chat", "message": "GC_DEL_0000_C"}
+      ]
+    },
+    {
+      "id": "h00_chat_0011",
+      "on": "minute",
+      "target": "00:00",
+      "after": 71,
+      "actions": [{"do": "chat", "message": "G3_0011"}]
+    },
+    {
+      "id": "h00_chat_0012",
+      "on": "minute",
+      "target": "00:00",
+      "after": 72,
+      "actions": [{"do": "chat", "message": "G3_0012_A"}, {"do": "wait", "sec": 1}, {"do": "chat", "message": "G3_0012_B"}]
+    },
+    {
+      "id": "h00_chat_0013",
+      "on": "minute",
+      "target": "00:00",
+      "after": 73,
+      "actions": [{"do": "chat", "message": "G3_0013"}]
+    },
+    {
+      "id": "h00_chat_0014",
+      "on": "minute",
+      "target": "00:00",
+      "after": 74,
+      "actions": [{"do": "chat", "message": "G3_0014"}]
+    },
+    {
+      "id": "h00_lhx_0016",
+      "on": "minute",
+      "target": "00:00",
+      "after": 76,
+      "actions": [{"do": "chat", "message": "PL_0016_A"}]
+    },
+    {
+      "id": "h00_overhead_d",
+      "on": "minute",
+      "target": "00:00",
+      "after": 65,
+      "when": {"any": [{"at": "302"}, {"at": "c3"}, {"at": "wash"}]},
+      "background": true,
+      "actions": [{"do": "run", "seq": "overhead_4f"}]
+    },
+    {
+      "id": "h00_overhead_e",
+      "on": "minute",
+      "target": "00:00",
+      "after": 85,
+      "when": {"any": [{"at": "302"}, {"at": "c3"}, {"at": "wash"}]},
+      "background": true,
+      "actions": [{"do": "run", "seq": "overhead_4f"}]
+    },
+    {
+      "id": "h00_toilet_fake",
+      "on": "condition",
+      "when": {
+        "all": [{"hour": {"eq": "00:00"}}, {"minute": {"gte": 80}}, {"at": "302"}, {"flag": "toilet_fake", "eq": "none"}]
+      },
+      "cutscene": true,
+      "actions": [
+        {"do": "tension", "set": 0.5},
+        {"do": "chat", "message": "G3_0020_DOC"},
+        {"do": "chat", "message": "G3_0020"},
+        {"do": "say", "line": "R10"},
+        {
+          "do": "choice",
+          "options": [
+            {"label": "跟她去", "actions": [{"do": "run", "seq": "toilet_follow"}]},
+            {
+              "label": "不去",
+              "actions": [
+                {"do": "set", "flag": "toilet_fake", "value": "refused"},
+                {"do": "say", "line": "R10"},
+                {"do": "wait", "sec": 3},
+                {"do": "say", "line": "R10"},
+                {"do": "wait", "sec": 2},
+                {"do": "subtitle", "text": "……那我自己去了。", "dur": 3},
+                {"do": "sound", "sound": "FS_SLIPPERS_PASS", "at": {"az": 0, "el": 0, "dist": 3}},
+                {"do": "sound", "sound": "DR_DORM_CLOSE", "at": {"az": 0, "el": 0, "dist": 3}}
+              ]
+            }
+          ],
+          "timeout": 15,
+          "onTimeout": [
+            {"do": "set", "flag": "toilet_fake", "value": "refused"},
+            {"do": "say", "line": "R10"},
+            {"do": "wait", "sec": 3},
+            {"do": "say", "line": "R10"},
+            {"do": "wait", "sec": 2},
+            {"do": "subtitle", "text": "……那我自己去了。", "dur": 3},
+            {"do": "sound", "sound": "FS_SLIPPERS_PASS", "at": {"az": 0, "el": 0, "dist": 3}},
+            {"do": "sound", "sound": "DR_DORM_CLOSE", "at": {"az": 0, "el": 0, "dist": 3}}
+          ]
+        },
+        {"do": "chat", "message": "G3_0021"},
+        {"do": "wait", "sec": 2},
+        {"do": "chat", "message": "G3_0022"}
+      ]
+    },
+    {
+      "id": "h00_bed4shut",
+      "on": "hotspot",
+      "target": "h_302_bed4shut",
+      "when": {"all": [{"flag": "bed4_shut"}, {"hour": {"eq": "00:00"}}]},
+      "once": true,
+      "actions": [
+        {"do": "sound", "sound": "DR_CURTAIN_RINGS", "at": {"az": 315, "el": 25, "dist": 1}},
+        {"do": "set", "flag": "bed4_shut", "value": false},
+        {"do": "subtitle", "text": "帘子里没有人。枕头是湿的。", "dur": 3.5}
+      ]
+    },
+    {
+      "id": "h00_bed4shut_see",
+      "on": "enterView",
+      "target": "V_302_RIGHT",
+      "when": {"all": [{"flag": "bed4_shut"}, {"hour": {"eq": "00:00"}}]},
+      "actions": [
+        {"do": "sound", "sound": "MV_DUVET_RUSTLE", "at": {"az": 315, "el": 25, "dist": 1.5}, "gain": 0.5},
+        {"do": "subtitle", "text": "我的床帘拉上了。帘子里，有人在喘气。", "dur": 3.5}
+      ]
+    },
+    {
+      "id": "h00_lap1",
+      "on": "flag",
+      "target": "loop3f_lap",
+      "when": {"all": [{"flag": "loop3f_lap", "eq": 1}, {"hour": {"eq": "00:00"}}, {"not": {"flag": "loop3f_broken"}}]},
+      "once": false,
+      "background": true,
+      "actions": [
+        {"do": "wait", "sec": 2.5},
+        {"do": "stopSound", "sound": "AMB_TAPE_HISS", "fade": 1.5},
+        {"do": "set", "flag": "pipes_off", "value": false},
+        {"do": "tension", "set": 0.5},
+        {"do": "inc", "flag": "loop3f_rounds"},
+        {
+          "do": "if",
+          "when": {"flag": "loop3f_rounds", "eq": 2},
+          "then": [
+            {"do": "sound", "sound": "OS_DOOR_FAR", "at": {"az": 270, "el": 0, "dist": 20}},
+            {"do": "subtitle", "text": "走廊那头，有扇门轻轻关上了。", "dur": 3}
+          ]
+        },
+        {
+          "do": "if",
+          "when": {"flag": "loop3f_rounds", "eq": 3},
+          "then": [{"do": "subtitle", "text": "那只拖把桶，刚才是靠在那扇门边上的吗？", "dur": 3.5}]
+        },
+        {
+          "do": "if",
+          "when": {"flag": "loop3f_rounds", "gte": 4},
+          "then": [{"do": "subtitle", "text": "又是这条走廊。", "dur": 2.5}]
+        }
+      ]
+    },
+    {
+      "id": "h00_lap2",
+      "on": "flag",
+      "target": "loop3f_lap",
+      "when": {"all": [{"flag": "loop3f_lap", "eq": 2}, {"hour": {"eq": "00:00"}}, {"not": {"flag": "loop3f_broken"}}]},
+      "once": false,
+      "background": true,
+      "actions": [
+        {"do": "wait", "sec": 2.5},
+        {"do": "stopSound", "sound": "AMB_TAPE_HISS", "fade": 0.1},
+        {"do": "sound", "sound": "AMB_TAPE_HISS", "gain": 0.3},
+        {
+          "do": "if",
+          "when": {"at": "V_C_WEST"},
+          "then": [{"do": "playClip", "clip": "S_FIGURE_FAR", "layer": "overlay", "wait": false}]
+        },
+        {
+          "do": "sound",
+          "sound": "FS_1999_SLIPPERS",
+          "at": {"az": 90, "el": 0, "dist": 12},
+          "reverb": 0,
+          "to": {"az": 90, "el": 0, "dist": 7},
+          "move": 8
+        },
+        {"do": "wait", "sec": 0.35},
+        {
+          "do": "sound",
+          "sound": "FS_1999_SLIPPERS",
+          "at": {"az": 96, "el": 0, "dist": 12.5},
+          "reverb": 0,
+          "to": {"az": 96, "el": 0, "dist": 7.5},
+          "move": 8
+        },
+        {
+          "do": "sound",
+          "sound": "FS_LEATHER_SHOES",
+          "at": {"az": 84, "el": 0, "dist": 13},
+          "reverb": 0,
+          "to": {"az": 84, "el": 0, "dist": 8},
+          "move": 8
+        },
+        {"do": "tension", "set": 0.6}
+      ]
+    },
+    {
+      "id": "h00_lap3",
+      "on": "flag",
+      "target": "loop3f_lap",
+      "when": {"all": [{"flag": "loop3f_lap", "eq": 3}, {"hour": {"eq": "00:00"}}, {"not": {"flag": "loop3f_broken"}}]},
+      "once": false,
+      "background": true,
+      "actions": [
+        {"do": "wait", "sec": 2.5},
+        {"do": "set", "flag": "pipes_off", "value": true},
+        {
+          "do": "sound",
+          "sound": "FS_1999_SLIPPERS",
+          "at": {"az": 90, "el": 0, "dist": 4},
+          "reverb": 0,
+          "to": {"az": 90, "el": 0, "dist": 1.5},
+          "move": 4
+        },
+        {
+          "do": "sound",
+          "sound": "FS_LEATHER_SHOES",
+          "at": {"az": 86, "el": 0, "dist": 4.5},
+          "reverb": 0,
+          "to": {"az": 86, "el": 0, "dist": 1.8},
+          "move": 4
+        },
+        {"do": "wait", "sec": 4},
+        {"do": "stopSound", "sound": "FS_1999_SLIPPERS", "fade": 0.3},
+        {"do": "stopSound", "sound": "FS_LEATHER_SHOES", "fade": 0.3},
+        {"do": "silence", "dur": 5, "wait": false},
+        {"do": "tension", "set": 0.7}
+      ]
+    },
+    {
+      "id": "h00_loop_reset",
+      "on": "enterView",
+      "target": "V_C_EAST",
+      "when": {
+        "all": [
+          {"hour": {"eq": "00:00"}},
+          {"not": {"flag": "loop3f_broken"}},
+          {"flag": "loop3f_lap", "gte": 1},
+          {"not": {"flag": "js1_armed"}}
+        ]
+      },
+      "once": false,
+      "actions": [
+        {"do": "set", "flag": "loop3f_lap", "value": 0},
+        {"do": "set", "flag": "loop3f_turned", "value": true},
+        {"do": "stopSound", "sound": "AMB_TAPE_HISS"},
+        {"do": "set", "flag": "pipes_off", "value": false},
+        {"do": "tension", "set": 0.5}
+      ]
+    },
+    {
+      "id": "h00_js1",
+      "on": "enterView",
+      "target": "V_C_EAST",
+      "when": {"flag": "js1_armed"},
+      "cutscene": true,
+      "actions": [
+        {"do": "set", "flag": "js1_armed", "value": false},
+        {"do": "stopSound", "sound": "AMB_TAPE_HISS"},
+        {
+          "do": "jumpScare",
+          "id": "JS1",
+          "sound": "GS_FLARE_STINGER",
+          "fallback": [
+            {"do": "set", "flag": "js1_beams", "value": true},
+            {"do": "wait", "sec": 3},
+            {"do": "say", "line": "D01_PASS"},
+            {"do": "set", "flag": "js1_beams", "value": false}
+          ]
+        },
+        {"do": "if", "when": {"setting": "jumpScares", "eq": true}, "then": [{"do": "say", "line": "D01"}]},
+        {"do": "effect", "kind": "blackout", "dur": 1.2},
+        {"do": "wait", "sec": 1.2},
+        {"do": "set", "flag": "pipes_off", "value": false},
+        {"do": "tension", "set": 0.5}
+      ]
+    },
+    {
+      "id": "h00_loop_broken",
+      "on": "flag",
+      "target": "loop3f_broken",
+      "when": {"flag": "loop3f_broken"},
+      "actions": [
+        {"do": "stopSound", "sound": "AMB_TAPE_HISS", "fade": 2},
+        {
+          "do": "if",
+          "when": {"not": {"flag": "js1_armed"}},
+          "then": [{"do": "set", "flag": "pipes_off", "value": false}, {"do": "tension", "set": 0.5}]
+        }
+      ]
+    },
+    {
+      "id": "h00_mirror",
+      "on": "dwell",
+      "target": "V_WR_MIRROR",
+      "after": 7,
+      "when": {"all": [{"hour": {"eq": "00:00"}}, {"flag": "mirror", "eq": "none"}]},
+      "cutscene": true,
+      "actions": [
+        {"do": "set", "flag": "drip_off", "value": true},
+        {"do": "wait", "sec": 3},
+        {"do": "set", "flag": "mirror_two", "value": true},
+        {"do": "sound", "sound": "GS_TALLY_DOUBLE", "at": {"az": 270, "el": 0, "dist": 2}},
+        {"do": "playClip", "clip": "S_WR_SHAPE", "layer": "overlay", "wait": false},
+        {"do": "tension", "set": 0.6},
+        {
+          "do": "choice",
+          "options": [
+            {"label": "离开", "actions": [{"do": "run", "seq": "mirror_leave"}]},
+            {
+              "label": "回头看",
+              "actions": [
+                {"do": "set", "flag": "mirror", "value": "turned"},
+                {"do": "goto", "view": "V_WR_OUT", "style": "cut"},
+                {"do": "set", "flag": "cup_gone", "value": true},
+                {"do": "sound", "sound": "OB_ENAMEL_CUP", "at": {"az": 0, "el": 0, "dist": 1.5}},
+                {"do": "subtitle", "text": "身后什么也没有。", "dur": 2.5}
+              ]
+            }
+          ],
+          "timeout": 20,
+          "onTimeout": [
+            {"do": "set", "flag": "mirror", "value": "stayed"},
+            {"do": "set", "flag": "cup_gone", "value": true},
+            {"do": "sound", "sound": "OB_ENAMEL_CUP", "at": {"az": 0, "el": 0, "dist": 1.5}},
+            {"do": "subtitle", "text": "那个影子一直在裂缝里，没有走。", "dur": 3.5}
+          ]
+        },
+        {"do": "set", "flag": "drip_off", "value": false},
+        {"do": "tension", "set": 0.55}
+      ]
+    },
+    {
+      "id": "h00_cups",
+      "on": "hotspot",
+      "target": "h_wr_cups_note",
+      "when": {"hour": {"gte": "00:00"}},
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"flag": "cup_gone"},
+          "then": [{"do": "subtitle", "text": "台子上留着一圈水印。那个搪瓷缸不见了。", "dur": 3.5}],
+          "else": [{"do": "subtitle", "text": "六个杯子。多出来一个搪瓷缸，上面用红漆写着6。", "dur": 4}, {"do": "note", "note": "N_CUP6"}]
+        }
+      ]
+    },
+    {
+      "id": "h00_mirror_look",
+      "on": "hotspot",
+      "target": "h_wr_mirror",
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"flag": "fog_write"},
+          "then": [{"do": "subtitle", "text": "雾气上写着两个字：楼下。", "dur": 3}],
+          "else": [
+            {
+              "do": "if",
+              "when": {"flag": "mirror_two"},
+              "then": [{"do": "subtitle", "text": "镜子里，还是两个人影。", "dur": 3}],
+              "else": [
+                {
+                  "do": "if",
+                  "when": {"all": [{"hour": {"eq": "00:00"}}, {"flag": "mirror", "eq": "none"}]},
+                  "then": [{"do": "subtitle", "text": "镜子右边那道裂缝里，映着身后黑洞洞的门口。", "dur": 4}],
+                  "else": [{"do": "subtitle", "text": "镜子右边裂了一道缝。镜子里只有我。", "dur": 3}]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h00_gate",
+      "on": "condition",
+      "when": {
+        "all": [
+          {"hour": {"eq": "00:00"}},
+          {"flag": "loop3f_broken"},
+          {"any": [{"at": "c3"}, {"at": "302"}]},
+          {"any": [{"timer": "chapter", "gte": 480}, {"loop": {"gte": 1}}]}
+        ]
+      },
+      "cutscene": true,
+      "actions": [{"do": "set", "flag": "mem_0000", "value": true}, {"do": "run", "seq": "hc_0100"}]
+    },
+    {
+      "id": "h00_cap",
+      "on": "condition",
+      "when": {"all": [{"hour": {"eq": "00:00"}}, {"timer": "chapter", "gte": 840}]},
+      "cutscene": true,
+      "actions": [{"do": "run", "seq": "hc_0100"}]
+    }
+  ],
+  "sequences": {
+    "toilet_follow": [
+      {"do": "run", "seq": "erase_toilet"},
+      {"do": "set", "flag": "toilet_fake", "value": "followed"},
+      {"do": "set", "flag": "bed4_shut", "value": true},
+      {"do": "sound", "sound": "FS_SLIPPERS_PASS", "at": {"az": 0, "el": 0, "dist": 3}},
+      {"do": "goto", "view": "V_C_EAST", "clip": "T_DOOR_OUT"},
+      {"do": "set", "flag": "loop3f_turned", "value": false},
+      {"do": "set", "flag": "loop3f_lap", "value": 1},
+      {"do": "goto", "view": "V_C_WEST", "style": "fade"},
+      {"do": "wait", "sec": 1},
+      {"do": "subtitle", "text": "走廊里空荡荡的。王小雨不在。", "dur": 3}
+    ],
+    "mirror_leave": [
+      {"do": "set", "flag": "fog_write", "value": true},
+      {"do": "sound", "sound": "GS_GLASS_FINGER", "at": {"az": 270, "el": 0, "dist": 1.5}},
+      {"do": "wait", "sec": 3},
+      {"do": "goto", "view": "V_WR_OUT", "style": "fade"},
+      {"do": "set", "flag": "mirror", "value": "left"},
+      {"do": "note", "note": "N_FOG"},
+      {"do": "set", "flag": "mirror_two", "value": false}
+    ],
+    "nudge1_0000": [
+      {
+        "do": "if",
+        "when": {"not": {"flag": "loop3f_broken"}},
+        "then": [{"do": "set", "flag": "beacon_loud", "value": true}]
+      }
+    ],
+    "nudge2_0000": [
+      {
+        "do": "if",
+        "when": {"not": {"flag": "loop3f_broken"}},
+        "then": [
+          {
+            "do": "if",
+            "when": {"any": [{"flag": "loop3f_lap", "gte": 1}, {"flag": "loop3f_turned"}, {"flag": "loop3f_cycle", "gte": 1}]},
+            "then": [{"do": "note", "note": "N_Q_0000"}]
+          },
+          {"do": "chat", "message": "GC_DEL_N2_0000"}
+        ]
+      }
+    ],
+    "nudge3_0000": [
+      {
+        "do": "if",
+        "when": {"not": {"flag": "loop3f_broken"}},
+        "then": [{"do": "set", "flag": "loop3f_straight", "value": true}]
+      }
+    ],
+    "dev.00:00": [
+      {"do": "set", "flag": "lights_out", "value": true},
+      {"do": "set", "flag": "rules_photo", "value": true},
+      {"do": "set", "flag": "rollcall_2300", "value": "answered"},
+      {"do": "set", "flag": "del_joined", "value": true},
+      {"do": "set", "flag": "check_phase", "value": "done"},
+      {"do": "set", "flag": "check_done", "value": true},
+      {"do": "set", "flag": "in_bed_2330", "value": true},
+      {"do": "goto", "view": "V_302_RIGHT", "style": "cut"}
+    ]
+  }
+}

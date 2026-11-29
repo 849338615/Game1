@@ -1,0 +1,36 @@
+{
+  "name": "ending 2b: 04:44 without the tin (late route, the ink fades twice), then the name copied; 不出声 twice at 05:30",
+  "requires": ["V_302_DOOR", "V_OFF_DESK", "C_BOOK", "V_302_RIGHT", "D_BOOK", "G3_END2_KICK"],
+  "settings": { "jumpScares": true },
+  "steps": [
+    { "expectView": "V_302_DOOR", "expectHour": "23:00", "expectMinute": -10 },
+    {
+      "set": {
+        "rules_photo": true, "rollcall_2300": "answered", "rc2300_over": true, "lights_out": true,
+        "check_done": true, "check_phase": "done", "loop3f_broken": true, "gate_3f_open": true,
+        "call_0110": "heard", "knock_done": true, "door_0200": "refused", "xu_name_heard": true,
+        "forged_seen": true
+      },
+      "advance": 354,
+      "expectHour": "04:44",
+      "expectSeen": ["JS3"],
+      "expectFlag": { "late_route": true, "js3_strobe": false }
+    },
+    { "enter": "V_OFF_DESK", "expectView": "V_OFF_DESK" },
+    { "hotspot": "h_off_book", "expectView": "C_BOOK" },
+    { "hotspot": "h_book_row6" },
+    { "choose": 0, "expectFlag": { "name_attempts": 1 } },
+    { "trace": true, "expectFlag": { "name_written": null } },
+    { "hotspot": "h_book_row6" },
+    { "choose": 0, "expectFlag": { "name_attempts": 2 } },
+    { "trace": true, "expectFlag": { "name_written": null } },
+    { "set": { "record_found": true, "record_held": true } },
+    { "hotspot": "h_book_row6" },
+    { "choose": 0, "expectFlag": { "writing": true } },
+    { "trace": true, "expectFlag": { "name_written": true, "true_silence": true, "name_attempts": 2 } },
+    { "hotspot": "h_book_row6" },
+    { "advance": 46, "expectHour": "05:30", "expectFlag": { "writing_closed": true, "dawn": true } },
+    { "choose": 1, "expectFlag": { "rc0530_silent_once": true, "rollcall_0530": null, "erasure": 0 } },
+    { "choose": 1, "expectEnding": "erased" }
+  ]
+}

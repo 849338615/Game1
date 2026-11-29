@@ -1,0 +1,1856 @@
+{
+  "triggers": [
+    {
+      "id": "h44_chapter",
+      "on": "chapter",
+      "target": "04:44",
+      "cutscene": true,
+      "actions": [
+        {
+          "do": "clock",
+          "mode": "realtime",
+          "rate": 3.3333
+        },
+        {
+          "do": "set",
+          "flag": "gate_4f_open",
+          "value": true
+        },
+        {
+          "do": "set",
+          "flag": "loop4f_straight",
+          "value": true
+        },
+        {
+          "do": "set",
+          "flag": "loop4f_broken",
+          "value": true
+        },
+        {
+          "do": "jumpScare",
+          "id": "JS3",
+          "sound": "M_EXERCISE",
+          "fallback": [
+            {
+              "do": "set",
+              "flag": "js3_pulse",
+              "value": true
+            },
+            {
+              "do": "sound",
+              "sound": "M_EXERCISE",
+              "pa": true,
+              "fadeIn": 8
+            },
+            {
+              "do": "wait",
+              "sec": 8
+            }
+          ]
+        },
+        {
+          "do": "if",
+          "when": {
+            "setting": "jumpScares",
+            "eq": true
+          },
+          "then": [
+            {
+              "do": "sound",
+              "sound": "M_EXERCISE",
+              "gain": 0.6,
+              "pa": true
+            },
+            {
+              "do": "if",
+              "when": {
+                "any": [
+                  {
+                    "at": "4f"
+                  },
+                  {
+                    "at": "st"
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "do": "sound",
+                  "sound": "OS_TUBE_CLUNK_ON",
+                  "at": {
+                    "az": 90,
+                    "el": 70,
+                    "dist": 3
+                  }
+                }
+              ]
+            },
+            {
+              "do": "set",
+              "flag": "js3_strobe",
+              "value": true
+            },
+            {
+              "do": "wait",
+              "sec": 0.4
+            },
+            {
+              "do": "set",
+              "flag": "js3_strobe",
+              "value": false
+            },
+            {
+              "do": "wait",
+              "sec": 0.6
+            },
+            {
+              "do": "set",
+              "flag": "js3_strobe",
+              "value": true
+            },
+            {
+              "do": "wait",
+              "sec": 0.4
+            },
+            {
+              "do": "set",
+              "flag": "js3_strobe",
+              "value": false
+            }
+          ]
+        },
+        {
+          "do": "say",
+          "line": "VX01",
+          "wait": false
+        },
+        {
+          "do": "wait",
+          "sec": 10
+        },
+        {
+          "do": "stopSound",
+          "sound": "M_EXERCISE",
+          "fade": 3
+        },
+        {
+          "do": "set",
+          "flag": "js3_pulse",
+          "value": false
+        },
+        {
+          "do": "tension",
+          "set": 0.9
+        },
+        {
+          "do": "if",
+          "when": {
+            "not": {
+              "flag": "record_held"
+            }
+          },
+          "then": [
+            {
+              "do": "set",
+              "flag": "late_route",
+              "value": true
+            },
+            {
+              "do": "if",
+              "when": {
+                "signal": {
+                  "gte": 2
+                }
+              },
+              "then": [
+                {
+                  "do": "chat",
+                  "message": "GC_DEL_0444_414"
+                }
+              ],
+              "else": [
+                {
+                  "do": "note",
+                  "note": "N_Q_414"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "do": "set",
+          "flag": "confession_forced",
+          "value": true
+        },
+        {
+          "do": "chat",
+          "message": "PL_CONF_01",
+          "force": true
+        },
+        {
+          "do": "chat",
+          "message": "PL_CONF_02",
+          "force": true
+        },
+        {
+          "do": "chat",
+          "message": "PL_CONF_03",
+          "force": true
+        },
+        {
+          "do": "chat",
+          "message": "PL_CONF_04",
+          "force": true
+        },
+        {
+          "do": "chat",
+          "message": "PL_CONF_05",
+          "force": true
+        },
+        {
+          "do": "chat",
+          "message": "PL_CONF_06",
+          "force": true
+        },
+        {
+          "do": "chat",
+          "message": "PL_CONF_07",
+          "force": true
+        },
+        {
+          "do": "chat",
+          "message": "PL_CONF_08",
+          "force": true
+        },
+        {
+          "do": "chat",
+          "message": "PL_CONF_09",
+          "force": true
+        },
+        {
+          "do": "chat",
+          "message": "PL_CONF_10",
+          "force": true
+        },
+        {
+          "do": "chat",
+          "message": "PL_CONF_11",
+          "force": true
+        },
+        {
+          "do": "chat",
+          "message": "GC_DEL_0444"
+        }
+      ]
+    },
+    {
+      "id": "h44_han_door",
+      "on": "minute",
+      "target": "04:44",
+      "after": 345,
+      "background": true,
+      "actions": [
+        {
+          "do": "if",
+          "when": {
+            "any": [
+              {
+                "at": "hall"
+              },
+              {
+                "at": "office"
+              }
+            ]
+          },
+          "then": [],
+          "else": [
+            {
+              "do": "set",
+              "flag": "han_at_door",
+              "value": true
+            },
+            {
+              "do": "run",
+              "seq": "han_rattle_0444"
+            },
+            {
+              "do": "wait",
+              "sec": 18
+            },
+            {
+              "do": "if",
+              "when": {
+                "flag": "han_at_door"
+              },
+              "then": [
+                {
+                  "do": "run",
+                  "seq": "han_rattle_0444"
+                }
+              ]
+            },
+            {
+              "do": "wait",
+              "sec": 18
+            },
+            {
+              "do": "set",
+              "flag": "han_at_door",
+              "value": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h44_han_early",
+      "on": "enterLocation",
+      "target": "hall",
+      "when": {
+        "flag": "han_at_door"
+      },
+      "actions": [
+        {
+          "do": "cancel",
+          "trigger": "h44_han_door"
+        },
+        {
+          "do": "set",
+          "flag": "han_at_door",
+          "value": false
+        },
+        {
+          "do": "sound",
+          "sound": "DR_CHAIN_RATTLE",
+          "at": {
+            "az": 180,
+            "el": 0,
+            "dist": 4
+          }
+        },
+        {
+          "do": "effect",
+          "kind": "shake",
+          "dur": 0.5,
+          "strength": 0.15
+        },
+        {
+          "do": "sound",
+          "sound": "DR_CURTAIN_RINGS",
+          "at": {
+            "az": 270,
+            "el": 0,
+            "dist": 7
+          },
+          "occlusion": 0.6
+        },
+        {
+          "do": "subtitle",
+          "text": "链子还在晃。",
+          "dur": 2.5
+        }
+      ]
+    },
+    {
+      "id": "h44_chat_0445",
+      "on": "minute",
+      "target": "04:44",
+      "after": 345,
+      "when": {
+        "flag": "erasure",
+        "lt": 3
+      },
+      "actions": [
+        {
+          "do": "chat",
+          "message": "G3_0445_A"
+        }
+      ]
+    },
+    {
+      "id": "h44_chat_0446",
+      "on": "minute",
+      "target": "04:44",
+      "after": 347,
+      "when": {
+        "flag": "erasure",
+        "lt": 3
+      },
+      "background": true,
+      "actions": [
+        {
+          "do": "wait",
+          "sec": 5
+        },
+        {
+          "do": "if",
+          "when": {
+            "flag": "erasure",
+            "lt": 3
+          },
+          "then": [
+            {
+              "do": "chat",
+              "message": "G3_0445_B"
+            }
+          ]
+        },
+        {
+          "do": "wait",
+          "sec": 4
+        },
+        {
+          "do": "if",
+          "when": {
+            "flag": "erasure",
+            "lt": 3
+          },
+          "then": [
+            {
+              "do": "chat",
+              "message": "G3_0446"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h44_sunting",
+      "on": "condition",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "04:44"
+            }
+          },
+          {
+            "flag": "erasure",
+            "gte": 2
+          },
+          {
+            "flag": "erasure",
+            "lt": 3
+          }
+        ]
+      },
+      "actions": [
+        {
+          "do": "chat",
+          "message": "PS_0444",
+          "force": true
+        }
+      ]
+    },
+    {
+      "id": "h44_call_c01",
+      "on": "minute",
+      "target": "04:44",
+      "after": 347,
+      "when": {
+        "all": [
+          {
+            "not": {
+              "flag": "writing"
+            }
+          },
+          {
+            "not": {
+              "flag": "name_written"
+            }
+          }
+        ]
+      },
+      "background": true,
+      "actions": [
+        {
+          "do": "sound",
+          "sound": "EL_PA_CRACKLE",
+          "pa": true
+        },
+        {
+          "do": "if",
+          "when": {
+            "at": "office"
+          },
+          "then": [
+            {
+              "do": "sound",
+              "sound": "EL_MIC_TAP",
+              "at": {
+                "az": 90,
+                "el": -10,
+                "dist": 1.2
+              }
+            }
+          ]
+        },
+        {
+          "do": "say",
+          "line": "C01",
+          "wait": false
+        },
+        {
+          "do": "run",
+          "seq": "book_choice"
+        }
+      ]
+    },
+    {
+      "id": "h44_call_c02",
+      "on": "minute",
+      "target": "04:44",
+      "after": 351,
+      "when": {
+        "all": [
+          {
+            "not": {
+              "flag": "writing"
+            }
+          },
+          {
+            "not": {
+              "flag": "name_written"
+            }
+          }
+        ]
+      },
+      "background": true,
+      "actions": [
+        {
+          "do": "sound",
+          "sound": "EL_PA_CRACKLE",
+          "pa": true
+        },
+        {
+          "do": "if",
+          "when": {
+            "at": "office"
+          },
+          "then": [
+            {
+              "do": "sound",
+              "sound": "EL_MIC_TAP",
+              "at": {
+                "az": 90,
+                "el": -10,
+                "dist": 1.2
+              }
+            }
+          ]
+        },
+        {
+          "do": "say",
+          "line": "C02",
+          "wait": false
+        },
+        {
+          "do": "run",
+          "seq": "book_choice"
+        }
+      ]
+    },
+    {
+      "id": "h44_call_c03",
+      "on": "minute",
+      "target": "04:44",
+      "after": 355,
+      "when": {
+        "all": [
+          {
+            "not": {
+              "flag": "writing"
+            }
+          },
+          {
+            "not": {
+              "flag": "name_written"
+            }
+          }
+        ]
+      },
+      "background": true,
+      "actions": [
+        {
+          "do": "sound",
+          "sound": "EL_PA_CRACKLE",
+          "pa": true
+        },
+        {
+          "do": "if",
+          "when": {
+            "at": "office"
+          },
+          "then": [
+            {
+              "do": "sound",
+              "sound": "EL_MIC_TAP",
+              "at": {
+                "az": 90,
+                "el": -10,
+                "dist": 1.2
+              }
+            }
+          ]
+        },
+        {
+          "do": "say",
+          "line": "C03",
+          "wait": false
+        },
+        {
+          "do": "run",
+          "seq": "book_choice"
+        }
+      ]
+    },
+    {
+      "id": "h44_call_c04",
+      "on": "minute",
+      "target": "04:44",
+      "after": 360,
+      "when": {
+        "all": [
+          {
+            "not": {
+              "flag": "writing"
+            }
+          },
+          {
+            "not": {
+              "flag": "name_written"
+            }
+          }
+        ]
+      },
+      "background": true,
+      "actions": [
+        {
+          "do": "sound",
+          "sound": "EL_PA_CRACKLE",
+          "pa": true
+        },
+        {
+          "do": "if",
+          "when": {
+            "at": "office"
+          },
+          "then": [
+            {
+              "do": "sound",
+              "sound": "EL_MIC_TAP",
+              "at": {
+                "az": 90,
+                "el": -10,
+                "dist": 1.2
+              }
+            }
+          ]
+        },
+        {
+          "do": "say",
+          "line": "C04",
+          "wait": false
+        },
+        {
+          "do": "run",
+          "seq": "book_choice"
+        }
+      ]
+    },
+    {
+      "id": "h44_call_c05",
+      "on": "minute",
+      "target": "04:44",
+      "after": 364,
+      "when": {
+        "all": [
+          {
+            "not": {
+              "flag": "writing"
+            }
+          },
+          {
+            "not": {
+              "flag": "name_written"
+            }
+          }
+        ]
+      },
+      "background": true,
+      "actions": [
+        {
+          "do": "sound",
+          "sound": "EL_PA_CRACKLE",
+          "pa": true
+        },
+        {
+          "do": "if",
+          "when": {
+            "at": "office"
+          },
+          "then": [
+            {
+              "do": "sound",
+              "sound": "EL_MIC_TAP",
+              "at": {
+                "az": 90,
+                "el": -10,
+                "dist": 1.2
+              }
+            }
+          ]
+        },
+        {
+          "do": "say",
+          "line": "C05",
+          "wait": false
+        },
+        {
+          "do": "run",
+          "seq": "book_choice"
+        }
+      ]
+    },
+    {
+      "id": "h44_row6_closed",
+      "on": "hotspot",
+      "target": "h_book_row6",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "gte": "04:44"
+            }
+          },
+          {
+            "any": [
+              {
+                "flag": "name_written"
+              },
+              {
+                "flag": "writing_closed"
+              },
+              {
+                "hour": {
+                  "eq": "05:30"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {
+            "flag": "name_written"
+          },
+          "then": [
+            {
+              "do": "subtitle",
+              "text": "六号，许静，960417。墨迹已经干了。",
+              "dur": 3
+            }
+          ],
+          "else": [
+            {
+              "do": "subtitle",
+              "text": "笔尖碰到纸上，一点墨也出不来了。",
+              "dur": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h44_row6_blank",
+      "on": "hotspot",
+      "target": "h_book_row6",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "04:44"
+            }
+          },
+          {
+            "not": {
+              "flag": "name_written"
+            }
+          },
+          {
+            "not": {
+              "flag": "writing_closed"
+            }
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "flag": "record_held"
+                },
+                {
+                  "flag": "xu_name_heard"
+                },
+                {
+                  "flag": "xu_char_known"
+                },
+                {
+                  "flag": "forged_seen"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "once": false,
+      "actions": [
+        {
+          "do": "subtitle",
+          "text": "六号，空着。该写谁的名字？",
+          "dur": 3
+        }
+      ]
+    },
+    {
+      "id": "h44_row6",
+      "on": "hotspot",
+      "target": "h_book_row6",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "04:44"
+            }
+          },
+          {
+            "not": {
+              "flag": "name_written"
+            }
+          },
+          {
+            "not": {
+              "flag": "writing_closed"
+            }
+          },
+          {
+            "any": [
+              {
+                "flag": "record_held"
+              },
+              {
+                "flag": "xu_name_heard"
+              },
+              {
+                "flag": "xu_char_known"
+              },
+              {
+                "flag": "forged_seen"
+              }
+            ]
+          }
+        ]
+      },
+      "once": false,
+      "actions": [
+        {
+          "do": "choice",
+          "options": [
+            {
+              "label": "照着写",
+              "actions": [
+                {
+                  "do": "if",
+                  "when": {
+                    "flag": "writing_closed"
+                  },
+                  "then": [
+                    {
+                      "do": "subtitle",
+                      "text": "笔尖碰到纸上，一点墨也出不来了。",
+                      "dur": 3
+                    }
+                  ],
+                  "else": [
+                    {
+                      "do": "if",
+                      "when": {
+                        "flag": "record_held"
+                      },
+                      "then": [
+                        {
+                          "do": "run",
+                          "seq": "write_name"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "do": "run",
+                          "seq": "write_from_memory"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "放回去",
+              "actions": []
+            }
+          ],
+          "timeout": 20
+        }
+      ]
+    },
+    {
+      "id": "h44_curtain_after",
+      "on": "hotspot",
+      "target": "h_off_curtain",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "gte": "04:44"
+            }
+          },
+          {
+            "not": {
+              "flag": "v13_playing"
+            }
+          },
+          {
+            "any": [
+              {
+                "flag": "v13_done"
+              },
+              {
+                "flag": "writing_closed"
+              },
+              {
+                "hour": {
+                  "eq": "05:30"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "once": false,
+      "actions": [
+        {
+          "do": "subtitle",
+          "text": "帘子后面没有声音了。",
+          "dur": 2.5
+        }
+      ]
+    },
+    {
+      "id": "h44_curtain",
+      "on": "hotspot",
+      "target": "h_off_curtain",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "04:44"
+            }
+          },
+          {
+            "not": {
+              "flag": "v13_done"
+            }
+          },
+          {
+            "not": {
+              "flag": "v13_playing"
+            }
+          },
+          {
+            "not": {
+              "flag": "writing_closed"
+            }
+          }
+        ]
+      },
+      "once": false,
+      "actions": [
+        {
+          "do": "say",
+          "line": "V13",
+          "wait": false
+        },
+        {
+          "do": "choice",
+          "options": [
+            {
+              "label": "三〇二的",
+              "actions": [
+                {
+                  "do": "set",
+                  "flag": "v13_done",
+                  "value": true
+                },
+                {
+                  "do": "set",
+                  "flag": "v13_playing",
+                  "value": true
+                }
+              ]
+            }
+          ],
+          "timeout": 3.6,
+          "onTimeout": [
+            {
+              "do": "stopSound",
+              "sound": "V13",
+              "fade": 0.2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h44_v13_end",
+      "on": "flag",
+      "target": "v13_playing",
+      "when": {
+        "flag": "v13_playing"
+      },
+      "once": false,
+      "background": true,
+      "actions": [
+        {
+          "do": "wait",
+          "sec": 28.5
+        },
+        {
+          "do": "set",
+          "flag": "v13_playing",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "h44_window",
+      "on": "hotspot",
+      "target": "h_hall_window",
+      "when": {
+        "hour": {
+          "gte": "04:44"
+        }
+      },
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {
+            "hour": {
+              "eq": "05:30"
+            }
+          },
+          "then": [
+            {
+              "do": "if",
+              "when": {
+                "flag": "end1_keys"
+              },
+              "then": [
+                {
+                  "do": "subtitle",
+                  "text": "服务窗推开了一道缝，钥匙串放在窗台上。",
+                  "dur": 3.5
+                }
+              ],
+              "else": [
+                {
+                  "do": "subtitle",
+                  "text": "值班室的灯亮着，里头没有人。",
+                  "dur": 3
+                }
+              ]
+            }
+          ],
+          "else": [
+            {
+              "do": "if",
+              "when": {
+                "flag": "name_written"
+              },
+              "then": [
+                {
+                  "do": "subtitle",
+                  "text": "值班室的椅子空着。麦克风的红灯灭了。",
+                  "dur": 3.5
+                }
+              ],
+              "else": [
+                {
+                  "do": "subtitle",
+                  "text": "值班室的椅子空着。麦克风上，一个小红灯亮着。",
+                  "dur": 3.5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h44_mic",
+      "on": "hotspot",
+      "target": "h_off_mic",
+      "when": {
+        "hour": {
+          "gte": "04:44"
+        }
+      },
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {
+            "any": [
+              {
+                "flag": "name_written"
+              },
+              {
+                "hour": {
+                  "eq": "05:30"
+                }
+              }
+            ]
+          },
+          "then": [
+            {
+              "do": "subtitle",
+              "text": "红灯灭了。",
+              "dur": 2
+            }
+          ],
+          "else": [
+            {
+              "do": "subtitle",
+              "text": "麦克风的红灯亮着。没有人坐在这儿。",
+              "dur": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h44_drawer",
+      "on": "hotspot",
+      "target": "h_off_drawer",
+      "when": {
+        "hour": {
+          "gte": "04:44"
+        }
+      },
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {
+            "any": [
+              {
+                "flag": "name_written"
+              },
+              {
+                "hour": {
+                  "eq": "05:30"
+                }
+              }
+            ]
+          },
+          "then": [
+            {
+              "do": "subtitle",
+              "text": "抽屉里没有声音了。",
+              "dur": 2.5
+            }
+          ],
+          "else": [
+            {
+              "do": "subtitle",
+              "text": "咚、咚咚。敲门声是从抽屉里传出来的，就在点名册底下。",
+              "dur": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h44_close",
+      "on": "minute",
+      "target": "04:44",
+      "after": 385,
+      "background": true,
+      "actions": [
+        {
+          "do": "set",
+          "flag": "writing_closed",
+          "value": true
+        },
+        {
+          "do": "if",
+          "when": {
+            "at": "office"
+          },
+          "then": [
+            {
+              "do": "stopSound",
+              "sound": "V13",
+              "fade": 1
+            },
+            {
+              "do": "sound",
+              "sound": "DR_CURTAIN_RINGS",
+              "at": {
+                "az": 270,
+                "el": 0,
+                "dist": 3
+              }
+            },
+            {
+              "do": "if",
+              "when": {
+                "flag": "name_written"
+              },
+              "then": [
+                {
+                  "do": "wait",
+                  "sec": 1.2
+                },
+                {
+                  "do": "say",
+                  "line": "V15"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sequences": {
+    "han_rattle_0444": [
+      {
+        "do": "if",
+        "when": {
+          "at": "st"
+        },
+        "then": [
+          {
+            "do": "sound",
+            "sound": "DR_CHAIN_RATTLE",
+            "at": {
+              "az": 0,
+              "el": -80,
+              "dist": 15
+            },
+            "occlusion": 0.8
+          },
+          {
+            "do": "sound",
+            "sound": "DR_KEYS_JINGLE",
+            "at": {
+              "az": 0,
+              "el": -80,
+              "dist": 15
+            },
+            "gain": 0.6,
+            "occlusion": 0.8
+          }
+        ],
+        "else": [
+          {
+            "do": "if",
+            "when": {
+              "at": "c3"
+            },
+            "then": [
+              {
+                "do": "sound",
+                "sound": "DR_CHAIN_RATTLE",
+                "at": {
+                  "az": 90,
+                  "el": -75,
+                  "dist": 15
+                },
+                "occlusion": 0.8
+              },
+              {
+                "do": "sound",
+                "sound": "DR_KEYS_JINGLE",
+                "at": {
+                  "az": 90,
+                  "el": -75,
+                  "dist": 15
+                },
+                "gain": 0.6,
+                "occlusion": 0.8
+              }
+            ],
+            "else": [
+              {
+                "do": "if",
+                "when": {
+                  "at": "302"
+                },
+                "then": [
+                  {
+                    "do": "sound",
+                    "sound": "DR_CHAIN_RATTLE",
+                    "at": {
+                      "az": 0,
+                      "el": -75,
+                      "dist": 15
+                    },
+                    "occlusion": 0.85
+                  },
+                  {
+                    "do": "sound",
+                    "sound": "DR_KEYS_JINGLE",
+                    "at": {
+                      "az": 0,
+                      "el": -75,
+                      "dist": 15
+                    },
+                    "gain": 0.5,
+                    "occlusion": 0.85
+                  }
+                ],
+                "else": [
+                  {
+                    "do": "if",
+                    "when": {
+                      "any": [
+                        {
+                          "at": "4f"
+                        },
+                        {
+                          "at": "414"
+                        }
+                      ]
+                    },
+                    "then": [
+                      {
+                        "do": "sound",
+                        "sound": "DR_CHAIN_RATTLE",
+                        "at": {
+                          "az": 90,
+                          "el": -80,
+                          "dist": 20
+                        },
+                        "gain": 0.8,
+                        "occlusion": 0.9
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "book_choice": [
+      {
+        "do": "choice",
+        "options": [
+          {
+            "label": "答到",
+            "actions": [
+              {
+                "do": "say",
+                "line": "ZN01"
+              },
+              {
+                "do": "run",
+                "seq": "erase_book_answer"
+              }
+            ]
+          },
+          {
+            "label": "不出声",
+            "actions": []
+          }
+        ],
+        "timeout": 6
+      }
+    ],
+    "write_name": [
+      {
+        "do": "set",
+        "flag": "writing",
+        "value": true
+      },
+      {
+        "do": "cancel",
+        "trigger": "h44_call_c01"
+      },
+      {
+        "do": "cancel",
+        "trigger": "h44_call_c02"
+      },
+      {
+        "do": "cancel",
+        "trigger": "h44_call_c03"
+      },
+      {
+        "do": "cancel",
+        "trigger": "h44_call_c04"
+      },
+      {
+        "do": "cancel",
+        "trigger": "h44_call_c05"
+      },
+      {
+        "do": "stopSound",
+        "sound": "C01",
+        "fade": 0.1
+      },
+      {
+        "do": "stopSound",
+        "sound": "C02",
+        "fade": 0.1
+      },
+      {
+        "do": "stopSound",
+        "sound": "C03",
+        "fade": 0.1
+      },
+      {
+        "do": "stopSound",
+        "sound": "C04",
+        "fade": 0.1
+      },
+      {
+        "do": "stopSound",
+        "sound": "C05",
+        "fade": 0.1
+      },
+      {
+        "do": "trace",
+        "text": "许静",
+        "prompt": "照着学籍卡写",
+        "actions": [
+          {
+            "do": "set",
+            "flag": "name_written",
+            "value": true
+          },
+          {
+            "do": "sound",
+            "sound": "OB_PEN_WRITE",
+            "at": {
+              "az": 90,
+              "el": -30,
+              "dist": 0.5
+            }
+          },
+          {
+            "do": "stopSound",
+            "sound": "BR_COUGH_OLD"
+          },
+          {
+            "do": "stopSound",
+            "sound": "AMB_RADIO_COUNTY",
+            "fade": 0.1
+          },
+          {
+            "do": "sound",
+            "sound": "OB_LIGHT_SWITCH",
+            "at": {
+              "az": 270,
+              "el": 0,
+              "dist": 3
+            },
+            "occlusion": 0.3
+          },
+          {
+            "do": "set",
+            "flag": "true_silence",
+            "value": true
+          }
+        ]
+      },
+      {
+        "do": "set",
+        "flag": "writing",
+        "value": false
+      },
+      {
+        "do": "tension",
+        "set": 0.3
+      },
+      {
+        "do": "wait",
+        "sec": 2
+      },
+      {
+        "do": "sound",
+        "sound": "OB_PEN_WRITE",
+        "at": {
+          "az": 90,
+          "el": -30,
+          "dist": 0.5
+        },
+        "gain": 0.6
+      }
+    ],
+    "write_from_memory": [
+      {
+        "do": "inc",
+        "flag": "name_attempts"
+      },
+      {
+        "do": "if",
+        "when": {
+          "all": [
+            {
+              "flag": "forged_seen"
+            },
+            {
+              "not": {
+                "flag": "xu_char_known"
+              }
+            }
+          ]
+        },
+        "then": [
+          {
+            "do": "trace",
+            "text": "徐静",
+            "actions": [
+              {
+                "do": "sound",
+                "sound": "GS_INK_FADE",
+                "at": {
+                  "az": 90,
+                  "el": -30,
+                  "dist": 0.5
+                }
+              },
+              {
+                "do": "subtitle",
+                "text": "墨水洇开，又淡了，像写在雪上。",
+                "dur": 3
+              }
+            ],
+            "fade": true
+          }
+        ],
+        "else": [
+          {
+            "do": "trace",
+            "text": "许静",
+            "actions": [
+              {
+                "do": "sound",
+                "sound": "GS_INK_FADE",
+                "at": {
+                  "az": 90,
+                  "el": -30,
+                  "dist": 0.5
+                }
+              },
+              {
+                "do": "subtitle",
+                "text": "墨水洇开，又淡了，像写在雪上。",
+                "dur": 3
+              }
+            ],
+            "fade": true
+          }
+        ]
+      },
+      {
+        "do": "if",
+        "when": {
+          "flag": "name_attempts",
+          "gte": 2
+        },
+        "then": [
+          {
+            "do": "note",
+            "note": "N_Q_COPY"
+          }
+        ]
+      }
+    ],
+    "nudge1_0444": [
+      {
+        "do": "if",
+        "when": {
+          "not": {
+            "flag": "name_written"
+          }
+        },
+        "then": [
+          {
+            "do": "set",
+            "flag": "beacon_loud",
+            "value": true
+          }
+        ]
+      }
+    ],
+    "nudge2_0444": [
+      {
+        "do": "if",
+        "when": {
+          "not": {
+            "flag": "name_written"
+          }
+        },
+        "then": [
+          {
+            "do": "if",
+            "when": {
+              "flag": "record_held"
+            },
+            "then": [
+              {
+                "do": "note",
+                "note": "N_Q_COPY"
+              }
+            ],
+            "else": [
+              {
+                "do": "note",
+                "note": "N_Q_414"
+              }
+            ]
+          },
+          {
+            "do": "chat",
+            "message": "GC_DEL_N2_0444"
+          }
+        ]
+      }
+    ],
+    "nudge3_0444": [
+      {
+        "do": "if",
+        "when": {
+          "not": {
+            "flag": "name_written"
+          }
+        },
+        "then": [
+          {
+            "do": "chat",
+            "message": "GC_DEL_N3_0444",
+            "force": true
+          }
+        ]
+      }
+    ],
+    "dev.04:44": [
+      {
+        "do": "set",
+        "flag": "rules_photo",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "rollcall_2300",
+        "value": "answered"
+      },
+      {
+        "do": "set",
+        "flag": "rc2300_over",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "lights_out",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "check_done",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "check_phase",
+        "value": "done"
+      },
+      {
+        "do": "set",
+        "flag": "in_bed_2330",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "line_count8",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "line_count7",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "line_count6",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "line_xu1",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "line_xu2",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "breath_1",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "breath_2",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "breath_3",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "breath_5",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "breath_6",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "toilet_fake",
+        "value": "refused"
+      },
+      {
+        "do": "set",
+        "flag": "toilet_real",
+        "value": "went"
+      },
+      {
+        "do": "set",
+        "flag": "loop3f_broken",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "mirror",
+        "value": "left"
+      },
+      {
+        "do": "set",
+        "flag": "gate_3f_open",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "first_descent_done",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "call_0110",
+        "value": "heard"
+      },
+      {
+        "do": "set",
+        "flag": "xu_name_heard",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "log_read",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "sleeptalk_done",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "knock_done",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "door_0200",
+        "value": "refused"
+      },
+      {
+        "do": "set",
+        "flag": "frontdoor_0200",
+        "value": "answered"
+      },
+      {
+        "do": "set",
+        "flag": "prints_forming",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "reenact_done",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "key_4f",
+        "value": "taken"
+      },
+      {
+        "do": "set",
+        "flag": "gate_4f_open",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "loop4f_broken",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "record_found",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "record_held",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "confession_sent",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "floor",
+        "value": 1
+      },
+      {
+        "do": "goto",
+        "view": "V_OFF_DESK",
+        "style": "cut"
+      }
+    ]
+  }
+}

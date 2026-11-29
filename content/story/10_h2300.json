@@ -1,0 +1,1024 @@
+{
+  "triggers": [
+    {
+      "id": "h23_chat_2251",
+      "on": "minute",
+      "target": "23:00",
+      "after": -9,
+      "actions": [{"do": "chat", "message": "G3_2251"}]
+    },
+    {
+      "id": "h23_chatter",
+      "on": "minute",
+      "target": "23:00",
+      "after": -7,
+      "when": {"at": "302"},
+      "actions": [{"do": "say", "line": "R05"}, {"do": "wait", "sec": 1}, {"do": "say", "line": "R06"}]
+    },
+    {
+      "id": "h23_mom_2255",
+      "on": "minute",
+      "target": "23:00",
+      "after": -5,
+      "actions": [{"do": "chat", "message": "PM_2255"}]
+    },
+    {
+      "id": "h23_pa_2258",
+      "on": "minute",
+      "target": "23:00",
+      "after": -2,
+      "actions": [{"do": "sound", "sound": "EL_PA_CRACKLE", "pa": true}, {"do": "say", "line": "V01"}]
+    },
+    {
+      "id": "h23_rollcall",
+      "on": "minute",
+      "target": "23:00",
+      "after": 0,
+      "cutscene": true,
+      "actions": [{"do": "run", "seq": "rollcall_2300"}]
+    },
+    {
+      "id": "h23_chat_after",
+      "on": "flag",
+      "target": "rollcall_2300",
+      "when": {"flag": "rollcall_2300", "ne": ""},
+      "background": true,
+      "actions": [
+        {"do": "set", "flag": "del_joined", "value": true},
+        {"do": "chat", "message": "GC_2300_DELJOIN"},
+        {"do": "wait", "sec": 1.5},
+        {"do": "chat", "message": "GC_2301_A"},
+        {"do": "wait", "sec": 1},
+        {"do": "chat", "message": "GC_2301_B"},
+        {"do": "wait", "sec": 2},
+        {"do": "chat", "message": "GC_2302"}
+      ]
+    },
+    {
+      "id": "h23_chat_302",
+      "on": "flag",
+      "target": "rc2300_over",
+      "when": {"flag": "rc2300_over"},
+      "background": true,
+      "actions": [
+        {"do": "wait", "sec": 2},
+        {
+          "do": "if",
+          "when": {"flag": "rollcall_2300", "eq": "answered"},
+          "then": [
+            {"do": "chat", "message": "G3_2302_A"},
+            {"do": "wait", "sec": 1.5},
+            {"do": "chat", "message": "G3_2302_B"},
+            {"do": "wait", "sec": 2},
+            {"do": "chat", "message": "G3_2303"},
+            {"do": "wait", "sec": 2},
+            {"do": "chat", "message": "G3_2304"},
+            {"do": "wait", "sec": 2.5},
+            {"do": "chat", "message": "G3_2306"}
+          ],
+          "else": [
+            {"do": "chat", "message": "G3_2303_S"},
+            {"do": "wait", "sec": 2.5},
+            {"do": "chat", "message": "G3_2304"},
+            {"do": "wait", "sec": 2.5},
+            {"do": "chat", "message": "G3_2306"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h23_hold_release",
+      "on": "condition",
+      "when": {"all": [{"hour": {"eq": "23:00"}}, {"minute": {"gte": 28}}, {"at": "302"}]},
+      "actions": [{"do": "hold"}]
+    },
+    {
+      "id": "h23_chat_2325",
+      "on": "minute",
+      "target": "23:00",
+      "after": 25,
+      "actions": [{"do": "chat", "message": "G3_2325"}]
+    },
+    {
+      "id": "h23_chat_2327",
+      "on": "condition",
+      "when": {
+        "all": [{"hour": {"eq": "23:00"}}, {"minute": {"gte": 27}}, {"not": {"at": "302"}}, {"not": {"flag": "check_done"}}]
+      },
+      "actions": [{"do": "chat", "message": "G3_2327"}]
+    },
+    {
+      "id": "h23_warn_780",
+      "on": "condition",
+      "when": {"all": [{"hour": {"eq": "23:00"}}, {"timer": "chapter", "gte": 780}, {"not": {"flag": "check_done"}}]},
+      "background": true,
+      "actions": [{"do": "chat", "message": "G3_2325", "force": true}]
+    },
+    {
+      "id": "h23_warn_810",
+      "on": "condition",
+      "when": {"all": [{"hour": {"eq": "23:00"}}, {"timer": "chapter", "gte": 810}, {"not": {"flag": "check_done"}}]},
+      "background": true,
+      "actions": [{"do": "chat", "message": "G3_2327", "force": true}]
+    },
+    {
+      "id": "h23_check_approach",
+      "on": "minute",
+      "target": "23:00",
+      "after": 30,
+      "when": {"all": [{"flag": "check_phase", "eq": ""}, {"not": {"flag": "check_done"}}]},
+      "background": true,
+      "actions": [
+        {"do": "set", "flag": "check_phase", "value": "approach"},
+        {"do": "set", "flag": "pipes_off", "value": true},
+        {
+          "do": "if",
+          "when": {"at": "302"},
+          "then": [
+            {
+              "do": "sound",
+              "sound": "FS_COTTON_SHUFFLE",
+              "at": {"az": 70, "el": 0, "dist": 15},
+              "to": {"az": 0, "el": 0, "dist": 3},
+              "move": 8
+            },
+            {
+              "do": "sound",
+              "sound": "DR_KEYS_JINGLE",
+              "at": {"az": 70, "el": 0, "dist": 15},
+              "to": {"az": 0, "el": 0, "dist": 3},
+              "move": 8
+            }
+          ],
+          "else": [
+            {
+              "do": "if",
+              "when": {"at": "c3"},
+              "then": [
+                {
+                  "do": "sound",
+                  "sound": "FS_COTTON_SHUFFLE",
+                  "at": {"az": 90, "el": 0, "dist": 18},
+                  "to": {"az": 90, "el": 0, "dist": 10},
+                  "move": 8
+                },
+                {
+                  "do": "sound",
+                  "sound": "DR_KEYS_JINGLE",
+                  "at": {"az": 90, "el": 0, "dist": 18},
+                  "to": {"az": 90, "el": 0, "dist": 10},
+                  "move": 8
+                }
+              ],
+              "else": [
+                {
+                  "do": "sound",
+                  "sound": "FS_COTTON_SHUFFLE",
+                  "at": {"az": 90, "el": 0, "dist": 30},
+                  "occlusion": 0.7,
+                  "to": {"az": 90, "el": 0, "dist": 24},
+                  "move": 8
+                },
+                {
+                  "do": "sound",
+                  "sound": "DR_KEYS_JINGLE",
+                  "at": {"az": 90, "el": 0, "dist": 30},
+                  "occlusion": 0.7,
+                  "to": {"az": 90, "el": 0, "dist": 24},
+                  "move": 8
+                }
+              ]
+            }
+          ]
+        },
+        {"do": "wait", "sec": 8},
+        {"do": "set", "flag": "check_phase", "value": "clicks"}
+      ]
+    },
+    {
+      "id": "h23_check_cap",
+      "on": "condition",
+      "when": {"all": [{"hour": {"eq": "23:00"}}, {"timer": "chapter", "gte": 790}, {"flag": "check_phase", "eq": ""}]},
+      "actions": [{"do": "set", "flag": "check_phase", "value": "clicks"}]
+    },
+    {
+      "id": "h23_check_clicks",
+      "on": "condition",
+      "when": {"all": [{"flag": "check_phase", "eq": "clicks"}, {"hour": {"eq": "23:00"}}, {"not": {"flag": "check_done"}}]},
+      "cutscene": true,
+      "actions": [
+        {"do": "run", "seq": "check_2330"},
+        {"do": "set", "flag": "pipes_off", "value": false},
+        {"do": "tension", "set": 0.5}
+      ]
+    },
+    {
+      "id": "h23_overhead_a",
+      "on": "minute",
+      "target": "23:00",
+      "after": 40,
+      "when": {"any": [{"at": "302"}, {"at": "c3"}, {"at": "wash"}]},
+      "background": true,
+      "actions": [{"do": "run", "seq": "overhead_4f"}]
+    },
+    {
+      "id": "h23_overhead_b",
+      "on": "minute",
+      "target": "23:00",
+      "after": 47,
+      "when": {"any": [{"at": "302"}, {"at": "c3"}, {"at": "wash"}]},
+      "background": true,
+      "actions": [{"do": "run", "seq": "overhead_4f"}]
+    },
+    {
+      "id": "h23_overhead_c",
+      "on": "minute",
+      "target": "23:00",
+      "after": 55,
+      "when": {"any": [{"at": "302"}, {"at": "c3"}, {"at": "wash"}]},
+      "background": true,
+      "actions": [{"do": "run", "seq": "overhead_4f"}]
+    },
+    {
+      "id": "h23_radio_2350",
+      "on": "minute",
+      "target": "23:00",
+      "after": 50,
+      "when": {"any": [{"at": "302"}, {"at": "c3"}]},
+      "background": true,
+      "actions": [{"do": "say", "line": "A01"}]
+    },
+    {
+      "id": "h23_gate",
+      "on": "condition",
+      "when": {
+        "all": [
+          {"hour": {"eq": "23:00"}},
+          {"flag": "check_done"},
+          {"flag": "lying"},
+          {"any": [{"timer": "chapter", "gte": 600}, {"loop": {"gte": 1}}]}
+        ]
+      },
+      "cutscene": true,
+      "actions": [{"do": "set", "flag": "mem_2300", "value": true}, {"do": "run", "seq": "hc_0000"}]
+    },
+    {
+      "id": "h23_cap",
+      "on": "condition",
+      "when": {"all": [{"hour": {"eq": "23:00"}}, {"timer": "chapter", "gte": 840}]},
+      "cutscene": true,
+      "actions": [
+        {"do": "if", "when": {"not": {"flag": "check_done"}}, "then": [{"do": "run", "seq": "check_2330"}]},
+        {"do": "run", "seq": "hc_0000"}
+      ]
+    },
+    {
+      "id": "h23_r_302_curtain1",
+      "on": "hotspot",
+      "target": "h_302_curtain1",
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"not": {"flag": "lights_out"}},
+          "then": [{"do": "subtitle", "text": "帘子里透出台灯的光，李佳怡还在看书。", "dur": 3}],
+          "else": [
+            {
+              "do": "if",
+              "when": {"not": {"flag": "breath_1"}},
+              "then": [{"do": "run", "seq": "listen_bed1"}],
+              "else": [
+                {
+                  "do": "choice",
+                  "options": [{"label": "拉开床帘", "actions": [{"do": "run", "seq": "pull_bed1"}]}, {"label": "算了", "actions": []}],
+                  "timeout": 8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h23_r_302_curtain2",
+      "on": "hotspot",
+      "target": "h_302_curtain2",
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"all": [{"hour": {"eq": "03:00"}}, {"flag": "xy_out"}]},
+          "then": [{"do": "subtitle", "text": "床是空的。被子掀开着。", "dur": 3}],
+          "else": [
+            {
+              "do": "if",
+              "when": {"not": {"flag": "lights_out"}},
+              "then": [{"do": "subtitle", "text": "王小雨在帘子里刷手机，隔一会儿吸一下鼻子。", "dur": 3}],
+              "else": [
+                {
+                  "do": "if",
+                  "when": {"not": {"flag": "breath_2"}},
+                  "then": [{"do": "run", "seq": "listen_bed2"}],
+                  "else": [
+                    {
+                      "do": "choice",
+                      "options": [
+                        {"label": "拉开床帘", "actions": [{"do": "run", "seq": "pull_bed2"}]},
+                        {"label": "算了", "actions": []}
+                      ],
+                      "timeout": 8
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h23_r_302_curtain3",
+      "on": "hotspot",
+      "target": "h_302_curtain3",
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"not": {"flag": "lights_out"}},
+          "then": [{"do": "subtitle", "text": "孙婷的帘子里亮着手机屏幕，游戏开着静音。", "dur": 3}],
+          "else": [
+            {
+              "do": "if",
+              "when": {"not": {"flag": "breath_3"}},
+              "then": [{"do": "run", "seq": "listen_bed3"}],
+              "else": [
+                {
+                  "do": "choice",
+                  "options": [{"label": "拉开床帘", "actions": [{"do": "run", "seq": "pull_bed3"}]}, {"label": "算了", "actions": []}],
+                  "timeout": 8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h23_r_302_curtain5",
+      "on": "hotspot",
+      "target": "h_302_curtain5",
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"not": {"flag": "lights_out"}},
+          "then": [{"do": "subtitle", "text": "马晓蕾已经躺下了，被子裹得严严实实。", "dur": 3}],
+          "else": [
+            {
+              "do": "if",
+              "when": {"not": {"flag": "breath_5"}},
+              "then": [{"do": "run", "seq": "listen_bed5"}],
+              "else": [
+                {
+                  "do": "choice",
+                  "options": [{"label": "拉开床帘", "actions": [{"do": "run", "seq": "pull_bed5"}]}, {"label": "算了", "actions": []}],
+                  "timeout": 8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h23_curtain1_reset",
+      "on": "leaveView",
+      "target": "V_302_LEFT",
+      "when": {"flag": "curtain1_pulled"},
+      "once": false,
+      "actions": [
+        {"do": "sound", "sound": "MV_DUVET_RUSTLE", "at": {"az": 45, "el": 25, "dist": 2.5}, "gain": 0.6},
+        {"do": "set", "flag": "curtain1_pulled", "value": false}
+      ]
+    },
+    {
+      "id": "h23_r_bed6net_net",
+      "on": "hotspot",
+      "target": "h_bed6net_net",
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"not": {"flag": "breath_6"}},
+          "then": [
+            {
+              "do": "if",
+              "when": {"flag": "bed6_warmed"},
+              "then": [
+                {"do": "subtitle", "text": "蚊帐里的呼吸又慢又轻，像是睡着了。", "dur": 3.5},
+                {"do": "set", "flag": "breath_6", "value": true}
+              ],
+              "else": [{"do": "run", "seq": "listen_bed6"}]
+            }
+          ],
+          "else": [
+            {
+              "do": "if",
+              "when": {"all": [{"flag": "bottle_filled"}, {"not": {"flag": "bed6_warmed"}}]},
+              "then": [
+                {
+                  "do": "choice",
+                  "options": [
+                    {"label": "拉开蚊帐", "actions": [{"do": "run", "seq": "pull_bed6"}]},
+                    {"label": "把暖水袋塞进去", "actions": [{"do": "run", "seq": "warm_bed6"}]},
+                    {"label": "算了", "actions": []}
+                  ],
+                  "timeout": 10
+                }
+              ],
+              "else": [
+                {
+                  "do": "choice",
+                  "options": [{"label": "拉开蚊帐", "actions": [{"do": "run", "seq": "pull_bed6"}]}, {"label": "算了", "actions": []}],
+                  "timeout": 10
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h23_r_desk4_thermos",
+      "on": "hotspot",
+      "target": "h_desk4_thermos",
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"all": [{"flag": "lights_out"}, {"not": {"flag": "bottle_filled"}}]},
+          "then": [{"do": "run", "seq": "fill_bottle"}],
+          "else": [
+            {
+              "do": "if",
+              "when": {"flag": "bottle_filled"},
+              "then": [{"do": "subtitle", "text": "暖壶轻了不少。", "dur": 2.5}],
+              "else": [{"do": "subtitle", "text": "暖壶里是晚自习前打的开水，还烫着。", "dur": 3}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h23_r_desk4_bottle",
+      "on": "hotspot",
+      "target": "h_desk4_bottle",
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"all": [{"flag": "lights_out"}, {"not": {"flag": "bottle_filled"}}]},
+          "then": [{"do": "run", "seq": "fill_bottle"}],
+          "else": [
+            {
+              "do": "if",
+              "when": {"flag": "bed6_warmed"},
+              "then": [{"do": "subtitle", "text": "暖水袋在六号床的蚊帐底下。", "dur": 3}],
+              "else": [
+                {
+                  "do": "if",
+                  "when": {"flag": "bottle_filled"},
+                  "then": [{"do": "subtitle", "text": "暖水袋鼓鼓的，摸着烫手。", "dur": 3}],
+                  "else": [{"do": "subtitle", "text": "暖水袋是瘪的。夜里冷了再灌。", "dur": 3}]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h23_r_desk4_scarf",
+      "on": "hotspot",
+      "target": "h_desk4_scarf",
+      "once": false,
+      "actions": [{"do": "subtitle", "text": "我的红围巾，搭在椅背上。", "dur": 2.5}]
+    },
+    {
+      "id": "h23_r_sliprow_count",
+      "on": "hotspot",
+      "target": "h_sliprow_count",
+      "once": false,
+      "actions": [{"do": "subtitle", "text": "五双拖鞋。粉的那双是我的。", "dur": 3}]
+    },
+    {
+      "id": "h23_r_302_sliprow_note",
+      "on": "hotspot",
+      "target": "h_302_sliprow_note",
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"flag": "erasure", "gte": 1},
+          "then": [{"do": "subtitle", "text": "我的拖鞋不见了。", "dur": 3}, {"do": "note", "note": "N_SLIP_GONE"}],
+          "else": [
+            {
+              "do": "if",
+              "when": {"hour": {"gte": "04:44"}},
+              "then": [{"do": "subtitle", "text": "六双拖鞋，鞋尖全都冲着门。", "dur": 3.5}, {"do": "note", "note": "N_SLIP6"}],
+              "else": [{"do": "subtitle", "text": "门口六双拖鞋。多出来一双红的，鞋边结着霜。", "dur": 4}, {"do": "note", "note": "N_SLIP6"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h23_r_doorgap_look",
+      "on": "hotspot",
+      "target": "h_doorgap_look",
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"flag": "frost_creep"},
+          "then": [{"do": "subtitle", "text": "霜从门缝底下慢慢爬了进来。", "dur": 3}],
+          "else": [
+            {
+              "do": "if",
+              "when": {"flag": "knock_active"},
+              "then": [{"do": "subtitle", "text": "门缝底下的光整整齐齐。没有影子，没有脚。", "dur": 4}],
+              "else": [
+                {
+                  "do": "if",
+                  "when": {"not": {"flag": "lights_out"}},
+                  "then": [{"do": "subtitle", "text": "门缝底下透进走廊的灯光。", "dur": 3}],
+                  "else": [
+                    {
+                      "do": "if",
+                      "when": {"all": [{"hour": {"gte": "03:00"}}, {"hour": {"lt": "05:30"}}]},
+                      "then": [{"do": "subtitle", "text": "门缝外面的地上，湿了一片。", "dur": 3}],
+                      "else": [{"do": "subtitle", "text": "门缝底下一线冷光。外面没有人。", "dur": 3}]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h23_r_302_pa",
+      "on": "hotspot",
+      "target": "h_302_pa",
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"not": {"flag": "lights_out"}},
+          "then": [{"do": "subtitle", "text": "门上头的广播喇叭。每天晚上，韩姨就是从这儿点名。", "dur": 3.5}],
+          "else": [
+            {
+              "do": "if",
+              "when": {"hour": {"gte": "04:44"}},
+              "then": [{"do": "subtitle", "text": "喇叭里嗡嗡的，像是那头的话筒一直开着。", "dur": 3.5}],
+              "else": [{"do": "subtitle", "text": "广播喇叭不响了。凑近听，里面有很轻的电流声。", "dur": 3.5}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h23_r_302_desk6",
+      "on": "hotspot",
+      "target": "h_302_desk6",
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"all": [{"hour": {"gte": "03:00"}}, {"hour": {"lt": "05:30"}}, {"not": {"flag": "bed6_curtain_pulled"}}]},
+          "then": [{"do": "subtitle", "text": "湿脚印一直走到六号床底下，停住了。", "dur": 3.5}],
+          "else": [{"do": "subtitle", "text": "六号床的桌子是空的。墙上那道裂缝贴着胶带，马晓蕾粘的，还是往里钻风。", "dur": 4.5}]
+        }
+      ]
+    },
+    {
+      "id": "h23_r_302_window",
+      "on": "hotspot",
+      "target": "h_302_window",
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"hour": {"eq": "03:00"}},
+          "then": [
+            {"do": "stopSound", "sound": "OS_BASKETBALL", "fade": 2},
+            {"do": "subtitle", "text": "操场上有个篮球，滚了几下，停住了。", "dur": 3.5}
+          ],
+          "else": [
+            {
+              "do": "if",
+              "when": {"hour": {"gte": "01:00"}},
+              "then": [{"do": "subtitle", "text": "风停了。树一根枝子都不动，雪直直地往下落。", "dur": 4}],
+              "else": [
+                {
+                  "do": "if",
+                  "when": {"loop": {"gte": 1}},
+                  "then": [{"do": "subtitle", "text": "玻璃上有一个霜结的手印。手印是印在外面的。", "dur": 4}],
+                  "else": [
+                    {
+                      "do": "if",
+                      "when": {"hour": {"eq": "00:00"}},
+                      "then": [{"do": "subtitle", "text": "风小了一点，树枝还在晃。楼下门口的灯亮着。", "dur": 4}],
+                      "else": [
+                        {
+                          "do": "if",
+                          "when": {"not": {"flag": "lights_out"}},
+                          "then": [{"do": "subtitle", "text": "窗外黑漆漆的，树被风刮得直晃。", "dur": 3}],
+                          "else": [{"do": "subtitle", "text": "树被风刮得直晃。楼下门口那盏灯还亮着。", "dur": 3.5}]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h23_r_302_radiator",
+      "on": "hotspot",
+      "target": "h_302_radiator",
+      "once": false,
+      "actions": [{"do": "subtitle", "text": "暖气片烫手。整层楼，就这屋的暖气还管用。", "dur": 3.5}]
+    },
+    {
+      "id": "h23_r_bed6_slats",
+      "on": "hotspot",
+      "target": "h_bed6_slats",
+      "once": false,
+      "actions": [
+        {"do": "set", "flag": "bed6_inspected", "value": true},
+        {
+          "do": "if",
+          "when": {"flag": "bed6_curtain_pulled"},
+          "then": [{"do": "subtitle", "text": "床板上一圈霜印，像有人蜷着在这儿躺过。", "dur": 4}],
+          "else": [{"do": "subtitle", "text": "床板靠窗那头结了一层霜。屋里有暖气，就这一头冰得扎手。", "dur": 4}]
+        }
+      ]
+    },
+    {
+      "id": "h23_r_bed6_cases",
+      "on": "hotspot",
+      "target": "h_bed6_cases",
+      "once": false,
+      "actions": [{"do": "subtitle", "text": "两个旧行李箱，一卷草席。六号床一直是放行李的，大家都这么说。", "dur": 4}]
+    },
+    {
+      "id": "h23_r_bal_porch",
+      "on": "hotspot",
+      "target": "h_bal_porch",
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"hour": {"lt": "01:00"}},
+          "then": [{"do": "subtitle", "text": "楼下门口的灯亮着。台阶上放着一个暖壶。", "dur": 3.5}],
+          "else": [{"do": "subtitle", "text": "门口的灯还亮着。雪直直地落在那个暖壶上。", "dur": 3.5}]
+        },
+        {"do": "note", "note": "N_PORCH"}
+      ]
+    },
+    {
+      "id": "h23_r_bal_laundry",
+      "on": "hotspot",
+      "target": "h_bal_laundry",
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"hour": {"lt": "01:00"}},
+          "then": [{"do": "subtitle", "text": "晾着的衣服被风吹得直晃，一排，像站着的人。", "dur": 3.5}],
+          "else": [{"do": "subtitle", "text": "衣服冻硬了，一动也不动。", "dur": 3}]
+        }
+      ]
+    },
+    {
+      "id": "h23_r_c_east_gate",
+      "on": "hotspot",
+      "target": "h_c_east_gate",
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"all": [{"flag": "loop3f_turned"}, {"hour": {"eq": "00:00"}}, {"not": {"flag": "loop3f_broken"}}]},
+          "then": [{"do": "subtitle", "text": "手电照过去，铁门那头只有黑。", "dur": 3}],
+          "else": [
+            {"do": "sound", "sound": "DR_CHAIN_RATTLE", "at": {"az": 90, "el": 0, "dist": 8}},
+            {"do": "subtitle", "text": "铁门上缠着链子，锁着。", "dur": 3}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h23_r_c_east_x1",
+      "on": "hotspot",
+      "target": "h_c_east_x1",
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"all": [{"flag": "loop3f_turned"}, {"hour": {"eq": "00:00"}}, {"not": {"flag": "loop3f_broken"}}]},
+          "then": [{"do": "subtitle", "text": "那盏安全出口灯灭了。", "dur": 2.5}],
+          "else": [{"do": "subtitle", "text": "安全出口的灯，绿莹莹地亮着。", "dur": 3}]
+        }
+      ]
+    },
+    {
+      "id": "h23_r_c_east_firebox",
+      "on": "hotspot",
+      "target": "h_c_east_firebox",
+      "once": false,
+      "actions": [{"do": "subtitle", "text": "消防箱，玻璃上落了一层灰。", "dur": 2.5}]
+    },
+    {
+      "id": "h23_r_doorcard_read",
+      "on": "hotspot",
+      "target": "h_doorcard_read",
+      "once": false,
+      "actions": [
+        {
+          "do": "if",
+          "when": {"flag": "erasure", "gte": 2},
+          "then": [{"do": "subtitle", "text": "门卡上，第四行只剩两个方框。", "dur": 3}],
+          "else": [
+            {
+              "do": "if",
+              "when": {"flag": "erasure", "eq": 1},
+              "then": [{"do": "subtitle", "text": "门卡上，我的名字淡得快看不清了。", "dur": 3}],
+              "else": [{"do": "subtitle", "text": "门卡上五个名字，一号到五号。没有六号。", "dur": 3.5}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h23_tap",
+      "on": "hotspot",
+      "target": "h_wr_tap",
+      "once": false,
+      "actions": [
+        {"do": "sound", "sound": "OB_TAP_SQUEAK", "at": {"az": 0, "el": 0, "dist": 1.5}},
+        {
+          "do": "if",
+          "when": {"flag": "tap_running"},
+          "then": [{"do": "set", "flag": "tap_running", "value": false}, {"do": "subtitle", "text": "把水龙头拧紧了。", "dur": 2.5}],
+          "else": [{"do": "set", "flag": "tap_running", "value": true}, {"do": "subtitle", "text": "拧开了水龙头，水哗哗地流。", "dur": 3}]
+        }
+      ]
+    },
+    {
+      "id": "h23_r_wc_stall2",
+      "on": "hotspot",
+      "target": "h_wc_stall2",
+      "once": false,
+      "actions": [{"do": "subtitle", "text": "第二个隔间的门虚掩着。里面只有水箱滴水的声音。", "dur": 3.5}]
+    },
+    {
+      "id": "h23_r_cupledge_count",
+      "on": "hotspot",
+      "target": "h_cupledge_count",
+      "once": false,
+      "actions": [{"do": "subtitle", "text": "五个杯子，五把牙刷。", "dur": 2.5}]
+    }
+  ],
+  "sequences": {
+    "rollcall_2300": [
+      {"do": "set", "flag": "pipes_off", "value": true},
+      {"do": "sound", "sound": "OS_BREAKER_CLUNK"},
+      {"do": "set", "flag": "lights_out", "value": true},
+      {"do": "card", "text": "二十三点", "sub": "熄灯", "hand": "print", "dur": 3.5},
+      {"do": "notify", "text": "手电筒在手机右下角", "icon": "battery"},
+      {"do": "wait", "sec": 2},
+      {"do": "tension", "set": 0.4},
+      {"do": "run", "seq": "pa_real_open"},
+      {"do": "say", "line": "V02"},
+      {"do": "say", "line": "V03"},
+      {"do": "say", "line": "R01"},
+      {"do": "say", "line": "V04"},
+      {"do": "say", "line": "R02"},
+      {"do": "say", "line": "V05"},
+      {"do": "say", "line": "R03"},
+      {"do": "say", "line": "V06"},
+      {
+        "do": "choice",
+        "options": [
+          {
+            "label": "答到",
+            "actions": [
+              {"do": "stopSound", "sound": "V09"},
+              {"do": "say", "line": "ZN01"},
+              {"do": "set", "flag": "rollcall_2300", "value": "answered"}
+            ]
+          },
+          {
+            "label": "不出声",
+            "actions": [
+              {"do": "stopSound", "sound": "V09"},
+              {"do": "set", "flag": "rollcall_2300", "value": "silent"},
+              {"do": "say", "line": "X02"},
+              {"do": "run", "seq": "erase_rc2300"}
+            ]
+          }
+        ],
+        "reprompt": {"every": 8, "actions": [{"do": "say", "line": "V09"}]}
+      },
+      {"do": "say", "line": "V07"},
+      {"do": "say", "line": "R04"},
+      {
+        "do": "if",
+        "when": {"flag": "rollcall_2300", "eq": "answered"},
+        "then": [{"do": "silence", "dur": 4}, {"do": "say", "line": "X01"}]
+      },
+      {"do": "say", "line": "V08"},
+      {"do": "stopSound", "sound": "EL_RADIO_STATIC", "fade": 1.5},
+      {"do": "set", "flag": "pipes_off", "value": false},
+      {"do": "set", "flag": "rc2300_over", "value": true}
+    ],
+    "check_2330": [
+      {"do": "set", "flag": "check2330", "value": "sweep"},
+      {
+        "do": "if",
+        "when": {"at": "302"},
+        "then": [
+          {"do": "sound", "sound": "GS_TALLY_CLICK", "at": {"az": 0, "el": 0, "dist": 2}, "occlusion": 0.4},
+          {"do": "wait", "sec": 0.7},
+          {"do": "sound", "sound": "GS_TALLY_CLICK", "at": {"az": 0, "el": 0, "dist": 2}, "occlusion": 0.4},
+          {"do": "wait", "sec": 0.7},
+          {"do": "sound", "sound": "GS_TALLY_CLICK", "at": {"az": 0, "el": 0, "dist": 2}, "occlusion": 0.4},
+          {"do": "wait", "sec": 0.7},
+          {"do": "sound", "sound": "GS_TALLY_CLICK", "at": {"az": 0, "el": 0, "dist": 2}, "occlusion": 0.4},
+          {"do": "wait", "sec": 0.7},
+          {"do": "sound", "sound": "GS_TALLY_CLICK", "at": {"az": 0, "el": 0, "dist": 2}, "occlusion": 0.4},
+          {"do": "wait", "sec": 0.7},
+          {"do": "wait", "sec": 2},
+          {"do": "sound", "sound": "GS_TALLY_CLICK", "at": {"az": 0, "el": 0, "dist": 2}, "occlusion": 0.4},
+          {"do": "wait", "sec": 0.6},
+          {
+            "do": "sound",
+            "sound": "FS_COTTON_SHUFFLE",
+            "at": {"az": 0, "el": 0, "dist": 3},
+            "to": {"az": 70, "el": 0, "dist": 15},
+            "move": 4
+          },
+          {
+            "do": "sound",
+            "sound": "DR_KEYS_JINGLE",
+            "at": {"az": 0, "el": 0, "dist": 3},
+            "to": {"az": 70, "el": 0, "dist": 15},
+            "move": 4
+          }
+        ],
+        "else": [
+          {
+            "do": "if",
+            "when": {"at": "c3"},
+            "then": [
+              {"do": "sound", "sound": "GS_TALLY_CLICK", "at": {"az": 90, "el": 0, "dist": 10}, "occlusion": 0.3},
+              {"do": "wait", "sec": 0.7},
+              {"do": "sound", "sound": "GS_TALLY_CLICK", "at": {"az": 90, "el": 0, "dist": 10}, "occlusion": 0.3},
+              {"do": "wait", "sec": 0.7},
+              {"do": "sound", "sound": "GS_TALLY_CLICK", "at": {"az": 90, "el": 0, "dist": 10}, "occlusion": 0.3},
+              {"do": "wait", "sec": 0.7},
+              {"do": "sound", "sound": "GS_TALLY_CLICK", "at": {"az": 90, "el": 0, "dist": 10}, "occlusion": 0.3},
+              {"do": "wait", "sec": 0.7},
+              {"do": "sound", "sound": "GS_TALLY_CLICK", "at": {"az": 90, "el": 0, "dist": 10}, "occlusion": 0.3},
+              {"do": "wait", "sec": 0.7},
+              {"do": "wait", "sec": 2},
+              {"do": "sound", "sound": "GS_TALLY_CLICK", "at": {"az": 90, "el": 0, "dist": 10}, "occlusion": 0.3},
+              {"do": "wait", "sec": 0.6},
+              {
+                "do": "sound",
+                "sound": "FS_COTTON_SHUFFLE",
+                "at": {"az": 90, "el": 0, "dist": 10},
+                "to": {"az": 90, "el": 0, "dist": 20},
+                "move": 4
+              },
+              {
+                "do": "sound",
+                "sound": "DR_KEYS_JINGLE",
+                "at": {"az": 90, "el": 0, "dist": 10},
+                "to": {"az": 90, "el": 0, "dist": 20},
+                "move": 4
+              }
+            ],
+            "else": [
+              {"do": "sound", "sound": "GS_TALLY_CLICK", "at": {"az": 90, "el": 0, "dist": 30}, "occlusion": 0.8},
+              {"do": "wait", "sec": 0.7},
+              {"do": "sound", "sound": "GS_TALLY_CLICK", "at": {"az": 90, "el": 0, "dist": 30}, "occlusion": 0.8},
+              {"do": "wait", "sec": 0.7},
+              {"do": "sound", "sound": "GS_TALLY_CLICK", "at": {"az": 90, "el": 0, "dist": 30}, "occlusion": 0.8},
+              {"do": "wait", "sec": 0.7},
+              {"do": "sound", "sound": "GS_TALLY_CLICK", "at": {"az": 90, "el": 0, "dist": 30}, "occlusion": 0.8},
+              {"do": "wait", "sec": 0.7},
+              {"do": "sound", "sound": "GS_TALLY_CLICK", "at": {"az": 90, "el": 0, "dist": 30}, "occlusion": 0.8},
+              {"do": "wait", "sec": 0.7},
+              {"do": "wait", "sec": 2},
+              {"do": "sound", "sound": "GS_TALLY_CLICK", "at": {"az": 90, "el": 0, "dist": 30}, "occlusion": 0.8},
+              {"do": "wait", "sec": 0.6}
+            ]
+          }
+        ]
+      },
+      {
+        "do": "if",
+        "when": {"at": "V_302_LYING"},
+        "then": [{"do": "set", "flag": "in_bed_2330", "value": true}],
+        "else": [{"do": "set", "flag": "in_bed_2330", "value": false}, {"do": "run", "seq": "erase_check2330"}]
+      },
+      {"do": "set", "flag": "check2330", "value": ""},
+      {"do": "set", "flag": "check_phase", "value": "done"},
+      {"do": "set", "flag": "check_done", "value": true}
+    ],
+    "overhead_4f": [
+      {
+        "do": "sound",
+        "sound": "FS_COTTON_SHUFFLE",
+        "at": {"az": 270, "el": 70, "dist": 4},
+        "occlusion": 0.95,
+        "to": {"az": 90, "el": 70, "dist": 4},
+        "move": 8
+      },
+      {
+        "do": "sound",
+        "sound": "DR_KEYS_JINGLE",
+        "at": {"az": 270, "el": 70, "dist": 4},
+        "occlusion": 0.95,
+        "to": {"az": 180, "el": 70, "dist": 4},
+        "move": 3
+      },
+      {"do": "wait", "sec": 4},
+      {
+        "do": "sound",
+        "sound": "DR_KEYS_JINGLE",
+        "at": {"az": 160, "el": 70, "dist": 4},
+        "occlusion": 0.95,
+        "to": {"az": 90, "el": 70, "dist": 4},
+        "move": 3
+      }
+    ],
+    "nudge1_2300": [
+      {"do": "set", "flag": "beacon_loud", "value": true},
+      {
+        "do": "if",
+        "when": {"at": "302"},
+        "then": [
+          {
+            "do": "sound",
+            "sound": "FS_COTTON_SHUFFLE",
+            "at": {"az": 80, "el": -40, "dist": 15},
+            "occlusion": 0.7,
+            "to": {"az": 80, "el": -20, "dist": 12},
+            "move": 8
+          },
+          {
+            "do": "sound",
+            "sound": "DR_KEYS_JINGLE",
+            "at": {"az": 80, "el": -40, "dist": 15},
+            "occlusion": 0.7,
+            "to": {"az": 80, "el": -20, "dist": 12},
+            "move": 8
+          }
+        ],
+        "else": [
+          {
+            "do": "if",
+            "when": {"at": "c3"},
+            "then": [
+              {
+                "do": "sound",
+                "sound": "FS_COTTON_SHUFFLE",
+                "at": {"az": 90, "el": -40, "dist": 15},
+                "occlusion": 0.7,
+                "to": {"az": 90, "el": -20, "dist": 12},
+                "move": 8
+              },
+              {
+                "do": "sound",
+                "sound": "DR_KEYS_JINGLE",
+                "at": {"az": 90, "el": -40, "dist": 15},
+                "occlusion": 0.7,
+                "to": {"az": 90, "el": -20, "dist": 12},
+                "move": 8
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "nudge2_2300": [{"do": "if", "when": {"flag": "rollcall_2300", "ne": ""}, "then": [{"do": "note", "note": "N_Q_2300"}]}],
+    "nudge3_2300": []
+  }
+}

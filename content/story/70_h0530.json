@@ -1,0 +1,516 @@
+{
+  "triggers": [
+    {
+      "id": "h53_chapter",
+      "on": "chapter",
+      "target": "05:30",
+      "cutscene": true,
+      "actions": [
+        {
+          "do": "clock",
+          "mode": "beats"
+        },
+        {
+          "do": "hold",
+          "minute": 390
+        },
+        {
+          "do": "cancel",
+          "trigger": "h44_call_c01"
+        },
+        {
+          "do": "cancel",
+          "trigger": "h44_call_c02"
+        },
+        {
+          "do": "cancel",
+          "trigger": "h44_call_c03"
+        },
+        {
+          "do": "cancel",
+          "trigger": "h44_call_c04"
+        },
+        {
+          "do": "cancel",
+          "trigger": "h44_call_c05"
+        },
+        {
+          "do": "stopSound",
+          "sound": "C01",
+          "fade": 0.2
+        },
+        {
+          "do": "stopSound",
+          "sound": "C02",
+          "fade": 0.2
+        },
+        {
+          "do": "stopSound",
+          "sound": "C03",
+          "fade": 0.2
+        },
+        {
+          "do": "stopSound",
+          "sound": "C04",
+          "fade": 0.2
+        },
+        {
+          "do": "stopSound",
+          "sound": "C05",
+          "fade": 0.2
+        },
+        {
+          "do": "set",
+          "flag": "writing_closed",
+          "value": true
+        },
+        {
+          "do": "set",
+          "flag": "han_at_door",
+          "value": false
+        },
+        {
+          "do": "set",
+          "flag": "phone_ringing",
+          "value": false
+        },
+        {
+          "do": "set",
+          "flag": "pipes_off",
+          "value": true
+        },
+        {
+          "do": "if",
+          "when": {
+            "all": [
+              {
+                "not": {
+                  "flag": "name_written"
+                }
+              },
+              {
+                "flag": "erasure",
+                "lt": 3
+              }
+            ]
+          },
+          "then": [
+            {
+              "do": "silence",
+              "dur": 3
+            },
+            {
+              "do": "run",
+              "seq": "end_3"
+            }
+          ],
+          "else": [
+            {
+              "do": "silence",
+              "dur": 4
+            },
+            {
+              "do": "sound",
+              "sound": "EL_PA_CRACKLE",
+              "pa": true
+            },
+            {
+              "do": "wait",
+              "sec": 0.8
+            },
+            {
+              "do": "card",
+              "text": "五点半",
+              "sub": "起床铃",
+              "hand": "print",
+              "dur": 3.5
+            },
+            {
+              "do": "run",
+              "seq": "rollcall_0530"
+            },
+            {
+              "do": "run",
+              "seq": "eval_0530"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sequences": {
+    "rollcall_0530": [
+      {
+        "do": "if",
+        "when": {
+          "setting": "jumpScares",
+          "eq": true
+        },
+        "then": [
+          {
+            "do": "sound",
+            "sound": "EL_SCHOOL_BELL"
+          }
+        ],
+        "else": [
+          {
+            "do": "sound",
+            "sound": "EL_SCHOOL_BELL",
+            "fadeIn": 2
+          }
+        ]
+      },
+      {
+        "do": "set",
+        "flag": "lights_out",
+        "value": false
+      },
+      {
+        "do": "set",
+        "flag": "dawn",
+        "value": true
+      },
+      {
+        "do": "sound",
+        "sound": "OS_TUBE_CLUNK_ON"
+      },
+      {
+        "do": "sound",
+        "sound": "OUT_BOILER_START",
+        "at": {
+          "az": 0,
+          "el": -60,
+          "dist": 10
+        }
+      },
+      {
+        "do": "tension",
+        "set": 1.0
+      },
+      {
+        "do": "wait",
+        "sec": 5
+      },
+      {
+        "do": "run",
+        "seq": "pa_real_open"
+      },
+      {
+        "do": "say",
+        "line": "V16"
+      },
+      {
+        "do": "say",
+        "line": "V03"
+      },
+      {
+        "do": "say",
+        "line": "R01"
+      },
+      {
+        "do": "say",
+        "line": "V04"
+      },
+      {
+        "do": "say",
+        "line": "R02"
+      },
+      {
+        "do": "say",
+        "line": "V05"
+      },
+      {
+        "do": "say",
+        "line": "R03"
+      },
+      {
+        "do": "if",
+        "when": {
+          "flag": "erasure",
+          "gte": 3
+        },
+        "then": [
+          {
+            "do": "say",
+            "line": "V21"
+          }
+        ],
+        "else": [
+          {
+            "do": "say",
+            "line": "V06"
+          },
+          {
+            "do": "choice",
+            "options": [
+              {
+                "label": "答到",
+                "actions": [
+                  {
+                    "do": "stopSound",
+                    "sound": "V09"
+                  },
+                  {
+                    "do": "stopSound",
+                    "sound": "R22"
+                  },
+                  {
+                    "do": "say",
+                    "line": "ZN01"
+                  },
+                  {
+                    "do": "set",
+                    "flag": "rollcall_0530",
+                    "value": "answered"
+                  }
+                ]
+              },
+              {
+                "label": "不出声",
+                "actions": [
+                  {
+                    "do": "stopSound",
+                    "sound": "V09"
+                  },
+                  {
+                    "do": "set",
+                    "flag": "rc0530_silent_once",
+                    "value": true
+                  },
+                  {
+                    "do": "say",
+                    "line": "R22"
+                  },
+                  {
+                    "do": "choice",
+                    "options": [
+                      {
+                        "label": "答到",
+                        "actions": [
+                          {
+                            "do": "stopSound",
+                            "sound": "V09"
+                          },
+                          {
+                            "do": "stopSound",
+                            "sound": "R22"
+                          },
+                          {
+                            "do": "say",
+                            "line": "ZN01"
+                          },
+                          {
+                            "do": "set",
+                            "flag": "rollcall_0530",
+                            "value": "answered"
+                          }
+                        ]
+                      },
+                      {
+                        "label": "不出声",
+                        "actions": [
+                          {
+                            "do": "stopSound",
+                            "sound": "V09"
+                          },
+                          {
+                            "do": "stopSound",
+                            "sound": "R22"
+                          },
+                          {
+                            "do": "set",
+                            "flag": "rollcall_0530",
+                            "value": "silent"
+                          },
+                          {
+                            "do": "run",
+                            "seq": "erase_rc0530"
+                          },
+                          {
+                            "do": "wait",
+                            "sec": 2
+                          },
+                          {
+                            "do": "say",
+                            "line": "V21"
+                          }
+                        ]
+                      }
+                    ],
+                    "reprompt": {
+                      "every": 8,
+                      "actions": [
+                        {
+                          "do": "say",
+                          "line": "V09"
+                        },
+                        {
+                          "do": "inc",
+                          "flag": "rc0530_wait"
+                        },
+                        {
+                          "do": "if",
+                          "when": {
+                            "flag": "rc0530_wait",
+                            "eq": 2
+                          },
+                          "then": [
+                            {
+                              "do": "say",
+                              "line": "R22"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "reprompt": {
+              "every": 8,
+              "actions": [
+                {
+                  "do": "say",
+                  "line": "V09"
+                },
+                {
+                  "do": "inc",
+                  "flag": "rc0530_wait"
+                },
+                {
+                  "do": "if",
+                  "when": {
+                    "flag": "rc0530_wait",
+                    "eq": 2
+                  },
+                  "then": [
+                    {
+                      "do": "say",
+                      "line": "R22"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "do": "say",
+        "line": "V07"
+      },
+      {
+        "do": "say",
+        "line": "R04"
+      }
+    ],
+    "dev.05:30": [
+      {
+        "do": "set",
+        "flag": "rules_photo",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "rollcall_2300",
+        "value": "answered"
+      },
+      {
+        "do": "set",
+        "flag": "rc2300_over",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "check_done",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "in_bed_2330",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "loop3f_broken",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "call_0110",
+        "value": "heard"
+      },
+      {
+        "do": "set",
+        "flag": "xu_name_heard",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "xu_char_known",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "knock_done",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "door_0200",
+        "value": "refused"
+      },
+      {
+        "do": "set",
+        "flag": "frontdoor_0200",
+        "value": "answered"
+      },
+      {
+        "do": "set",
+        "flag": "key_4f",
+        "value": "taken"
+      },
+      {
+        "do": "set",
+        "flag": "gate_4f_open",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "loop4f_broken",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "record_found",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "record_held",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "name_written",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "true_silence",
+        "value": true
+      },
+      {
+        "do": "set",
+        "flag": "writing_closed",
+        "value": true
+      },
+      {
+        "do": "goto",
+        "view": "V_302_DOOR",
+        "style": "cut"
+      }
+    ]
+  }
+}
