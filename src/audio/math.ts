@@ -188,3 +188,40 @@ export function estimateLineDuration(text: string): number {
   const chars = [...text.replace(/\s+/g, '')].length
   return clamp(chars / 4.5 + 0.8, 1.6, 20)
 }
+
+// ----------------------------------------------------------------------------- additions (reverb, glides, sync)
+
+/**
+ * Reverb send of a sound: PA-routed → 0 (the PA chain has its own space); else an explicit level (sound action
+ * `reverb`), else Sound.reverb, else the default: positional 1, sfx / voice beds 0.5, other beds 0.
+ */
+export function soundSendLevel(o: { pa?: boolean; reverb?: number; soundReverb?: number; positional: boolean; bus: string }): number {
+  if (o.pa) return 0
+  const pick = (v: number | undefined) => (typeof v === 'number' && Number.isFinite(v) ? clamp01(v) : undefined)
+  return pick(o.reverb) ?? pick(o.soundReverb) ?? (o.positional ? 1 : o.bus === 'sfx' || o.bus === 'voice' ? 0.5 : 0)
+}
+
+/** a point on a glide from `a` to `b` at t (0..1): azimuth on the shortest arc, elevation and distance linear */
+export function glidePolar(a: Polar, b: Polar, t: number): Polar {
+  const k = clamp01(t)
+  return {
+    az: wrapDeg(lerpAngle(a.az, b.az, k)),
+    el: a.el + (b.el - a.el) * k,
+    dist: a.dist + (b.dist - a.dist) * k,
+  }
+}
+
+/** the player's breath loop clock: position = ((now − t0) · rate) mod period */
+export interface BreathClock { t0: number; rate: number; period: number }
+
+/** offset into a breath-synced loop of `duration` s at audio time `now`: ((now − t0) · rate) mod duration */
+export function breathSyncOffset(clock: BreathClock, now: number, duration: number): number {
+  if (!(duration > 0) || !Number.isFinite(clock.t0) || !Number.isFinite(clock.rate)) return 0
+  const pos = (now - clock.t0) * clock.rate
+  return ((pos % duration) + duration) % duration
+}
+
+/** weight of the tense breath sample against the normal one: smoothstep(0.5, 0.8, t) */
+export function tenseBreathMix(t: number): number {
+  return smoothstep(0.5, 0.8, t)
+}

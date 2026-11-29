@@ -12,8 +12,8 @@
     "check:content": "tsx scripts/check-content.ts",
     "placeholders": "tsx scripts/placeholders.ts",
     "assets:build": "tsx scripts/build-assets.ts",
+    "assets:crops": "tsx scripts/build-crops.ts",
     "assets:check": "tsx scripts/check-assets.ts",
-    "assets:crops": "tsx scripts/crops.ts",
     "fonts": "tsx scripts/subset-fonts.ts"
   },
   "dependencies": {

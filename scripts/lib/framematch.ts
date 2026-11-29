@@ -78,7 +78,7 @@ export async function frameMatch(bundle: ContentBundle, manifest: PlaceholderMan
         row.checks.push({ label: 'seam first↔last', ssim: await ssim(first, last, null, true) })
         await stillCheck('first↔still', first, ctx.baseStill, ctx.region)
       } else if (ctx.clip.derive) {
-        row.checks.push({ label: 'derived', ssim: null, note: `from ${ctx.clip.derive.reverseOf ?? ctx.clip.derive.pingpongOf ?? ctx.clip.derive.retimeOf}` })
+        row.checks.push({ label: 'derived', ssim: null, note: `from ${ctx.clip.derive.reverseOf ?? ctx.clip.derive.pingpongOf ?? ctx.clip.derive.retimeOf ?? ctx.clip.derive.gradeOf}` })
         await stillCheck('first↔from', first, ctx.fromStill, null)
         await stillCheck('last↔to', last, ctx.toStill, null)
       } else {

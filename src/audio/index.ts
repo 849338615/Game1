@@ -28,6 +28,18 @@
  * - Content sounds with special meaning: `heartbeat` and `player_breath` (tension layer; synthesised when
  *   absent), `step_<surface>` (footsteps) and `ir_<space>` (a real impulse response replacing the procedural
  *   one for that space; same as the `irFiles` option).
+ *
+ * Engine additions (docs/ENGINE_ADDITIONS.md P7):
+ * - Reverb send: play(..., { reverb }) > Sound.reverb > the default (positional 1, sfx / voice beds 0.5, other
+ *   beds 0); PA routing is always dry. Voice lines: VoiceLine.reverb > the fx default (src/audio/voice.ts).
+ * - Voice fx 'glass' (occlusion 0.62, 180 Hz high-pass, +3 dB at 2.4 kHz), 'curtain' (occlusion 0.3), 'speaker'
+ *   (phone band panned at `at`, default az 0 / 0.7 m, send 0.15); VoiceLine.occlusion overrides the fx default.
+ * - Moving sources: play(..., { at, to, move }) and VoiceLine at / to / move glide (azimuth on the shortest arc);
+ *   play(..., { fadeIn }) fades in from the (delayed) start.
+ * - SoundPlacement.sync 'breath': the loop starts in phase with the sampled `player_breath` loop and follows its
+ *   rate (no sync while the breath is synthesised). It ducks with its bus during silence().
+ * - preload() takes voice line ids too. `player_breath_tense`, when defined, crossfades in against
+ *   `player_breath` by smoothstep(0.5, 0.8, tension).
  */
 import type { EventBus } from '../core/contracts'
 import { Engine, type AudioEngineDebug, type AudioEngineOptions } from './engine'

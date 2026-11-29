@@ -60,6 +60,16 @@ export const FONT_SOURCES: Record<string, FontSource> = {
     npm: [{ pkg: '@fontsource/noto-serif-sc', pattern: /400-normal\.(ttf|woff2?)$/i }],
     axes: { wght: 400 },
   },
+  /** Xiaolai (小赖字体, lxgw, SIL OFL 1.1): the forum poster's hand (`cheng`, font name "XiaolaiSC"); the complete TTF ships in an npm package */
+  xiaolaisc: {
+    family: 'Xiaolai SC',
+    file: 'XiaolaiSC-Regular.ttf',
+    urls: [
+      'https://cdn.jsdelivr.net/npm/@proj-airi/font-xiaolai/dist/files/XiaolaiSC-Regular.ttf',
+      'https://unpkg.com/@proj-airi/font-xiaolai/dist/files/XiaolaiSC-Regular.ttf',
+    ],
+    npm: [{ pkg: '@proj-airi/font-xiaolai', pattern: /XiaolaiSC-Regular\.ttf$/i }],
+  },
 }
 
 export const normalizeFontName = (s: string) => s.toLowerCase().replace(/[\s_\-]/g, '')

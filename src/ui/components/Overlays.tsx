@@ -1,7 +1,9 @@
-/** Small overlays: subtitles, notification banners, choice, loading, rotate prompt. */
+/** Small overlays: subtitles, notification banners, choice, the hour card, loading, rotate prompt. */
 import { useRef, useState } from 'preact/hooks'
-import type { Banner, ChoiceState, UIActions, UIState } from '../types'
+import type { CSSProperties } from 'preact'
+import type { Banner, CardState, ChoiceState, UIActions, UIState } from '../types'
 import { IconRotate, NotifyGlyph } from '../icons'
+import { fontStack } from '../logic/text'
 
 // ================================================================ subtitles
 
@@ -64,6 +66,34 @@ export function Choice({ state, actions }: { state: ChoiceState; actions: UIActi
             <button key={i} class="ui-choice-opt" data-ui="choice-opt" data-index={i} onClick={pick(i)}>{o}</button>
           ))}
         </div>
+      </div>
+    </div>
+  )
+}
+
+// ================================================================ hour card
+
+/** fade time of the hour card (s): 0.8, shortened for very short cards */
+export function cardFade(dur: number): number {
+  return Math.max(0.05, Math.min(0.8, dur / 2))
+}
+
+/**
+ * The full-screen hour card: black, the hour in its hand, an optional second line; fades in, holds, fades out.
+ * The controller resolves the promise after `dur`; the card swallows every tap meanwhile.
+ */
+export function HourCard({ state }: { state: CardState }) {
+  const fade = cardFade(state.dur)
+  const style = { '--card-dur': `${state.dur}s`, '--card-fade': `${fade}s` } as CSSProperties
+  const swallow = (e: Event) => {
+    e.stopPropagation()
+    if (e.cancelable) e.preventDefault()
+  }
+  return (
+    <div class="ui-card" role="dialog" data-ui="hour-card" style={style} onClick={swallow} onTouchEnd={swallow} onPointerDown={swallow}>
+      <div class="ui-card-inner">
+        <p class="ui-card-text" data-ui="hour-card-text" style={state.font ? { fontFamily: fontStack(state.font) } : undefined}>{state.text}</p>
+        {state.sub ? <p class="ui-card-sub">{state.sub}</p> : null}
       </div>
     </div>
   )

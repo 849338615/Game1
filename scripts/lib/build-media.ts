@@ -1,6 +1,7 @@
 /**
  * Real-asset processing used by scripts/build-assets.ts:
- *   images → 2048x1536 WebP q82 (cover crop to 4:3); depth / masks → 1024x768 grayscale PNG
+ *   images → 2048x1536 WebP q82 (cover crop to 4:3); depth / masks → 1024x768 grayscale PNG; CCTV feed stills →
+ *            1024x768; light-only images keep their alpha channel (cut-outs drawn over the still)
  *   video  → 1440x1080 (or region size) 30 fps H.264 High CRF 20, retimed to clip.duration, loop seam fix
  *   audio  → AAC 48 kHz, two-pass EBU R128 loudness normalization, mono when positional, loop crossfade
  */
@@ -17,21 +18,24 @@ import { SR, seamless } from './synth'
 
 // ------------------------------------------------------------------ images
 
-export function imageTarget(role: AssetRole): { w: number; h: number; fit: 'cover' | 'inside'; grey: boolean } {
+export function imageTarget(role: AssetRole): { w: number; h: number; fit: 'cover' | 'inside'; grey: boolean; alpha: boolean } {
   switch (role) {
     case 'depth':
-    case 'ambientMask': return { w: 1024, h: 768, fit: 'cover', grey: true }
-    case 'avatar': return { w: 256, h: 256, fit: 'cover', grey: false }
+    case 'ambientMask': return { w: 1024, h: 768, fit: 'cover', grey: true, alpha: false }
+    case 'avatar': return { w: 256, h: 256, fit: 'cover', grey: false, alpha: false }
     case 'docImage':
-    case 'chatImage': return { w: 2048, h: 2048, fit: 'inside', grey: false }
-    default: return { w: 2048, h: 1536, fit: 'cover', grey: false }
+    case 'chatImage': return { w: 2048, h: 2048, fit: 'inside', grey: false, alpha: false }
+    case 'feed': return { w: 1024, h: 768, fit: 'cover', grey: false, alpha: false }
+    case 'lightOnly': return { w: 2048, h: 1536, fit: 'cover', grey: false, alpha: true }
+    default: return { w: 2048, h: 1536, fit: 'cover', grey: false, alpha: false }
   }
 }
 
 export async function buildImage(raw: string, out: string, role: AssetRole): Promise<void> {
   const t = imageTarget(role)
-  const img = sharp(raw, { failOn: 'none' }).rotate().resize(t.w, t.h, { fit: t.fit, position: 'attention', withoutEnlargement: t.fit === 'inside' })
-  await writeImage(t.grey ? img : img.removeAlpha(), out, { grey: t.grey, quality: 82 })
+  // light-only cut-outs must keep their alpha, and their framing must match the still exactly (centre crop)
+  const img = sharp(raw, { failOn: 'none' }).rotate().resize(t.w, t.h, { fit: t.fit, position: t.alpha ? 'centre' : 'attention', withoutEnlargement: t.fit === 'inside' })
+  await writeImage(t.grey ? img : t.alpha ? img.ensureAlpha() : img.removeAlpha(), out, { grey: t.grey, quality: 82 })
 }
 
 // ------------------------------------------------------------------ video

@@ -6,7 +6,7 @@
  * voice lines, subtitles on a timer) instead of throwing or stalling the game.
  */
 import type { Bus, Condition, Location, Placement, Primitive, Sound, SoundPlacement, SpaceId, VoiceLine } from '../content/schema'
-import type { AudioEngine, AudioSourceInfo, EventBus, Settings, SoundHandle } from '../core/contracts'
+import type { AudioEngine, AudioSourceInfo, EventBus, Settings, SoundHandle, SoundOpts } from '../core/contracts'
 import { DEFAULT_SETTINGS } from '../core/contracts'
 import { assetUrl } from '../core/assets'
 import { BufferStore, DEFAULT_BUFFER_BUDGET } from './buffers'
@@ -15,9 +15,10 @@ import { fixListener, MixGraph, PaChain, rampParam, BUS_IDS } from './graph'
 import { generateImpulse, generatePaImpulse, spaceParams, SPACES } from './impulse'
 import { warnOnce, setWarnSink } from './log'
 import {
-  ambienceThinning, clamp, clamp01, easeInOutSine, estimateLineDuration, polarOf, resolveOcclusion,
-  tensionWindowGain, wrapDeg, type Polar,
+  ambienceThinning, breathSyncOffset, clamp, clamp01, easeInOutSine, estimateLineDuration, polarOf, resolveOcclusion,
+  soundSendLevel, tensionWindowGain, wrapDeg, type Polar,
 } from './math'
+import { voiceRouting } from './voice'
 import { MediaPool, StreamPlayer } from './media'
 import { softClipCurve } from './procedural'
 import { FilePicker, PoolScheduler, type Rng } from './scheduler'
@@ -56,7 +57,7 @@ export interface AudioDebugInfo {
   yaw: number
   space: SpaceId | null
   location: string | null
-  tension: { target: number; value: number; heartbeat: string; breath: string; drone: boolean; bpm: number } | null
+  tension: { target: number; value: number; heartbeat: string; breath: string; drone: boolean; bpm: number; tense: number; tenseMode: string } | null
   buffers: { bytes: number; count: number; budget: number; pending: number; failed: number } | null
   sources: number
   streams: number
@@ -97,6 +98,8 @@ interface SpawnOptions {
   gainScale?: number
   loop: boolean
   fadeIn?: number
+  /** audio time the fade-in starts (default now) */
+  fadeAt?: number
   bed?: boolean
   when?: number
   rate?: number
@@ -110,6 +113,8 @@ interface SpawnOptions {
   buffer?: AudioBuffer | null
   /** drop a non-looping sound if its buffer arrives later than this (s) after its planned start */
   lateDrop?: number
+  /** decided when the buffer actually starts: offset into it (s) and playback rate (breath-synced layers) */
+  startAt?: (now: number, buf: AudioBuffer) => { offset: number; rate?: number } | null
 }
 
 type AudioCtor = typeof AudioContext
@@ -610,6 +615,8 @@ export class Engine implements AudioEngineDebug {
     }
     const positional = !!pl.at && sound.positional !== false
     const loop = sound.loop ?? sound.bus === 'amb'
+    // sync 'breath': start in phase with the player's breath loop and play at its rate (when it is sampled)
+    const synced = pl.sync === 'breath' && loop
     const pb = this.spawn({
       spec: sound,
       sound,
@@ -623,8 +630,12 @@ export class Engine implements AudioEngineDebug {
       bed: !positional && sound.bus === 'amb',
       locationBound: true,
       mod: tensionWindowGain(this.tension?.value ?? 0, pl.tension),
-      randomOffset: loop,
+      randomOffset: loop && !synced,
       lateDrop: 1,
+      startAt: synced ? (now, buf) => {
+        const c = this.tension?.breathClock()
+        return c ? { offset: breathSyncOffset(c, now, buf.duration), rate: c.rate } : null
+      } : undefined,
     }, `${layer.key}~${++this.keySeq}`)
     layer.playback = pb
     if (!loop) layer.played = true
@@ -807,7 +818,8 @@ export class Engine implements AudioEngineDebug {
     const spec = o.spec
     const strip = g.strips[spec.bus] ?? g.strips.sfx
     const positional = !!o.polar && !o.pa
-    const sendLevel = o.pa ? 0 : o.sendLevel ?? (positional ? 1 : spec.bus === 'sfx' || spec.bus === 'voice' ? 0.5 : 0)
+    // explicit level (sound action / voice routing) > Sound.reverb > default by position and bus; PA: dry
+    const sendLevel = soundSendLevel({ pa: o.pa, reverb: o.sendLevel, soundReverb: o.sound?.reverb, positional, bus: spec.bus })
     const key = fixedKey ?? `${o.kind}:${spec.id}#${++this.keySeq}`
     const dest = o.pa ? this.paChain(spec.bus)?.input : undefined
     const chain = new Chain(ctx, {
@@ -821,6 +833,7 @@ export class Engine implements AudioEngineDebug {
       hrtf: this.positionalCount() < (this.opts.maxHrtf ?? 24),
       gain: o.gain,
       fadeIn: o.fadeIn,
+      fadeAt: o.fadeAt,
       wobble: o.wobble,
       meter: this.meters,
     }, this.yaw)
@@ -853,15 +866,22 @@ export class Engine implements AudioEngineDebug {
       let loopStart = 0
       let loopEnd = 0
       let offset = 0
+      let rate = o.rate
       if (o.loop && this.buffers) {
         const b = this.buffers.loopBounds(path, buf)
         loopStart = b.start
         loopEnd = b.end
         offset = o.randomOffset ? loopStart + this.rnd() * Math.max(0, loopEnd - loopStart) : loopStart
       }
+      const when = Math.max(planned, now)
+      const at = o.startAt?.(when, buf)
+      if (at) {
+        offset = at.offset
+        if (typeof at.rate === 'number' && at.rate > 0) rate = at.rate
+      }
       this.buffers?.pin(path)
       pb.onDone(() => this.buffers?.unpin(path))
-      pb.startBuffer(buf, { when: Math.max(planned, now), loop: o.loop, offset, rate: o.rate, loopStart, loopEnd })
+      pb.startBuffer(buf, { when, loop: o.loop, offset, rate, loopStart, loopEnd })
     }
     const ready = o.buffer ?? this.buffers.peek(path)
     if (ready) start(ready)
@@ -874,7 +894,10 @@ export class Engine implements AudioEngineDebug {
     return pb
   }
 
-  play(soundId: string, opts?: { at?: Placement; gain?: number; occlusion?: number; pa?: boolean; loop?: boolean; delay?: number }): SoundHandle | null {
+  play(
+    soundId: string,
+    opts?: { at?: Placement; gain?: number; occlusion?: number; pa?: boolean; loop?: boolean; delay?: number } & SoundOpts,
+  ): SoundHandle | null {
     const sound = this.sounds.get(soundId)
     if (!sound) {
       warnOnce('unknown-sound:' + soundId, `play: unknown sound "${soundId}"`)
@@ -886,7 +909,9 @@ export class Engine implements AudioEngineDebug {
     if (!loop && !this.canPlayNow()) return null
     const positional = !!opts?.at && sound.positional !== false
     const delay = Math.max(0, Number.isFinite(opts?.delay ?? 0) ? opts?.delay ?? 0 : 0)
-    return this.spawn({
+    const when = this.ctx!.currentTime + delay
+    const fadeIn = typeof opts?.fadeIn === 'number' && Number.isFinite(opts.fadeIn) && opts.fadeIn > 0 ? opts.fadeIn : loop ? 0.05 : 0
+    const pb = this.spawn({
       spec: sound,
       sound,
       kind: loop ? 'loop' : 'oneshot',
@@ -895,12 +920,20 @@ export class Engine implements AudioEngineDebug {
       gain: (opts?.gain ?? 1) * (sound.gain ?? 1),
       gainScale: sound.gain ?? 1,
       loop,
-      fadeIn: loop ? 0.05 : 0,
+      fadeIn,
+      fadeAt: when,
       pa: !!opts?.pa,
-      when: this.ctx!.currentTime + delay,
+      sendLevel: typeof opts?.reverb === 'number' && Number.isFinite(opts.reverb) ? clamp01(opts.reverb) : undefined,
+      when,
       locationBound: positional,
       lateDrop: 0.3,
     })
+    // a moving source: glide from `at` to `to` over `move` seconds from its start
+    const move = opts?.move
+    if (pb && positional && opts?.to && typeof move === 'number' && Number.isFinite(move) && move > 0) {
+      pb.chain.glide(polarOf(opts.to, polarOf(opts.at).dist), move, when)
+    }
+    return pb
   }
 
   stop(soundId: string, fade = 0.3): void {
@@ -970,43 +1003,27 @@ export class Engine implements AudioEngineDebug {
   private spawnVoice(line: VoiceLine, buf: AudioBuffer): Playback | null {
     const ctx = this.ctx
     if (!ctx) return null
-    const fx = line.fx ?? (line.at === 'pa' ? 'pa' : 'none')
     const spec: SourceSpec = { id: line.id, files: [line.file], bus: 'voice' }
-    const at = typeof line.at === 'object' && line.at ? line.at : undefined
-    let gain = line.gain ?? 1
-    let polar: Polar | null = null
-    let sendLevel = 0
-    let occlusion = 0
-    let pa = false
-    let fxNodes: { input: AudioNode; output: AudioNode } | undefined
-    let wobble: { depth: number; rate: number } | undefined
-    if (line.at === 'pa' || fx === 'pa') {
-      pa = true
-    } else if (fx === 'whisper') {
-      const base = at ? polarOf(at) : { az: 155, el: 5, dist: 0.35 }
-      polar = { az: base.az, el: base.el, dist: Math.min(base.dist, 0.6) }
-      wobble = { depth: 22, rate: 0.11 }
-      fxNodes = this.whisperFx()
-      sendLevel = 0.08
-    } else if (fx === 'phone') {
-      fxNodes = this.phoneFx()
-    } else if (fx === 'muffled') {
-      polar = at ? polarOf(at) : null
-      occlusion = 0.8
-      gain *= 1.7
-      sendLevel = polar ? 0.7 : 0.3
-    } else if (at) {
-      polar = polarOf(at)
-      sendLevel = 1
-    } else if (line.at === 'inner') {
-      sendLevel = 0
-    } else {
-      sendLevel = 0.3
-    }
-    return this.spawn({
-      spec, sound: null, kind: 'voice', polar, occlusion, gain, loop: false, pa, sendLevel, fx: fxNodes, wobble,
-      when: ctx.currentTime + 0.03, locationBound: false, buffer: buf, lateDrop: 1,
+    const r = voiceRouting(line)
+    const fxNodes = r.filters === 'whisper' ? this.whisperFx() : r.filters === 'phone' ? this.phoneFx() : r.filters === 'glass' ? this.glassFx() : undefined
+    const when = ctx.currentTime + 0.03
+    const pb = this.spawn({
+      spec, sound: null, kind: 'voice', polar: r.polar, occlusion: r.occlusion, gain: (line.gain ?? 1) * r.gainMul, loop: false,
+      pa: r.pa, sendLevel: r.sendLevel, fx: fxNodes, wobble: r.wobble, when, locationBound: false, buffer: buf, lateDrop: 1,
     })
+    if (pb && r.to && r.move > 0) pb.chain.glide(r.to, r.move, when)
+    return pb
+  }
+
+  /** a voice behind glass: thin low end, a little presence */
+  private glassFx(): { input: AudioNode; output: AudioNode } {
+    const ctx = this.ctx!
+    const hp = ctx.createBiquadFilter()
+    hp.type = 'highpass'; hp.frequency.value = 180; hp.Q.value = 0.7
+    const pk = ctx.createBiquadFilter()
+    pk.type = 'peaking'; pk.frequency.value = 2400; pk.Q.value = 1; pk.gain.value = 3
+    hp.connect(pk)
+    return { input: hp, output: pk }
   }
 
   /** close, high-passed, airy */
@@ -1065,7 +1082,7 @@ export class Engine implements AudioEngineDebug {
         loop: false,
         when: t,
         locationBound: false,
-        sendLevel: 0.55,
+        sendLevel: typeof sound.reverb === 'number' && Number.isFinite(sound.reverb) ? clamp01(sound.reverb) : 0.55,
         lateDrop: 0.15,
       })
     }
@@ -1119,7 +1136,16 @@ export class Engine implements AudioEngineDebug {
       }
       if (running && this.loc && !this.halted && this.pools.size) this.firePools(ctx.currentTime)
       for (const sp of this.streams) sp.tick(running)
-      for (const pb of this.active.values()) if (pb.chain.wobble && pb.chain.positional && !this.yawAnim) pb.chain.updateYaw(this.yaw, true)
+      for (const pb of this.active.values()) {
+        if (pb.chain.positional && (pb.chain.wobble || pb.chain.gliding) && !this.yawAnim) pb.chain.updateYaw(this.yaw, true)
+      }
+      // breath-synced layers follow the player's breath rate
+      const clock = this.tension?.breathClock()
+      if (clock) {
+        for (const map of [this.locLayers, this.viewLayers]) {
+          for (const l of map.values()) if (l.placement.sync === 'breath' && l.playback?.active) l.playback.setRate(clock.rate, 0.5)
+        }
+      }
       const a = this.yawAnim
       if (a && now - a.t0 > a.dur + 250) this.yawFrame()
     } catch (e) {

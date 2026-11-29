@@ -21,7 +21,7 @@ export interface ActionVisit {
 
 const arr = <T>(v: T[] | undefined | null): T[] => (Array.isArray(v) ? v : [])
 
-/** Visit every action in `actions` and its nested branches (choice, trace, jumpScare fallback, if/else). */
+/** Visit every action in `actions` and its nested branches (choice options / onTimeout / reprompt, trace, jumpScare fallback, if/else). */
 export function walkActions(actions: Action[] | undefined, visit: (a: Action, where: string) => void, where = ''): void {
   arr(actions).forEach((a, i) => {
     if (!a || typeof a !== 'object') return
@@ -31,6 +31,7 @@ export function walkActions(actions: Action[] | undefined, visit: (a: Action, wh
       case 'choice':
         arr(a.options).forEach((o, j) => walkActions(o?.actions, visit, `${here} › option ${j + 1}`))
         walkActions(a.onTimeout, visit, `${here} › onTimeout`)
+        walkActions(a.reprompt?.actions, visit, `${here} › reprompt`)
         break
       case 'trace':
         walkActions(a.actions, visit, `${here} › then`)
@@ -57,6 +58,9 @@ export function collectActionSites(bundle: ContentBundle, sources?: SourceIndex)
   }
   for (const [name, actions] of Object.entries(bundle.game?.sequences ?? {})) {
     sites.push({ where: `sequence ${name}`, file: sources?.sequence.get(name), actions: arr(actions) })
+  }
+  for (const m of arr(bundle.chat?.messages)) {
+    arr(m?.replies).forEach((r, i) => { if (r?.actions) sites.push({ where: `chat message ${m.id} › reply ${i + 1}`, file: sources?.chat, actions: r.actions }) })
   }
   const exitSites = (exits: Exit[] | undefined, base: string, file: string | undefined, viewId: string) => {
     for (const x of arr(exits)) {

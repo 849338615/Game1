@@ -4,9 +4,13 @@
  * when they exist and decode; otherwise synthesises them (double-thump beats, band-passed noise breaths).
  * Output goes to the graph's tension input, which bypasses silence() ducking (breathing and the drone are
  * ducked separately so silence() still feels like near silence).
+ *
+ * When the content also defines `player_breath_tense`, it is crossfaded in against `player_breath` by
+ * smoothstep(0.5, 0.8, tension). The sampled breath loop runs on a virtual clock (breathClock()), so placements
+ * with `sync: 'breath'` can start in phase with it and follow its rate.
  */
 import { linearTo, rampParam } from './graph'
-import { breathParams, clamp01, droneGain, easeToward, heartbeatParams } from './math'
+import { breathParams, clamp01, droneGain, easeToward, heartbeatParams, tenseBreathMix, type BreathClock } from './math'
 import { breathEnvelope, heartbeatSamples, noiseSamples } from './procedural'
 
 export interface TensionHost {
@@ -39,10 +43,19 @@ export class TensionSystem {
   private hbOut: GainNode
   private brOut: GainNode
   private brDuck: GainNode
+  /** crossfade between the normal and the tense breath (both feed brOut) */
+  private brNorm: GainNode
+  private brTense: GainNode
   private droneOut: GainNode
   private droneDuck: GainNode
   private hb: LoopVoice = { mode: 'idle', buf: null, src: null, quietFor: 0 }
   private br: LoopVoice = { mode: 'idle', buf: null, src: null, quietFor: 0 }
+  /** optional `player_breath_tense` sample ('procedural' here means: not defined) */
+  private brT: LoopVoice = { mode: 'idle', buf: null, src: null, quietFor: 0 }
+  /** seconds into the breath loop on the virtual breath clock */
+  private brPhase = 0
+  private brRate = 1
+  private tenseMix = 0
   private beatBuf: AudioBuffer | null = null
   private noiseBuf: AudioBuffer | null = null
   private nextBeat = 0
@@ -56,10 +69,15 @@ export class TensionSystem {
     this.brOut = ctx.createGain()
     this.brOut.gain.value = 0
     this.brDuck = ctx.createGain()
+    this.brNorm = ctx.createGain()
+    this.brTense = ctx.createGain()
+    this.brTense.gain.value = 0
     this.droneOut = ctx.createGain()
     this.droneOut.gain.value = 0
     this.droneDuck = ctx.createGain()
     this.hbOut.connect(out)
+    this.brNorm.connect(this.brOut)
+    this.brTense.connect(this.brOut)
     this.brOut.connect(this.brDuck).connect(out)
     this.droneOut.connect(this.droneDuck).connect(out)
   }
@@ -67,11 +85,12 @@ export class TensionSystem {
   /** content changed: re-resolve which voices use samples */
   reset(): void {
     this.generation++
-    for (const v of [this.hb, this.br]) {
+    for (const v of [this.hb, this.br, this.brT]) {
       this.stopLoop(v)
       v.mode = 'idle'
       v.buf = null
     }
+    this.brPhase = 0
     this.host.releaseSounds()
   }
 
@@ -99,6 +118,13 @@ export class TensionSystem {
     if (this.target > 0.12 || t > 0.12) {
       this.resolveMode(this.hb, 'heartbeat')
       this.resolveMode(this.br, 'player_breath')
+      this.resolveMode(this.brT, 'player_breath_tense')
+    }
+
+    // the virtual breath clock (only meaningful once the breath sample is known)
+    this.brRate = br.rate
+    if (this.br.mode === 'sample' && this.br.buf && this.br.buf.duration > 0) {
+      this.brPhase = (this.brPhase + Math.max(0, dt) * br.rate) % this.br.buf.duration
     }
 
     // heartbeat
@@ -106,9 +132,14 @@ export class TensionSystem {
     this.driveLoop(this.hb, hb.gain, hb.rate, dt)
     if (this.hb.mode === 'procedural' && running) this.scheduleBeats(hb.gain, hb.bpm)
 
-    // breathing
+    // breathing (normal / tense crossfade when the tense sample exists)
     rampParam(this.ctx, this.brOut.gain, br.gain, 0.3)
+    const k = this.brT.mode === 'sample' ? tenseBreathMix(t) : 0
+    this.tenseMix = k
+    rampParam(this.ctx, this.brNorm.gain, 1 - k, 0.3)
+    rampParam(this.ctx, this.brTense.gain, k, 0.3)
     this.driveLoop(this.br, br.gain, br.rate, dt)
+    this.driveLoop(this.brT, k > 0.001 ? br.gain : 0, br.rate, dt)
     if (this.br.mode === 'procedural' && running) this.scheduleBreaths(br.gain, br.period)
 
     // drone
@@ -141,8 +172,11 @@ export class TensionSystem {
         src.buffer = v.buf
         src.loop = true
         src.playbackRate.value = rate
-        src.connect(v === this.hb ? this.hbOut : this.brOut)
-        try { src.start(this.ctx.currentTime + 0.02, Math.random() * v.buf.duration) } catch { return }
+        src.connect(v === this.hb ? this.hbOut : v === this.brT ? this.brTense : this.brNorm)
+        const when = this.ctx.currentTime + 0.02
+        // breath loops start on the breath clock (synced placements follow the same clock); the heartbeat anywhere
+        const offset = v === this.hb ? Math.random() * v.buf.duration : (this.brPhase + 0.02 * rate) % v.buf.duration
+        try { src.start(when, offset) } catch { return }
         v.src = src
       } else {
         rampParam(this.ctx, v.src.playbackRate, rate, 0.5)
@@ -224,7 +258,7 @@ export class TensionSystem {
       env.gain.linearRampToValueAtTime(peak, start + dur * 0.38)
       env.gain.linearRampToValueAtTime(0, start + dur)
     }
-    src.connect(bp).connect(hp).connect(env).connect(this.brOut)
+    src.connect(bp).connect(hp).connect(env).connect(this.brNorm)
     src.onended = () => { for (const n of [src, bp, hp, env]) try { n.disconnect() } catch { /* ignore */ } }
     try {
       src.start(start, Math.random() * Math.max(0, buf.duration - dur - 0.1))
@@ -262,10 +296,22 @@ export class TensionSystem {
     this.drone = { oscs, lfo }
   }
 
+  /**
+   * The player's breath loop clock: a loop of `period` seconds at position ((now − t0) · rate) mod period, now
+   * being the audio clock. null while the breath is synthesised (no `player_breath` sample yet).
+   */
+  breathClock(): BreathClock | null {
+    const b = this.br.buf
+    if (this.br.mode !== 'sample' || !b || !(b.duration > 0)) return null
+    const rate = this.brRate > 0 ? this.brRate : 1
+    return { t0: this.ctx.currentTime - this.brPhase / rate, rate, period: b.duration }
+  }
+
   /** stop everything immediately (engine teardown) */
   dispose(): void {
     this.stopLoop(this.hb)
     this.stopLoop(this.br)
+    this.stopLoop(this.brT)
     if (this.drone) {
       for (const o of [...this.drone.oscs, this.drone.lfo]) try { o.stop() } catch { /* ignore */ }
       this.drone = null
@@ -273,7 +319,10 @@ export class TensionSystem {
     linearTo(this.ctx, this.hbOut.gain, 0, 0.05)
   }
 
-  debug(): { target: number; value: number; heartbeat: Mode; breath: Mode; drone: boolean; bpm: number } {
-    return { target: this.target, value: this.value, heartbeat: this.hb.mode, breath: this.br.mode, drone: !!this.drone, bpm: heartbeatParams(this.value).bpm }
+  debug(): { target: number; value: number; heartbeat: Mode; breath: Mode; drone: boolean; bpm: number; tense: number; tenseMode: Mode } {
+    return {
+      target: this.target, value: this.value, heartbeat: this.hb.mode, breath: this.br.mode, drone: !!this.drone,
+      bpm: heartbeatParams(this.value).bpm, tense: this.tenseMix, tenseMode: this.brT.mode,
+    }
   }
 }

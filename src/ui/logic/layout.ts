@@ -62,3 +62,33 @@ export function classifyRelease(dx: number, dy: number, dtMs: number, width: num
   if (!fast && !far) return 'none'
   return dx < 0 ? 'next' : 'prev'
 }
+
+/** pages kept mounted in the document reader: the current page and its neighbours */
+export function pageMounted(index: number, page: number, radius = 1): boolean {
+  return Math.abs(index - page) <= radius
+}
+
+/** absolute placement of a positioned doc block (`at` in page fractions, `width` as a fraction); null = in the flow */
+export function absPlacement(b: { at?: [number, number]; width?: number }): { left: string; top: string; width?: string } | null {
+  const at = b.at
+  if (!Array.isArray(at) || at.length !== 2 || !Number.isFinite(at[0]) || !Number.isFinite(at[1])) return null
+  const pct = (v: number) => `${(Math.max(0, Math.min(1, v)) * 100).toFixed(2)}%`
+  const out: { left: string; top: string; width?: string } = { left: pct(at[0]), top: pct(at[1]) }
+  if (typeof b.width === 'number' && Number.isFinite(b.width) && b.width > 0) out.width = pct(Math.min(1, b.width))
+  return out
+}
+
+export const DOC_FX = ['tape', 'smear', 'offset', 'emboss', 'pencil'] as const
+
+/** doc block fx → CSS classes (unknown values dropped) */
+export function fxClasses(fx: readonly string[] | undefined): string[] {
+  if (!Array.isArray(fx)) return []
+  const out: string[] = []
+  for (const f of fx) if ((DOC_FX as readonly string[]).includes(f) && !out.includes('fx-' + f)) out.push('fx-' + f)
+  return out
+}
+
+/** ms a stroke-by-stroke ending line takes to write on: ~110 ms per character */
+export function writeMs(text: string, perChar = 110): number {
+  return Math.max(perChar, [...(text ?? '').replace(/\s+/g, '')].length * perChar)
+}

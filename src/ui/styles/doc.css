@@ -622,3 +622,126 @@
 .ui-doc-dots i.on {
   background: rgba(255, 255, 255, 0.72);
 }
+
+/* ================================================================ additions: positioned blocks, paper fx, 对照 */
+
+.ui-paper-abs {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ui-block.abs {
+  position: absolute;
+  margin: 0;
+  transform-origin: center center;
+  pointer-events: auto;
+}
+
+/* without a width a positioned block keeps its lines (a stamp, a tag): no wrapping at the sheet's edge */
+.ui-block.abs.nowidth {
+  white-space: pre;
+}
+
+/* a pencil mark sits at a positioned block's left edge */
+.ui-block.abs .ui-mark {
+  left: calc(var(--u) * -8.2);
+  width: calc(var(--u) * 7.5);
+}
+
+.ui-block.fx-tape {
+  padding: 0.18em 0.5em;
+  background: linear-gradient(180deg, rgba(236, 228, 196, 0.62), rgba(222, 212, 176, 0.56));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  clip-path: polygon(0 6%, 2% 0, 98% 3%, 100% 0, 99% 94%, 100% 100%, 1% 97%, 0 100%);
+}
+
+.ui-block.fx-smear .ui-block-text {
+  filter: blur(0.6px);
+  text-shadow: 0.12em 0.04em 0.18em currentColor;
+  opacity: 0.78;
+}
+
+.ui-block.fx-offset .ui-block-text {
+  text-shadow: 0.03em 0.025em 0 rgba(20, 18, 16, 0.35);
+  letter-spacing: 0.02em;
+}
+
+.ui-block.fx-emboss .ui-block-text {
+  color: rgba(60, 56, 50, 0.16);
+  text-shadow: 0.03em 0.04em 0 rgba(255, 255, 255, 0.55), -0.025em -0.03em 0 rgba(0, 0, 0, 0.25);
+}
+
+.ui-block.fx-pencil .ui-block-text {
+  color: rgba(64, 64, 70, 0.82);
+  filter: contrast(0.9);
+  text-shadow: 0.02em 0 0 rgba(64, 64, 70, 0.25);
+}
+
+.ui-compare-toggle {
+  min-height: 44px;
+  padding: 0 18px 0 calc(18px + 0.3em);
+  border: 1px solid rgba(216, 218, 220, 0.3);
+  border-radius: 22px;
+  color: #e4e6e8;
+  font-size: 15px;
+  letter-spacing: 0.3em;
+  pointer-events: auto;
+}
+
+.ui-compare-toggle.on {
+  background: rgba(214, 205, 170, 0.22);
+  border-color: rgba(230, 220, 180, 0.6);
+}
+
+.ui-doc.comparing .ui-block.markable .ui-block-text {
+  background: rgba(196, 170, 90, 0.12);
+  box-shadow: 0 0 0 1px rgba(150, 120, 50, 0.22);
+}
+
+.ui-verdicts {
+  display: block;
+  margin-top: 0.25em;
+}
+
+.ui-verdict {
+  display: block;
+  font-family: "LXGWWenKai", "Kaiti SC", "STKaiti", serif;
+  font-size: 0.72em;
+  line-height: 1.5;
+  color: rgba(70, 70, 76, 0.8);
+  animation: ui-fade-in 0.4s ease-out both;
+}
+
+.ui-compare-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: calc(max(16px, var(--sab)) + 76px);
+  background: rgba(0, 0, 0, 0.35);
+  pointer-events: auto;
+  animation: ui-fade-in 0.2s ease-out both;
+}
+
+.ui-compare-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  max-width: min(760px, 86vw);
+}
+
+.ui-compare-sample {
+  min-height: 52px;
+  padding: 0 22px;
+  border-radius: 2px;
+  background: rgba(24, 26, 29, 0.92);
+  border: 1px solid rgba(216, 218, 220, 0.3);
+  color: #e4e6e8;
+  font-size: 16px;
+  letter-spacing: 0.15em;
+}

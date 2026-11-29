@@ -1,8 +1,14 @@
-/** Jump to an hour (chapter + clock), jump to any view (searchable, grouped by location), free roam. */
+/**
+ * Jump to an hour (chapter + clock), set the minute (negative minutes = the prologue), run `dev.*` preset
+ * sequences, jump to any view (searchable, grouped by location), free roam. After an hour jump the preset
+ * `dev.<hour>` runs automatically when the content defines it.
+ */
 import { useMemo, useState } from 'preact/hooks'
-import { HOUR_MINUTE, HOURS, type HourId } from '../../content/schema'
+import { HOUR_MINUTE, HOURS, type Action, type HourId } from '../../content/schema'
+import { chapterForMinute, MIN_MINUTE } from '../../core/clock'
 import { safeCall, type DevController } from '../controller'
 import { formatClock, matchesQuery } from '../format'
+import { devPresets, hourPreset, parseMinuteInput } from '../presets'
 import { useBusRefresh } from './hooks'
 
 /** the next chapter's start minute (the clock stays below it inside a chapter) */
@@ -12,7 +18,7 @@ export function chapterEnd(hour: HourId): number {
   return next ? HOUR_MINUTE[next] : 24 * 60
 }
 
-interface OptionalHooks { setMinute?: (m: number) => void }
+interface OptionalHooks { setMinute?: (m: number) => void; run?: (actions: Action[]) => Promise<void> }
 
 export function JumpPanel({ ctl }: { ctl: DevController }) {
   const h = ctl.hooks
@@ -51,19 +57,37 @@ export function JumpPanel({ ctl }: { ctl: DevController }) {
       .finally(() => setBusy(null))
   }
 
+  const opt = h as unknown as OptionalHooks
+  const sequences = safeCall(() => h.content.game.sequences, undefined)
+  const presets = devPresets(sequences)
+  const canRun = typeof opt.run === 'function'
+
+  /** run a dev.* preset sequence through hooks.run */
+  const runPreset = (name: string) => {
+    const seq = sequences?.[name]
+    if (!seq || !canRun) return
+    setBusy(name)
+    setErr(null)
+    Promise.resolve()
+      .then(() => opt.run!(seq))
+      .catch(e => setErr(`${name} failed: ${String(e)}`))
+      .finally(() => setBusy(null))
+  }
+
   const jumpHour = (hr: HourId) => {
-    try { h.jumpToHour(hr) } catch (e) { setErr(`jump to ${hr} failed: ${String(e)}`) }
+    try { h.jumpToHour(hr) } catch (e) { setErr(`jump to ${hr} failed: ${String(e)}`); return }
+    const preset = hourPreset(hr, sequences)
+    if (preset) runPreset(preset)
   }
 
   const setMinute = () => {
     const st = safeCall(() => h.state(), null)
-    const m = Math.round(Number(minuteText))
-    if (!st || !Number.isFinite(m) || m < 0) { setErr('minute: enter a number of game minutes since 23:00'); return }
+    const m = parseMinuteInput(minuteText)
+    if (!st || m === null) { setErr(`minute: enter a whole number of game minutes since 23:00 (≥ ${MIN_MINUTE})`); return }
     setErr(null)
-    const opt = h as unknown as OptionalHooks
     if (typeof opt.setMinute === 'function') { opt.setMinute(m); return }
     // no setMinute hook: enter the chapter that contains m, then place the clock directly (minute triggers don't fire)
-    const target = [...HOURS].reverse().find(x => HOUR_MINUTE[x] <= m) ?? HOURS[0]
+    const target = chapterForMinute(m)
     if (st.hour !== target) h.jumpToHour(target)
     const live = h.state()
     live.minute = Math.min(m, chapterEnd(live.hour) - 1)
@@ -87,11 +111,23 @@ export function JumpPanel({ ctl }: { ctl: DevController }) {
         <span data-dev="clock">{state ? `${formatClock(state.minute)} (min ${state.minute}, ${state.clockMode})` : '–'}</span>
       </div>
       <div class="dv-row nowrap">
-        <input class="dv-in dv-grow" inputMode="numeric" placeholder="game minute (0 = 23:00)" value={minuteText}
+        <input class="dv-in dv-grow" inputMode="text" placeholder="game minute (0 = 23:00, -10 = 22:50)" value={minuteText} data-dev="minute-input"
           onInput={e => setMinuteText((e.currentTarget as HTMLInputElement).value)}
           onKeyDown={e => { if (e.key === 'Enter') setMinute() }} />
-        <button class="dv-b" onClick={setMinute}>Set minute</button>
+        <button class="dv-b" data-act="set-minute" onClick={setMinute}>Set minute</button>
       </div>
+      {presets.length ? (
+        <>
+          <div class="dv-sec">Presets</div>
+          <div class="dv-row" data-dev="presets">
+            {presets.map(p => (
+              <button class="dv-b sm" data-preset={p} disabled={!canRun || busy === p} title={canRun ? `run ${p}` : 'hooks.run is not available'}
+                onClick={() => runPreset(p)}>{p.slice(4)}</button>
+            ))}
+          </div>
+          <div class="dv-note">An hour jump also runs dev.&lt;hour&gt; when it exists.</div>
+        </>
+      ) : null}
       {typeof (h as unknown as OptionalHooks).setMinute !== 'function' ? (
         <div class="dv-note">Set minute enters the hour that contains it, then moves the clock directly (minute triggers in between don't fire).</div>
       ) : null}

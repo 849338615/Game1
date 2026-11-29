@@ -2,6 +2,7 @@
  * Finger-writing on ledger paper: each character of the text is shown large as a faint handwriting outline
  * (LXGWWenKai) in a 田字格 box; the player traces it with a finger in ballpoint blue-black. A character is accepted
  * when the ink covers ≥ 55% of the glyph's pixels (both rasterised on small offscreen canvases); then the next.
+ * With `fade` (writing from memory), the ink blurs and fades away over 2.4 s after the last character, then resolves.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import type { TraceState, UIActions } from '../types'
@@ -24,6 +25,8 @@ const GLYPH = 0.8
 /** the scoring pen is fatter than the visible ink so tracing a stroke's centre covers its width */
 const SCORE_PEN = 0.095
 const INK = 'rgba(24,32,62,0.93)'
+/** how long the ink takes to blur away with `fade` (ms) */
+export const TRACE_FADE_MS = 2400
 
 /** draw `ch` centred in a size×size box on ctx */
 function drawGlyph(ctx: CanvasRenderingContext2D, ch: string, size: number, mode: 'fill' | 'guide'): void {
@@ -77,6 +80,7 @@ export function Trace({ state, actions }: Props) {
   const [ready, setReady] = useState(false)
   const [accepted, setAccepted] = useState(false)
   const [leaving, setLeaving] = useState(false)
+  const [fading, setFading] = useState(false)
   const guideRef = useRef<HTMLCanvasElement>(null)
   const inkRef = useRef<HTMLCanvasElement>(null)
   const sc = useRef<{
@@ -252,13 +256,17 @@ export function Trace({ state, actions }: Props) {
     setAccepted(true)
     setWritten(w => { const out = w.slice(); out[idx] = snap; return out })
     const last = idx >= chars.length - 1
+    const leave = () => {
+      setLeaving(true)
+      setTimeout(() => actions.finishTrace(state.key), 700)
+    }
     setTimeout(() => {
-      if (last) {
-        setLeaving(true)
-        setTimeout(() => actions.finishTrace(state.key), 700)
-      } else {
-        setIdx(i => i + 1)
-      }
+      if (!last) setIdx(i => i + 1)
+      else if (state.fade) {
+        // the ink blurs away, then the sheet leaves
+        setFading(true)
+        setTimeout(leave, TRACE_FADE_MS)
+      } else leave()
     }, last ? 900 : 560)
   }
 
@@ -275,7 +283,7 @@ export function Trace({ state, actions }: Props) {
   const cell = Math.max(28, Math.min(sheet.h * 0.12, (sheet.w * 0.36) / Math.max(4, chars.length)))
 
   return (
-    <div class={`ui-trace${leaving ? ' leaving' : ''}`} role="dialog" data-ui="trace">
+    <div class={`ui-trace${leaving ? ' leaving' : ''}${fading ? ' fading' : ''}`} role="dialog" data-ui="trace" data-fading={fading ? '1' : undefined}>
       <p class="ui-trace-prompt">{state.prompt ?? t('trace.prompt')}</p>
       <div class="ui-trace-sheet" style={{ width: `${sheet.w}px`, height: `${sheet.h}px`, '--u': `${sheet.w / 100}px` }}>
         <div class="ui-trace-ledger">

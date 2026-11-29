@@ -2,14 +2,21 @@
  * Full-screen document reader. Paper is drawn with CSS by type (laminated, lined, ledger, plain, form, old, photo,
  * card, screen); blocks use their hand's font. Markable blocks take pencil marks (真 → 假 → ? → none) in the margin.
  * Swipe or use the side arrows for more pages; close with the button or a tap outside the paper.
+ *
+ * Only the current page and its neighbours are mounted (long ledgers); each page's text fit is cached. Blocks with
+ * `at` are placed absolutely on the sheet (out of the fitted flow) and `fx` adds paper effects (tape, smear, offset
+ * print, emboss, pencil). With handwriting samples in hand (ctx.samples), 对照 turns block taps into comparisons:
+ * pick a sample, read the verdict under the block (ctx.onCompare reports it).
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { CSSProperties } from 'preact'
 import type { Doc, DocBlock } from '../../content/schema'
+import type { CompareSample } from '../../core/contracts'
 import { assetUrl } from '../../core/assets'
 import type { DocState, UIActions } from '../types'
 import { IconBack, IconNext, IconPencil, PencilRing } from '../icons'
-import { classifyRelease, fitBox, paperAspect, paperMaxW } from '../logic/layout'
+import { canCompare, compareVerdict, verdictsFor, type VerdictLine } from '../logic/compare'
+import { absPlacement, classifyRelease, fitBox, fxClasses, pageMounted, paperAspect, paperMaxW } from '../logic/layout'
 import { isMark, markKey, nextMark, type Mark } from '../logic/marks'
 import { fontStack, num, safeColor } from '../logic/text'
 import { useViewport } from '../hooks'
@@ -56,11 +63,28 @@ export function DocReader({ state, actions }: Props) {
   })
   const track = useRef<HTMLDivElement>(null)
   const drag = useRef<{ id: number; x: number; y: number; t: number; dx: number; horiz: boolean | null; onPaper: boolean; target: EventTarget | null } | null>(null)
+  /** text fit per page (key: page|w|h|lit), so a page scrolled back into view mounts at its size */
+  const fits = useRef(new Map<string, number>())
+  const samples: CompareSample[] = ctx.samples ?? []
+  const [comparing, setComparing] = useState(false)
+  const sheetDown = useRef(false)
+  const [picking, setPicking] = useState<{ blockId: string; hand: string } | null>(null)
+  const [made, setMade] = useState<Record<string, string[]>>(() => {
+    const m: Record<string, string[]> = {}
+    for (const [k, v] of Object.entries(ctx.compares ?? {})) if (Array.isArray(v)) m[k] = v.filter(x => typeof x === 'string')
+    return m
+  })
 
   const lit = !!ctx.lit
   const evaluate = (c?: DocBlock['when']) => (ctx.evaluate ? ctx.evaluate(c) : true)
   const hasMarkable = useMemo(() => pages.some(pg => pg.blocks?.some(b => b.markable)), [doc])
   const multi = pages.length > 1
+  /** block id → hand, for verdicts */
+  const handOf = useMemo(() => {
+    const m = new Map<string, string>()
+    pages.forEach((pg, pi) => (pg.blocks ?? []).forEach((b, i) => m.set(blockKey(doc, pi, i, b), b.hand)))
+    return m
+  }, [doc])
 
   // ---------------------------------------------------------------- layout
   const sideRoom = multi ? 76 : 28
@@ -72,6 +96,7 @@ export function DocReader({ state, actions }: Props) {
   const gap = Math.round(Math.max(w * 0.14 + 40, (vp.w - w) / 2 + 24))
 
   const close = () => {
+    if (picking) { setPicking(null); return }
     if (closing) return
     setClosing(true)
     setTimeout(() => actions.closeDoc(key), 200)
@@ -137,7 +162,12 @@ export function DocReader({ state, actions }: Props) {
     if (r === 'tap') {
       placeTrack(0, true)
       const blockEl = (d.target as Element | null)?.closest?.('[data-mark]') as HTMLElement | null
-      if (blockEl?.dataset.mark) { cycle(blockEl.dataset.mark); return }
+      const id = blockEl?.dataset.mark
+      if (id) {
+        if (comparing) setPicking({ blockId: id, hand: handOf.get(id) ?? '' })
+        else cycle(id)
+        return
+      }
       if (!d.onPaper) close()
       return
     }
@@ -150,16 +180,30 @@ export function DocReader({ state, actions }: Props) {
     placeTrack(0, true)
   }
 
-  const pageHasMarkable = pages[page]?.blocks?.some(b => b.markable && visible(b, evaluate, lit))
+  const pageHasMarkable = !!pages[page]?.blocks?.some(b => b.markable && visible(b, evaluate, lit))
+  const showCompare = canCompare(samples, pageHasMarkable)
 
   const tapBtn = (fn: () => void) => (e: Event) => {
     e.stopPropagation()
     fn()
   }
 
+  const pickSample = (s: CompareSample) => {
+    const pk = picking
+    if (!pk) return
+    setPicking(null)
+    const same = compareVerdict(pk.hand, s.hand) === 'same'
+    setMade(m => {
+      const cur = m[pk.blockId] ?? []
+      return cur.includes(s.id) ? m : { ...m, [pk.blockId]: [...cur, s.id] }
+    })
+    actions.compareBlock(key, pk.blockId, s.id, same)
+  }
+  const verdictLabel = (v: VerdictLine) => `${v.title}：${t(v.verdict === 'same' ? 'compare.same' : 'compare.diff')}`
+
   return (
     <div
-      class={`ui-doc${closing ? ' closing' : ''}`}
+      class={`ui-doc${closing ? ' closing' : ''}${comparing ? ' comparing' : ''}`}
       role="dialog"
       aria-label={doc.title}
       data-ui="doc"
@@ -172,22 +216,26 @@ export function DocReader({ state, actions }: Props) {
       <div class="ui-doc-stage">
         <div class="ui-doc-track" ref={track} style={{ width: `${w}px`, height: `${h}px` }}>
           {pages.map((pg, pi) => (
-            <div key={pi} class="ui-doc-slot" style={{ left: `${pi * (w + gap)}px`, width: `${w}px`, height: `${h}px` }}>
-              <Paper
-                doc={doc}
-                pageIndex={pi}
-                blocks={pg.blocks ?? []}
-                image={pg.image}
-                w={w}
-                h={h}
-                lit={lit}
-                evaluate={evaluate}
-                hands={ctx.hands ?? {}}
-                marks={marks}
-                margin={hasMarkable}
-                markLabel={(m: Mark) => t(markKey(m))}
-                active={pi === page}
-              />
+            <div key={pi} class="ui-doc-slot" data-page={pi} style={{ left: `${pi * (w + gap)}px`, width: `${w}px`, height: `${h}px` }}>
+              {pageMounted(pi, page) ? (
+                <Paper
+                  doc={doc}
+                  pageIndex={pi}
+                  blocks={pg.blocks ?? []}
+                  image={pg.image}
+                  w={w}
+                  h={h}
+                  lit={lit}
+                  evaluate={evaluate}
+                  hands={ctx.hands ?? {}}
+                  marks={marks}
+                  margin={hasMarkable}
+                  markLabel={(m: Mark) => t(markKey(m))}
+                  active={pi === page}
+                  fits={fits.current}
+                  verdicts={(id, hand) => verdictsFor(id, hand, made, samples).map(verdictLabel)}
+                />
+              ) : null}
             </div>
           ))}
         </div>
@@ -199,12 +247,31 @@ export function DocReader({ state, actions }: Props) {
         </>
       ) : null}
       <div class="ui-doc-bar">
-        <div class="ui-doc-hint">{pageHasMarkable ? <><IconPencil class="ui-glyph" />{t('doc.mark')}</> : null}</div>
+        <div class="ui-doc-hint">
+          {showCompare ? (
+            <button class={`ui-compare-toggle${comparing ? ' on' : ''}`} data-ui="compare-toggle" aria-pressed={comparing}
+              onClick={tapBtn(() => { setComparing(c => !c); setPicking(null) })}>{t('compare.toggle')}</button>
+          ) : null}
+          {pageHasMarkable && !comparing ? <><IconPencil class="ui-glyph" />{t('doc.mark')}</> : null}
+        </div>
         <button class="ui-doc-close" data-ui="doc-close" onClick={tapBtn(close)}>{t('doc.close')}</button>
         <div class="ui-doc-dots">
           {multi ? pages.map((_, i) => <i key={i} class={i === page ? 'on' : ''} />) : null}
         </div>
       </div>
+      {picking ? (
+        <div class="ui-compare-sheet" data-ui="compare-sheet"
+          // close only on a tap that starts and ends on the backdrop (the click that follows the opening tap lands here too)
+          onPointerDown={e => { e.stopPropagation(); sheetDown.current = e.target === e.currentTarget }}
+          onPointerUp={e => { e.stopPropagation(); if (sheetDown.current && e.target === e.currentTarget) setPicking(null); sheetDown.current = false }}
+          onClick={e => e.stopPropagation()}>
+          <div class="ui-compare-list">
+            {samples.map(s => (
+              <button key={s.id} class="ui-compare-sample" data-ui="compare-sample" data-sample={s.id} onClick={tapBtn(() => pickSample(s))}>{s.title}</button>
+            ))}
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -225,6 +292,10 @@ interface PaperProps {
   margin: boolean
   markLabel: (m: Mark) => string
   active: boolean
+  /** per-page fit cache shared by the reader */
+  fits?: Map<string, number>
+  /** verdict lines to show under a block (笔迹对照) */
+  verdicts?: (blockId: string, hand: string) => string[]
 }
 
 function Paper(p: PaperProps) {
@@ -233,13 +304,19 @@ function Paper(p: PaperProps) {
   const paper = p.doc.paper
   const unit = p.w / 100
   const fs = (BASE_FS[paper] ?? 3.4) * unit
+  const fitKey = `${p.pageIndex}|${p.w}|${p.h}|${p.lit ? 1 : 0}`
 
-  // shrink text that overflows the sheet (down to 70%), then let the rest scroll
+  // shrink text that overflows the sheet (down to 70%), then let the rest scroll; a page seen before reuses its fit
   useLayoutEffect(() => {
     const el = content.current
     if (!el) return
+    const cached = p.fits?.get(fitKey)
+    if (cached !== undefined) {
+      el.style.setProperty('--fit', String(cached))
+      return
+    }
     let cancelled = false
-    const fit = () => {
+    const fit = (final: boolean) => {
       if (cancelled || !content.current) return
       let f = 1
       el.style.setProperty('--fit', '1')
@@ -247,11 +324,13 @@ function Paper(p: PaperProps) {
         f = Math.round((f - 0.05) * 100) / 100
         el.style.setProperty('--fit', String(f))
       }
+      // remember the fit once the fonts are in (an earlier measure may use fallback metrics)
+      if (final) p.fits?.set(fitKey, f)
     }
-    fit()
+    fit(false)
     const fonts = (document as Document & { fonts?: FontFaceSet }).fonts
-    fonts?.ready?.then(fit).catch(() => {})
-    const late = setTimeout(fit, 600)
+    fonts?.ready?.then(() => fit(true)).catch(() => {})
+    const late = setTimeout(() => fit(true), 600)
     return () => { cancelled = true; clearTimeout(late) }
   }, [p.w, p.h, p.lit, p.blocks])
 
@@ -281,17 +360,26 @@ function Paper(p: PaperProps) {
       <div class="ui-paper-content" ref={content} data-scroll>
         {paper !== 'photo' ? img : null}
         {p.blocks.map((b, i) => {
-          if (!visible(b, p.evaluate, p.lit)) return null
+          if (absPlacement(b) || !visible(b, p.evaluate, p.lit)) return null
           const id = blockKey(p.doc, p.pageIndex, i, b)
-          return <Block key={id} b={b} id={id} hands={p.hands} mark={b.markable ? p.marks[id] : undefined} markLabel={p.markLabel} paper={paper} />
+          return <Block key={id} b={b} id={id} hands={p.hands} mark={b.markable ? p.marks[id] : undefined} markLabel={p.markLabel} paper={paper} verdicts={p.verdicts?.(id, b.hand)} />
+        })}
+      </div>
+      <div class="ui-paper-abs">
+        {p.blocks.map((b, i) => {
+          const at = absPlacement(b)
+          if (!at || !visible(b, p.evaluate, p.lit)) return null
+          const id = blockKey(p.doc, p.pageIndex, i, b)
+          return <Block key={id} b={b} id={id} hands={p.hands} mark={b.markable ? p.marks[id] : undefined} markLabel={p.markLabel} paper={paper} at={at} verdicts={p.verdicts?.(id, b.hand)} />
         })}
       </div>
     </div>
   )
 }
 
-function Block({ b, id, hands, mark, markLabel, paper }: {
+function Block({ b, id, hands, mark, markLabel, paper, at, verdicts }: {
   b: DocBlock; id: string; hands: Record<string, string>; mark?: Mark; markLabel: (m: Mark) => string; paper: string
+  at?: { left: string; top: string; width?: string } | null; verdicts?: string[]
 }) {
   const size = num(b.size, 1, 0.3, 4)
   const rotate = num(b.rotate, 0, -45, 45)
@@ -299,17 +387,25 @@ function Block({ b, id, hands, mark, markLabel, paper }: {
   const color = safeColor(b.color)
   const style: CSSProperties = {
     fontFamily: fontStack(hands[b.hand] ?? b.hand),
-    fontSize: `calc(var(--fs) * var(--fit, 1) * ${size})`,
+    // positioned blocks sit outside the fitted flow: they keep their size
+    fontSize: at ? `calc(var(--fs) * ${size})` : `calc(var(--fs) * var(--fit, 1) * ${size})`,
     textAlign: b.align ?? 'left',
   }
   if (color) style.color = color
   if (indent) style.paddingLeft = `${indent}em`
   if (rotate) style.transform = `rotate(${rotate}deg)`
+  if (at) {
+    style.left = at.left
+    style.top = at.top
+    if (at.width) style.width = at.width
+  }
   const cls = ['ui-block']
+  if (at) cls.push(at.width ? 'abs' : 'abs nowidth')
   if (b.strike) cls.push('strike')
   if (b.faded) cls.push('faded')
   if (b.lightOnly) cls.push('light-only')
   if (b.markable) cls.push('markable')
+  cls.push(...fxClasses(b.fx))
   const tabbed = (paper === 'ledger' || paper === 'form') && b.text.includes('\t')
   const text = tabbed
     ? <span class="ui-cols">{b.text.split('\t').map((c, i) => <span key={i} class="ui-col">{c}</span>)}</span>
@@ -322,6 +418,9 @@ function Block({ b, id, hands, mark, markLabel, paper }: {
         </span>
       ) : null}
       <span class="ui-block-text">{text}</span>
+      {verdicts?.length ? (
+        <span class="ui-verdicts" data-ui="verdicts">{verdicts.map((v, i) => <span key={i} class="ui-verdict">{v}</span>)}</span>
+      ) : null}
     </div>
   )
 }

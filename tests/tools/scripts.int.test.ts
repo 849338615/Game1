@@ -47,7 +47,7 @@ describe.skipIf(!hasFfmpeg)('tool scripts on the fixture project', () => {
     const r = tool(root, 'placeholders.ts', '--jobs', '4')
     expect(r.code, r.out).toBe(0)
     const manifest = JSON.parse(readFileSync(join(root, 'public', 'assets', '.placeholders.json'), 'utf8'))
-    expect(Object.keys(manifest.files)).toHaveLength(33)
+    expect(Object.keys(manifest.files)).toHaveLength(34)
     expect(manifest.files['assets/img/a/v_b.webp']).toBeUndefined()
     for (const p of ['assets/video/t_ba.mp4', 'assets/video/l_a_pp.mp4', 'assets/audio/vo/vo_whisper.m4a', 'assets/img/js/js_mirror.webp', 'assets/depth/v_a.png']) {
       expect(existsSync(join(root, 'public', p)), p).toBe(true)
@@ -67,9 +67,9 @@ describe.skipIf(!hasFfmpeg)('tool scripts on the fixture project', () => {
     utimesSync(touched, new Date(), new Date(Date.now() + 60000))
     const r = tool(root, 'check-assets.ts')
     expect(r.code).toBe(0)
-    expect(r.out).toContain('34 referenced — 1 real, 33 placeholder, 0 missing')
+    expect(r.out).toContain('35 referenced — 1 real, 34 placeholder, 0 missing')
     const report = readFileSync(join(root, 'docs', 'reports', 'assets.md'), 'utf8')
-    expect(report).toContain('| **total** | **34** | **1** | **33** | **0** |')
+    expect(report).toContain('| **total** | **35** | **1** | **34** | **0** |')
     expect(tool(root, 'check-assets.ts', '--release').code).toBe(1)
   })
 
@@ -102,5 +102,43 @@ describe.skipIf(!hasFfmpeg)('tool scripts on the fixture project', () => {
     const manifest = JSON.parse(readFileSync(join(root, 'public', 'assets', '.placeholders.json'), 'utf8'))
     expect(manifest.files['assets/video/l_a.mp4']).toBeUndefined()
     expect(manifest.files['assets/video/l_a_pp.mp4']).toBeUndefined() // derived from the real loop
+  }, 240000)
+
+  it('assets:crops cuts a 4:3 close-up with an overlay, skips it when up to date and reports a bad aspect', async () => {
+    const img = join(root, 'assets', 'src', 'assets', 'img')
+    mkdirSync(img, { recursive: true })
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=1200x900', '-frames:v', '1', join(img, 'v_src.png')])
+    // an RGBA texture: a half-transparent red square
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=red@0.5:s=64x64,format=rgba', '-frames:v', '1', join(img, 'tx_curtain.png')])
+    writeFileSync(join(root, 'assets', 'crops.json'), JSON.stringify({ crops: [
+      { id: 'C_CUT', from: 'V_SRC', rect: [0.25, 0.25, 0.75, 0.75], overlay: 'TX_CURTAIN' },
+      { id: 'C_BAD', from: 'V_SRC', rect: [0.1, 0.1, 0.6, 0.4] },
+      { id: 'C_LATER', from: 'V_NOT_YET', rect: [0, 0, 0.5, 0.5] },
+    ] }))
+    const r = tool(root, 'build-crops.ts')
+    expect(r.code).toBe(1)
+    expect(r.out).toContain('crops[1] C_BAD: rect [0.1, 0.1, 0.6, 0.4] is not 4:3 in pixels')
+    expect(r.out).toContain('C_LATER: source assets/src/assets/img/v_not_yet.png does not exist yet (skipped)')
+    expect(r.out).toContain('built 1, 0 up to date, 1 skipped')
+    const out = join(img, 'c_cut.png')
+    const probe = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', out], { encoding: 'utf8' }).trim()
+    expect(probe).toBe('2048,1536')
+    // the overlay tinted the cut toward red
+    const px = execFileSync('ffmpeg', ['-v', 'error', '-i', out, '-vf', 'scale=1:1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'])
+    expect(px[0]!).toBeGreaterThan(px[2]!)
+    writeFileSync(join(root, 'assets', 'crops.json'), JSON.stringify([{ id: 'C_CUT', from: 'V_SRC', rect: [0.25, 0.25, 0.75, 0.75], overlay: 'TX_CURTAIN' }]))
+    const again = tool(root, 'build-crops.ts')
+    expect(again.code, again.out).toBe(0)
+    expect(again.out).toContain('built 0, 1 up to date')
+    // a depth map for the source appears: the crop is rebuilt and its depth map cut with the same rect (greyscale)
+    const depthDir = join(root, 'assets', 'src', 'assets', 'depth')
+    mkdirSync(depthDir, { recursive: true })
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=600x450', '-frames:v', '1', join(depthDir, 'v_src.png')])
+    const withDepth = tool(root, 'build-crops.ts')
+    expect(withDepth.code, withDepth.out).toBe(0)
+    expect(withDepth.out).toContain('depth C_CUT')
+    const dprobe = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=width,height,pix_fmt', '-of', 'csv=p=0', join(depthDir, 'c_cut.png')], { encoding: 'utf8' }).trim()
+    expect(dprobe).toMatch(/^2048,1536,(gray|ya8|gray16be)/)
+    expect(tool(root, 'build-crops.ts', '--no-depth').out).toContain('built 1')
   }, 240000)
 })

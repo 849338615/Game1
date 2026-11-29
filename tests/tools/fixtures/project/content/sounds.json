@@ -4,5 +4,6 @@
   { "id": "sfx_creak", "files": ["assets/audio/sfx_creak_01.m4a", "assets/audio/sfx_creak_02.m4a"], "bus": "sfx" },
   { "id": "sfx_hit", "files": ["assets/audio/sfx_hit.m4a"], "bus": "sfx" },
   { "id": "music_exercise", "files": ["assets/audio/music_exercise.m4a"], "bus": "music", "loop": true },
-  { "id": "ui_tap", "files": ["assets/audio/ui_tap.m4a"], "bus": "ui", "positional": false }
+  { "id": "ui_tap", "files": ["assets/audio/ui_tap.m4a"], "bus": "ui", "positional": false },
+  { "id": "step_tile", "files": ["assets/audio/step_tile.m4a"], "bus": "sfx" }
 ]

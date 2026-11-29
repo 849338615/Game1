@@ -43,6 +43,9 @@ export class StampClock {
   private a: { secs: number; dated: boolean } | null
   private b: { secs: number; dated: boolean } | null
   private every: number
+  /** the text only changes once a second (or on a phase flip): labels call text() every frame, so cache it */
+  private cacheKey = Number.NaN
+  private cacheText = ''
 
   constructor(readonly time: string, readonly t0: number, readonly opts: StampOptions = {}) {
     const fixed = !!opts.noSignal
@@ -62,10 +65,15 @@ export class StampClock {
 
   text(now: number): string {
     const elapsed = Math.floor(Math.max(0, now - this.t0) / 1000)
-    if (this.phase(now) === 1) {
-      return this.b ? formatStamp(this.b.secs + elapsed, this.b.dated) : this.opts.timeAlt ?? ''
-    }
-    return this.a ? formatStamp(this.a.secs + elapsed, this.a.dated) : this.time ?? ''
+    const phase = this.phase(now)
+    const key = elapsed * 2 + phase
+    if (key === this.cacheKey) return this.cacheText
+    let out: string
+    if (phase === 1) out = this.b ? formatStamp(this.b.secs + elapsed, this.b.dated) : this.opts.timeAlt ?? ''
+    else out = this.a ? formatStamp(this.a.secs + elapsed, this.a.dated) : this.time ?? ''
+    this.cacheKey = key
+    this.cacheText = out
+    return out
   }
 }
 

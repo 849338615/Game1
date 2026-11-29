@@ -29,7 +29,7 @@ describe('collectAssetRefs', () => {
   it('finds every referenced asset of the fixture', () => {
     expect(groups.map(g => g.path).sort()).toEqual([
       'assets/audio/amb_corridor.m4a', 'assets/audio/music_exercise.m4a', 'assets/audio/sfx_creak_01.m4a', 'assets/audio/sfx_creak_02.m4a',
-      'assets/audio/sfx_hit.m4a', 'assets/audio/tube_buzz.m4a', 'assets/audio/ui_tap.m4a', 'assets/audio/vo/vo_pa.m4a', 'assets/audio/vo/vo_whisper.m4a',
+      'assets/audio/sfx_hit.m4a', 'assets/audio/step_tile.m4a', 'assets/audio/tube_buzz.m4a', 'assets/audio/ui_tap.m4a', 'assets/audio/vo/vo_pa.m4a', 'assets/audio/vo/vo_whisper.m4a',
       'assets/depth/v_a.late.png', 'assets/depth/v_a.png',
       'assets/img/a/c_box.webp', 'assets/img/a/feed_1.webp', 'assets/img/a/v_a.amb.png', 'assets/img/a/v_a.dark.webp', 'assets/img/a/v_a.late.dark.webp',
       'assets/img/a/v_a.late.light.webp', 'assets/img/a/v_a.late.webp', 'assets/img/a/v_a.light.webp', 'assets/img/a/v_a.webp', 'assets/img/a/v_b.webp',

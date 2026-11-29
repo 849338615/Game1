@@ -2,12 +2,14 @@
  * Preload planning (pure): which files to warm for the current view and which can be released.
  *
  * - The current view: still, depth, dark edit, ambient mask, light-only images, loop and overlay.
- * - Its exits' transition clips, hotspot interaction clips and the reversed back clip (the renderer keeps up to
- *   6 video elements; videos are listed most-needed first).
+ * - Its exits' transition clips, hotspot interaction clips and the reversed back clip.
+ * - View.preload / Variant.addPreload entries (a clip id → its file and cue sounds; a sound or voice id → audio;
+ *   anything else → an image path), then the current view's active CCTV feeds (stills and overlay clips).
  * - Story media: the clips, images and sounds of the triggers that target the current view, its location, its
- *   current hotspots and its current exits (index.storyMedia), then View.preload / Variant.addPreload entries
- *   (a clip id → its file and cue sounds; a sound or voice id → audio; anything else → an image path).
- * - CCTV: the feed stills and overlay clips of the current view's active feeds and of one-hop CCTV views.
+ *   current hotspots and its current exits (index.storyMedia; static, every hour's triggers, so speculative).
+ * - CCTV views one hop away: their active feed stills and overlay clips.
+ * Videos are listed most-needed first: the renderer keeps up to 6 video elements and its preload pass keeps the head
+ * of the list, skipping a tail that does not fit (VideoPool.preloadList) instead of evicting the exit clips.
  * - Neighbours one hop away (exits, turns, close-ups, back, CCTV feeds): still, depth, dark edit, ambient mask.
  * - Views two hops away are kept (not released) but not actively loaded. Everything else may be released.
  * - Sounds: cue sounds of those clips, plus the ambience / one-shots / view sounds of neighbouring locations
@@ -67,19 +69,7 @@ export function planPreload(index: ContentIndex, current: ResolvedViewEx, resolv
   if (current.backClip) addClip(index.reversed.get(current.backClip))
   for (const s of current.sounds) sounds.add(s.sound)
 
-  // story media of the triggers around here
-  const story = (id: string | undefined) => {
-    const m = id ? index.storyMedia?.get(id) : undefined
-    if (!m) return
-    for (const c of m.clips) addClip(clipFile(c))
-    for (const p of m.images) add(p)
-    for (const s of m.sounds) sounds.add(s)
-  }
-  story(current.id)
-  story(current.locationId)
-  for (const h of current.hotspots) story(h.id)
-  for (const e of current.exits) story(e.id)
-  // explicit View.preload / Variant.addPreload
+  // explicit View.preload / Variant.addPreload (the author asked for these: before the automatic story media)
   for (const p of current.preload ?? []) {
     if (index.clips.has(p)) addClip(index.clips.get(p))
     else if (index.sounds.has(p) || index.voice.has(p)) sounds.add(p)
@@ -93,6 +83,18 @@ export function planPreload(index: ContentIndex, current: ResolvedViewEx, resolv
     }
   }
   addFeeds(current.feeds)
+  // story media of the triggers around here
+  const story = (id: string | undefined) => {
+    const m = id ? index.storyMedia?.get(id) : undefined
+    if (!m) return
+    for (const c of m.clips) addClip(clipFile(c))
+    for (const p of m.images) add(p)
+    for (const s of m.sounds) sounds.add(s)
+  }
+  story(current.id)
+  story(current.locationId)
+  for (const h of current.hotspots) story(h.id)
+  for (const e of current.exits) story(e.id)
 
   const dist = bfs(index, current.id, 2, { feeds: true })
   const curLoc = current.locationId

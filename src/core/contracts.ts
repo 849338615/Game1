@@ -105,6 +105,11 @@ export interface GameState {
   replies?: Record<string, number>
   /** doc block id → sample doc ids compared against it */
   compares?: Record<string, string[]>
+  /**
+   * condition-edge memory: ids of the `once: false` condition triggers whose `when` was true at the last check
+   * (written by StoryRuntime.serialize, restored by load; absent when the content has no such triggers)
+   */
+  condEdges?: string[]
 }
 
 // ============================================================== event bus
@@ -351,6 +356,11 @@ export interface UI {
   card?(text: string, opts?: { sub?: string; font?: string; dur?: number }): Promise<void>
   /** small on-screen clock (reads the phone clock) */
   setHudClock?(on: boolean): void
+  /**
+   * close the choice, trace sheet, document or hour card on screen now, as if it timed out / was closed (the story
+   * run that opened it has ended). Does nothing when none of that kind is open.
+   */
+  dismiss?(kind: 'choice' | 'trace' | 'doc' | 'card'): void
 }
 
 // ============================================================== story (src/core)

@@ -1,8 +1,13 @@
-/** Corner controls: menu (top-right), phone + flashlight quick toggle (bottom-right), back on close-ups. */
+/**
+ * Corner controls: menu (top-right), phone + flashlight quick toggle (bottom-right), back on close-ups.
+ * HudClock: the small real-time clock (top-left), rendered separately so it can sit above choices, the trace sheet
+ * and the phone.
+ */
 import { useEffect, useState } from 'preact/hooks'
 import type { UIActions, UIState } from '../types'
 import { IconDown, IconFlashlight, IconMenu, IconPhone } from '../icons'
 import { totalUnread } from '../logic/chat'
+import { formatClock } from '../logic/clock'
 
 interface Props {
   state: UIState
@@ -11,7 +16,21 @@ interface Props {
 
 /** a modal overlay is up: corner controls step aside */
 export function overlayOpen(s: UIState): boolean {
-  return !!(s.title || s.ending || s.doc || s.choice || s.trace || s.settingsOpen || s.loading || s.phone.open)
+  return !!(s.title || s.ending || s.doc || s.choice || s.trace || s.settingsOpen || s.loading || s.phone.open || s.card)
+}
+
+/** the HUD clock shows when switched on, except under the title, the ending, the document reader and the hour card */
+export function hudClockVisible(s: Pick<UIState, 'hudClock' | 'mounted' | 'title' | 'ending' | 'doc' | 'card'>): boolean {
+  return !!s.hudClock && !!s.mounted && !s.title && !s.ending && !s.doc && !s.card
+}
+
+export function HudClock({ state }: { state: UIState }) {
+  const show = hudClockVisible(state)
+  return (
+    <div class={`ui-hudclock${show ? '' : ' gone'}`} data-ui="hud-clock" aria-hidden={!show}>
+      {formatClock(state.phone.minute)}
+    </div>
+  )
 }
 
 export function Hud({ state, actions }: Props) {

@@ -106,7 +106,7 @@ async function webglSuite(browser) {
   check(fl.g.radius > 0.15 && fl.g.radius < 0.25, `beam radius ≈ 0.2 (${fl.g.radius})`)
   check(fl.litIn && !fl.litOut, `isLit inside the beam only (${fl.litIn}/${fl.litOut})`)
   await page.screenshot({ path: `${SHOTS}/02-flashlight.png` })
-  const textMask = await page.evaluate(() => [...document.querySelectorAll('.r7-text-group')].map(g => getComputedStyle(g).webkitMaskImage || getComputedStyle(g).maskImage))
+  const textMask = await page.evaluate(() => [...document.querySelectorAll('.r7-text-group:not(.r7-text-glow)')].map(g => getComputedStyle(g).webkitMaskImage || getComputedStyle(g).maskImage))
   check(textMask.every(m => m && m.includes('radial-gradient')), 'text groups are masked to the beam')
 
   // transition: never a black frame

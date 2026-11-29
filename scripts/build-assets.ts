@@ -3,7 +3,8 @@
  *
  * Processes raw generated files dropped into assets/src/ (mirroring the public/ path, any image / video /
  * audio extension: e.g. assets/src/assets/img/302/v_302_bed.png → public/assets/img/302/v_302_bed.webp)
- * into game-ready files, produces derived clips (reverse / ping-pong / retime) from real sources, removes
+ * into game-ready files, produces derived clips (reverse / ping-pong / retime / grade, with trim and colour grade)
+ * from real sources, removes
  * built paths from public/assets/.placeholders.json, and writes docs/reports/frame-match.md.
  * Rebuilds only what changed (raw file, clip duration/region/kind, or processing version), unless --force.
  */
@@ -192,10 +193,12 @@ async function main() {
           if (pending && !(await pending)) return false
           const st = fileStat(publicFile(srcPath))
           if (!st || isPlaceholder(manifest, srcPath, st)) return false
-          const sig = signature({ v: BUILD_VERSION, src: `${st.size}:${st.mtimeMs}`, op: d.op, dur: clip.duration })
+          const grade = clip.derive?.grade
+          const trim = clip.derive?.trim
+          const sig = signature({ v: BUILD_VERSION, src: `${st.size}:${st.mtimeMs}`, op: d.op, dur: clip.duration, ...(grade ? { grade } : {}), ...(trim ? { trim } : {}) })
           if (!needsBuild(path, sig)) return true
           return limit(async () => {
-            const ok = await commit(path, publicFile(srcPath), sig, out => renderDerived({ op: d.op, src: publicFile(srcPath), out, duration: clip.duration, enc: x264Args({ crf: 20, preset: 'medium' }) }))
+            const ok = await commit(path, publicFile(srcPath), sig, out => renderDerived({ op: d.op, src: publicFile(srcPath), out, duration: clip.duration, grade, trim, enc: x264Args({ crf: 20, preset: 'medium' }) }))
             if (ok) stats.built.derived++
             return ok
           })

@@ -1747,3 +1747,325 @@ The hour-change sequence, the same every time:
    - a layer-only re-resolve;
    - a CCTV stamp flip.
 5. **Reports:** each package lists every schema and contract use, plus any deviation, in its report file.
+
+---
+
+## WP-CORE implementation notes
+
+All of C0–C25 are implemented. `npx tsc --noEmit`, `npm test` (30 files, 481 tests), `npm run check:content` and
+`npm run build` pass. The sample content is unchanged, still validates, and has no new warnings. In the browser
+(Playwright Chromium, iPad 1180×820 with touch), `tests/e2e/smoke.mjs --dev`, `tests/core/game.e2e.mjs` and the new
+`tests/e2e/additions.e2e.mjs` pass.
+
+### What was built, by item
+
+| Item | Where | Notes |
+|---|---|---|
+| C0 | `src/content/schema.ts`, `src/core/contracts.ts` | §2 and §3 applied verbatim. The header comment and the `Trigger.once` comment are fixed. Stubs are extended (`tests/core/stubs.ts`). |
+| C1 | `clock.ts` (`MIN_MINUTE`, `formatClock`, `cctvStamp`), `state.ts` (`startMinute()`, freshState, normalize), `story.ts` `setMinute` | `setChapter('23:00')` treats the prologue minutes (−120…−1) as inside the first chapter, so it does not snap the clock to 0. |
+| C2 | `game.ts` `takeExit` / `useHotspot` / `closeupAdvance`, `story.ts` idle accumulator, `capMinute()` | Exit advances are deterministic. The idle advance pauses during cutscenes. |
+| C3 | `story.ts` `hold` action, `enterChapter`; `state.ts` | |
+| C4 | `conditions.ts`, `story.ts` `evaluate` | |
+| C5 | `story.ts` timers, `timer` action, condition triggers, 4 Hz scan, `markCondDirty`; `conditions.ts`; `state.ts` | One reusable `ConditionContext`. `chapter` and `night` cannot be stopped (warning). |
+| C6 | `story.ts` `dispatchBackground` / `runBackground` / `RunCtx`, `cancel` action | Background runs start on a microtask after dispatch, so the code that raised the event finishes first. |
+| C7 | `story.ts` `choice` + reprompt; `game.ts` `choice` (`choiceChain`) | The reprompt loop runs under its own cancel token, which stops the moment the choice resolves: an in-flight reprompt `say` is abandoned, though the audio itself still needs `stopSound`. |
+| C8 | `story.ts` `card`; `game.ts` `card` | `modal++` while the card shows. Without `ui.card` it falls back to a subtitle. |
+| C9 | `story.ts` `clock` → `onStateChange('minute')`; `game.ts` `updateHudClock`, pause reasons (`ui:pause`, `visibilitychange`) | |
+| C10 | `state.ts` `freshState(game, prev, keepPersistent)` | |
+| C11 | `resolve.ts` signal; `story.ts` `setSignal`; `game.ts` `applySignal`, `chat(id, force)`, `flushChatQueue` | |
+| C12 | `game.ts` `onChatReply`, `chatView`, `refreshChat`, `onUiDoc`; `resolve.ts` `resolveThreads` | |
+| C13 | `game.ts` `notesList`, `refreshNotes`, `openDoc` (samples / compares), `onCompare` | |
+| C14 | `game.ts` `ending(id, variant)` | |
+| C15 | `game.ts` `effect`, `jumpScare`, `ending` (milliseconds); `subtitle`; `say` label; `showCaption`; turn sound | |
+| C16 | `resolve.ts` (`overlayClip: null`, layers, preload, `layersKey`, `variantTransition`, `visualKey`); `game.ts` `reresolve`, `takeExit` (`navCount` around exit actions), `arrive` revisit; `story.ts` `setView(id, { revisit })` | |
+| C17 | `graph.ts` `storyMedia`; `preload.ts` | |
+| C18 | `game.ts` (footsteps, battery, sound opts, trace / phone opts, move focus); `resolve.ts` `clipRef` (`endFade`); `zones.ts` `areaFocus` | |
+| C19 | `game.ts` CCTV section (`feedLabel`, `feedKey`, `channelFeeds`, `cctvTap`, `back`) | |
+| C20 | `devhooks.ts` `setMinute` (≥ `MIN_MINUTE`), `run`, and an extra optional `canAct()` | |
+| C21 | `scripts/lib/walk.ts`, `lint.ts`, `integrity.ts` (`collectConditions`, `walkCondition`), `refs.ts` | |
+| C22 | `scripts/lib/clips.ts` (`grade` op), `ph-video.ts` (`derivedFilter`, `renderDerived`, `ffmpegHasExposure`), `placeholders.ts`, `build-assets.ts`, `framematch.ts`; `game.ts` `cuesOf` | |
+| C23 | `scripts/lib/build-media.ts` (`imageTarget().alpha`, feed 1024×768), `ph-images.ts` (transparent light-only placeholders), `scripts/lib/crops.ts` + `scripts/build-crops.ts`, `npm run assets:crops`, `scripts/lib/fonts.ts` (Xiaolai) | |
+| C24 | `tests/core/runner.ts`, `tests/playthroughs/00_sample.json` (`real` step) | |
+| C25 | `story.ts` header, `docs/ARCHITECTURE.md` (runtime flow, clock rules, UI bus events), `scripts/README.md` (crops, derive grade / trim, alpha roles) | |
+
+New tests:
+- `tests/core/`: `schema.test.ts`, `state-additions.test.ts`, `story-additions.test.ts`, `game-additions.test.ts`,
+  `resolve-additions.test.ts`, `preload.test.ts`, `devhooks.test.ts`, `story-runner-additions.test.ts`;
+- `tests/tools/`: `integrity-additions.test.ts`, `additions.test.ts`, plus a crop case in `scripts.int.test.ts`;
+- browser: `tests/e2e/additions.e2e.mjs` and its page `tests/e2e/pages/additions.{html,ts}`.
+
+### Exact usage (beyond §8)
+
+- **Condition triggers.** They ignore `target`; the engine addresses them by id. `emit('condition', id)` fires one by
+  hand (for dev use).
+- **Background triggers.** `story.backgroundRuns()` lists the running ids (for dev panels).
+- **Clock.** `story.capMinute()` returns the minute that capped advances stop at.
+  - `{ do: 'time', add: n, cap: true }` with n ≤ 0 is a plain backward move, not a capped advance.
+  - `{ do: 'time', minute, cap: true }` clamps only forward moves.
+- **Signal.**
+  - `StoryRuntime.setSignal(bars, { silent: true })` updates the signal and re-seeds the `once: false` condition
+    edges. Game calls it at session start with the saved view's signal, so a restored signal never counts as an edge
+    on 继续.
+  - Once a defined signal has been shown, moving to a place where signal is unset everywhere sets the phone to 4 bars.
+    A night that never defines signal never touches the phone.
+- **CCTV split.** Quadrants are row-major (channel 1 top left, 2 top right, 3 bottom left, 4 bottom right).
+  - The overview marks every shown feed seen and emits `cctvFeed` for each one.
+  - A `cctv` action with a feed that has a channel opens zoomed into that channel.
+  - Hints outline the occupied quadrants.
+- **Story pause at session start.** `beginSession` keeps the story paused until the first picture is up and `start` /
+  `enterView` are queued, so condition triggers never run ahead of them.
+- **Runner.**
+  - `{ "signal": null }` returns to the views' own signal.
+  - A pending timed choice times out during `real` steps.
+  - `HeadlessRunner` exposes `cards`, `sounds` and `endingVariants`.
+- **Crops.**
+  - `assets/crops.json` may be a list or `{ "crops": [...] }`. It accepts `aspect` and `notes` (the format of the
+    older `scripts/crops.ts`) as well as `dir` and `overlay`.
+  - Flags: `--only C_A,C_B`, `--strict` (a missing source is an error instead of a skip), `--force`, and
+    `--no-depth`. By default an image crop also cuts the matching raw depth map, if there is one, with the same rect
+    (greyscale) into `assets/src/assets/depth/<id>.png`. This mirrors a feature the asset pipeline added to its
+    `scripts/crops.ts`.
+- **Xiaolai font.** Name the hand font `"XiaolaiSC"`; `npm run fonts` fetches it through the npm fallback
+  (`@proj-airi/font-xiaolai`, a complete 22 MB OFL TTF). The CDN URLs are blocked in this container, but npm works.
+
+### Deviations from the plan
+
+- **`addLayers` merges fields.** A variant layer with an existing id is merged field by field over it instead of
+  replacing it. That is what §8.9 relies on ("upserts `wind: 0`", "upsert it with `pattern: flicker`"). A variant
+  cannot unset a field, but it can set `pattern: 'steady'`, for example.
+- **Crop tool.** While I was working, the asset pipeline committed `scripts/crops.ts` and pointed `assets:crops` at
+  it. I made `scripts/build-crops.ts` a strict superset: the same input format and flags, plus `dir`, `overlay`, the
+  built-file fallback and up-to-date stamps. `assets:crops` now runs `build-crops.ts`, and `scripts/crops.ts` is left
+  untouched for the lead to delete. That agent kept editing `scripts/crops.ts` toward the same format, so the two
+  tools must be merged into one. The current `assets/crops.json` (14 entries) validates under `build-crops.ts` with
+  no errors.
+  - Behaviour differences from the old tool:
+    - without `aspect`, a non-4:3 rect is an error (the plan's rule);
+    - ids are not forced to `C_*` (the lying view is `V_302_LYING`);
+    - both width warnings are kept (< 0.285 and < 0.43).
+- **The §9.4 smoke additions are a separate script.** They live in `tests/e2e/additions.e2e.mjs` instead of
+  `smoke.mjs`. `smoke.mjs` derives its route from `content/` and also runs on the production build. The additions
+  need beats the sample does not have (a reply chip, a layer, a CCTV stamp), so their page injects them into the
+  bundled sample content (dev server only).
+  - Run: `npx vite --config tests/dev/vite.e2e.config.mjs --port <p> --strictPort --bypass-lock`, then
+    `node tests/e2e/additions.e2e.mjs http://127.0.0.1:<p>`.
+- **Exposure fallback.** The `exposure` fallback is `eq=brightness=(2^EV − 1)/2`, a rough additive stand-in used only
+  on an ffmpeg without the `exposure` filter. The local ffmpeg 6.1 has it.
+- **Fades and the fit.** Fade times are scaled into the pre-fit timeline when the derived clip is retimed to
+  `duration`, so they land on the final duration even though "fitting stays last".
+- **Light-only crop position.** Light-only images are built with a centre crop (other stills use `attention`), so a
+  cut-out registers with its still.
+- **Tools fixture.** It gained a `step_tile` sound, because of the new "surface without a step sound" warning, and its
+  asset counts went up by one.
+- **Extras beyond the plan:**
+  - integrity reports an unknown `phone.thread` and an unknown `cancel` trigger as errors;
+  - it warns about malformed `compare` targets and errors on unknown `compare` sample docs;
+  - an `endings` key that is not `<id>` or `<id>.<variant>` is warned about;
+  - `DevHooks.canAct()` was added (for tests).
+
+### Known limits
+
+- A save can capture a background run halfway (as designed). A cancelled or epoch-aborted background run that is
+  waiting on a host `choice` leaves that choice on screen until it is answered or times out; its answer is ignored.
+  Keep `doc` and `trace` out of background triggers.
+- Condition checks run at 4 Hz plus once per microtask after a change. Changes inside one synchronous block coalesce,
+  so a condition that goes true and back to false within it produces no edge.
+- A fresh night seeds `once: false` condition triggers with their current value, so one that is already true at the
+  start of the night fires only after it falls and rises again.
+- The runner's chat queue delivers without the 0.6 s spacing. The runner ignores `wait` durations, and reprompts run
+  only between steps.
+- CCTV labels tick from the stamp computed when the feed is shown. A game-minute change while watching does not
+  re-stamp until the feed is re-shown.
+- Existing light-only placeholders in `public/` are not transparent until `npm run placeholders` regenerates them
+  (their signature changed). This makes no functional difference.
+
+## WP-PRES implementation notes
+
+All of P1–P12 are implemented. `npx tsc --noEmit`, `npm test`, `npm run check:content` and `npm run build` pass, and
+the sample content is unchanged. In the browser (Playwright Chromium, iPad 1180×820 with touch, Vite with
+`--bypass-lock --strictPort`), the new suites and the existing module suites pass:
+- new: `tests/render/additions.e2e.mjs`, `tests/ui/additions.e2e.mjs`, `tests/dev/additions.e2e.mjs`;
+- existing: `tests/render/render.e2e.mjs`, `tests/ui/ui.e2e.mjs`, `tests/audio/audio.e2e.mjs` and `tests/dev/dev.e2e.mjs`;
+- WP-CORE's cross-package `tests/e2e/additions.e2e.mjs` also passes against this renderer and UI.
+
+WP-PRES did not edit `schema.ts` or `contracts.ts`; it codes against the C0 text. These notes are the package report
+(§9.5), so there is no separate `docs/reports/engine-additions-pres.md`. A WIP commit made by someone else (1d7bb1b)
+captured part of the render work while it was in progress. WP-PRES made no commits.
+
+### What was built, by item
+
+| Item | Where | Notes |
+|---|---|---|
+| P1 | `render/director.ts` `showView(view, style, { fadeMs })`, `swapTo`; `render/math.ts` `fadeMsOf` | `fadeMs` 0 with `'fade'` is a cut. The same-picture path updates text and layers in place. The DOM backend draws the Director's mix, so it honours `fadeMs` too. |
+| P2 | new `render/layers.ts` (`LayerSet`, `layerAlpha`, `patternIntensity`, `layerRect`, `packLayers`); `scene.ts` (`SceneSpec.layers`, `Scene.layers`); `shaders.ts` (`uLCount/uLRect/uLCol/uLP`, snow / steam / dust / frost fields, light pass); `webgl.ts`; `gl.ts` `f4v` | A new picture of the view on screen inherits the running layer states (`viewScene`). `isLit` also checks `LayerSet.lightAt` (> 0.5). |
+| P3 | `render/text.ts` (`textGroup`, `textClass`, `cssColor`, reveal), `styles.ts` (`r7-fx-*`) | A third DOM group (`r7-text-glow`) holds the emissive text and has no mask. |
+| P4 | `shaders.ts` `uGlow`; `scene.ts` `glowOf`, `darkOf().glow`, `DarkRamp.fromGlow/toGlow`, `rampDarkness` | |
+| P5 | `render/cctv.ts` (`StampClock`, `splitViewport`, `CctvSplitLabels`, `CctvLabel.show(…, timeAlt, altEvery, noSignal)`); `director.ts` `setCctv`, `cctvSplit`, `overlayOn`; `webgl.ts` `renderSplit`; `shaders.ts` `uNoise` | |
+| P6 | `director.ts` `endFadeMs`, walk focus (`focusUv`, `zoomOffset`, `DisplayState.radialC`, `uRadC`) | |
+| P7 | new `audio/voice.ts` (`voiceRouting`); `audio/math.ts` (`soundSendLevel`, `glidePolar`, `breathSyncOffset`, `tenseBreathMix`); `chain.ts` (`glide`, `currentPolar`, `fadeAt`); `engine.ts` (`play`, `spawn`, `spawnVoice`, `glassFx`, `startLayer` sync, tick); `tension.ts` (`breathClock`, `player_breath_tense`) | Voice preload already existed and is now covered by tests. |
+| P8 | `ui/index.tsx` (`card`, `endCard`, `setHudClock`, `setSettingsOpen` → `ui:pause`); `components/Overlays.tsx` `HourCard`; `components/Hud.tsx` `HudClock`, `hudClockVisible`; `ui.css` (choice z 65, HUD clock z 66, card z 78) | |
+| P9 | `components/Phone.tsx`; `ui/index.tsx` phone API (`open(app, thread)`, `setNotes(notes, meta)`, `ring(on, caller)`, `updateThreads`, `tapNote`, `chatReply`, `openDocById`); new `logic/notes.ts`; `logic/chat.ts` (`memberCount`, `isGroup`, `threadTitle`, `membersTitle`, `replyTarget`, `upsertMessage`) | |
+| P10 | `components/DocReader.tsx`; `logic/layout.ts` (`pageMounted`, `absPlacement`, `fxClasses`); new `logic/compare.ts`; `doc.css` | |
+| P11 | `components/Ending.tsx` (`endingLines`, `lineGap`, write lines); `components/Trace.tsx` (`fade`, `TRACE_FADE_MS`); `screens.css` | |
+| P12 | new `dev/presets.ts` (`devPresets`, `hourPreset`, `parseMinuteInput`, `runtimeRows`); `dev/ui/JumpPanel.tsx`; `dev/ui/FlagPanel.tsx` (`Runtime`) | |
+
+New tests:
+- unit (vitest, Node): `tests/render/additions.test.ts`, `tests/audio/additions.test.ts` (with a fake Web Audio
+  context, `tests/audio/fake-audio.ts`), `tests/ui/additions.test.ts` and `tests/dev/additions.test.ts`. The text
+  layer is tested against a tiny fake DOM.
+- browser: the three `additions.e2e.mjs` suites. Their fixtures are in `tests/pages/ui.tsx`, and the green-sign test
+  media are made by `tests/pages/media/gen-additions.mjs`.
+- adjusted: `tests/render/render.e2e.mjs` (the beam-mask check skips the glow group) and `tests/ui/logic.test.ts`
+  (the Latin check ignores `{…}` placeholders).
+
+### Exact usage (beyond §5 and §8)
+
+**Renderer**
+- **Layer show and ramp.** Layers in the list when a scene is created show at once. A layer that appears later
+  ramps in with `in`. An `active` flip ramps with `in` / `out` from the alpha it has at that moment (linear). A layer
+  missing from a later list fades out with its last `out`.
+- **Layer cap.** At most 8 ids are kept: listed ones first, then fading ones.
+- **Layer reset.** Turning to another view and back starts that view's layers fresh, so a `to` / `dur` sweep
+  restarts.
+- **Layer defaults.**
+  - tints: light white; snow, steam, dust and frost have soft built-in tints;
+  - pattern rates: flicker 9 Hz, pulse 0.6 Hz, strobe 8 Hz;
+  - `strength`: light intensity, snow and dust density, steam opacity, frost coverage. Frost grows as its in-ramp
+    alpha goes 0 → 1, so `"in": 8` grows it over 8 s.
+- **`light` behaviour.**
+  - `glow` adds a bloom halo that extends a little past the area.
+  - `dead` darkens by 70 % · strength, including under the beam.
+  - In a lit view (`dark.mode: 'none'`), a light whose intensity drops below 1 dims its area (flicker, strobe, pulse).
+- **`dust` visibility.** Dust shows mostly in the beam, faintly elsewhere (0.08 in the dark, 0.3 in a lit view).
+- **`reveal`.** It starts the first time the text is actually visible (after a move or dissolve has settled), and
+  plays once per (view id, overlay id) for the life of the renderer, which resets on reload.
+- **`effect` presets.** They set a default colour that the overlay's own `color` overrides. `glow` text ignores
+  darkness and is never masked; `lightOnly` takes precedence over `glow`.
+- **CCTV split.**
+  - Quadrants are row-major: index 0 top left, 1 top right, 2 bottom left, 3 bottom right.
+  - Each quadrant is the largest 4:3 box in its quarter, with black gaps between them. A `null` entry is black.
+  - A `noSignal` quadrant gets its own static. Only the first two quadrants (in index order) that have an overlay
+    animate it.
+  - `cctvSplit` is a getter: true on WebGL2, false on the DOM fallback.
+- **`playClip` while CCTV is on.** A `'base'` clip plays as a full-frame overlay on the monitor and fades out at its
+  end; the last frame is not held. `'overlay'` clips also target the monitor.
+- **`endFade`.** `0` is a hard cut. The walk `focus` also moves the radial-blur centre.
+
+**Audio**
+- **Reverb send precedence.** `play(…, { reverb })` > `Sound.reverb` > the default (positional 1, sfx and voice beds
+  0.5, other beds 0). PA routing is always dry.
+  - Footsteps use `Sound.reverb`, else 0.55.
+  - Voice lines use `VoiceLine.reverb`, else the fx default in the `src/audio/voice.ts` table.
+- **Material fx.** They compensate the gain lost to occlusion: glass ×1.45, curtain ×1.15, muffled ×1.7 as before.
+- **`to` / `move`.** These need a positional `at`. A `to` without `dist` keeps the start distance. The glide starts
+  at the planned start time and follows the shortest arc in azimuth.
+- **`fadeIn`.** It ramps from the (delayed) start of the sound.
+- **`sync: 'breath'`.** It applies to looping placements. The loop starts at
+  `((now − t0) · rate) mod duration` on the breath clock (`TensionSystem.breathClock()`), and the tick keeps its rate
+  equal to the player's breath rate.
+  - The clock exists only once `player_breath` is a decoded sample. With a synthesised breath, the layer plays
+    unsynced.
+  - The player's own breath loop now starts on that clock instead of at a random offset.
+- **`player_breath_tense`.** When defined, it is crossfaded in (`debugInfo().tension.tense`).
+
+**UI**
+- **`ui:pause`.** Open and close are balanced, and nothing is sent while the title is up. 回到标题 sends
+  `{ paused: false }` before `ui:menu`.
+- **Notes taps.** Every Notes tap emits `ui:doc`, because a note does not say whether it is a document.
+  - If the game opens the document (at once or within 600 ms), the reader covers the phone, and closing it returns to
+    the list.
+  - Otherwise the note's text shows: at once for ids not opened as documents this session, or after 600 ms for ones
+    that were.
+  - The old local `docMemory` reread is no longer used for taps.
+- **Reply chips.**
+  - They show in the conversation's input bar for the newest unanswered, non-recalled message with `replies` in the
+    open thread.
+  - A tap hides them locally until the game re-pushes the message.
+  - A re-push without `replies` removes them (`upsertMessage`).
+- **Document messages.** A message with `doc` and an image opens the document instead of the lightbox. Without an
+  image it shows a card bubble with its text.
+- **Member sheet title.** `chat.members` may contain `{n}` (as in §8.11) or `{数}`, or no placeholder, in which case
+  "（n）" is appended. Prefer `"群成员"` or `"群成员（{数}）"` in content: the Latin lint flags `{n}` (see Known limits).
+- **Profile cards.** Members with `card` get a profile card, from the member sheet or from their avatar in the
+  conversation.
+- **Document reader.**
+  - **Lazy pages.** The current page ±1 is mounted. A page's text fit is cached once fonts are ready (key: page,
+    size, lit).
+  - **Positioned blocks.** They use `--fs` × `size` and are not shrunk by the fit. A positioned block without
+    `width` does not wrap.
+  - **Compare mode.** It turns markable-block taps into the sample sheet, which has no title, so no new string key is
+    needed. Verdicts read `<sample title>：<compare.same|diff>`, one line per sample compared.
+- **Endings and the trace.** A `write` line wipes on linearly over (characters without spaces) × 110 ms, and the next
+  line waits for it plus 0.7 s. `trace(…, { fade: true })` resolves 2.4 s later than without.
+- **Hour card.** It swallows taps (it covers the screen), and the corner controls step aside while it shows.
+
+**Dev tools**
+- **Presets.** One button per `dev.*` sequence. The buttons are disabled without `hooks.run`.
+- **Hour jumps.** A jump to an hour runs `dev.<hour>` after `jumpToHour`.
+- **Minute input.** It accepts −120 and up; the field takes text input, so iPad's keyboard has a minus sign.
+- **Runtime rows.** They sit under the flag panel's summary.
+
+### Schema and contract uses (§9.5)
+
+- **Schema.**
+  - `SceneLayer` (every field);
+  - `TextOverlay.reveal`, `bg` and `effect`; `DarkSpec.glow`;
+  - `DocBlock.at`, `width` and `fx`; `Note.section` and `hand`;
+  - `ChatThread.count`, `ChatMember.card` (variants arrive resolved from core), `ChatMessage.replies` and `doc`;
+  - `VoiceLine.fx` glass / curtain / speaker, `reverb`, `occlusion`, `to` and `move`;
+  - `Sound.reverb`; `SoundPlacement.sync`.
+- **Contracts.**
+  - `ResolvedLayer`, `ResolvedView.layers`, `ResolvedClipRef.endFade`;
+  - `Renderer.showView` `opts`, `move` `opts`, `setCctv` (`CctvFeedView` + `split`), `cctvSplit`;
+  - `SoundOpts` / `AudioEngine.play`, `preload` with voice ids;
+  - `NotesMeta`; `PhoneApi.open(app, thread)`, `setNotes(notes, meta)`, `ring(on, caller)` and `updateThreads`;
+  - `CompareSample`, and `DocContext.samples`, `compares` and `onCompare`;
+  - `EndingStyledLine` / `EndingOpts`; `UI.trace` `opts`, `showEnding` `opts`, `card` and `setHudClock`;
+  - bus `ui:pause`, `ui:doc` and `ui:chatReply`;
+  - `GameState.hold`, `timers`, `chatQueue`, `memory` and `replies`, plus `ResolvedView.signal` (dev rows);
+  - `DevHooks.run` and `setMinute`;
+  - `MIN_MINUTE` and `chapterForMinute` (`src/core/clock.ts`).
+
+### Deviations from the plan
+
+- **Dust and light extras (P2).**
+  - Dust is faintly visible outside the beam.
+  - Light layers in lit views dim their area when their intensity drops below 1.
+  - `glow` is a halo that extends past the rect.
+  - Low quality halves only the snow and dust densities, not steam.
+- **Reveal start (P3).** The write-on starts when the text first becomes visible, not at `set()`.
+- **Split monitor (P5).**
+  - Quadrants are 4:3 contained with black gaps.
+  - A dead channel's static is drawn per quadrant in the scene pass (`uNoise`).
+  - On the DOM fallback, `cctvSplit` is false, so Game falls back to cycling.
+- **Base clips in CCTV (P5).** A `'base'` clip played while CCTV is on fades out at its end instead of holding its
+  last frame.
+- **Breath sync ducking (P7).** "Ducks along with the breath" is the synced layer ducking with its bus during
+  `silence()`. Its gain does not follow the breath envelope.
+- **Material gain (P7).** glass and curtain voices get gain compensation (×1.45 and ×1.15).
+- **Notes rereads (P9).** They emit `ui:doc` for every tap and fall back to the note text, as described above. The
+  plan assumed the UI can tell document notes from plain ones.
+- **Chips and the member title (P9).** The chips sit in the input bar under the conversation, not under the bubble.
+  The member-sheet title also accepts `{数}` or no placeholder.
+- **Compare sheet (P10).** It has no title.
+- **Write wipe (P11).** It is continuous and linear, not stepped per character.
+
+### Known limits
+
+- **Layer cost.** Layers cost fill rate: steam evaluates two fbm per pixel inside its rect, frost one fbm plus noise.
+  Headless SwiftShader runs the layer test views at a few fps, so measure on an iPad before stacking 8 large layers.
+- **Text under light layers.** Text inside a light layer stays at the dark-view floor opacity; the text masks follow
+  only the beam. Use `effect: 'glow'` for lit signs.
+- **CCTV split rendering.** The post-pass CCTV look pixelates each quadrant to about 150 lines. Split labels are
+  placed by quadrant percentages and do not follow the barrel distortion exactly.
+- **Audio glide steps.** Glides are re-positioned on the engine's 100 ms tick (smoothed), so very fast moves step
+  slightly. A glide starts at the planned start even if the buffer decodes late.
+- **Breath sync drift.** The breath clock integrates the target rate, while the sources ramp with τ 0.5 s, so the
+  layer drifts a little after large tension swings. It re-syncs only when the layer restarts.
+- **`{n}` and the lint.** `scripts/lib/lint.ts` (WP-CORE) flags the `{n}` placeholder in `game.strings`. Either the
+  lint should skip `{…}` placeholders, or content should use `"群成员"` / `"群成员（{数}）"`.
+- **Notes after 继续.** For a document note opened after 继续, the plain-text note view shows for a moment until the
+  game's document reader covers it. The game's document opens on top, and closing it returns to the list.
+- **DOM fallback.** It draws no layers, no split monitor and no dark glow. Emissive text is still unmasked.
+- **Compare keys.** Comparisons are keyed by block id (as `state.compares` is), so compare targets need explicit
+  block ids.

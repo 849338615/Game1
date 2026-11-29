@@ -96,6 +96,7 @@ export function collectAssetRefs(bundle: ContentBundle, sources?: SourceIndex): 
   for (const thread of arr(bundle.chat?.threads)) {
     for (const member of arr(thread.members)) {
       add(member?.avatar, { file: sources?.chat, member, role: 'avatar', where: `chat thread ${thread.id} › member ${member?.id} › avatar` })
+      arr(member?.variants).forEach((v, i) => add(v?.avatar, { file: sources?.chat, member, role: 'avatar', where: `chat thread ${thread.id} › member ${member?.id} › variants[${i}] › avatar` }))
     }
   }
   for (const msg of arr(bundle.chat?.messages)) {

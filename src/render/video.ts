@@ -113,6 +113,38 @@ export class VideoPool {
     this.create(path, opts.loop)
   }
 
+  /**
+   * Warm a list of video files, most needed first (no pins). Files already held are kept warm. A new file takes a
+   * free slot, or evicts an unpinned entry this pass has not reached yet (never a file listed earlier): the least
+   * recently used one that is not listed at all, else the one listed last. When there is none, it is skipped. A
+   * list longer than the free slots therefore keeps its head and drops its tail, and running the same list again
+   * loads nothing.
+   */
+  preloadList(paths: readonly string[]): void {
+    const rank = new Map<string, number>()
+    paths.forEach((p, i) => { if (typeof p === 'string' && !rank.has(p)) rank.set(p, i) })
+    const mark = this.clock
+    for (const path of paths) {
+      if (this.disposed) return
+      if (typeof path !== 'string' || !path) continue
+      if (this.entries.has(path)) { this.preload(path); continue }
+      if (this.entries.size >= this.max) {
+        let stale: InternalEntry | null = null
+        let tail: InternalEntry | null = null
+        for (const x of this.entries.values()) {
+          if (x.pins > 0 || x.lastUsed > mark) continue
+          const r = rank.get(x.path)
+          if (r === undefined) { if (!stale || x.lastUsed < stale.lastUsed) stale = x }
+          else if (!tail || r > rank.get(tail.path)!) tail = x
+        }
+        const victim = stale ?? tail
+        if (!victim) continue
+        this.drop(victim)
+      }
+      this.create(path)
+    }
+  }
+
   /** free a file's element now, or as soon as it is unpinned */
   release(path: string): void {
     const e = this.entries.get(path)

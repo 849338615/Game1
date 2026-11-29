@@ -319,8 +319,8 @@ export class Director implements Renderer {
       fx: this.fxState,
       flash: this.flash,
       cctv: this.cctvScene && this.d.a === this.cctvScene ? 1 : 0,
-      cctvStatic: this.cctvStatic,
-      split: this.cctvQuads && this.cctvScene && this.d.a === this.cctvScene ? this.cctvQuads : null,
+      cctvStatic: Math.max(this.cctvStatic, this.collapseStatic()),
+      split: this.splitDrawn(),
       quality: lvl,
       post: { grain: lvl === 'low' ? 0.06 : 0.075, vignette: 0.55, chroma: lvl === 'low' ? 0 : 1.6 },
     }
@@ -358,7 +358,27 @@ export class Director implements Renderer {
     this.hints.update(this.screenFit, map, vis)
     const cctvVis = this.cctvScene && this.d.a === this.cctvScene ? 1 - fx.fade : 0
     this.label.update(now, cctvVis)
-    this.splitLabels.update(now, cctvVis)
+    // the quadrant labels hide while a clip collapses the split (splitDrawn)
+    this.splitLabels.update(now, this.splitDrawn() ? cctvVis : 0)
+  }
+
+  /**
+   * The split monitor's quadrant scenes to draw, or null. While a clip plays on the monitor (playClip / overlay in
+   * CCTV mode put it on cctvScene as overlayOverride), the split collapses: the monitor scene is drawn full frame
+   * with the clip on top, then the quadrants come back when it ends.
+   */
+  private splitDrawn(): (Scene | null)[] | null {
+    const cs = this.cctvScene
+    if (!this.cctvQuads || !cs || this.d.a !== cs || cs.overlayOverride) return null
+    return this.cctvQuads
+  }
+
+  /** a collapsed split: static covers the monitor scene until the clip is fully up, and again as it fades out */
+  private collapseStatic(): number {
+    const cs = this.cctvScene
+    const ov = cs?.overlayOverride
+    if (!this.cctvQuads || !cs || !ov || this.d.a !== cs) return 0
+    return 1 - clamp01(cs.overlayAlpha * ov.fade)
   }
 
   private mapFor(s: Scene | null): ParallaxMap {
@@ -935,14 +955,20 @@ export class Director implements Renderer {
 
   // ================================================================ Renderer: caches
 
+  /**
+   * Warm files, most needed first. Videos go to the pool as one pass (VideoPool.preloadList): the head of the list
+   * keeps its slots, a tail that does not fit is skipped instead of evicting what was listed before it.
+   */
   preload(paths: string[]): void {
     const b = this.backend
     if (!b || !Array.isArray(paths)) return
+    const videos: string[] = []
     for (const p of paths) {
       if (typeof p !== 'string' || !p) continue
-      if (isVideoPath(p)) this.pool.preload(p)
+      if (isVideoPath(p)) videos.push(p)
       else if (isImagePath(p)) b.images.preload(p, isMapPath(p) ? 'map' : 'rgba')
     }
+    if (videos.length) this.pool.preloadList(videos)
   }
 
   release(paths: string[]): void {
@@ -1035,7 +1061,7 @@ export class Director implements Renderer {
     display: { a: string | null; b: string | null; mix: number; slide: boolean; zoomA: number; offA: [number, number] }
     current: string | null
     backing: [number, number]
-    cctv: { on: boolean; split: number; static: number; overlay: boolean; label: string | null; splitLabels: (string | null)[] }
+    cctv: { on: boolean; split: number; splitDrawn: boolean; static: number; overlay: boolean; label: string | null; splitLabels: (string | null)[] }
     layers: { id: string; kind: string; alpha: number; active: boolean; removed: boolean }[]
     text: { revealed: string[] }
   } {
@@ -1054,7 +1080,8 @@ export class Director implements Renderer {
       cctv: {
         on: !!cs && this.d.a === cs,
         split: this.cctvQuads ? this.cctvQuads.filter(Boolean).length : 0,
-        static: this.cctvStatic,
+        splitDrawn: !!this.splitDrawn(),
+        static: Math.max(this.cctvStatic, this.collapseStatic()),
         overlay: !!cs?.overlayOverride,
         label: this.label?.visible ? (this.layer.querySelector('.r7-cctv:not(.r7-cctv-split) .r7-cctv-time')?.textContent ?? null) : null,
         splitLabels: this.splitLabels?.visible ? this.splitLabels.texts(now) : [],

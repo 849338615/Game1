@@ -24,6 +24,22 @@
  * - Turn targets are not known to the renderer: preload their stills (renderer.preload) with the exits.
  * - All promises resolve (never reject); missing files are logged once and degrade (neutral dark
  *   texture, skipped clip, walk fallback).
+ *
+ * Engine additions (docs/ENGINE_ADDITIONS.md P1–P6):
+ * - showView(view, 'fade', { fadeMs }) sets the dissolve length (default 450 ms; 0 = cut). A same-picture update
+ *   (only text, layers or interactive data changed) applies in place, without a dissolve.
+ * - ResolvedView.layers: procedural light / snow / steam / dust / frost layers (src/render/layers.ts), at most 8;
+ *   in/out ramps, light patterns, `to`/`dur` glides. A new picture of the same view inherits the running layer
+ *   states. Not drawn on clip scenes or in CCTV; the DOM fallback ignores them. isLit is also true inside an
+ *   active light layer brighter than 0.5.
+ * - TextOverlay `reveal` (write-on once per view and overlay id), `bg`, `effect` (r7-fx-* classes; 'glow' text
+ *   skips the dark mask). DarkSpec.glow keeps bright saturated sources coloured in the dark grade, also through
+ *   transition clips (ramped between the views like `level`).
+ * - setCctv: `timeAlt` / `altEvery` alternate two ticking stamps; `noSignal` holds heavy static and a fixed label;
+ *   `split` draws a 4-way monitor (cctvSplit is true on WebGL2; at most 2 animated overlays; one label per
+ *   quadrant; a null entry is a black quadrant). playClip while CCTV is on plays on the monitor as an overlay.
+ * - transition uses clip.endFade (s) for the final crossfade (default 0.13); move(to, 'walk', { focus }) zooms
+ *   toward a frame point.
  */
 import type { EventBus, Renderer } from '../core/contracts'
 import { Director } from './director'

@@ -9,7 +9,7 @@
 import type { Sound } from '../content/schema'
 import type { SoundHandle } from '../core/contracts'
 import { analyserRms, linearTo, makePanner, rampParam, setPannerPosition, type BusStrip } from './graph'
-import { inverseDistanceGain, occlusionParams, polarToCartesian, relativeAzimuth, type Polar } from './math'
+import { clamp01, glidePolar, inverseDistanceGain, occlusionParams, polarToCartesian, relativeAzimuth, type Polar } from './math'
 import { PANNER } from './graph'
 import type { StreamPlayer } from './media'
 
@@ -31,6 +31,8 @@ export interface ChainOptions {
   gain: number
   /** fade in from silence over this many seconds (0 = start at gain) */
   fadeIn?: number
+  /** audio time the fade-in starts (a delayed sound fades in from its start; default now) */
+  fadeAt?: number
   /** slow azimuth wobble (whisper): degrees and Hz */
   wobble?: { depth: number; rate: number }
   /** attach a level meter immediately (debug radar active) */
@@ -52,6 +54,8 @@ export class Chain {
   private disposed = false
   private targetGain: number
   private modTarget = 1
+  /** a moving source: polar glides from → to over dur seconds from t0 (audio time) */
+  private glideState: { from: Polar; to: Polar; t0: number; dur: number } | null = null
 
   constructor(private ctx: BaseAudioContext, opts: ChainOptions, yaw: number) {
     this.input = ctx.createGain()
@@ -70,8 +74,10 @@ export class Chain {
 
     const now = ctx.currentTime
     if (opts.fadeIn && opts.fadeIn > 0) {
+      const at = Math.max(now, Number.isFinite(opts.fadeAt) ? (opts.fadeAt as number) : now)
       this.input.gain.setValueAtTime(0, now)
-      this.input.gain.linearRampToValueAtTime(opts.gain, now + opts.fadeIn)
+      if (at > now) this.input.gain.setValueAtTime(0, at)
+      this.input.gain.linearRampToValueAtTime(opts.gain, at + opts.fadeIn)
     } else {
       this.input.gain.setValueAtTime(opts.gain, now)
     }
@@ -127,13 +133,44 @@ export class Chain {
   }
 
   setPolar(p: Polar, yaw: number): void {
+    this.glideState = null
     this.polar = p
     this.updateYaw(yaw, false)
+  }
+
+  /**
+   * Move a positional source from where it is to `to` over `sec` seconds starting at audio time `at` (default now):
+   * azimuth on the shortest arc, elevation and distance linearly. The engine re-positions gliding sources on its
+   * tick (updateYaw interpolates at ctx.currentTime).
+   */
+  glide(to: Polar, sec: number, at?: number): void {
+    if (!this.panner || !this.polar || !to) return
+    if (!(sec > 0)) {
+      this.glideState = null
+      this.polar = { ...to }
+      return
+    }
+    this.glideState = { from: { ...this.polar }, to: { ...to }, t0: Number.isFinite(at) ? (at as number) : this.ctx.currentTime, dur: sec }
+  }
+
+  get gliding(): boolean { return this.glideState !== null }
+
+  /** where the source is now (follows a running glide) */
+  currentPolar(): Polar | null {
+    const g = this.glideState
+    if (!g) return this.polar
+    return glidePolar(g.from, g.to, clamp01((this.ctx.currentTime - g.t0) / g.dur))
   }
 
   /** recompute the panner position for a listener facing `yaw` */
   updateYaw(yaw: number, smooth: boolean): void {
     if (!this.panner || !this.polar) return
+    const g = this.glideState
+    if (g) {
+      const t = (this.ctx.currentTime - g.t0) / g.dur
+      this.polar = glidePolar(g.from, g.to, clamp01(t))
+      if (t >= 1) this.glideState = null
+    }
     let az = this.polar.az
     if (this.wobble) az += this.wobble.depth * Math.sin(2 * Math.PI * this.wobble.rate * this.ctx.currentTime)
     setPannerPosition(this.ctx, this.panner, polarToCartesian(az, this.polar.el, this.polar.dist, yaw), smooth)

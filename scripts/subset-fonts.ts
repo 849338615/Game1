@@ -135,7 +135,7 @@ async function main() {
   const wanted = new Map<string, string>() // output name → normalized key
   for (const h of hands) if (h && typeof h.font === 'string' && h.font) wanted.set(h.font, normalizeFontName(h.font))
   if (buildAll) {
-    const canonical: Record<string, string> = { lxgwwenkai: 'LXGWWenKai', mashanzheng: 'MaShanZheng', zhimangxing: 'ZhiMangXing', longcang: 'LongCang', liujianmaocao: 'LiuJianMaoCao', notoserifsc: 'NotoSerifSC' }
+    const canonical: Record<string, string> = { lxgwwenkai: 'LXGWWenKai', mashanzheng: 'MaShanZheng', zhimangxing: 'ZhiMangXing', longcang: 'LongCang', liujianmaocao: 'LiuJianMaoCao', notoserifsc: 'NotoSerifSC', xiaolaisc: 'XiaolaiSC' }
     for (const k of Object.keys(FONT_SOURCES)) if (![...wanted.values()].includes(k)) wanted.set(canonical[k] ?? k, k)
   }
   console.log(`fonts: ${[...chars].length} characters from content; ${wanted.size} font(s): ${[...wanted.keys()].join(', ')}`)

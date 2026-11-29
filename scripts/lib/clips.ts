@@ -127,13 +127,14 @@ export function clipContexts(bundle: ContentBundle): Map<string, ClipContext> {
   return out
 }
 
-/** The source clip of a derived clip (reverse / ping-pong / retime), if any. */
-export function deriveSource(clip: Clip): { op: 'reverse' | 'pingpong' | 'retime'; source: string } | null {
+/** The source clip of a derived clip (reverse / ping-pong / retime / grade), if any. */
+export function deriveSource(clip: Clip): { op: 'reverse' | 'pingpong' | 'retime' | 'grade'; source: string } | null {
   const d = clip.derive
   if (!d) return null
   if (d.reverseOf) return { op: 'reverse', source: d.reverseOf }
   if (d.pingpongOf) return { op: 'pingpong', source: d.pingpongOf }
   if (d.retimeOf) return { op: 'retime', source: d.retimeOf }
+  if (d.gradeOf) return { op: 'grade', source: d.gradeOf }
   return null
 }
 

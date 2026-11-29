@@ -484,3 +484,27 @@
 .ui-trace-clear:active {
   background: rgba(36, 44, 70, 0.08);
 }
+
+/* ================================================================ additions: written ending lines, fading ink */
+
+/* a stroke-by-stroke line: wipes on left to right over --write once it is shown */
+.ui-ending-lines p.write {
+  transition: none;
+  transform: none;
+  clip-path: inset(0 100% 0 0);
+  -webkit-clip-path: inset(0 100% 0 0);
+}
+
+.ui-ending-lines p.write.on {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  -webkit-clip-path: inset(0 0 0 0);
+  transition: clip-path var(--write, 1s) linear, -webkit-clip-path var(--write, 1s) linear;
+}
+
+.ui-trace.fading .ui-trace-ink,
+.ui-trace.fading .ui-trace-cell img {
+  filter: blur(7px);
+  opacity: 0;
+  transition: filter 2.4s ease-in, opacity 2.4s ease-in;
+}

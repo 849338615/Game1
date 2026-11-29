@@ -2,19 +2,78 @@
  * Reference integrity for the content bundle: every id referenced anywhere exists, no duplicate ids within
  * a kind, asset paths have a sensible extension, plus warnings for unused / unreachable content.
  */
-import { HOURS, type Action, type ContentBundle, type Exit, type Hotspot, type LoopRef, type SoundPlacement, type TextOverlay, type View } from '../../src/content/schema'
+import { HOURS, HOUR_MINUTE, type Action, type Condition, type ContentBundle, type Exit, type Hotspot, type LoopRef, type SceneLayer, type SoundPlacement, type TextOverlay, type View } from '../../src/content/schema'
 import type { SourceIndex } from './content'
 import type { Issue } from './issues'
-import { IMAGE_EXTS, VIDEO_EXTS, AUDIO_EXTS, extOf } from './paths'
+import { IMAGE_EXTS, VIDEO_EXTS, AUDIO_EXTS, extOf, normalizeWebPath } from './paths'
 import { collectAssetRefs, categoryOf } from './refs'
 import { collectActionSites, walkActions } from './walk'
 
 /**
- * Sound ids the engine plays by name (never referenced from content): the tension layer (src/audio), footsteps per
- * location surface, impulse-response overrides per space, and the UI sounds the Game controller plays when the
- * flashlight is toggled or the phone opens (src/core/game.ts).
+ * Sound ids the engine plays by name (never referenced from content): the tension layer (src/audio, including the
+ * optional tense breath), footsteps per location surface, impulse-response overrides per space, and the UI sounds
+ * the Game controller plays when the flashlight is toggled, the phone opens or the player turns (src/core/game.ts).
  */
-export const ENGINE_SOUND = /^(?:heartbeat|player_breath|ui_flashlight|ui_phone|step_[\w-]+|ir_[\w-]+)$/
+export const ENGINE_SOUND = /^(?:heartbeat|player_breath|player_breath_tense|ui_flashlight|ui_phone|turn|step_[\w-]+|ir_[\w-]+)$/
+
+/** timers every night has (src/core/state.ts) */
+const BUILTIN_TIMERS = new Set(['chapter', 'night'])
+/** at most this many scene layers per view (base + variants) */
+const MAX_LAYERS = 8
+/** at most this many streamed ambience beds per location (the media element pool) */
+const MAX_STREAMED_BEDS = 3
+
+/** every leaf of a condition (all / any / not are descended) */
+export function walkCondition(c: Condition | undefined, fn: (leaf: Exclude<Condition, boolean>) => void, depth = 0): void {
+  if (!c || typeof c !== 'object' || depth > 64) return
+  if ('all' in c) { for (const x of arr((c as { all: Condition[] }).all)) walkCondition(x, fn, depth + 1); return }
+  if ('any' in c) { for (const x of arr((c as { any: Condition[] }).any)) walkCondition(x, fn, depth + 1); return }
+  if ('not' in c) { walkCondition((c as { not: Condition }).not, fn, depth + 1); return }
+  fn(c)
+}
+
+/** every condition in the content, with context */
+export function collectConditions(bundle: ContentBundle, sources?: SourceIndex): { cond: Condition; where: string; file?: string }[] {
+  const out: { cond: Condition; where: string; file?: string }[] = []
+  const add = (cond: Condition | undefined, where: string, file?: string) => { if (cond !== undefined) out.push({ cond, where, file }) }
+  for (const t of arr(bundle.triggers)) add(t.when, `trigger ${t.id} › when`, sources?.trigger.get(t.id))
+  for (const loc of arr(bundle.locations)) {
+    const lf = sources?.location.get(loc.id)
+    arr(loc.ambience).forEach((p, i) => add(p.when, `location ${loc.id} › ambience[${i}] › when`, lf))
+    for (const pool of arr(loc.oneShots)) add(pool.when, `location ${loc.id} › oneShots ${pool.id} › when`, lf)
+    for (const v of arr(loc.views)) {
+      const f = sources?.view.get(v.id) ?? lf
+      const base = `view ${v.id}`
+      const viewParts = (b: string, x: { exits?: Exit[]; hotspots?: Hotspot[]; text?: TextOverlay[]; sounds?: SoundPlacement[]; layers?: SceneLayer[]; lightOnly?: { when?: Condition }[] }) => {
+        for (const e of arr(x.exits)) add(e.when, `${b} › exit ${e.id} › when`, f)
+        for (const h of arr(x.hotspots)) add(h.when, `${b} › hotspot ${h.id} › when`, f)
+        for (const t of arr(x.text)) add(t.when, `${b} › text ${t.id} › when`, f)
+        arr(x.sounds).forEach((p, i) => add(p.when, `${b} › sounds[${i}] › when`, f))
+        for (const l of arr(x.layers)) add(l.when, `${b} › layer ${l.id} › when`, f)
+        arr(x.lightOnly).forEach((l, i) => add(l.when, `${b} › lightOnly[${i}] › when`, f))
+      }
+      viewParts(base, v)
+      for (const fd of arr(v.feeds)) add(fd.when, `${base} › feed ${fd.id} › when`, f)
+      for (const vr of arr(v.variants)) {
+        const vb = `${base} › variant ${vr.id}`
+        add(vr.when, `${vb} › when`, f)
+        viewParts(vb, { exits: vr.addExits, hotspots: vr.addHotspots, text: vr.addText, sounds: vr.addSounds, layers: vr.addLayers, lightOnly: vr.lightOnly })
+      }
+    }
+  }
+  for (const d of arr(bundle.docs)) {
+    arr(d.pages).forEach((p, pi) => arr(p.blocks).forEach((b, bi) => add(b.when, `doc ${d.id} › page ${pi + 1} › block ${b.id ?? bi + 1} › when`, sources?.doc.get(d.id))))
+  }
+  for (const th of arr(bundle.chat?.threads)) {
+    arr(th.variants).forEach((v, i) => add(v.when, `chat thread ${th.id} › variants[${i}] › when`, sources?.chat))
+    for (const m of arr(th.members)) arr(m.variants).forEach((v, i) => add(v.when, `chat thread ${th.id} › member ${m.id} › variants[${i}] › when`, sources?.chat))
+  }
+  for (const m of arr(bundle.chat?.messages)) add(m.recalledWhen, `chat message ${m.id} › recalledWhen`, sources?.chat)
+  for (const site of collectActionSites(bundle, sources)) {
+    walkActions(site.actions, (a, w) => { if (a.do === 'if') add(a.when, `${site.where} › ${w} › when`, site.file) })
+  }
+  return out
+}
 
 const arr = <T>(v: T[] | undefined | null): T[] => (Array.isArray(v) ? v : [])
 
@@ -224,8 +283,8 @@ export function checkIntegrity(bundle: ContentBundle, sources?: SourceIndex, opt
     const base = `clip ${c.id}`
     const d = c.derive
     if (d) {
-      const srcs = [d.reverseOf, d.pingpongOf, d.retimeOf].filter(Boolean)
-      if (srcs.length > 1) err(f, `${base} › derive`, 'set only one of reverseOf / pingpongOf / retimeOf')
+      const srcs = [d.reverseOf, d.pingpongOf, d.retimeOf, d.gradeOf].filter(Boolean)
+      if (srcs.length > 1) err(f, `${base} › derive`, 'set only one of reverseOf / pingpongOf / retimeOf / gradeOf')
       if (!srcs.length && d.speed === undefined) warn(f, `${base} › derive`, 'derive has no source')
       for (const s of srcs) {
         need(clipIds, 'clip', s, f, `${base} › derive`, used.clip)
@@ -236,6 +295,15 @@ export function checkIntegrity(bundle: ContentBundle, sources?: SourceIndex, opt
       if (d.speed !== undefined && !(d.speed > 0)) err(f, `${base} › derive.speed`, 'speed must be > 0')
       const sc = srcs[0] ? clipById.get(srcs[0]) : undefined
       if (sc?.region && !c.region) warn(f, base, `source clip "${sc.id}" covers region [${sc.region.join(', ')}] but this derived clip has no region (its file is cropped the same way)`)
+      if (d.trim) {
+        const [a, b] = d.trim
+        if (!(b > a)) err(f, `${base} › derive.trim`, `trim end ${b}s must be after its start ${a}s`)
+        else if (sc && sc.duration > 0 && (a >= sc.duration || b > sc.duration + 0.05)) err(f, `${base} › derive.trim`, `trim [${a}, ${b}] is outside the source clip "${sc.id}" (0–${sc.duration}s)`)
+        if (!srcs.length) warn(f, `${base} › derive.trim`, 'trim without a source clip does nothing')
+      }
+      const g = d.grade
+      if (g && c.duration > 0 && (g.fadeIn ?? 0) + (g.fadeOut ?? 0) > c.duration) err(f, `${base} › derive.grade`, `fadeIn + fadeOut (${(g.fadeIn ?? 0) + (g.fadeOut ?? 0)}s) is longer than the clip (${c.duration}s)`)
+      if (g && !srcs.length) warn(f, `${base} › derive.grade`, 'grade without a source clip does nothing (use gradeOf)')
     }
     if (!(c.duration > 0)) err(f, `${base} › duration`, 'duration must be > 0')
     arr(c.cues).forEach((cue, i) => {
@@ -255,7 +323,7 @@ export function checkIntegrity(bundle: ContentBundle, sources?: SourceIndex, opt
     const seen = new Set<string>([c.id])
     let cur = c
     for (;;) {
-      const s = cur.derive?.reverseOf ?? cur.derive?.pingpongOf ?? cur.derive?.retimeOf
+      const s = cur.derive?.reverseOf ?? cur.derive?.pingpongOf ?? cur.derive?.retimeOf ?? cur.derive?.gradeOf
       const next = s ? clipById.get(s) : undefined
       if (!next) break
       if (seen.has(next.id)) { if (next.id === c.id) err(sources?.clips, `clip ${c.id} › derive`, `derive cycle: ${[...seen, next.id].join(' > ')}`); break }
@@ -288,6 +356,14 @@ export function checkIntegrity(bundle: ContentBundle, sources?: SourceIndex, opt
       case 'cctvFeed': need(feedIds, 'CCTV feed', tg, f, where); break
       case 'phoneOpen': if (tg !== undefined && !['home', 'chat', 'notes'].includes(tg)) warn(f, where, `phoneOpen target "${tg}" is not one of home / chat / notes`); break
       case 'minute': if (t.after === undefined) err(f, `trigger ${t.id}`, 'minute trigger needs "after" (the game minute)'); break
+      case 'condition': if (t.when === undefined) err(f, `trigger ${t.id}`, 'condition trigger needs "when" (it fires when that becomes true)'); break
+      case 'compare': {
+        const [block, sample] = typeof tg === 'string' ? tg.split('|') : []
+        if (tg !== undefined && (!block || !sample)) warn(f, where, `compare target "${tg}" should be "<block id>|<sample doc id>"`)
+        else if (sample && !docIds.has(sample)) err(f, where, `unknown doc "${sample}" in compare target${suggest(sample, docIds)}`)
+        else if (block && !blockOwners.has(block)) warn(f, where, `no doc has a block "${block}"`)
+        break
+      }
       default: break
     }
   }
@@ -295,6 +371,8 @@ export function checkIntegrity(bundle: ContentBundle, sources?: SourceIndex, opt
   // ------------------------------------------------------------------ actions everywhere
   const sites = collectActionSites(bundle, sources)
   const runEdges = new Map<string, Set<string>>()
+  const timersStarted = new Set<string>(BUILTIN_TIMERS)
+  const triggerById = new Map(bundle.triggers.map(t => [t.id, t]))
   for (const site of sites) {
     const seqName = site.where.startsWith('sequence ') ? site.where.slice(9) : null
     walkActions(site.actions, (a: Action, w) => {
@@ -320,6 +398,20 @@ export function checkIntegrity(bundle: ContentBundle, sources?: SourceIndex, opt
           if (seqName) { const s = runEdges.get(seqName) ?? new Set(); s.add(a.seq); runEdges.set(seqName, s) }
           break
         case 'chapter': if (!hours.has(a.hour)) err(f, `${where} › hour`, `unknown hour "${a.hour}"`); break
+        case 'card': hand(a, f, `${where} › hand`); break
+        case 'phone': if (a.thread !== undefined) need(threadIds, 'chat thread', a.thread, f, `${where} › thread`); break
+        case 'timer': if (!a.stop) timersStarted.add(a.id); break
+        case 'cancel': {
+          const t = triggerById.get(a.trigger)
+          if (!t) err(f, `${where} › trigger`, `unknown trigger "${a.trigger}"${suggest(a.trigger, new Set(triggerById.keys()))}`)
+          else if (!t.background) warn(f, `${where} › trigger`, `trigger "${a.trigger}" is not a background trigger; cancel only stops background runs`)
+          break
+        }
+        case 'ending':
+          if (a.variant !== undefined && !bundle.game.endings?.[`${a.id}.${a.variant}`] && bundle.game.strings?.[`ending.${a.id}.${a.variant}.text`] === undefined) {
+            warn(f, `${where} › variant`, `ending "${a.id}.${a.variant}" has neither a game.endings spec nor a strings["ending.${a.id}.${a.variant}.text"]; the plain "${a.id}" ending is shown`)
+          }
+          break
         default: break
       }
     })
@@ -344,12 +436,42 @@ export function checkIntegrity(bundle: ContentBundle, sources?: SourceIndex, opt
     const th = threadById.get(m.thread)
     if (th && !m.system && !arr(th.members).some(x => x.id === m.from)) err(sources?.chat, `${where} › from`, `"${m.from}" is not a member of thread ${th.id}${suggest(m.from, new Set(arr(th.members).map(x => x.id)))}`)
     if (!m.text && !m.image && !m.recalled) warn(sources?.chat, where, 'message has no text or image')
+    need(docIds, 'doc', m.doc, sources?.chat, `${where} › doc`, used.doc)
+    arr(m.replies).forEach((r, i) => need(messageIds, 'chat message', r.message, sources?.chat, `${where} › reply ${i + 1} › message`, used.message))
   }
   for (const th of bundle.chat.threads) arr(th.history).forEach(id => need(messageIds, 'chat message', id, sources?.chat, `chat thread ${th.id} › history`, used.message))
 
-  // ------------------------------------------------------------------ docs, voice
+  // ------------------------------------------------------------------ docs, notes, voice, endings
+  const sectionIds = new Set(arr(bundle.game.noteSections).map(s => s.id))
+  const section = (id: string | undefined, file: string | undefined, where: string) => {
+    if (id !== undefined && !sectionIds.has(id)) warn(file, where, `section "${id}" is not in game.noteSections${suggest(id, sectionIds)}`)
+  }
   for (const d of bundle.docs) {
-    arr(d.pages).forEach((p, pi) => arr(p.blocks).forEach((b, bi) => hand(b, sources?.doc.get(d.id), `doc ${d.id} › page ${pi + 1} › block ${b.id ?? bi + 1} › hand`)))
+    const df = sources?.doc.get(d.id)
+    arr(d.pages).forEach((p, pi) => arr(p.blocks).forEach((b, bi) => hand(b, df, `doc ${d.id} › page ${pi + 1} › block ${b.id ?? bi + 1} › hand`)))
+    if (d.sample !== undefined) need(handIds, 'hand', d.sample, df, `doc ${d.id} › sample`)
+    section(d.section, df, `doc ${d.id} › section`)
+  }
+  for (const n of bundle.notes) {
+    hand(n, sources?.notes, `note ${n.id} › hand`)
+    section(n.section, sources?.notes, `note ${n.id} › section`)
+  }
+  for (const [key, spec] of Object.entries(bundle.game.endings ?? {})) {
+    const where = `game.endings["${key}"]`
+    if (!/^(counted|erased|loop)(\.[^.]+)?$/.test(key)) warn(gf, where, `ending key "${key}" should be "<counted|erased|loop>" or "<id>.<variant>"`)
+    arr(spec.lines).forEach((l, i) => { if (typeof l !== 'string') hand(l, gf, `${where} › lines[${i}] › hand`) })
+    need(voiceIds, 'voice line', spec.voice, gf, `${where} › voice`, used.voice)
+  }
+  {
+    const sh = bundle.game.start?.hour
+    const sm = bundle.game.start?.minute
+    if (typeof sm === 'number' && sh && hours.has(sh)) {
+      const i = HOURS.indexOf(sh)
+      const lo = i === 0 ? -120 : HOUR_MINUTE[sh]
+      const next = HOURS[i + 1]
+      const hi = next ? HOUR_MINUTE[next] - 1 : Infinity
+      if (sm < lo || sm > hi) err(gf, 'game.start.minute', `start minute ${sm} is outside the start chapter ${sh} (${lo}…${hi === Infinity ? '' : hi})`)
+    }
   }
   for (const v of bundle.voice) {
     let last = -Infinity
@@ -357,6 +479,66 @@ export function checkIntegrity(bundle: ContentBundle, sources?: SourceIndex, opt
       if (s.t < last) warn(sources?.voice, `voice ${v.id} › subs`, 'subtitle times are not ascending')
       last = s.t
     }
+  }
+
+  // ------------------------------------------------------------------ conditions: at / timer / remembered
+  const jumpScareIds = new Set<string>()
+  for (const site of sites) walkActions(site.actions, a => { if (a.do === 'jumpScare' && a.id) jumpScareIds.add(a.id) })
+  const memoryIds = new Set<string>([...docIds, ...noteIds, ...hotspotOwners.keys(), ...feedIds, ...jumpScareIds])
+  const atIds = new Set<string>([...viewIds, ...locIds])
+  const timersRead = new Map<string, { file?: string; where: string }>()
+  for (const { cond, where, file } of collectConditions(bundle, sources)) {
+    walkCondition(cond, leaf => {
+      if ('at' in leaf) {
+        const id = (leaf as { at: string }).at
+        if (!atIds.has(id)) err(file, where, `unknown view or location "${id}" in { at }${suggest(id, atIds)}`)
+      } else if ('timer' in leaf) {
+        const id = (leaf as { timer: string }).timer
+        if (!timersRead.has(id)) timersRead.set(id, { file, where })
+      } else if ('remembered' in leaf) {
+        const id = (leaf as { remembered: string }).remembered
+        if (!memoryIds.has(id)) warn(file, where, `{ remembered: "${id}" } matches no doc, note, hotspot, CCTV feed or jump-scare id${suggest(id, memoryIds)}`)
+      }
+    })
+  }
+  for (const [id, at] of timersRead) if (!timersStarted.has(id)) warn(at.file, at.where, `timer "${id}" is read but never started (add { "do": "timer", "id": "${id}" })`)
+
+  // ------------------------------------------------------------------ layers, preload, signal, CCTV channels
+  const refPaths = new Set(collectAssetRefs(bundle, sources).map(r => r.path))
+  for (const v of views) {
+    const f = viewFile(v)
+    const base = `view ${v.view.id}`
+    const ids = new Set<string>()
+    const layerList = (list: SceneLayer[] | undefined, where: string) => {
+      const local = new Set<string>()
+      for (const l of arr(list)) {
+        if (local.has(l.id)) err(f, where, `duplicate layer id "${l.id}"`, 'dup')
+        local.add(l.id)
+        ids.add(l.id)
+      }
+    }
+    layerList(v.view.layers, base)
+    for (const vr of arr(v.view.variants)) layerList(vr.addLayers, `${base} › variant ${vr.id}`)
+    if (ids.size > MAX_LAYERS) warn(f, base, `${ids.size} scene layers (base + variants); at most ${MAX_LAYERS} are drawn`)
+    const preload = (list: string[] | undefined, where: string) => {
+      for (const p of arr(list)) {
+        if (clipIds.has(p) || soundIds.has(p) || voiceIds.has(p)) continue
+        const path = normalizeWebPath(p)
+        if (!path || !refPaths.has(path)) warn(f, where, `preload entry "${p}" is neither a clip, sound or voice id nor an image path used elsewhere in the content`)
+      }
+    }
+    preload(v.view.preload, `${base} › preload`)
+    for (const vr of arr(v.view.variants)) preload(vr.addPreload, `${base} › variant ${vr.id} › addPreload`)
+    if (v.view.cctvLayout !== 'split4') {
+      for (const fd of arr(v.view.feeds)) if (fd.channel !== undefined) warn(f, `${base} › feed ${fd.id} › channel`, 'channel is only used on a view with "cctvLayout": "split4"')
+    }
+  }
+  const soundById = new Map(bundle.sounds.map(x => [x.id, x]))
+  for (const loc of bundle.locations) {
+    const lf = sources?.location.get(loc.id)
+    const streamed = arr(loc.ambience).filter(p => soundById.get(p.sound)?.stream).length
+    if (streamed > MAX_STREAMED_BEDS) warn(lf, `location ${loc.id} › ambience`, `${streamed} streamed ambience beds; at most ${MAX_STREAMED_BEDS} play at once (the media element pool)`)
+    if (loc.surface && !soundIds.has(`step_${loc.surface}`)) warn(lf, `location ${loc.id} › surface`, `surface "${loc.surface}" has no "step_${loc.surface}" sound (footsteps fall back to silence)`)
   }
 
   // ------------------------------------------------------------------ asset path extensions
@@ -373,7 +555,7 @@ export function checkIntegrity(bundle: ContentBundle, sources?: SourceIndex, opt
 
   // ------------------------------------------------------------------ unused / unreachable (warnings)
   // sounds also used by the engine directly (footsteps, ui, heartbeat …) are only warnings.
-  for (const c of bundle.clips) for (const s of [c.derive?.reverseOf, c.derive?.pingpongOf, c.derive?.retimeOf]) if (s) used.clip.add(s)
+  for (const c of bundle.clips) for (const s of [c.derive?.reverseOf, c.derive?.pingpongOf, c.derive?.retimeOf, c.derive?.gradeOf]) if (s) used.clip.add(s)
   for (const c of bundle.clips) if (!used.clip.has(c.id) && !c.derive) warn(sources?.clips, `clip ${c.id}`, 'clip is never used', 'unused')
   for (const c of bundle.clips) if (!used.clip.has(c.id) && c.derive) warn(sources?.clips, `clip ${c.id}`, 'derived clip is never used', 'unused')
   for (const s of bundle.sounds) {
@@ -384,7 +566,7 @@ export function checkIntegrity(bundle: ContentBundle, sources?: SourceIndex, opt
   for (const d of bundle.docs) if (!used.doc.has(d.id)) warn(sources?.doc.get(d.id), `doc ${d.id}`, 'doc is never opened', 'unused')
   for (const m of bundle.chat.messages) if (!used.message.has(m.id)) warn(sources?.chat, `chat message ${m.id}`, 'message is never sent (not in a chat action or thread history)', 'unused')
   for (const n of bundle.notes) if (!used.note.has(n.id)) warn(sources?.notes, `note ${n.id}`, 'note is never added', 'unused')
-  for (const name of sequenceNames) if (!used.seq.has(name)) warn(sources?.sequence.get(name), `sequence ${name}`, 'sequence is never run', 'unused')
+  for (const name of sequenceNames) if (!used.seq.has(name) && !name.startsWith('dev.')) warn(sources?.sequence.get(name), `sequence ${name}`, 'sequence is never run', 'unused')
   for (const v of views) if (!used.view.has(v.view.id)) warn(viewFile(v), `view ${v.view.id}`, 'view is unreachable (no exit, turn, close-up, goto, feed or start points to it)', 'unused')
   return issues
 }

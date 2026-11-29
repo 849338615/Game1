@@ -140,6 +140,7 @@ export function normalizeState(raw: unknown, game: Game, hasView?: (id: string) 
     for (const [k, v] of Object.entries(r.replies)) if (typeof v === 'number' && Number.isInteger(v) && v >= 0) replies[k] = v
     s.replies = replies
   }
+  if (Array.isArray(r.condEdges)) s.condEdges = strArray(r.condEdges)
   if (isRecord(r.compares)) {
     const compares: Record<string, string[]> = {}
     for (const [k, v] of Object.entries(r.compares)) {

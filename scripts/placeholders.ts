@@ -15,7 +15,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, extname, join } from 'node:path'
-import type { Clip } from '../src/content/schema'
+import type { Clip, ClipGrade } from '../src/content/schema'
 import { clipContexts, deriveOrder, deriveSource, type ClipContext } from './lib/clips'
 import { loadContent } from './lib/content'
 import { fileHash, isPlaceholder, readManifest, writeManifest, type PlaceholderManifest } from './lib/manifest'
@@ -236,25 +236,25 @@ async function main() {
       const d = deriveSource(clip)
       const srcClip = d ? clipById.get(d.source) : undefined
       const srcPath = srcClip ? normalizeWebPath(srcClip.file) : null
-      const derived = d && srcPath && srcPath !== path && !cycles.some(c => c.includes(clip.id)) ? { op: d.op, srcPath } : null
+      const derived = d && srcPath && srcPath !== path && !cycles.some(c => c.includes(clip.id)) ? { op: d.op, srcPath, grade: clip.derive?.grade, trim: clip.derive?.trim } : null
       const videoSig = (p: string | null) => (p && videoJobs.has(p) ? 'ph:' + videoJobs.get(p)!.sig : srcSig(p))
       const sig = signature({
         v: GEN_VERSION, kind: clip.kind, dur: clip.duration, region: ctx.region, focus: ctx.focus,
         from: srcSig(ctx.fromStill), to: srcSig(ctx.toStill), base: srcSig(ctx.baseStill),
-        derive: derived ? { op: derived.op, src: videoSig(derived.srcPath) } : null,
+        derive: derived ? { op: derived.op, src: videoSig(derived.srcPath), ...(derived.grade ? { grade: derived.grade } : {}), ...(derived.trim ? { trim: derived.trim } : {}) } : null,
       })
       const job = plan(g, sig, 'video', out => renderClip(ctx, out, derived))
       if (job) videoJobs.set(path, job)
     }
   }
 
-  async function renderClip(ctx: ClipContext, out: string, derived: { op: 'reverse' | 'pingpong' | 'retime'; srcPath: string } | null) {
+  async function renderClip(ctx: ClipContext, out: string, derived: { op: 'reverse' | 'pingpong' | 'retime' | 'grade'; srcPath: string; grade?: ClipGrade; trim?: [number, number] } | null) {
     const clip = ctx.clip
     if (derived) {
       await done.get(derived.srcPath)?.catch(() => undefined)
       const src = publicFile(derived.srcPath)
       if (fileStat(src)) {
-        await renderDerived({ op: derived.op, src, out, duration: clip.duration })
+        await renderDerived({ op: derived.op, src, out, duration: clip.duration, grade: derived.grade, trim: derived.trim })
         return
       }
       // source unavailable: render this clip on its own so the game still has a file

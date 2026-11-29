@@ -57,6 +57,12 @@ const STRINGS: Record<string, string> = {
   'ending.loop': '重来',
   'ending.return': '回到标题',
   saved: '已自动保存',
+  'phone.noService': '无服务',
+  'phone.date.next': '一月二十日 星期日',
+  'chat.members': '群成员（{n}）',
+  'compare.toggle': '对照',
+  'compare.same': '像是同一个人写的。',
+  'compare.diff': '不是一个人的字。',
 }
 
 const HANDS: Record<string, string> = {
@@ -95,6 +101,34 @@ const MESSAGES: ChatMessage[] = [
 const NOTES: Note[] = [
   { id: 'N1', title: '值日表', text: '周一 林悦\n周二 陈曼\n周三 周宁' },
 ]
+
+// ---------------------------------------------------------------- WP-PRES additions fixtures
+const THREADS2: ChatThread[] = [
+  {
+    id: 'G_CLASS', name: '高三（3）班', count: 49, members: [
+      { id: 'me', name: '周宁' },
+      { id: 'ly', name: '林悦', card: ['三〇二 四号床'] },
+      { id: 'cm', name: '陈曼' },
+      { id: 'del', name: '该用户已注销', deleted: true, card: ['加入时间：一九九九年一月二十日', '注销时间：一九九九年一月二十一日'] },
+    ],
+  },
+  { id: 'P_ST', name: '孙婷', members: [{ id: 'me', name: '周宁' }, { id: 'st', name: '孙婷' }] },
+]
+const MESSAGES2: ChatMessage[] = [
+  { id: 'C1', thread: 'G_CLASS', from: 'ly', text: '有人在吗', time: '23:10' },
+  { id: 'C2', thread: 'G_CLASS', from: 'del', text: '到', time: '1999年1月20日 23:00' },
+  { id: 'C3', thread: 'G_CLASS', from: 'cm', image: PHOTO, doc: 'D_FORUM', time: '23:12' },
+  { id: 'C4', thread: 'G_CLASS', from: 'ly', text: '论坛帖子', doc: 'D_PLAIN', time: '23:13' },
+  { id: 'PS_0444', thread: 'P_ST', from: 'st', text: '老周 你回我一句 随便啥都行', time: '04:44', replies: [{ label: '我在', message: 'PS_ME_0444' }, { label: '……' }] },
+]
+const NOTES2: Note[] = [
+  { id: 'N_BR_1', title: '李佳怡', text: '慢，鼻子里轻轻哨响', section: 'breath', hand: 'hand_a' },
+  { id: 'D_RULES', title: '宿舍守则', text: '一、熄灯后不要拉开任何人的床帘。', section: 'rules' },
+  { id: 'N_Q', title: '问题', text: '第六个人是谁？', section: 'q' },
+  { id: 'N_LOOSE', title: '散页', text: '没有分类' },
+]
+const SECTIONS = [{ id: 'rules', title: '守则' }, { id: 'files', title: '文件' }, { id: 'breath', title: '呼吸' }, { id: 'q', title: '问题' }]
+
 
 const DOCS: Record<string, Doc> = {
   laminated: {
@@ -174,12 +208,28 @@ const DOCS: Record<string, Doc> = {
   },
 }
 
+DOCS.long = {
+  id: 'D_NOTEBOOK', title: '红色笔记本', paper: 'lined',
+  pages: Array.from({ length: 21 }, (_, i) => ({ blocks: [{ text: `第${i + 1}页`, hand: 'hand_a' }, { text: '今天又有人没答到。', hand: 'hand_a' }] })),
+}
+DOCS.positioned = {
+  id: 'D_RULES2', title: '宿舍守则', paper: 'laminated', pages: [{ blocks: [
+    { text: '七号宿舍楼 学生宿舍守则', hand: 'print', size: 1.3, align: 'center' },
+    { id: 'r_print', text: '一、熄灯后不要拉开任何人的床帘。', hand: 'print', markable: true, fx: ['offset'] },
+    { id: 'r_hanA', text: '宿管凌晨两点不会查寝。', hand: 'hand_b', color: '#27408b', at: [0.56, 0.33], width: 0.36, rotate: -2, markable: true },
+    { id: 'r_xu1', text: '她还在等人点到', hand: 'hand_xu', markable: true, fx: ['tape', 'pencil'] },
+    { text: '已转学　一九九八年十二月', hand: 'print', color: '#b0302a', rotate: -18, at: [0.46, 0.62], size: 1.4, fx: ['smear'] },
+  ] }],
+}
+DOCS.forum = { id: 'D_FORUM', title: '论坛截图', paper: 'screen', pages: [{ blocks: [{ text: '七号楼的事，有人知道吗', hand: 'print' }] }] }
+
 const bus = createBus()
 const events: { type: string; payload: unknown; t: number }[] = []
 const results: Record<string, unknown> = {}
 const marks: { id: string; mark: string | null }[] = []
+const compares: { block: string; sample: string; same: boolean }[] = []
 const order: string[] = []
-const UI_EVENTS: (keyof BusEvents)[] = ['ui:phone', 'ui:chatOpen', 'ui:flashlight', 'ui:settings', 'ui:back', 'ui:menu']
+const UI_EVENTS: (keyof BusEvents)[] = ['ui:phone', 'ui:chatOpen', 'ui:flashlight', 'ui:settings', 'ui:back', 'ui:menu', 'ui:pause', 'ui:doc', 'ui:chatReply']
 for (const type of UI_EVENTS) bus.on(type, (payload: unknown) => events.push({ type, payload, t: performance.now() }))
 
 enableUiDebug()
@@ -199,6 +249,7 @@ bus.on('ui:settings', s => ui.setSettings(s))
 bus.on('ui:flashlight', p => ui.phone.setFlashlight(p.on))
 
 let lit = false
+let ctxExtra: Partial<DocContext> = {}
 function ctx(): DocContext {
   return {
     evaluate: () => true,
@@ -206,8 +257,20 @@ function ctx(): DocContext {
     marks: {},
     onMark: (id, mark) => { marks.push({ id, mark }) },
     hands: HANDS,
+    ...ctxExtra,
   }
 }
+
+// a stand-in for Game's ui:doc handler: reopen known documents with a fresh context (unknown ids are ignored)
+const byId: Record<string, Doc> = {}
+for (const d of Object.values(DOCS)) byId[d.id] = d
+let docRoute = true
+bus.on('ui:doc', p => {
+  const d = byId[p.doc]
+  if (!docRoute || !d) return
+  results.docOpenedBy = 'ui:doc:' + p.doc
+  void ui.openDoc(d, ctx()).then(() => { results.doc = 'closed' })
+})
 
 const T = {
   title(canContinue = false) {
@@ -236,6 +299,42 @@ const T = {
     void ui.showEnding(id, lines, id === 'loop' ? undefined : ['七号楼', '本作品纯属虚构']).then(() => { results.ending = 'done' })
   },
   chat(n = 7) { ui.phone.pushChat(MESSAGES[n]) },
+  card(text = '一点', sub?: string, dur?: number, font?: string) {
+    results.card = 'open'
+    const t0 = performance.now()
+    void ui.card!(text, { sub, dur, font }).then(() => { results.card = Math.round(performance.now() - t0) })
+  },
+  hud(on = true) { ui.setHudClock!(on) },
+  /** the phone with the additions' threads, messages and sectioned notes */
+  phone2(signal = 0) {
+    ui.phone.setThreads(THREADS2)
+    for (const m of MESSAGES2) ui.phone.pushChat(m, { silent: true })
+    ui.phone.setNotes(NOTES2, { sections: SECTIONS, fonts: { hand_a: 'LXGWWenKai' } })
+    ui.phone.setSignal(signal)
+  },
+  compareDoc() {
+    ctxExtra = {
+      samples: [{ id: 'D_ESSAY', title: '作文', hand: 'hand_xu' }, { id: 'D_DUTYLOG', title: '值班日志', hand: 'hand_b' }],
+      compares: { r_hanA: ['D_DUTYLOG'] },
+      onCompare: (block, sample, same) => { compares.push({ block, sample, same }) },
+    }
+    T.doc('positioned')
+    ctxExtra = {}
+  },
+  endingStyled() {
+    results.ending = 'open'
+    const t0 = performance.now()
+    void ui.showEnding('counted', ['x'], undefined, {
+      heading: '应到六人',
+      styled: [{ text: '一九九九年一月二十日　三〇二', font: 'LongCang', color: '#27408b', write: true }, { text: '现在记下了。' }],
+    }).then(() => { results.ending = 'done'; results.endingMs = Math.round(performance.now() - t0) })
+  },
+  traceFade(text = '许静', fade = true) {
+    results.trace = 'open'
+    const t0 = performance.now()
+    void ui.trace(text, undefined, { fade }).then(() => { results.trace = 'done'; results.traceMs = Math.round(performance.now() - t0) })
+  },
+  setDocRoute(on: boolean) { docRoute = on },
   incoming() {
     ui.phone.pushChat({ id: 'M_IN_' + Date.now(), thread: 'G_CLASS', from: 'xj', text: '你听见了吗', time: '23:50' })
   },
@@ -244,13 +343,14 @@ const T = {
 }
 
 declare global {
-  interface Window { __ui: unknown; __bus: unknown; __events: unknown; __results: unknown; __marks: unknown; __order: unknown; __t: unknown; __ready: boolean }
+  interface Window { __ui: unknown; __bus: unknown; __events: unknown; __results: unknown; __marks: unknown; __compares: unknown; __order: unknown; __t: unknown; __ready: boolean }
 }
 window.__ui = ui
 window.__bus = bus
 window.__events = events
 window.__results = results
 window.__marks = marks
+window.__compares = compares
 window.__order = order
 window.__t = T
 window.__ready = true
@@ -304,4 +404,13 @@ add('settings', () => ui.openSettings())
 let blocked = false
 add('input blocked', () => { blocked = !blocked; ui.setInputBlocked(blocked) })
 add('view closeup', () => bus.emit('state:view', { view: { kind: 'closeup' } as never }))
+head('additions')
+add('hour card', () => T.card('一点', '查寝'))
+add('hud clock on/off', () => { const s = (ui as unknown as { store: { get(): { hudClock: boolean } } }).store.get(); T.hud(!s.hudClock) })
+add('phone 2 (no service)', () => { T.phone2(0); ui.phone.open('chat', 'P_ST') })
+add('ring 孙婷', () => ui.phone.ring(true, '孙婷'))
+add('doc 21 pages', () => T.doc('long'))
+add('doc positioned + compare', () => T.compareDoc())
+add('ending styled', () => T.endingStyled())
+add('trace fade', () => T.traceFade())
 add('view scene', () => bus.emit('state:view', { view: { kind: 'scene' } as never }))

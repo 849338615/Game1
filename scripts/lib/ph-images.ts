@@ -71,6 +71,8 @@ export interface FrameSpec {
   tag?: { text: string; color: string }
   grid?: boolean
   areas?: FrameArea[]
+  /** no background, floor or vignette: an RGBA cut-out (light-only images keep their alpha) */
+  transparent?: boolean
 }
 
 function areaSvg(a: FrameArea, w: number, h: number, fs: number): string {
@@ -100,11 +102,13 @@ export function frameSvg(spec: FrameSpec): string {
   parts.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`)
   parts.push(`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.top}"/><stop offset="1" stop-color="${p.bottom}"/></linearGradient>`
     + `<radialGradient id="v" cx="0.5" cy="0.5" r="0.75"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient></defs>`)
-  parts.push(`<rect width="${w}" height="${h}" fill="url(#g)"/>`)
-  // a faint perspective "floor" so motion (zoom/pan) is readable in placeholder clips
-  parts.push(`<g stroke="${p.grid}" stroke-width="${2 * u}" fill="none" opacity="0.6">`
-    + [0.05, 0.2, 0.35, 0.65, 0.8, 0.95].map(x => `<line x1="${w / 2}" y1="${h * 0.55}" x2="${x * w}" y2="${h}"/>`).join('')
-    + `<rect x="${w * 0.38}" y="${h * 0.3}" width="${w * 0.24}" height="${h * 0.25}"/></g>`)
+  if (!spec.transparent) {
+    parts.push(`<rect width="${w}" height="${h}" fill="url(#g)"/>`)
+    // a faint perspective "floor" so motion (zoom/pan) is readable in placeholder clips
+    parts.push(`<g stroke="${p.grid}" stroke-width="${2 * u}" fill="none" opacity="0.6">`
+      + [0.05, 0.2, 0.35, 0.65, 0.8, 0.95].map(x => `<line x1="${w / 2}" y1="${h * 0.55}" x2="${x * w}" y2="${h}"/>`).join('')
+      + `<rect x="${w * 0.38}" y="${h * 0.3}" width="${w * 0.24}" height="${h * 0.25}"/></g>`)
+  }
   if (spec.grid !== false) {
     const g: string[] = []
     for (let i = 1; i < 10; i++) {
@@ -132,7 +136,7 @@ export function frameSvg(spec: FrameSpec): string {
   }
   const afs = Math.round(26 * u)
   for (const a of spec.areas ?? []) parts.push(areaSvg(a, w, h, afs))
-  parts.push(`<rect width="${w}" height="${h}" fill="url(#v)"/>`)
+  if (!spec.transparent) parts.push(`<rect width="${w}" height="${h}" fill="url(#v)"/>`)
   // text block
   const titleSize = Math.round(Math.min(118 * u, (w * 0.9) / Math.max(8, asciiOnly(spec.title).length) / 0.62))
   const lineSize = Math.round(40 * u)
@@ -200,7 +204,7 @@ export function imageSpecFor(ref: AssetRef): { kind: 'frame'; spec: FrameSpec; g
     case 'variant':
       return { kind: 'frame', grey: false, spec: { width: STILL_W, height: STILL_H, palette: paletteFor('still', key + '/' + (ref.variant?.id ?? ''), viewKind), title: view?.id ?? base, tag: { text: `VARIANT ${ref.variant?.id ?? ''}`, color: '#ff7ad9' }, lines: [view?.label ?? '', base, header], areas: viewAreas(view, ref.variant) } }
     case 'lightOnly':
-      return { kind: 'frame', grey: false, spec: { width: STILL_W, height: STILL_H, palette: paletteFor('lightOnly', key), title: view?.id ?? base, tag: { text: ref.variant ? `LIGHT ${ref.variant.id}` : 'LIGHT', color: '#fff27a' }, lines: [view?.label ?? '', base, header], areas: viewAreas(view, ref.variant) } }
+      return { kind: 'frame', grey: false, spec: { width: STILL_W, height: STILL_H, palette: paletteFor('lightOnly', key), title: view?.id ?? base, tag: { text: ref.variant ? `LIGHT ${ref.variant.id}` : 'LIGHT', color: '#fff27a' }, lines: [view?.label ?? '', base, header], areas: viewAreas(view, ref.variant), grid: false, transparent: true } }
     case 'dark':
       return { kind: 'frame', grey: false, spec: { width: STILL_W, height: STILL_H, palette: paletteFor('dark', key), title: view?.id ?? base, tag: { text: ref.variant ? `DARK ${ref.variant.id}` : 'DARK', color: '#5f7bb0' }, lines: [view?.label ?? '', base, header], areas: viewAreas(view, ref.variant) } }
     case 'feed':

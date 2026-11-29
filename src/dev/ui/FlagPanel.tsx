@@ -1,10 +1,15 @@
-/** Flag inspector: live flags (inline editing), visited / seen / fired lists, tension and clock, and the dev log. */
+/**
+ * Flag inspector: live flags (inline editing), visited / seen / fired lists, tension and clock, the runtime rows
+ * (hold, live timers, chat queue, memory, replies, signal; read-only) and the dev log.
+ */
+import { Fragment } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import type { Primitive } from '../../content/schema'
 import type { GameState } from '../../core/contracts'
 import { safeCall, type DevController } from '../controller'
 import { fixed, formatClock, formatTime, matchesQuery, showValue } from '../format'
 import { defaultValue, flagRows, parseFlagValue, type FlagRow, type FlagType } from '../flags'
+import { runtimeRows } from '../presets'
 import type { LogLine } from '../types'
 import { useBusRefresh, useStore, useTicker } from './hooks'
 
@@ -81,6 +86,22 @@ function Summary({ ctl, st }: { ctl: DevController; st: GameState | null }) {
   )
 }
 
+/** read-only rows for the runtime state (refreshed by the panel's 1 s ticker and bus events) */
+function Runtime({ st, ctl }: { st: GameState | null; ctl: DevController }) {
+  const view = safeCall(() => ctl.hooks.view(), null)
+  const rows = runtimeRows(st, view)
+  return (
+    <div class="dv-kv" data-dev="runtime" style={{ marginTop: '6px' }}>
+      {rows.map(r => (
+        <Fragment key={r.key}>
+          <span data-row={r.key}>{r.key}</span>
+          <span class="dv-mono" style={{ wordBreak: 'break-all' }}>{r.value}</span>
+        </Fragment>
+      ))}
+    </div>
+  )
+}
+
 export function FlagPanel({ ctl }: { ctl: DevController }) {
   const h = ctl.hooks
   useBusRefresh(h.bus, ['state:flag', 'state:minute', 'state:chapter', 'state:view', 'state:tension'])
@@ -113,6 +134,7 @@ export function FlagPanel({ ctl }: { ctl: DevController }) {
   return (
     <div data-dev="flags">
       <Summary ctl={ctl} st={st} />
+      <Runtime ctl={ctl} st={st} />
       <div class="dv-tabs" style={{ marginTop: '8px' }}>
         {(['flags', 'state', 'log'] as Tab[]).map(t => (
           <button class={`dv-b sm${tab === t ? ' on' : ''}`} data-tab={t} onClick={() => setTab(t)}>{t}</button>

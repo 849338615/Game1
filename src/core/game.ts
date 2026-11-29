@@ -19,7 +19,9 @@
  *
  * Clock (beats mode, game.clock): a clip exit adds `exit` minutes (default 2), a clipless move `pushStep` (default 1)
  * and a close-up or hotspot document `closeup` (default 0); Exit.minutes overrides. All are capped advances (see
- * story.ts). Story pauses have reasons ('hidden', 'settings'); the story runs only when there are none.
+ * story.ts). Story pauses have reasons ('hidden', 'settings', and 'starting' until a session's first picture is up);
+ * the story runs only when there are none. An ending and the title screen halt the story (StoryRuntime.halt), so no
+ * sequence keeps playing sounds or moving the player behind them.
  *
  * Signal: the resolved view's `signal` (variant > view > location; undefined everywhere = unrestricted, the phone UI
  * is never touched). A chat message whose requirement (msg.minSignal ?? member.minSignal ?? 0) exceeds the bars
@@ -34,7 +36,7 @@ import { planPreload } from './preload'
 import { clipRef as makeClipRef, interactiveKey, layersKey, resolveThreads, resolveView, soundsKey, variantTransition, visualKey, type ResolvedExit, type ResolvedViewEx } from './resolve'
 import { SaveStore, defaultStore, loadSettings, sanitizeSettings, saveSettings, type KeyValueStore } from './save'
 import { startMinute } from './state'
-import { createStoryEngine, type StoryHost, type StoryRuntime } from './story'
+import { createStoryEngine, type HostCallOpts, type StoryHost, type StoryRuntime } from './story'
 import { effectiveTension } from './tension'
 import { clamp01, onceLogger, safely, withTimeout } from './util'
 import { ZONE_RECTS, areaFocus, isDrag, pickSmallest, zoneAt, DRAG_TIME, type Zone } from './zones'
@@ -77,7 +79,9 @@ interface CctvState {
   zoom: number | null
 }
 
-type PauseReason = 'hidden' | 'settings'
+type PauseReason = 'hidden' | 'settings' | 'starting'
+/** the UI modals a story run can wait on (the UI shows one of each kind at a time; a new call replaces the old) */
+type ModalKind = 'choice' | 'trace' | 'doc' | 'card'
 
 export class Game implements StoryHost {
   readonly content: ContentBundle
@@ -112,6 +116,8 @@ export class Game implements StoryHost {
   private cctvState: CctvState | null = null
   private pauseReasons = new Set<PauseReason>()
   private choiceChain: Promise<unknown> = Promise.resolve()
+  /** per modal kind, the number of the latest UI call (that one owns what is on screen) */
+  private modalSeq: Record<ModalKind, number> = { choice: 0, trace: 0, doc: 0, card: 0 }
   private readonly sleepFn: (sec: number) => Promise<void>
   /** resolved signal of the current view (undefined = unrestricted) */
   private signalBars: number | undefined = undefined
@@ -295,6 +301,10 @@ export class Game implements StoryHost {
     this.jumpScareCount = fresh ? 0 : this.jumpScareCount
     this.preloaded.clear()
     this.pauseReasons.clear()
+    // the story stays paused (no clocks, no condition checks) until the first picture is up and the night's first
+    // events are queued, so condition triggers can never run ahead of 'start' / 'enterView'; a settings toggle or a
+    // hide / show during the arrival cannot lift this reason
+    this.pauseReasons.add('starting')
     this.signalBars = undefined
     this.signalShown = false
     this.recallState.clear()
@@ -303,8 +313,6 @@ export class Game implements StoryHost {
     this.pendingSave = false
     this.running = true
     this.endingActive = false
-    // the story stays paused (no clocks, no condition checks) until the first picture is up and the night's first
-    // events are queued, so condition triggers can never run ahead of 'start' / 'enterView'
     this.story.setPaused(true)
     const first = this.index.views.has(this.state.view) ? this.state.view : this.fallbackStart()
     // restore the saved view's signal silently, so it does not read as a condition edge on 继续
@@ -333,6 +341,7 @@ export class Game implements StoryHost {
     } finally {
       hideLoading()
     }
+    this.pauseReasons.delete('starting')
     this.syncPause()
     if (this.state.chatQueue?.length) void this.flushChatQueue()
     this.saveNow()
@@ -451,6 +460,9 @@ export class Game implements StoryHost {
     this.saveNow()
     this.running = false
     this.story.setPaused(true)
+    // nothing keeps running on the title screen (no voices, sounds or moves from a half-run sequence); the save
+    // above never holds a half-run sequence, and 继续 / 新游戏 load or reset the state anyway
+    this.story.halt()
     safely(() => this.audio.stopAll(1), this.warn, 'audio.stopAll')
     this.onTitle?.()
   }
@@ -544,7 +556,7 @@ export class Game implements StoryHost {
     const s = this.surfaceSize()
     const zone = zoneAt(x - s.left, y - s.top, s.w, s.h)
     if (this.cctvState) {
-      this.cctvTap(zone)
+      this.cctvTap(zone, this.renderer.screenToFrame(x, y))
       return
     }
     const f = this.renderer.screenToFrame(x, y)
@@ -757,6 +769,13 @@ export class Game implements StoryHost {
     const cur = this.current
     if (!cur) return
     if (this.cctvState) {
+      if (this.cctvState.split && this.cctvState.zoom !== null) {
+        // split monitor: back from a zoomed channel to the overview
+        this.cctvState.zoom = null
+        await this.showFeed()
+        this.updateHints()
+        return
+      }
       await this.exitCctvMode()
       if (cur.kind === 'cctv') await this.closeupBack()
       return
@@ -887,11 +906,11 @@ export class Game implements StoryHost {
       safely(() => this.renderer.showView(next, sec === 0 ? 'cut' : 'fade', sec ? { fadeMs: sec * 1000 } : undefined), this.warn, 'renderer.showView')
     }
     if (sChanged) safely(() => this.audio.setViewSounds(next.sounds), this.warn, 'audio.setViewSounds')
-    if (vChanged || iChanged || lChanged) {
+    if (vChanged || iChanged) {
       this.updateHints()
       this.preload(next)
-      this.bus.emit('state:view', { view: next, from: cur.id })
     }
+    if (vChanged || iChanged || lChanged) this.bus.emit('state:view', { view: next, from: cur.id })
     if (this.cctvState) void this.refreshCctv()
   }
 
@@ -917,7 +936,15 @@ export class Game implements StoryHost {
     }
     const areas: { area: Area; kind: 'hotspot' | 'exit' | 'turn' }[] = []
     if (this.cctvState) {
-      if (this.cctvState.feeds.length > 1) areas.push({ area: ZONE_RECTS.left, kind: 'turn' }, { area: ZONE_RECTS.right, kind: 'turn' })
+      const st = this.cctvState
+      if (st.split && st.zoom === null) {
+        this.channelFeeds(st.feeds).forEach((f, i) => {
+          if (!f) return
+          const x = i % 2 === 0 ? 0 : 0.5
+          const y = i < 2 ? 0 : 0.5
+          areas.push({ area: [x + 0.02, y + 0.02, x + 0.48, y + 0.48], kind: 'hotspot' })
+        })
+      } else if (this.cycleFeeds(st).length > 1) areas.push({ area: ZONE_RECTS.left, kind: 'turn' }, { area: ZONE_RECTS.right, kind: 'turn' })
       areas.push({ area: ZONE_RECTS.back, kind: 'turn' })
     } else {
       for (const h of cur.hotspots) areas.push({ area: h.area, kind: 'hotspot' })
@@ -947,27 +974,159 @@ export class Game implements StoryHost {
 
   private syncPhone(): void {
     const phone = this.ui.phone
-    safely(() => phone.setThreads(this.content.chat?.threads ?? []), this.warn, 'phone.setThreads')
+    const threads = this.resolvedThreads()
+    this.threadsKey = JSON.stringify(threads)
+    safely(() => phone.setThreads(threads), this.warn, 'phone.setThreads')
     for (const t of this.content.chat?.threads ?? []) {
       for (const id of t.history ?? []) {
         const m = this.index.messages.get(id)
-        if (m) safely(() => phone.pushChat({ ...m, time: m.time ?? '' }, { silent: true }))
+        if (m) safely(() => phone.pushChat(this.chatView(m, m.time ?? ''), { silent: true }))
         else this.warn(`thread ${t.id}: missing history message "${id}"`)
       }
     }
+    const queued = new Set(this.state.chatQueue ?? [])
     for (const id of this.state.chat) {
+      if (queued.has(id)) continue
       const m = this.index.messages.get(id)
-      if (m) safely(() => phone.pushChat({ ...m, time: m.time ?? this.chatTimes[id] ?? formatClock(this.state.minute) }, { silent: true }))
+      if (m) safely(() => phone.pushChat(this.chatView(m, m.time ?? this.chatTimes[id] ?? formatClock(this.state.minute)), { silent: true }))
     }
     this.refreshNotes()
     safely(() => phone.setClock(this.state.minute))
     safely(() => phone.setFlashlight(this.state.flashlight, this.flashDisabled))
     this.updateBattery()
+    this.updateHudClock()
+  }
+
+  /** the on-screen clock shows while the clock runs in real time (from 04:44) */
+  private updateHudClock(): void {
+    safely(() => this.ui.setHudClock?.(this.state.clockMode === 'realtime'), this.warn, 'ui.setHudClock')
   }
 
   private updateBattery(): void {
-    const pct = Math.round(Math.max(5, Math.min(100, 82 - this.state.minute * 0.15)))
-    safely(() => this.ui.phone.setBattery(pct))
+    const b = this.content.game?.battery
+    let pct: number
+    if (b && b.length === 2) {
+      const span = 390 - this.startMinute
+      const t = span > 0 ? clamp01((this.state.minute - this.startMinute) / span) : 1
+      pct = b[0] + (b[1] - b[0]) * t
+    } else {
+      pct = Math.max(5, Math.min(100, 82 - this.state.minute * 0.15))
+    }
+    safely(() => this.ui.phone.setBattery(Math.round(pct)))
+  }
+
+  private resolvedThreads(): ChatThread[] {
+    return resolveThreads(this.content.chat?.threads ?? [], c => this.story.evaluate(c))
+  }
+
+  /** message ids on the phone (delivered this night, not waiting for signal) */
+  private deliveredIds(): Set<string> {
+    const queued = new Set(this.state.chatQueue ?? [])
+    const out = new Set<string>()
+    for (const t of this.content.chat?.threads ?? []) for (const id of t.history ?? []) out.add(id)
+    for (const id of this.state.chat) if (!queued.has(id)) out.add(id)
+    return out
+  }
+
+  /** what the phone shows for a message: recalled while `recalledWhen` holds, reply chips until answered */
+  private chatView(m: ChatMessage, time: string): ChatMessage {
+    const { recalledWhen, replies, ...rest } = m
+    const out: ChatMessage = { ...rest, time }
+    const recalled = !!m.recalled || (recalledWhen !== undefined && this.story.evaluate(recalledWhen))
+    if (recalled) out.recalled = true
+    else delete out.recalled
+    if (recalledWhen !== undefined) this.recallState.set(m.id, recalled)
+    if (replies?.length && this.state.replies?.[m.id] === undefined) out.replies = replies
+    return out
+  }
+
+  /** silent re-push of a delivered message (recall flipped, reply answered) */
+  private pushMessage(m: ChatMessage, o: { silent?: boolean } = {}): void {
+    const time = m.time ?? this.chatTimes[m.id] ?? formatClock(this.state.minute)
+    safely(() => this.ui.phone.pushChat(this.chatView(m, time), o.silent ? { silent: true } : undefined), this.warn, 'phone.pushChat')
+  }
+
+  /** after a state change: live recalls and thread / member variants */
+  private refreshChat(): void {
+    for (const id of this.deliveredIds()) {
+      const m = this.index.messages.get(id)
+      if (!m || m.recalledWhen === undefined) continue
+      const was = this.recallState.get(id)
+      const now = !!m.recalled || this.story.evaluate(m.recalledWhen)
+      if (was !== now) this.pushMessage(m, { silent: true })
+    }
+    if (this.hasThreadVariants) {
+      const threads = this.resolvedThreads()
+      const key = JSON.stringify(threads)
+      if (key !== this.threadsKey) {
+        this.threadsKey = key
+        safely(() => this.ui.phone.updateThreads?.(threads), this.warn, 'phone.updateThreads')
+      }
+    }
+  }
+
+  /** bars a message needs: msg.minSignal ?? its sender's minSignal ?? 0 */
+  private chatRequirement(m: ChatMessage): number {
+    if (typeof m.minSignal === 'number') return m.minSignal
+    const member = this.index.threads.get(m.thread)?.members.find(x => x.id === m.from)
+    return typeof member?.minSignal === 'number' ? member.minSignal : 0
+  }
+
+  /** the resolved view's signal changed: tell the story and the phone, and burst queued messages when it rose */
+  private applySignal(v: ResolvedViewEx): void {
+    const bars = v.signal
+    if (bars === this.signalBars) return
+    const before = this.signalBars ?? 4
+    this.signalBars = bars
+    this.story.setSignal(bars)
+    if (bars !== undefined) {
+      this.signalShown = true
+      safely(() => this.ui.phone.setSignal(bars), this.warn, 'phone.setSignal')
+    } else if (this.signalShown) {
+      safely(() => this.ui.phone.setSignal(4), this.warn, 'phone.setSignal')
+    }
+    if ((bars ?? 4) > before && this.state.chatQueue?.length) void this.flushChatQueue()
+  }
+
+  /**
+   * deliver queued messages whose requirement the current bars meet, in order, CHAT_BURST_SEC apart. A call while a
+   * flush runs is remembered and served when it ends, also when that flush ended early (new session, ending).
+   */
+  private async flushChatQueue(): Promise<void> {
+    if (this.flushing) { this.flushAgain = true; return }
+    this.flushing = true
+    this.flushAgain = false
+    const ep = this.story.epoch
+    try {
+      let first = true
+      do {
+        this.flushAgain = false
+        for (;;) {
+          if (!this.running || this.endingActive || this.story.epoch !== ep) return
+          const next = this.nextDeliverable()
+          if (next === undefined) break
+          if (!first) {
+            await this.sleepFn(CHAT_BURST_SEC)
+            if (!this.running || this.endingActive || this.story.epoch !== ep) return
+            if (this.nextDeliverable() !== next) continue
+          }
+          first = false
+          this.deliverChat(next)
+        }
+      } while (this.flushAgain)
+    } finally {
+      this.flushing = false
+      // asked again while this flush slept, and it then stopped early (new epoch): serve that call now
+      if (this.flushAgain) void this.flushChatQueue()
+    }
+  }
+
+  private nextDeliverable(): string | undefined {
+    const bars = this.signalBars
+    return (this.state.chatQueue ?? []).find(id => {
+      const m = this.index.messages.get(id)
+      return !m || bars === undefined || this.chatRequirement(m) <= bars
+    })
   }
 
   private notesList(): Note[] {
@@ -976,7 +1135,7 @@ export class Game implements StoryHost {
       const n = this.index.notes.get(id)
       if (n) { out.push(n); continue }
       const d = this.index.docs.get(id)
-      if (d) out.push({ id: d.id, title: d.title, text: this.docText(id) })
+      if (d) out.push({ id: d.id, title: d.title, text: this.docText(id), ...(d.section ? { section: d.section } : {}) })
     }
     return out
   }
@@ -997,7 +1156,8 @@ export class Game implements StoryHost {
   }
 
   private refreshNotes(): void {
-    safely(() => this.ui.phone.setNotes(this.notesList()), this.warn, 'phone.setNotes')
+    const sections = this.content.game?.noteSections
+    safely(() => this.ui.phone.setNotes(this.notesList(), { ...(sections ? { sections } : {}), fonts: this.hands }), this.warn, 'phone.setNotes')
   }
 
   // ================================================================ flashlight
@@ -1036,11 +1196,22 @@ export class Game implements StoryHost {
     return out
   }
 
+  /** split4 monitor: only when the renderer draws splits and the monitor view asks for it */
+  private cctvSplitWanted(): boolean {
+    const cur = this.current
+    if (this.renderer.cctvSplit !== true || !cur || cur.kind !== 'cctv') return false
+    return this.index.views.get(cur.id)?.view.cctvLayout === 'split4'
+  }
+
   private async enterCctvMode(feedId?: string): Promise<void> {
     const feeds = this.allFeeds()
     if (!feeds.length) { this.warn('no CCTV feeds available'); return }
     const i = feedId ? feeds.findIndex(f => f.id === feedId) : this.cctvState ? this.cctvState.index : 0
-    this.cctvState = { feeds, index: Math.max(0, Math.min(feeds.length - 1, i)), key: '' }
+    const index = Math.max(0, Math.min(feeds.length - 1, i))
+    const split = this.cctvSplitWanted()
+    // a requested feed with a channel opens zoomed into that channel; otherwise split mode opens on the overview
+    const zoom = split && feedId && feeds[index]?.channel ? feeds[index]!.channel! : null
+    this.cctvState = { feeds, index, key: '', split, zoom }
     await this.showFeed()
     this.updateHints()
   }
@@ -1056,19 +1227,74 @@ export class Game implements StoryHost {
     return v
   }
 
+  /** label time(s) for a feed: the live minute (or the stamp's fixed DVR minute) on the stamp's date */
+  private feedLabel(f: CctvFeed): Pick<CctvFeedView, 'time' | 'timeAlt' | 'altEvery' | 'noSignal'> {
+    if (f.noSignal) return { time: this.strings['cctv.noSignal'] ?? '', noSignal: true }
+    const secs = Math.floor((typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000) % 60
+    const minute = typeof f.stamp?.minute === 'number' ? f.stamp.minute : this.state.minute
+    const out: Pick<CctvFeedView, 'time' | 'timeAlt' | 'altEvery' | 'noSignal'> = {
+      time: cctvStamp(minute, secs, f.stamp?.date ?? this.strings['cctv.date']),
+    }
+    if (f.stamp?.alt) {
+      out.timeAlt = cctvStamp(minute, secs, f.stamp.alt)
+      out.altEvery = f.stamp.altEvery ?? 1
+    }
+    return out
+  }
+
+  private feedViewOf(f: CctvFeed): CctvFeedView | null {
+    const view = this.feedView(f)
+    if (!view) return null
+    const overlay = f.overlayClip ? makeClipRef(this.index.clips, f.overlayClip, this.warn) : undefined
+    return { view, name: f.name, ...this.feedLabel(f), ...(overlay ? { overlay } : {}) }
+  }
+
+  private feedKey(f: CctvFeed): string {
+    const view = this.feedView(f)
+    if (!view) return ''
+    const overlay = f.overlayClip ? makeClipRef(this.index.clips, f.overlayClip) : undefined
+    return f.id + '|' + visualKey(view) + '|' + (overlay?.file ?? '') + '|' + JSON.stringify(f.stamp ?? null) + '|' + (f.noSignal ? 1 : 0)
+  }
+
+  /** split mode: the first active feed of each channel (index = channel − 1) */
+  private channelFeeds(feeds: readonly CctvFeed[]): (CctvFeed | null)[] {
+    return [1, 2, 3, 4].map(ch => feeds.find(f => f.channel === ch) ?? null)
+  }
+
+  /** the feeds the left / right zones cycle through: all of them, or the zoomed channel's */
+  private cycleFeeds(st: CctvState): CctvFeed[] {
+    return st.split && st.zoom !== null ? st.feeds.filter(f => f.channel === st.zoom) : st.feeds
+  }
+
+  private cctvKey(st: CctvState): string {
+    if (st.split && st.zoom === null) return 'split|' + this.channelFeeds(st.feeds).map(f => (f ? this.feedKey(f) : '-')).join('||')
+    const f = st.feeds[st.index]
+    return f ? this.feedKey(f) : ''
+  }
+
   private async showFeed(): Promise<void> {
     const st = this.cctvState
     if (!st) return
+    if (st.split && st.zoom === null) {
+      const chans = this.channelFeeds(st.feeds)
+      const split = chans.map(f => (f ? this.feedViewOf(f) : null))
+      const topFeed = chans[0] ?? st.feeds[0]
+      const top = topFeed ? (chans[0] ? split[0] : this.feedViewOf(topFeed)) : null
+      if (!top) return
+      st.key = this.cctvKey(st)
+      const shown = chans.filter((f): f is CctvFeed => !!f)
+      for (const f of shown) this.story.markSeen(f.id)
+      await withTimeout(this.renderer.setCctv({ ...top, split }), 8000, undefined, 'renderer.setCctv', this.warn)
+      if (this.cctvState === st) for (const f of shown) void this.story.emit('cctvFeed', f.id)
+      return
+    }
     const f = st.feeds[st.index]
     if (!f) return
-    const view = this.feedView(f)
-    if (!view) return
-    const overlay = f.overlayClip ? makeClipRef(this.index.clips, f.overlayClip, this.warn) : undefined
-    st.key = f.id + '|' + visualKey(view) + '|' + (overlay?.file ?? '')
-    const secs = Math.floor((typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000) % 60
-    const time = cctvStamp(this.state.minute, secs, this.strings['cctv.date'])
+    const fv = this.feedViewOf(f)
+    if (!fv) return
+    st.key = this.cctvKey(st)
     this.story.markSeen(f.id)
-    await withTimeout(this.renderer.setCctv({ view, name: f.name, time, ...(overlay ? { overlay } : {}) }), 8000, undefined, 'renderer.setCctv', this.warn)
+    await withTimeout(this.renderer.setCctv(fv), 8000, undefined, 'renderer.setCctv', this.warn)
     if (this.cctvState === st) void this.story.emit('cctvFeed', f.id)
   }
 
@@ -1081,11 +1307,12 @@ export class Game implements StoryHost {
     const idx = feeds.findIndex(f => f.id === curId)
     st.feeds = feeds
     st.index = idx >= 0 ? idx : Math.min(st.index, feeds.length - 1)
-    const f = feeds[st.index]!
-    const view = this.feedView(f)
-    const overlay = f.overlayClip ? makeClipRef(this.index.clips, f.overlayClip) : undefined
-    const key = view ? f.id + '|' + visualKey(view) + '|' + (overlay?.file ?? '') : ''
-    if (key !== st.key) await this.showFeed()
+    if (st.split && st.zoom !== null) {
+      const inChannel = feeds.filter(f => f.channel === st.zoom)
+      if (!inChannel.length) st.zoom = null
+      else if (feeds[st.index]?.channel !== st.zoom) st.index = feeds.indexOf(inChannel[0]!)
+    }
+    if (this.cctvKey(st) !== st.key) await this.showFeed()
     this.updateHints()
   }
 
@@ -1096,12 +1323,27 @@ export class Game implements StoryHost {
     this.updateHints()
   }
 
-  private cctvTap(zone: Zone): void {
+  private cctvTap(zone: Zone, frame: [number, number] | null): void {
     const st = this.cctvState
     if (!st) return
     if (zone === 'back') { void this.back(); return }
-    if ((zone === 'left' || zone === 'right') && st.feeds.length > 1) {
-      st.index = (st.index + (zone === 'left' ? -1 : 1) + st.feeds.length) % st.feeds.length
+    if (st.split && st.zoom === null) {
+      // overview: a tap in a quadrant zooms into that channel
+      if (!frame) return
+      const ch = (frame[1] >= 0.5 ? 2 : 0) + (frame[0] >= 0.5 ? 2 : 1)
+      const f = this.channelFeeds(st.feeds)[ch - 1]
+      if (!f) return
+      st.zoom = ch
+      st.index = st.feeds.indexOf(f)
+      this.busyInput++
+      void this.showFeed().finally(() => { this.busyInput--; this.updateHints() })
+      return
+    }
+    const cycle = this.cycleFeeds(st)
+    if ((zone === 'left' || zone === 'right') && cycle.length > 1) {
+      const pos = Math.max(0, cycle.indexOf(st.feeds[st.index]!))
+      const next = cycle[(pos + (zone === 'left' ? -1 : 1) + cycle.length) % cycle.length]!
+      st.index = st.feeds.indexOf(next)
       this.busyInput++
       void this.showFeed().finally(() => { this.busyInput-- })
     }
@@ -1210,8 +1452,9 @@ export class Game implements StoryHost {
     void this.story.emit('clipEnd', clipId)
   }
 
-  sound(soundId: string, at?: Placement, gain?: number, occlusion?: number, pa?: boolean): void {
-    safely(() => this.audio.play(soundId, { at, gain, occlusion, pa }), this.warn, `sound ${soundId}`)
+  sound(soundId: string, at?: Placement, gain?: number, occlusion?: number, pa?: boolean, opts?: SoundOpts): void {
+    safely(() => this.audio.play(soundId, { at, gain, occlusion, pa, ...(opts ?? {}) }), this.warn, `sound ${soundId}`)
+    this.showCaption(soundId)
   }
 
   stopSound(soundId: string, fade?: number): void {
@@ -1223,10 +1466,12 @@ export class Game implements StoryHost {
     if (!line) this.warn(`missing voice line "${lineId}"`)
     const token = ++this.subToken
     const estimate = line ? line.duration ?? Math.max(1.5, line.text.length * 0.28) : 2
+    // VoiceLine.label overrides the speaker shown with the subtitle ('' hides it)
+    const label = line?.label
     const p = Promise.resolve().then(() => this.audio.say(lineId, (text, speaker) => {
       if (!this.settings.subtitles) return
       this.subOwner = token
-      safely(() => this.ui.subtitle(text, speaker))
+      safely(() => this.ui.subtitle(text, label !== undefined ? label || undefined : speaker))
     }))
     await withTimeout(p, (estimate + 6) * 1000, undefined, `say ${lineId}`, this.warn)
     if (this.subOwner === token) {
@@ -1236,10 +1481,12 @@ export class Game implements StoryHost {
   }
 
   subtitle(text: string, dur?: number, speaker?: string): Promise<void> {
+    const sec = dur && dur > 0 ? dur : Math.max(2, [...text].length * 0.22 + 1)
+    // subtitles off: nothing is shown, but the action still takes its time
+    if (!this.settings.subtitles) return new Promise(resolve => setTimeout(resolve, sec * 1000))
     const token = ++this.subToken
     this.subOwner = token
     safely(() => this.ui.subtitle(text, speaker), this.warn, 'ui.subtitle')
-    const sec = dur && dur > 0 ? dur : Math.max(2, [...text].length * 0.22 + 1)
     return new Promise(resolve => setTimeout(() => {
       if (this.subOwner === token) {
         this.subOwner = 0
@@ -1249,14 +1496,38 @@ export class Game implements StoryHost {
     }, sec * 1000))
   }
 
-  chat(messageId: string): void {
+  chat(messageId: string, force?: boolean): void {
+    const msg = this.index.messages.get(messageId)
+    if (!msg) { this.warn(`missing chat message "${messageId}"`); this.dequeueChat(messageId); return }
+    const bars = this.signalBars
+    if (!force && bars !== undefined && bars < this.chatRequirement(msg)) {
+      // no signal for it: wait in the queue (no banner, nothing on the phone yet)
+      const q = (this.state.chatQueue ??= [])
+      if (!q.includes(messageId)) q.push(messageId)
+      this.scheduleSave()
+      return
+    }
+    this.deliverChat(messageId)
+  }
+
+  private dequeueChat(messageId: string): void {
+    const q = this.state.chatQueue
+    if (!q) return
+    const i = q.indexOf(messageId)
+    if (i >= 0) q.splice(i, 1)
+  }
+
+  /** put a message on the phone now (time = msg.time or the clock at delivery) with a banner */
+  private deliverChat(messageId: string): void {
+    this.dequeueChat(messageId)
     const msg = this.index.messages.get(messageId)
     if (!msg) { this.warn(`missing chat message "${messageId}"`); return }
     const time = msg.time ?? formatClock(this.state.minute)
     this.chatTimes[messageId] = time
-    safely(() => this.ui.phone.pushChat({ ...msg, time }), this.warn, 'phone.pushChat')
-    if (!msg.system && !msg.recalled) {
-      const thread = this.index.threads.get(msg.thread)
+    const view = this.chatView(msg, time)
+    safely(() => this.ui.phone.pushChat(view), this.warn, 'phone.pushChat')
+    if (!msg.system && !view.recalled) {
+      const thread = this.resolvedThreads().find(t => t.id === msg.thread)
       const member = thread?.members.find(m => m.id === msg.from)
       const name = member?.name ?? thread?.name ?? ''
       const body = msg.text ?? this.strings['chat.image'] ?? '[图片]'
@@ -1270,19 +1541,24 @@ export class Game implements StoryHost {
   }
 
   /** open a document (hotspot or story); resolves when it is closed, then emits 'docClosed' */
-  async doc(docId: string): Promise<void> {
-    await this.openDoc(docId)
+  async doc(docId: string, ctl?: HostCallOpts): Promise<void> {
+    await this.openDoc(docId, ctl?.cancel)
   }
 
-  async openDoc(docId: string): Promise<void> {
+  /** `cancel`: the story run that opened it ended (the reader is closed for it) */
+  async openDoc(docId: string, cancel?: Promise<void>): Promise<void> {
     const doc = this.index.docs.get(docId)
     if (!doc) { this.warn(`missing doc "${docId}"`); return }
+    const ep = this.story.epoch
     this.story.markSeen(docId)
     if (doc.keep && !this.state.notes.includes(docId)) {
       this.state.notes.push(docId)
       this.refreshNotes()
     }
     const cur = this.current
+    const samples: CompareSample[] = this.sampleDocs
+      .filter(d => d.id !== docId && (this.state.notes.includes(d.id) || this.state.seen.includes(d.id)))
+      .map(d => ({ id: d.id, title: d.title, hand: d.sample! }))
     const ctx: DocContext = {
       evaluate: (c?: Condition) => this.story.evaluate(c),
       lit: !cur || cur.dark.mode === 'none' || this.state.flashlight,
@@ -1295,17 +1571,50 @@ export class Game implements StoryHost {
         this.scheduleSave()
       },
       hands: this.hands,
+      samples,
+      compares: this.state.compares ?? {},
+      onCompare: (blockId, sampleId) => this.onCompare(blockId, sampleId),
     }
     this.modal++
     try {
-      await this.ui.openDoc(doc, ctx)
+      await this.showModal('doc', () => this.ui.openDoc(doc, ctx), undefined, cancel)
     } catch (e) {
       this.warn(`doc ${docId} failed: ${String(e)}`)
     } finally {
       this.modal--
     }
+    // not into another night, nor behind an ending card
+    if (this.story.epoch !== ep || !this.running || this.endingActive) return
     void this.story.emit('docClosed', docId)
     this.scheduleSave()
+  }
+
+  /**
+   * Put a UI modal on screen (choice, trace sheet, document, hour card). The latest call of a kind owns what is on
+   * screen. When `cancel` resolves first (the story run that asked for it ended), the modal is dismissed if it is
+   * still ours and `fallback` is returned at once.
+   */
+  private showModal<T>(kind: ModalKind, show: () => Promise<T>, fallback: T, cancel?: Promise<void>): Promise<T> {
+    const token = ++this.modalSeq[kind]
+    let shown: Promise<T>
+    try { shown = Promise.resolve(show()) } catch (e) { shown = Promise.reject(e) }
+    if (!cancel) return shown
+    let settled = false
+    shown.then(() => { settled = true }, () => { settled = true })
+    return Promise.race([shown, cancel.then(() => {
+      if (!settled && this.modalSeq[kind] === token) safely(() => this.ui.dismiss?.(kind), this.warn, 'ui.dismiss')
+      return fallback
+    })])
+  }
+
+  /** the player compared doc block `blockId` with handwriting sample `sampleId` (笔迹对照) */
+  onCompare(blockId: string, sampleId: string): void {
+    if (!blockId || !sampleId) return
+    const compares = (this.state.compares ??= {})
+    const list = (compares[blockId] ??= [])
+    if (!list.includes(sampleId)) list.push(sampleId)
+    this.scheduleSave()
+    void this.story.emit('compare', `${blockId}|${sampleId}`)
   }
 
   note(noteId: string): void {
@@ -1317,23 +1626,41 @@ export class Game implements StoryHost {
     this.scheduleSave()
   }
 
-  async choice(prompt: string | undefined, options: string[], timeout?: number): Promise<number> {
+  /**
+   * Choices are shown one at a time: a choice raised while another is open waits until that one is answered (its
+   * timeout starts when it is shown). A waiting choice whose story epoch has ended, or whose run was cancelled,
+   * resolves −1 without being shown; a shown one whose run ends is dismissed (−1), so it never holds up the next.
+   */
+  async choice(prompt: string | undefined, options: string[], timeout?: number, ctl?: HostCallOpts): Promise<number> {
+    const ep = this.story.epoch
+    const cancel = ctl?.cancel
+    let stopped = false
+    void cancel?.then(() => { stopped = true })
     this.modal++
+    const show = async (): Promise<number> => {
+      if (this.story.epoch !== ep || stopped) return -1
+      try {
+        const r = await this.showModal('choice', () => this.ui.choice(prompt, options, timeout), -1, cancel)
+        return typeof r === 'number' && Number.isInteger(r) && r < options.length ? r : -1
+      } catch (e) {
+        this.warn(`choice failed: ${String(e)}`)
+        return -1
+      }
+    }
+    const p = this.choiceChain.then(show, show)
+    this.choiceChain = p.catch(() => undefined)
     try {
-      const r = await this.ui.choice(prompt, options, timeout)
-      return typeof r === 'number' && Number.isInteger(r) && r < options.length ? r : -1
-    } catch (e) {
-      this.warn(`choice failed: ${String(e)}`)
-      return -1
+      return await p
     } finally {
       this.modal--
     }
   }
 
-  async trace(text: string, prompt?: string): Promise<void> {
+  async trace(text: string, prompt?: string, opts?: { fade?: boolean }, ctl?: HostCallOpts): Promise<void> {
     this.modal++
     try {
-      await this.ui.trace(text, prompt ?? this.strings['trace.prompt'])
+      const p = prompt ?? this.strings['trace.prompt']
+      await this.showModal('trace', () => (opts?.fade !== undefined ? this.ui.trace(text, p, { fade: opts.fade }) : this.ui.trace(text, p)), undefined, ctl?.cancel)
     } catch (e) {
       this.warn(`trace failed: ${String(e)}`)
     } finally {
@@ -1351,7 +1678,8 @@ export class Game implements StoryHost {
       if (played) return
       played = true
       safely(() => this.audio.play(sound, { gain: 1 }), this.warn, `jumpScare sound ${sound}`)
-      safely(() => this.renderer.effect('shake', { dur: 0.6, strength: 1 }), this.warn, 'renderer.effect')
+      this.showCaption(sound)
+      safely(() => this.renderer.effect('shake', { dur: 600, strength: 1 }), this.warn, 'renderer.effect')
     }
     if (ref) {
       await withTimeout(this.renderer.playClip(ref, { layer: 'base', onStart: t0 => { hit(); this.scheduleCues(ref.id, t0) } }), (ref.duration + 6) * 1000, undefined, `jumpScare clip ${ref.id}`, this.warn)
@@ -1365,14 +1693,18 @@ export class Game implements StoryHost {
       await withTimeout(this.renderer.flashImage(image, 450), 4000, undefined, 'flashImage', this.warn)
     } else {
       hit()
-      await withTimeout(this.renderer.effect('flash', { dur: 0.3, strength: 1 }), 3000, undefined, 'renderer.effect', this.warn)
+      await withTimeout(this.renderer.effect('flash', { dur: 300, strength: 1 }), 3000, undefined, 'renderer.effect', this.warn)
     }
     this.tension(undefined, 0.1)
     return true
   }
 
+  /** content `dur` is in seconds; the renderer takes milliseconds */
   async effect(kind: EffectKind, dur?: number, strength?: number): Promise<void> {
-    await withTimeout(this.renderer.effect(kind, { dur, strength }), ((dur ?? 1) + 5) * 1000, undefined, `effect ${kind}`, this.warn)
+    const o: { dur?: number; strength?: number } = {}
+    if (typeof dur === 'number' && Number.isFinite(dur)) o.dur = dur * 1000
+    if (strength !== undefined) o.strength = strength
+    await withTimeout(this.renderer.effect(kind, o), ((dur ?? 1) + 5) * 1000, undefined, `effect ${kind}`, this.warn)
   }
 
   flashlight(on?: boolean, flicker?: number, disabled?: boolean): void {
@@ -1383,10 +1715,33 @@ export class Game implements StoryHost {
     safely(() => this.ui.phone.setFlashlight(this.state.flashlight, this.flashDisabled), this.warn, 'phone.setFlashlight')
   }
 
-  phone(open?: boolean, app?: 'home' | 'chat' | 'notes', ring?: boolean): void {
-    if (open === true) safely(() => this.ui.phone.open(app), this.warn, 'phone.open')
+  phone(open?: boolean, app?: 'home' | 'chat' | 'notes', ring?: boolean, opts?: { thread?: string; caller?: string }): void {
+    if (open === true) safely(() => (opts?.thread !== undefined ? this.ui.phone.open(app ?? 'chat', opts.thread) : this.ui.phone.open(app)), this.warn, 'phone.open')
     else if (open === false) safely(() => this.ui.phone.close(), this.warn, 'phone.close')
-    if (ring !== undefined) safely(() => this.ui.phone.ring(ring), this.warn, 'phone.ring')
+    if (ring !== undefined) safely(() => (opts?.caller !== undefined ? this.ui.phone.ring(ring, opts.caller) : this.ui.phone.ring(ring)), this.warn, 'phone.ring')
+  }
+
+  /** full-screen hour card (blocking); without UI support the text shows as a subtitle */
+  async card(text: string, opts?: { sub?: string; hand?: string; dur?: number }, ctl?: HostCallOpts): Promise<void> {
+    const dur = opts?.dur
+    this.modal++
+    try {
+      if (this.ui.card) {
+        const font = opts?.hand ? this.hands[opts.hand] : undefined
+        const o: { sub?: string; font?: string; dur?: number } = {}
+        if (opts?.sub !== undefined) o.sub = opts.sub
+        if (font) o.font = font
+        if (dur !== undefined) o.dur = dur
+        const show = this.ui.card.bind(this.ui)
+        await withTimeout(this.showModal('card', () => Promise.resolve().then(() => show(text, o)), undefined, ctl?.cancel), ((dur ?? 3.5) + 5) * 1000, undefined, 'ui.card', this.warn)
+      } else {
+        await this.subtitle(text, dur)
+      }
+    } catch (e) {
+      this.warn(`card failed: ${String(e)}`)
+    } finally {
+      this.modal--
+    }
   }
 
   async cctv(open: boolean, feed?: string): Promise<void> {
@@ -1394,26 +1749,73 @@ export class Game implements StoryHost {
     else await this.exitCctvMode()
   }
 
-  async ending(id: 'counted' | 'erased' | 'loop'): Promise<void> {
+  /**
+   * The ending card. Lines come from game.endings["<id>.<variant>"] ?? game.endings[id] (styled lines carry their
+   * hand's font, colour and write-on), else from strings "ending.<id>.<variant>.text" ?? "ending.<id>.text". Credits
+   * show unless the spec says `credits: false`, never for 'loop'. A spec `voice` plays `voiceAt` seconds after the
+   * card appears (after audio.stopAll).
+   */
+  async ending(id: 'counted' | 'erased' | 'loop', variant?: string): Promise<void> {
     if (this.endingActive || !this.running) return
     this.endingActive = true
     this.story.setPaused(true)
+    // stop every running sequence now (the one that called this included): nothing may play a sound, open a
+    // choice or move the player behind the ending card; the waiting choices / traces / docs / cards are dismissed
+    this.story.halt()
     if (this.saveTimer) { clearTimeout(this.saveTimer); this.saveTimer = null }
     try {
-      this.bus.emit('game:ending', { id })
+      this.bus.emit('game:ending', variant !== undefined ? { id, variant } : { id })
       const seen = this.saves.recordEnding(id)
       for (const e of seen) if (!this.state.endingsSeen.includes(e)) this.state.endingsSeen.push(e)
-      const lines = (this.strings[`ending.${id}.text`] ?? '').split('\n').map(s => s.trim()).filter(Boolean)
+      const endings = this.content.game?.endings ?? {}
+      const spec = (variant !== undefined ? endings[`${id}.${variant}`] : undefined) ?? endings[id]
+      let lines: string[]
+      let opts: EndingOpts | undefined
+      if (spec) {
+        lines = spec.lines.map(l => (typeof l === 'string' ? l : l.text))
+        const o: EndingOpts = {}
+        if (spec.heading !== undefined) o.heading = spec.heading
+        if (spec.lines.some(l => typeof l !== 'string')) {
+          o.styled = spec.lines.map((l): EndingStyledLine => {
+            if (typeof l === 'string') return { text: l }
+            const out: EndingStyledLine = { text: l.text }
+            const font = l.hand ? this.hands[l.hand] : undefined
+            if (font) out.font = font
+            if (l.color !== undefined) out.color = l.color
+            if (l.write !== undefined) out.write = l.write
+            return out
+          })
+        }
+        if (Object.keys(o).length) opts = o
+      } else {
+        const text = (variant !== undefined ? this.strings[`ending.${id}.${variant}.text`] : undefined) ?? this.strings[`ending.${id}.text`] ?? ''
+        lines = text.split('\n').map(s => s.trim()).filter(Boolean)
+      }
+      const credits = spec?.credits !== false && id !== 'loop' ? this.content.game?.credits : undefined
+      const token = ++this.endingToken
+      const voice = spec?.voice
+      const startVoice = () => {
+        if (!voice) return
+        void this.sleepFn(Math.max(0, spec?.voiceAt ?? 0)).then(() => {
+          if (this.endingToken === token && this.endingActive) void this.say(voice)
+        })
+      }
       if (id === 'loop') {
         safely(() => this.audio.stopAll(1.5), this.warn, 'audio.stopAll')
-        if (lines.length) await this.safeEnding(id, lines)
-        await withTimeout(this.renderer.effect('glitch', { dur: 0.9, strength: 1 }), 4000, undefined, 'glitch', this.warn)
+        if (lines.length || opts) {
+          startVoice()
+          await this.safeEnding(id, lines, undefined, opts)
+        }
+        this.endingToken++
+        await withTimeout(this.renderer.effect('glitch', { dur: 900, strength: 1 }), 4000, undefined, 'glitch', this.warn)
         this.story.reset({ keepPersistent: true })
         this.endingActive = false
         await this.startNight()
       } else {
         safely(() => this.audio.stopAll(3), this.warn, 'audio.stopAll')
-        await this.safeEnding(id, lines, this.content.game?.credits)
+        startVoice()
+        await this.safeEnding(id, lines, credits, opts)
+        this.endingToken++
         this.saves.clear()
         this.story.reset()
         this.running = false
@@ -1423,14 +1825,15 @@ export class Game implements StoryHost {
       }
     } finally {
       this.endingActive = false
-      if (this.running) this.story.setPaused(false)
+      this.syncPause()
     }
   }
 
-  private async safeEnding(id: 'counted' | 'erased' | 'loop', lines: string[], credits?: string[]): Promise<void> {
+  private async safeEnding(id: 'counted' | 'erased' | 'loop', lines: string[], credits?: string[], opts?: EndingOpts): Promise<void> {
     this.modal++
     try {
-      await this.ui.showEnding(id, lines, credits)
+      if (opts) await this.ui.showEnding(id, lines, credits, opts)
+      else await this.ui.showEnding(id, lines, credits)
     } catch (e) {
       this.warn(`showEnding failed: ${String(e)}`)
     } finally {
@@ -1458,6 +1861,7 @@ export class Game implements StoryHost {
     if (kind === 'minute') {
       safely(() => this.ui.phone.setClock(this.state.minute))
       this.updateBattery()
+      this.updateHudClock()
     }
     this.queueRefresh()
     if (kind === 'chapter') this.saveNow()

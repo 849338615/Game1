@@ -6,22 +6,26 @@
  * comes from the strings passed to mount() (or content); missing keys fall back to Chinese defaults (strings.ts).
  *
  * Bus out: ui:phone, ui:chatOpen, ui:flashlight, ui:settings, ui:back, ui:menu (= leave to the title screen; the
- * menu button itself only opens the settings panel, whose 回到标题 button emits ui:menu).
+ * menu button itself only opens the settings panel, whose 回到标题 button emits ui:menu), ui:pause (the settings
+ * panel opened / closed during play, never from the title), ui:doc (a Notes document or a chat message with `doc`
+ * was tapped: the game reopens it with a fresh context), ui:chatReply (a reply chip was tapped).
  * Bus in: state:view (shows a back button on close-ups / CCTV).
  */
 import { render } from 'preact'
 import type { ChatMessage, ChatThread, Doc, Note } from '../content/schema'
-import { DEFAULT_SETTINGS, type BusEvents, type DocContext, type EventBus, type PhoneApi, type Settings, type UI } from '../core/contracts'
+import {
+  DEFAULT_SETTINGS, type BusEvents, type DocContext, type EndingOpts, type EventBus, type NotesMeta, type PhoneApi, type Settings, type UI,
+} from '../core/contracts'
 import { DocReader } from './components/DocReader'
 import { Ending } from './components/Ending'
-import { Hud } from './components/Hud'
-import { Banners, Choice, Loading, Rotate, Subtitles } from './components/Overlays'
+import { Hud, HudClock } from './components/Hud'
+import { Banners, Choice, HourCard, Loading, Rotate, Subtitles } from './components/Overlays'
 import { Phone } from './components/Phone'
 import { SettingsPanel } from './components/Settings'
 import { Title } from './components/Title'
 import { Trace } from './components/Trace'
 import { clampInt } from './logic/clock'
-import { findMember, upsertMessage } from './logic/chat'
+import { findMember, memberName, mergeThreads, upsertMessage } from './logic/chat'
 import { isMark, type Mark } from './logic/marks'
 import {
   isFullscreen, onFullscreenChange, preventDefaultGestures, requestFullscreen, requestMotionPermission,
@@ -40,6 +44,10 @@ import './styles/screens.css'
 const BANNER_MAX = 3
 const SUB_FADE_MS = 450
 const TITLE_FADE_MS = 700
+/** default hour card length (s): 0.8 fade in, hold, 0.8 fade out */
+export const CARD_DEFAULT_SEC = 3.5
+/** a Notes document tap waits this long for the game to open it before showing the note's plain text */
+const NOTE_DOC_WAIT_MS = 600
 
 function sanitizeSettings(s: Partial<Settings> | null | undefined): Settings {
   const out: Settings = { ...DEFAULT_SETTINGS }
@@ -58,14 +66,14 @@ function sanitizeSettings(s: Partial<Settings> | null | undefined): Settings {
 function initialPhone(): PhoneState {
   return {
     open: false, app: 'home', thread: null, note: null, minute: 0, battery: 82, signal: 3, ringing: false,
-    flashlight: false, flashlightDisabled: false, threads: [], messages: [], unread: {}, notes: [], buzz: 0,
+    flashlight: false, flashlightDisabled: false, threads: [], messages: [], unread: {}, notes: [], notesMeta: {}, answered: {}, buzz: 0,
   }
 }
 
 function initialState(): UIState {
   return {
     mounted: false, strings: {}, title: null, loading: null, subtitle: null, banners: [], doc: null, choice: null,
-    trace: null, ending: null, settings: { ...DEFAULT_SETTINGS }, settingsOpen: false, inputBlocked: false,
+    trace: null, ending: null, card: null, hudClock: false, settings: { ...DEFAULT_SETTINGS }, settingsOpen: false, inputBlocked: false,
     hintsAvailable: false, phone: initialPhone(), viewKind: null, portrait: false, fullscreen: false,
   }
 }
@@ -89,6 +97,11 @@ class UIController implements UI {
   private choicePending: Pending<number> | null = null
   private tracePending: Pending<void> | null = null
   private endingPending: Pending<void> | null = null
+  private cardPending: Pending<void> | null = null
+  /** ui:pause {paused: true} was sent for the open settings panel */
+  private pauseSent = false
+  /** a Notes document was tapped and ui:doc sent: waiting for the game to open it */
+  private noteDoc: { id: string; timer: ReturnType<typeof setTimeout> } | null = null
   // documents kept for re-reading from the notes app, and marks made this session
   private docMemory = new Map<string, { doc: Doc; ctx: DocContext }>()
   private markOverlay: Record<string, Mark | null> = {}
@@ -184,9 +197,9 @@ class UIController implements UI {
       if (typeof opts?.onGesture === 'function' && !this.titleGestures.includes(opts.onGesture)) this.titleGestures.push(opts.onGesture)
       if (this.titleTimer) { clearTimeout(this.titleTimer); this.titleTimer = null }
       this.resetTransient()
+      this.setSettingsOpen(false)
       this.store.set({
         title: { title: opts?.title ?? '', subtitle: opts?.subtitle, canContinue: !!opts?.canContinue, leaving: false },
-        settingsOpen: false,
       })
     })
   }
@@ -216,9 +229,7 @@ class UIController implements UI {
 
   /** leaving the game for the title: close everything that belongs to a running night */
   private resetTransient(): void {
-    if (this.store.get().doc) this.closeDocNow()
-    this.endChoice(this.choicePending?.key ?? -1, -1)
-    this.endTrace(this.tracePending?.key ?? -1)
+    this.closeModals()
     for (const timers of this.bannerTimers.values()) for (const t of timers) clearTimeout(t)
     this.bannerTimers.clear()
     if (this.pendingChatBanner) { clearTimeout(this.pendingChatBanner); this.pendingChatBanner = null }
@@ -226,6 +237,23 @@ class UIController implements UI {
     this.docMemory.clear()
     this.patchPhone({ open: false, app: 'home', thread: null, note: null, ringing: false })
     this.store.set({ subtitle: null, banners: [], inputBlocked: false, viewKind: null })
+  }
+
+  /** close the night's modals: document, choice (−1), trace sheet, hour card and a pending Notes document */
+  private closeModals(): void {
+    if (this.store.get().doc) this.closeDocNow()
+    this.endChoice(this.choicePending?.key ?? -1, -1)
+    this.endTrace(this.tracePending?.key ?? -1)
+    this.endCard(this.cardPending?.key ?? -1)
+    this.clearNoteDoc()
+  }
+
+  /** the story run that opened it has ended: close that kind of modal now (it resolves as if timed out / closed) */
+  dismiss(kind: 'choice' | 'trace' | 'doc' | 'card'): void {
+    if (kind === 'choice') this.endChoice(this.choicePending?.key ?? -1, -1)
+    else if (kind === 'trace') this.endTrace(this.tracePending?.key ?? -1)
+    else if (kind === 'card') this.endCard(this.cardPending?.key ?? -1)
+    else if (kind === 'doc' && this.store.get().doc) this.closeDocNow()
   }
 
   // ================================================================ simple overlays
@@ -326,6 +354,11 @@ class UIController implements UI {
       return Promise.resolve()
     }
     if (this.store.get().doc) this.closeDocNow()
+    // the game answered a Notes tap: drop the plain-text fallback so closing the doc returns to the list
+    if (this.noteDoc && this.noteDoc.id === doc.id) {
+      this.clearNoteDoc()
+      if (this.store.get().phone.note === doc.id) this.patchPhone({ note: null })
+    }
     const safeCtx = this.safeCtx(ctx)
     if (doc.id) this.docMemory.set(doc.id, { doc, ctx: safeCtx })
     const key = this.seq++
@@ -342,10 +375,46 @@ class UIController implements UI {
       marks: ctx?.marks && typeof ctx.marks === 'object' ? ctx.marks : {},
       onMark: typeof ctx?.onMark === 'function' ? ctx.onMark : () => {},
       hands: ctx?.hands && typeof ctx.hands === 'object' ? ctx.hands : {},
+      samples: Array.isArray(ctx?.samples) ? ctx.samples.filter(x => x && typeof x.id === 'string') : [],
+      compares: ctx?.compares && typeof ctx.compares === 'object' ? ctx.compares : {},
+      onCompare: typeof ctx?.onCompare === 'function' ? ctx.onCompare.bind(ctx) : undefined,
     }
   }
 
-  /** open a kept document again from the notes app (no game promise involved) */
+  private clearNoteDoc(): void {
+    if (this.noteDoc) clearTimeout(this.noteDoc.timer)
+    this.noteDoc = null
+  }
+
+  /**
+   * A Notes entry was tapped. Documents reopen through the game (ui:doc → Game.openDoc with a fresh context);
+   * plain notes open here. Which is which isn't in the note data, so: send ui:doc for every tap; if the game opens
+   * the document (at once or within NOTE_DOC_WAIT_MS) the reader covers the phone, otherwise the note's text shows.
+   * Documents read this session wait for the game; anything else shows its text at once as the fallback.
+   */
+  private tapNote(id: string | null): void {
+    this.clearNoteDoc()
+    if (!id) { this.patchPhone({ note: null }); return }
+    this.emit('ui:doc', { doc: id })
+    if (this.store.get().doc?.doc.id === id) return
+    const knownDoc = this.docMemory.has(id)
+    if (!knownDoc) this.patchPhone({ note: id })
+    this.noteDoc = {
+      id,
+      timer: setTimeout(() => {
+        this.noteDoc = null
+        if (knownDoc && this.store.get().doc?.doc.id !== id) this.patchPhone({ note: id })
+      }, NOTE_DOC_WAIT_MS),
+    }
+  }
+
+  private compareBlock(key: number, blockId: string, sampleId: string, same: boolean): void {
+    const cur = this.store.get().doc
+    if (!cur || cur.key !== key || !blockId || !sampleId) return
+    try { cur.ctx.onCompare?.(blockId, sampleId, same) } catch (e) { console.error('[ui] onCompare failed', e) }
+  }
+
+  /** open a kept document again from the notes app with the context it was last opened with (legacy path; Notes taps go through ui:doc) */
   private rereadDoc(id: string): boolean {
     const mem = this.docMemory.get(id)
     if (!mem) return false
@@ -409,7 +478,7 @@ class UIController implements UI {
     p.resolve(index)
   }
 
-  trace(text: string, prompt?: string): Promise<void> {
+  trace(text: string, prompt?: string, opts?: { fade?: boolean }): Promise<void> {
     if (!this.mounted) {
       warnOnce('trace-unmounted', 'trace before mount; skipped')
       return Promise.resolve()
@@ -418,8 +487,43 @@ class UIController implements UI {
     const key = this.seq++
     return new Promise(resolve => {
       this.tracePending = { key, resolve }
-      this.store.set({ trace: { key, text: typeof text === 'string' ? text : '', prompt: prompt || undefined } })
+      this.store.set({ trace: { key, text: typeof text === 'string' ? text : '', prompt: prompt || undefined, fade: !!opts?.fade } })
     })
+  }
+
+  // ================================================================ hour card / HUD clock
+
+  /** full-screen hour card; resolves when it has faded out. Blocks input meanwhile (it covers the screen). */
+  card(text: string, opts?: { sub?: string; font?: string; dur?: number }): Promise<void> {
+    if (!this.mounted) {
+      warnOnce('card-unmounted', 'card before mount; skipped')
+      return Promise.resolve()
+    }
+    if (this.cardPending) this.endCard(this.cardPending.key)
+    const key = this.seq++
+    const d = opts?.dur
+    const dur = typeof d === 'number' && Number.isFinite(d) && d > 0 ? d : CARD_DEFAULT_SEC
+    return new Promise(resolve => {
+      const timer = setTimeout(() => this.endCard(key), dur * 1000)
+      this.cardPending = { key, resolve, timer }
+      this.store.set({
+        card: { key, text: typeof text === 'string' ? text : '', sub: opts?.sub || undefined, font: opts?.font || undefined, dur },
+      })
+    })
+  }
+
+  private endCard(key: number): void {
+    const p = this.cardPending
+    if (!p || p.key !== key) return
+    this.cardPending = null
+    if (p.timer) clearTimeout(p.timer)
+    if (this.store.get().card?.key === key) this.store.set({ card: null })
+    p.resolve()
+  }
+
+  /** the small on-screen clock (reads the phone clock) */
+  setHudClock(on: boolean): void {
+    if (this.store.get().hudClock !== !!on) this.store.set({ hudClock: !!on })
   }
 
   private endTrace(key: number): void {
@@ -430,15 +534,19 @@ class UIController implements UI {
     p.resolve()
   }
 
-  showEnding(id: 'counted' | 'erased' | 'loop', lines: string[], credits?: string[]): Promise<void> {
+  showEnding(id: 'counted' | 'erased' | 'loop', lines: string[], credits?: string[], opts?: EndingOpts): Promise<void> {
     if (!this.mounted) {
       warnOnce('ending-unmounted', 'showEnding before mount; skipped')
       return Promise.resolve()
     }
     if (this.endingPending) this.endEnding(this.endingPending.key)
     const key = this.seq++
+    // the ending replaces the night: its modals close (their promises resolve), and settings closes through
+    // setSettingsOpen so the ui:pause pair stays balanced for the next night (the game ignores it during the ending)
+    this.closeModals()
+    this.setSettingsOpen(false)
     this.patchPhone({ open: false, ringing: false })
-    this.store.set({ subtitle: null, settingsOpen: false })
+    this.store.set({ subtitle: null })
     return new Promise(resolve => {
       this.endingPending = { key, resolve }
       this.store.set({
@@ -447,6 +555,10 @@ class UIController implements UI {
           id: id === 'counted' || id === 'erased' || id === 'loop' ? id : 'loop',
           lines: Array.isArray(lines) ? lines.map(String) : [],
           credits: Array.isArray(credits) ? credits.map(String) : undefined,
+          heading: typeof opts?.heading === 'string' && opts.heading ? opts.heading : undefined,
+          styled: Array.isArray(opts?.styled)
+            ? opts.styled.filter(l => l && typeof l.text === 'string').map(l => ({ text: l.text, font: l.font, color: l.color, write: !!l.write }))
+            : undefined,
         },
       })
     })
@@ -467,7 +579,20 @@ class UIController implements UI {
   }
 
   openSettings(): void {
-    this.store.set({ settingsOpen: true })
+    this.setSettingsOpen(true)
+  }
+
+  /** open / close the settings panel; during play (no title screen) this pauses / resumes the game (ui:pause) */
+  private setSettingsOpen(open: boolean): void {
+    const s = this.store.get()
+    if (s.settingsOpen !== open) this.store.set({ settingsOpen: open })
+    if (open && !s.title && !this.pauseSent) {
+      this.pauseSent = true
+      this.emit('ui:pause', { paused: true })
+    } else if (!open && this.pauseSent) {
+      this.pauseSent = false
+      this.emit('ui:pause', { paused: false })
+    }
   }
 
   setInputBlocked(blocked: boolean): void {
@@ -482,9 +607,16 @@ class UIController implements UI {
 
   private makePhoneApi(): PhoneApi {
     return {
-      open: (app?: 'home' | 'chat' | 'notes') => {
+      open: (app?: 'home' | 'chat' | 'notes', thread?: string) => {
         const a: PhoneApp = app === 'chat' || app === 'notes' ? app : 'home'
-        this.patchPhone(ph => ({ open: true, app: a, thread: a === ph.app ? ph.thread : null, note: a === ph.app ? ph.note : null }))
+        const into = a === 'chat' && typeof thread === 'string' && thread ? thread : null
+        this.patchPhone(ph => ({
+          open: true,
+          app: a,
+          // straight into a thread when asked (and it exists); otherwise keep what the app showed
+          thread: into && ph.threads.some(t => t.id === into) ? into : a === ph.app ? ph.thread : null,
+          note: a === ph.app ? ph.note : null,
+        }))
         this.markOpenThreadRead()
       },
       close: () => this.patchPhone({ open: false }),
@@ -492,14 +624,23 @@ class UIController implements UI {
       setClock: (minute: number) => this.patchPhone({ minute: Number.isFinite(minute) ? minute : 0 }),
       // the game calls this at the start of every session and then re-pushes the history: start a fresh log
       setThreads: (threads: ChatThread[]) => this.patchPhone({
-        threads: Array.isArray(threads) ? threads.filter(t => t && t.id) : [],
+        threads: mergeThreads(threads),
         messages: [],
         unread: {},
+        answered: {},
         thread: null,
       }),
       pushChat: (msg: ChatMessage, opts?: { silent?: boolean }) => this.pushChat(msg, !!opts?.silent),
-      setNotes: (notes: Note[]) => this.patchPhone({ notes: Array.isArray(notes) ? notes.filter(n => n && n.id) : [] }),
-      ring: (on: boolean) => this.patchPhone({ ringing: !!on }),
+      setNotes: (notes: Note[], meta?: NotesMeta) => this.patchPhone(ph => ({
+        notes: Array.isArray(notes) ? notes.filter(n => n && n.id) : [],
+        notesMeta: meta && typeof meta === 'object' ? meta : ph.notesMeta,
+      })),
+      ring: (on: boolean, caller?: string) => this.patchPhone({ ringing: !!on, caller: on && typeof caller === 'string' && caller ? caller : undefined }),
+      // names, counts, avatars and cards change; the conversation log and unread counts stay
+      updateThreads: (threads: ChatThread[]) => this.patchPhone(ph => {
+        const next = mergeThreads(threads)
+        return { threads: next, thread: ph.thread && next.some(t => t.id === ph.thread) ? ph.thread : null }
+      }),
       setFlashlight: (on: boolean, disabled?: boolean) => this.patchPhone(ph => ({
         flashlight: !!on,
         flashlightDisabled: disabled === undefined ? ph.flashlightDisabled : !!disabled,
@@ -526,7 +667,7 @@ class UIController implements UI {
     }
     const thread = ph.threads.find(t => t.id === msg.thread)
     const member = findMember(thread, msg.from)
-    const name = member?.name ?? thread?.name ?? ''
+    const name = (member ? memberName(member, this.t) : '') || thread?.name || ''
     const body = msg.text ?? this.t('chat.image')
     const text = name ? `${name}：${body}` : body
     if (this.pendingChatBanner) clearTimeout(this.pendingChatBanner)
@@ -552,14 +693,14 @@ class UIController implements UI {
       get t() { return self.t },
       pickTitle: c => this.pickTitle(c),
       openSettings: () => this.openSettings(),
-      closeSettings: () => this.store.set({ settingsOpen: false }),
+      closeSettings: () => this.setSettingsOpen(false),
       changeSettings: s => {
         const next = sanitizeSettings(s)
         this.store.set({ settings: next })
         this.emit('ui:settings', next)
       },
       quitToTitle: () => {
-        this.store.set({ settingsOpen: false })
+        this.setSettingsOpen(false)
         this.emit('ui:menu', undefined)
       },
       requestMotion: () => { void requestMotionPermission() },
@@ -586,10 +727,15 @@ class UIController implements UI {
         this.patchPhone(p => ({ thread: id, unread: id ? { ...p.unread, [id]: 0 } : p.unread }))
         if (id) this.emit('ui:chatOpen', { thread: id })
       },
-      openNote: (id: string | null) => {
-        if (id && this.rereadDoc(id)) return
-        this.patchPhone({ note: id })
+      openNote: (id: string | null) => this.tapNote(id),
+      chatReply: (message: string, index: number) => {
+        const ph = this.store.get().phone
+        const msg = ph.messages.find(m => m.id === message)
+        if (!msg?.replies?.length || ph.answered[message] || !(index >= 0 && index < msg.replies.length)) return
+        this.patchPhone(p => ({ answered: { ...p.answered, [message]: true } }))
+        this.emit('ui:chatReply', { message, index })
       },
+      openDocById: (id: string) => { if (id) this.emit('ui:doc', { doc: id }) },
       toggleFlashlight: () => {
         const ph = this.store.get().phone
         if (ph.flashlightDisabled) return
@@ -599,6 +745,7 @@ class UIController implements UI {
       },
       closeDoc: key => this.closeDoc(key),
       markBlock: (key, id, mark) => this.markBlock(key, id, mark),
+      compareBlock: (key, id, sample, same) => this.compareBlock(key, id, sample, same),
       pickChoice: (key, index) => this.endChoice(key, index),
       finishTrace: key => this.endTrace(key),
       finishEnding: key => this.endEnding(key),
@@ -607,7 +754,7 @@ class UIController implements UI {
         const s = this.store.get()
         const b = s.banners.find(x => x.id === id)
         this.dismissBanner(id)
-        if (b?.icon === 'chat' && !s.inputBlocked && !s.doc && !s.choice && !s.trace && !s.ending && !s.title && !s.settingsOpen) {
+        if (b?.icon === 'chat' && !s.inputBlocked && !s.doc && !s.choice && !s.trace && !s.ending && !s.title && !s.settingsOpen && !s.card) {
           this.actions.openPhone('chat')
         }
       },
@@ -624,11 +771,14 @@ function App({ ui: c }: { ui: UIController }) {
     <div class={`ui-layers${s.inputBlocked ? ' blocked' : ''}`}>
       <Hud state={s} actions={a} />
       <Phone phone={s.phone} actions={a} covered={!!s.doc} />
-      {s.choice ? <Choice key={s.choice.key} state={s.choice} actions={a} /> : null}
       {s.doc ? <DocReader key={s.doc.key} state={s.doc} actions={a} /> : null}
       {s.trace ? <Trace key={s.trace.key} state={s.trace} actions={a} /> : null}
+      {/* a story choice shows above an open document or the trace sheet (z-index in ui.css) */}
+      {s.choice ? <Choice key={s.choice.key} state={s.choice} actions={a} /> : null}
+      <HudClock state={s} />
       <Subtitles sub={s.subtitle} />
       <Banners banners={s.banners} actions={a} />
+      {s.card ? <HourCard key={s.card.key} state={s.card} /> : null}
       {s.title ? <Title state={s.title} actions={a} fullscreen={s.fullscreen} settingsOpen={s.settingsOpen} /> : null}
       {s.ending ? <Ending key={s.ending.key} state={s.ending} actions={a} /> : null}
       {s.settingsOpen ? (

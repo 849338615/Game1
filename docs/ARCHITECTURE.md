@@ -34,11 +34,27 @@ You may read any file. Write only inside your own directory, plus your own tests
    5. Emit `enterView` and `enterLocation` triggers.
 4. **Taps** go through `renderer.screenToFrame`. Hotspots and exits are hit-tested first (`needsLight` hotspots also require `renderer.isLit`). Then come turn zones: the left 12% of the frame, the right 12%, and the bottom 10% for back. On a close-up, the bottom zone or the back button returns.
 5. **Exits:**
-   1. Run the exit's `actions`.
-   2. Call `renderer.transition(clip, to, { onStart })`. `onStart` schedules the clip's `cues` on the audio clock, and footsteps go to audio.
-   3. Enter the target view and advance the clock by 1–2 minutes in beats mode, capped below the next chapter.
-6. **Turns:** call `renderer.turn(...)` and `audio.setYaw(...)` over the same duration, at about 450 ms.
-7. **Story:** the StoryEngine matches triggers to events, and the sequencer awaits blocking actions through the `ActionHost`, which is implemented by Game. Flag changes trigger `audio.refresh()` and a re-resolve of the current view. If the view's visible content changed, the renderer cross-dissolves to the new variant.
+   1. Run the exit's `actions`. Flag changes they make are re-resolved on the arrival, never on the departure view (so loop-lap flags can be set here).
+   2. Call `renderer.transition(clip, to, { onStart })`. `onStart` schedules the clip's `cues` on the audio clock, and footsteps go to audio (unless the clip has `footsteps: false`). A clipless move calls `renderer.move(to, style, { focus })` with the exit area's centre.
+   3. Enter the target view (a move into the same view is a revisit: dwell restarts) and, in beats mode, advance the clock.
+6. **Turns:** call `renderer.turn(...)` and `audio.setYaw(...)` over the same duration, at about 450 ms. The content sound `turn` plays if defined. Turns cost no time.
+7. **Story:** the StoryEngine matches triggers to events, and the sequencer awaits blocking actions through the `ActionHost`, which is implemented by Game. Flag changes trigger `audio.refresh()` and a re-resolve of the current view. If the view's picture or its scene layers changed, the renderer re-shows it: a cross-dissolve of the largest `fade` among the variants that switched (`0` = cut, default 450 ms); a change of text or layers only updates in place.
+   - Background triggers run concurrently with the serialized queue; condition triggers fire on false → true edges (checked at 4 Hz and right after anything they read changes). See the header of `src/core/story.ts`.
+   - Choices are shown one at a time: a second choice waits until the first is answered.
+
+### Clock rules
+
+- Game minutes count from 23:00; negative minutes are before it (the prologue starts at −10 = 22:50; floor −120).
+- **Beats mode** (default): a clip exit adds `game.clock.exit` minutes (default 2), a clipless move `pushStep` (default 1), a close-up or a hotspot document `closeup` (default 0); `Exit.minutes` overrides. With `idleSec`, one minute passes per `idleSec` real seconds without a minute change. All of these are *capped* advances: they stop at `min(next chapter − holdBefore (default 1), state.hold)`. The `hold` action sets or releases `state.hold`; a chapter change clears it. Explicit `time` actions without `cap`, `chapter` and the realtime clock ignore the cap.
+- **Realtime mode** (`clock realtime`, from 04:44): `clockRate` game minutes per real minute; the HUD clock (`UI.setHudClock`) shows while it runs.
+- **Timers** (`state.timers`, seconds) run while the story is not paused: `chapter` (reset on every chapter change), `night`, and any started with the `timer` action.
+- **Pausing:** the story's clocks, timers, idle advances and condition checks stop while the page is hidden or the settings panel is open during play (`ui:pause`), and stay stopped until every reason is gone. Endings and the title screen pause too.
+
+### Bus events from the UI
+
+- `ui:pause { paused }`: the settings panel opened / closed during play.
+- `ui:doc { doc }`: open a document the player holds (Notes reread, a chat message with `doc`); Game opens it with a fresh document context (current light, marks, handwriting samples).
+- `ui:chatReply { message, index }`: a reply chip under a chat message; answered once per night (`state.replies`), Game pushes the reply message and runs its actions.
 
 ## iPad Safari rules (everyone)
 

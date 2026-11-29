@@ -67,7 +67,7 @@ describe('strings', () => {
     expect(makeT(null)('loading')).toBe('加载中')
   })
   it('defaults contain no Latin letters', () => {
-    for (const k of UI_STRING_KEYS) expect(hasLatin(DEFAULT_STRINGS[k]), k).toBe(false)
+    for (const k of UI_STRING_KEYS) expect(hasLatin((DEFAULT_STRINGS[k] ?? '').replace(/\{\w+\}/g, '')), k).toBe(false)
   })
 })
 

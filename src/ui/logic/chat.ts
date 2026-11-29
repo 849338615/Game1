@@ -13,12 +13,17 @@ export function isSelf(memberId: string | undefined, extra?: string): boolean {
   return SELF_IDS.includes(memberId) || (!!extra && memberId === extra)
 }
 
-/** add a message, or replace the one with the same id in place (e.g. a later recalled version) */
+/**
+ * add a message, or replace the one with the same id in place (e.g. a later recalled version). A re-push without
+ * `replies` drops the old reply chips (the game re-pushes answered messages without them).
+ */
 export function upsertMessage(list: readonly ChatMessage[], msg: ChatMessage): ChatMessage[] {
   const i = list.findIndex(m => m.id === msg.id)
   if (i < 0) return [...list, msg]
   const out = list.slice()
-  out[i] = { ...list[i], ...msg }
+  const merged: ChatMessage = { ...list[i], ...msg }
+  if (!('replies' in msg)) delete merged.replies
+  out[i] = merged
   return out
 }
 
@@ -36,10 +41,53 @@ export function memberName(member: ChatMember | undefined, t: T): string {
   return member.deleted ? `${member.name}${t('chat.deleted')}` : member.name
 }
 
-/** group header: name plus member count for groups of 3+ */
+/** displayed member count: the thread's `count` (resolved by the game) or its member list */
+export function memberCount(thread: ChatThread | undefined): number {
+  if (!thread) return 0
+  const c = thread.count
+  return typeof c === 'number' && Number.isFinite(c) && c >= 0 ? Math.round(c) : thread.members?.length ?? 0
+}
+
+/** a group chat (3+ members listed) */
+export function isGroup(thread: ChatThread | undefined): boolean {
+  return (thread?.members?.length ?? 0) > 2
+}
+
+/** group header: name plus member count (`count` ?? members) for groups of 3+ */
 export function threadTitle(thread: ChatThread): string {
-  const n = thread.members?.length ?? 0
-  return n > 2 ? `${thread.name}（${n}）` : thread.name
+  return isGroup(thread) ? `${thread.name}（${memberCount(thread)}）` : thread.name
+}
+
+/**
+ * The member sheet title: `{n}` (or `{数}`) in the template is replaced by the count; a template without a
+ * placeholder gets "（n）" appended ("群成员" → "群成员（49）"), which keeps content strings free of Latin letters.
+ */
+export function membersTitle(template: string, n: number): string {
+  const t = template || ''
+  if (t.includes('{n}')) return t.replace('{n}', String(n))
+  if (t.includes('{数}')) return t.replace('{数}', String(n))
+  return `${t}（${n}）`
+}
+
+/**
+ * The message whose reply chips show in the open thread: the newest message of that thread that has replies,
+ * is not recalled and was not answered here yet. null when none.
+ */
+export function replyTarget(list: readonly ChatMessage[], threadId: string, answered: Readonly<Record<string, unknown>> = {}): ChatMessage | null {
+  for (let i = list.length - 1; i >= 0; i--) {
+    const m = list[i]!
+    if (m.thread !== threadId) continue
+    if (m.replies?.length && !m.recalled && !answered[m.id]) return m
+  }
+  return null
+}
+
+/**
+ * Replace thread and member metadata (names, counts, avatars, cards) and keep the open thread when it still
+ * exists. Messages and unread counts are not touched.
+ */
+export function mergeThreads(threads: readonly ChatThread[] | null | undefined): ChatThread[] {
+  return Array.isArray(threads) ? threads.filter(t => t && t.id) : []
 }
 
 export function recalledLine(msg: ChatMessage, thread: ChatThread | undefined, t: T, selfId?: string): string {

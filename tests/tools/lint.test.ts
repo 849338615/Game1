@@ -87,6 +87,16 @@ describe('lintLatin', () => {
     expect(feed.message).toContain('"CAM"')
   })
 
+  it('skips the UI placeholders in game.strings templates only (§8.11 chat.members 群成员（{n}）)', () => {
+    const b = fixtureBundle()
+    b.game.strings['chat.members'] = '群成员（{n}）'
+    expect(lintLatin(b)).toEqual([])
+    // an unknown placeholder would show literally, and the same text outside game.strings is shown as written
+    b.game.strings['chat.members'] = '群成员（{name}）'
+    b.notes[0]!.text = '共{n}人'
+    expect(lintLatin(b).map(i => i.where).sort()).toEqual(['game.strings["chat.members"]', `note ${b.notes[0]!.id} › text`])
+  })
+
   it('ignores Latin letters in ids, paths and dev labels', () => {
     const b = fixtureBundle()
     b.locations[0]!.views[0]!.label = 'Dev label in English'

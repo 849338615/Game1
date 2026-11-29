@@ -20,21 +20,26 @@
  *   raised (after the same staleness, once and when checks) and run concurrently with everything else. They never
  *   count as busy (idle(), autosave and the queue ignore them), a running one is never started twice (the second
  *   dispatch is ignored and logged), `{ do: 'cancel', trigger }` stops one before its next action, and reset() /
- *   load() stop them all. Events raised inside a background run are queued normally. A save can capture a
+ *   load() / halt() stop them all. Events raised inside a background run are queued normally. A save can capture a
  *   background run halfway: background triggers are for presentation and timed beats, so put story-critical state
  *   in their first, instant actions.
+ * - A run that ends early (epoch change, cancel) gives up the choice, trace, document or hour card it is waiting on:
+ *   the host gets a `cancel` promise with those calls (StoryHost) and drops its UI when it resolves.
  * - Condition triggers (`on: 'condition'`, `when` required, `target` ignored) fire on a false → true edge of their
  *   `when`. Conditions are checked at 4 Hz by tick() and once (in a microtask) after anything a condition can read
  *   changes: flags, the minute, the chapter, the view, signal, holds, timers, seen ids. A `once: false` condition
- *   trigger fires again after its condition falls and rises. After load() / reset() the edge memory is seeded with
- *   the current value for `once: false` triggers and with false for unfired once-triggers, so nothing re-fires on
- *   继续 and an unfired once-trigger whose condition already holds fires at the first check. No checks run while
- *   the engine is paused (they resume, edge-detected against the last checked values, when it is unpaused).
+ *   trigger fires again after its condition falls and rises. serialize() stores the edge memory of `once: false`
+ *   triggers (state.condEdges) and load() restores it, so nothing re-fires on 继续 and a rise that was not checked
+ *   yet when the save was taken still fires (an old save without it seeds them with their current value). reset()
+ *   seeds `once: false` triggers with their current value; unfired once-triggers always start from false, so one
+ *   whose condition already holds fires at the first check. No checks run while the engine is paused (they resume,
+ *   edge-detected against the last checked values, when it is unpaused).
  *
  * Sequencer
  * - Actions run in order. wait, say, playClip, choice, trace, doc, silence, jumpScare, goto, card and cctv are
  *   awaited (say / playClip / silence unless `wait: false`); everything else is instant. A failing action is logged
- *   and skipped, it never stops the sequence. reset() / load() abort running sequences at their next await.
+ *   and skipped, it never stops the sequence. reset() / load() / halt() abort running sequences at their next
+ *   await.
  * - set / inc fire 'flag' triggers when the value changes. time / chapter fire 'chapter' and 'minute' triggers.
  *   Moving the clock past a chapter's start minute enters that chapter (beats-mode moves are capped so chapters stay
  *   story-driven; the realtime clock and explicit `time` actions without `cap` can cross them).
@@ -67,9 +72,20 @@ import { evaluateCondition, type ConditionContext } from './conditions'
 import { MIN_MINUTE, chaptersCrossed, nextChapterMinute } from './clock'
 import { cloneState, freshState, normalizeState } from './state'
 
+/** passed with the host calls that put UI on screen and wait for the player */
+export interface HostCallOpts {
+  /** resolves when the story run that made the call ends early (epoch change, `cancel`): drop the UI it opened */
+  cancel?: Promise<void>
+}
+
 export interface StoryHost extends ActionHost {
   /** cutscene input blocking (forwarded to UI.setInputBlocked and the game surface) */
   setInputBlocked?(blocked: boolean): void
+  // the blocking UI calls also get a cancel signal (extra optional parameter; ActionHost implementations still fit)
+  choice(prompt: string | undefined, options: string[], timeout?: number, ctl?: HostCallOpts): Promise<number>
+  trace(text: string, prompt?: string, opts?: { fade?: boolean }, ctl?: HostCallOpts): Promise<void>
+  doc(docId: string, ctl?: HostCallOpts): Promise<void>
+  card?(text: string, opts?: { sub?: string; hand?: string; dur?: number }, ctl?: HostCallOpts): Promise<void>
 }
 
 export interface StoryOptions {
@@ -91,7 +107,7 @@ export interface StoryRuntime extends StoryEngine {
   /** a cutscene is running */
   readonly inCutscene: boolean
   readonly paused: boolean
-  /** increments on reset() / load() */
+  /** increments on reset() / load() / halt() */
   readonly epoch: number
   /** current phone signal bars as set by setSignal (undefined = unrestricted) */
   readonly signal: number | undefined
@@ -109,12 +125,23 @@ export interface StoryRuntime extends StoryEngine {
   capMinute(): number
   /** enter a chapter now (dev jump / 'chapter' action): moves the clock into it and fires chapter triggers */
   setChapter(hour: HourId): void
+  /**
+   * put the clock at minute `m` without firing anything: no minute or chapter triggers, no chapter change (dev
+   * placement after setChapter). The phone clock and condition checks still see the new minute.
+   */
+  placeMinute(m: number): void
+  /**
+   * stop everything that is running: foreground and background sequences and choice reprompts end at their next
+   * await, queued events are dropped and cutscene blocking is lifted. The state is kept; the epoch increments.
+   * (Endings and the title screen call it so nothing keeps playing behind them.)
+   */
+  halt(): void
   /** pause dwell, timers, idle advances, condition checks and the realtime clock (app hidden, settings, title, ending) */
   setPaused(paused: boolean): void
   /**
-   * current phone signal bars (undefined = unrestricted, reads as 4 in conditions). `silent` also re-seeds the
-   * condition-edge memory of `once: false` triggers (use before the first check after load, so a restored signal
-   * value does not look like an edge).
+   * current phone signal bars (undefined = unrestricted, reads as 4 in conditions). `silent`: the edge memory of
+   * `once: false` triggers whose value the signal change flips follows it without an edge (use before the first
+   * check after load, so a restored signal value does not look like an edge).
    */
   setSignal(bars: number | undefined, opts?: { silent?: boolean }): void
   /** ids of the background triggers running now */
@@ -283,11 +310,18 @@ export function createStoryEngine(content: ContentBundle, host: StoryHost, bus: 
     }
   }
 
-  function seedConditions(onlyRepeating = false) {
+  /** `edges`: the saved edge memory of `once: false` triggers (ids last checked true); else their current value */
+  function seedConditions(edges?: readonly string[]) {
     for (const t of condTriggers) {
-      if (t.once === false) condLast.set(t.id, evaluate(t.when))
-      else if (!onlyRepeating) condLast.set(t.id, false)
+      if (t.once === false) condLast.set(t.id, edges ? edges.includes(t.id) : evaluate(t.when))
+      else condLast.set(t.id, false)
     }
+  }
+
+  /** the edge memory of `once: false` condition triggers, for the save (undefined when there are none) */
+  function condEdges(): string[] | undefined {
+    if (!condTriggers.some(t => t.once === false)) return undefined
+    return condTriggers.filter(t => t.once === false && condLast.get(t.id) === true).map(t => t.id)
   }
 
   // ---------------------------------------------------------------- epoch / abort
@@ -313,6 +347,12 @@ export function createStoryEngine(content: ContentBundle, host: StoryHost, bus: 
   }
 
   const live = (ep: number, rc?: RunCtx) => ep === epoch && !rc?.cancelled
+
+  /** host call options whose `cancel` resolves when epoch `ep` ends or the run is cancelled */
+  function hostCtl(ep: number, rc?: RunCtx): HostCallOpts {
+    if (!live(ep, rc)) return { cancel: Promise.resolve() }
+    return { cancel: rc ? Promise.race([abortPromise, rc.cancel]) : abortPromise }
+  }
 
   // ---------------------------------------------------------------- queue
   function isIdle() {
@@ -514,7 +554,7 @@ export function createStoryEngine(content: ContentBundle, host: StoryHost, bus: 
         }
         return
       case 'notify': host.notify(a.text, a.icon); return
-      case 'doc': await guard(host.doc(a.doc), ep, rc); return
+      case 'doc': await guard(host.doc(a.doc, hostCtl(ep, rc)), ep, rc); return
       case 'note':
         if (!state.notes.includes(a.note)) {
           state.notes.push(a.note)
@@ -570,7 +610,7 @@ export function createStoryEngine(content: ContentBundle, host: StoryHost, bus: 
         }
         let idx: number | undefined
         try {
-          idx = await guard(host.choice(a.prompt, labels, a.timeout), ep, rc)
+          idx = await guard(host.choice(a.prompt, labels, a.timeout, hostCtl(ep, rc)), ep, rc)
         } finally {
           reprompt?.stop()
         }
@@ -581,7 +621,7 @@ export function createStoryEngine(content: ContentBundle, host: StoryHost, bus: 
         return
       }
       case 'trace':
-        await guard(a.fade !== undefined ? host.trace(a.text, a.prompt, { fade: a.fade }) : host.trace(a.text, a.prompt), ep, rc)
+        await guard(host.trace(a.text, a.prompt, a.fade !== undefined ? { fade: a.fade } : undefined, hostCtl(ep, rc)), ep, rc)
         if (live(ep, rc)) await exec(a.actions, ep, depth + 1, rc)
         return
       case 'jumpScare': {
@@ -631,7 +671,7 @@ export function createStoryEngine(content: ContentBundle, host: StoryHost, bus: 
         if (a.sub !== undefined) o.sub = a.sub
         if (a.hand !== undefined) o.hand = a.hand
         if (a.dur !== undefined) o.dur = a.dur
-        await guard(host.card ? host.card(a.text, o) : host.subtitle(a.text, a.dur), ep, rc)
+        await guard(host.card ? host.card(a.text, o, hostCtl(ep, rc)) : host.subtitle(a.text, a.dur), ep, rc)
         return
       }
       case 'cancel': {
@@ -677,6 +717,17 @@ export function createStoryEngine(content: ContentBundle, host: StoryHost, bus: 
       const hits = minuteTriggers.filter(t => t.after === undefined || (t.after > prev && t.after <= m))
       if (hits.length) void enqueue({ event: 'minute', target: state.hour, only: hits })
     }
+    markCondDirty()
+  }
+
+  function placeMinute(next: number) {
+    if (!Number.isFinite(next)) return
+    const m = Math.max(MIN_MINUTE, Math.round(next))
+    if (m === state.minute) return
+    state.minute = m
+    idleAcc = 0
+    bus.emit('state:minute', { minute: m })
+    host.onStateChange('minute')
     markCondDirty()
   }
 
@@ -752,7 +803,7 @@ export function createStoryEngine(content: ContentBundle, host: StoryHost, bus: 
   }
 
   // ---------------------------------------------------------------- reset / load
-  function resetRuntime() {
+  function resetRuntime(edges?: readonly string[]) {
     fired = new Set(state.fired)
     lastView = undefined
     lastLoc = undefined
@@ -762,7 +813,7 @@ export function createStoryEngine(content: ContentBundle, host: StoryHost, bus: 
     signal = undefined
     syncVisit()
     condLast.clear()
-    seedConditions()
+    seedConditions(edges)
   }
 
   const engine: StoryRuntime = {
@@ -803,7 +854,7 @@ export function createStoryEngine(content: ContentBundle, host: StoryHost, bus: 
       const d = Math.min(dt, 1)
       syncVisit()
       const timers = (state.timers ??= { chapter: 0, night: 0 })
-      for (const k of Object.keys(timers)) timers[k] = (timers[k] ?? 0) + d
+      for (const k in timers) timers[k] = (timers[k] ?? 0) + d
       if (cutscenes === 0) {
         dwellView += d
         dwellLoc += d
@@ -830,12 +881,20 @@ export function createStoryEngine(content: ContentBundle, host: StoryHost, bus: 
       }
     },
 
-    serialize() { return cloneState(state) },
+    serialize() {
+      const out = cloneState(state)
+      const edges = condEdges()
+      if (edges) out.condEdges = edges
+      else delete out.condEdges
+      return out
+    },
 
     load(s: GameState) {
       bumpEpoch()
       state = normalizeState(s, game, id => viewLoc.has(id))
-      resetRuntime()
+      const edges = state.condEdges
+      delete state.condEdges
+      resetRuntime(edges)
       markCondDirty()
     },
 
@@ -872,6 +931,9 @@ export function createStoryEngine(content: ContentBundle, host: StoryHost, bus: 
     advance,
     capMinute,
     setChapter,
+    placeMinute,
+
+    halt() { bumpEpoch() },
 
     setPaused(p: boolean) {
       const was = paused
@@ -882,9 +944,19 @@ export function createStoryEngine(content: ContentBundle, host: StoryHost, bus: 
     setSignal(bars: number | undefined, o?: { silent?: boolean }) {
       const next = typeof bars === 'number' && Number.isFinite(bars) ? bars : undefined
       const changed = next !== signal
+      if (o?.silent && changed) {
+        // the signal moves without an edge: once: false triggers it flips take the new value (others keep theirs)
+        const repeating = condTriggers.filter(t => t.once === false)
+        const before = repeating.map(t => evaluate(t.when))
+        signal = next
+        repeating.forEach((t, i) => {
+          const v = evaluate(t.when)
+          if (v !== before[i]) condLast.set(t.id, v)
+        })
+        return
+      }
       signal = next
-      if (o?.silent) seedConditions(true)
-      else if (changed) markCondDirty()
+      if (changed && !o?.silent) markCondDirty()
     },
 
     backgroundRuns() { return [...bgRuns.keys()] },

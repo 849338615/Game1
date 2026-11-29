@@ -41,12 +41,15 @@ export interface DevHooks {
   jumpToHour(hour: HourId): void
   /**
    * place the clock at game minute `m` (since 23:00; ≥ MIN_MINUTE, negative = before 23:00). Forward moves fire the
-   * minute and chapter triggers in between; a backward move enters the chapter containing `m` first, then places
-   * the minute exactly (backward moves fire no minute triggers).
+   * minute and chapter triggers in between. A backward move within the current chapter fires nothing. A backward
+   * move into an earlier chapter enters that chapter first (as jumpToHour does: its chapter triggers fire), then
+   * places the minute exactly without firing any minute trigger.
    */
   setMinute?(m: number): void
   /** run actions as the story would (dev presets: game.sequences "dev.*") */
   run?(actions: Action[]): Promise<void>
+  /** true when the player may interact right now (no move, cutscene, open document / choice / card in progress) */
+  canAct?(): boolean
   /** move to any view (cut) */
   jumpToView(id: string): Promise<void>
   views(): DevViewInfo[]
@@ -89,12 +92,15 @@ export function createDevHooks(game: Game): DevHooks {
       const target = Math.round(m)
       if (target < game.state.minute) {
         game.jumpToHour(chapterForMinute(target))
-        if (game.state.minute !== target) void game.story.run([{ do: 'time', minute: target }])
+        // setChapter may have put the clock at the chapter's start: place the minute without a forward step (which
+        // would fire every minute trigger between the chapter start and the target)
+        game.story.placeMinute(target)
         return
       }
       if (target > game.state.minute) game.story.advance(target - game.state.minute)
     },
     run: actions => game.story.run(actions),
+    canAct: () => game.canAct(),
     jumpToView: id => game.jumpToView(id, 'cut'),
     views: () => [...game.index.views.values()].map(({ view, location }) => ({
       id: view.id, locationId: location.id, kind: view.kind ?? 'scene', ...(view.label ? { label: view.label } : {}),
