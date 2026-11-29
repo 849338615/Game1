@@ -2416,3 +2416,97 @@ late (a one-shot is dropped after 0.3 s, a voice line becomes subtitles-only aft
 **Playthrough** `10_early_hours` (jump scares off): 22:50 → read the rules → answer → lie down for the check →
 00:00 → three laps and the turn (JS1 fallback) → 01:00 → first descent → office → the 01:10 call → duty log →
 back to 302 → sleep-talk → 02:00. It passes against the current content.
+
+---
+
+## Additions by STORY-LATE author
+
+Everything below lives in `content/story/40_h0200.json`, `50_h0300.json`, `60_h0444.json`, `70_h0530.json`,
+`80_endings.json`, `90_loop.json` and `tests/playthroughs/20_ending1.json`, `30_ending2a.json`, `31_ending2b.json`,
+`40_ending3_loop.json`. Every id of §4.4 and §5.5–§5.10 exists as written; nothing was renamed.
+
+**New ids (owner's own files):**
+- Triggers: `h02_glass_beacon` (40; Tier 1 in the hall: one soft 咚、咚咚 at the doors every 15 s while `glass_ready`
+  and `beacon_loud`), `h03_conf_delivered` (50; the confession has really reached 2 bars), `h03_ring_end` (50; an
+  unanswered 03:33 ring stops at 04:00 or at 04:44), `h03_tin_early` (50; loop nights only, see below),
+  `h44_row6_blank` (60; row 6 tapped with no record and no knowledge of her name), `h44_v13_end` (60; clears
+  `v13_playing` when V13 part b ends), `end_door_beacon` (80; the chain shivers every 30 s until the player draws it).
+  Reactions `h03_r_4f_barrier`, `h03_r_414_window`, `h03_r_414_mug`, `h03_r_desk6_mug`, `h03_r_desk6_prints`,
+  `h03_r_414_roster`, `h03_r_textbox_cutout`, `h03_r_cal_look`, `h03_r_countdown_look`, `h03_r_roof_horn`,
+  `h03_r_roofedge_rect` (50, all hours: every "R 50" hotspot of §3.10–§3.12).
+- Sequences: `knock_open_0200`, `knock_refused_0200`, `glass_answer_0200` (40; the branches of `knock_0200` /
+  `glass_0200`), `han_rattle_0444` (60; 韩's chain and keys heard from upstairs, by location).
+- Flags: `toilet_trip` (bool; the 03:00 陪她去 trip is running), `conf_delivered` (bool), `v13_playing` (bool; V13
+  part b is playing, the curtain is quiet to taps). Timers: `knock` (02:00 knock cadence, also the hall beacon),
+  `end1` (ending-1 door beacon); `ring` is reused with `set 9.2` (STORY-EARLY's cadence).
+
+**Implementation details that differ from the letter of §5.5–§5.10 (all deliberate):**
+- **02:00.** `h02_knock_loop` also needs hour = 02:00 and places the knock per location (302 az 0; c3 az 90 toward the
+  stair end; balcony az 170 el −60 from the yard below, less occluded; 水房 far and faint; stairwell by `floor`, the
+  floor-2 shake 0.2). `knock_below` is also cleared by `h02_chapter`, `h02_gate`, `h02_cap` and `h03_chapter`.
+  `h02_hall_arrive` restarts `timer knock`. In `knock_0200`: 2.5 s after GS_FROST_CREEP and 1.4 s after GS_KNOCK_CHECK
+  before Y01; `say Y02 wait:false` with OB_PEN_WRITE 6.3 s in (REGISTRY issue 3); DR_DORM_OPEN / DR_DORM_CLOSE around
+  the 1999 glimpse. In `glass_0200`: tension 0.9 right after the scare; scares on → `palms_bloom` true, chain rattle,
+  `wait 6` (the variant's 6 s dissolve completes after the 0.45 s flash) before the melt; fallback → `wait 2` (already
+  bloomed for 10 s) and no chain rattle. `nudge2_0200` adds N_Q_0200 only once the knock was heard.
+- **03:00.** `h03_lhx_0302` is background (it waits 2 s); `h03_invite` is a cutscene (its 陪她去 branch is a goto
+  chain). `h03_invite` and `h03_sunting` wait until 15 s into the hour on loop ≥ 2 nights so 302's voices never talk
+  over X12 (`loop_echo_2`). `h03_out_chat` is guarded by `toilet_trip` (being background, it would otherwise fire
+  during the trip to the toilets). `h03_conf_read` reads `conf_delivered` instead of the bars at the moment the thread
+  is opened. `h03_call_0333` uses `timer ring set 9.2`. `h03_lap3` / `h03_warm_lap` wait 2 s for the lap clip;
+  `h03_warm_lap` also plays the knock from behind. `h03_4f_broken`, `h03_414` and the tension of `h03_tin` need
+  hour = 03:00 (the 04:44 straightening and the late route keep JS3's tension). `h03_basin`: OB_ENAMEL_BASIN 1.2 s
+  into S_BASIN, `basin_down` after the clip. `h03_tin` plays OB_PAPER_HANDLE, not OB_TIN_OPEN (I_DRAWER_414's cues
+  already play DR_DRAWER_WOOD and OB_TIN_OPEN). `chain_drop` places the chain per location. The 03:00 and 04:44
+  nudges are guarded by `record_found` / `name_written`. `h03_tin_early`: loop nights loosen the 4F chain from 00:00
+  (`loop_del_0000`), so the tin can be taken before 03:00 and the step-out never happens at 03:00; lying down in 302
+  at 03:00 holding it then runs `hc_0444` (otherwise only the cap would end the hour).
+- **04:44.** `h44_chapter` adds an OS_TUBE_CLUNK_ON on 4F / the stairs at the strobe (scares on). `h44_han_door` does
+  nothing when the player is in the hall or the office at 04:45 (no encounter); `h44_han_early` cancels it and adds
+  the back-room curtain rings ("the curtain still moving", WORLD §4.6). `h44_chat_0445` sends only G3_0445_A at
+  04:45; **`h44_chat_0446` runs at minute 347** and sends G3_0445_B ("广播在喊老周的名字") 5 s and G3_0446 9 s after the
+  first book call (DESIGN's 04:45 stamp would put 王小雨's line before any call; the display times are unchanged).
+  The book calls click EL_MIC_TAP on the desk when the player is in the office. `h44_row6` is offered when the record
+  is held or her name is known (`xu_name_heard`, `xu_char_known`, `forged_seen`), else `h44_row6_blank`; 照着写
+  re-checks `writing_closed` (a choice left open across 05:25). Hotspot reactions that end a state
+  (`h44_row6_closed`, `h44_curtain_after`) are declared **before** the active ones, because candidates re-check their
+  `when` in order and writing the name would otherwise fire the "closed" subtitle in the same tap. The 04:44 looks
+  (`h44_window`, `h44_mic`, `h44_drawer`, `h44_curtain_after`, `h44_row6_closed`) also answer at 05:30 (dawn texts;
+  nobody else owns 05:30). `write_name` plays a second OB_PEN_WRITE 2 s after the trace (the number, 五→六 and the
+  signature that ST_BOOK_WRITTEN reveals). `h44_close` is background and stops V13 before the rings.
+- **05:30.** `h53_chapter` runs the hour ritual (pipes off, silence 4, PA crackle) before the 起床铃 card, and sets
+  `writing_closed`, `han_at_door` false, `phone_ringing` false; the ending-3 path is silence 3 → `end_3` (no bell, no
+  card). `rollcall_0530` waits 5 s between the bell / tubes and `pa_real_open`.
+- **Endings.** `end_1` and `end_2` stop EL_RADIO_STATIC (`pa_real_open`'s loop); `end_1` clicks OB_LIGHT_SWITCH on the
+  PA ("the radio is switched off"). `end_1_door` sets `end1_keys` after the arrival (the window is seen sliding open)
+  and starts `timer end1` for `end_door_beacon` (there is no auto-open: the door is the player's). `end_1_out`: one
+  FS_SNOW_CRUNCH gliding 2 m → 16 m over 6 s instead of five overlapping 6 s copies; `doors_open` is set 0.6 s into
+  SC_FRONTDOOR so the base clip dissolves back onto the open-door still. `end_1_coda` / `end_2_morning` set
+  `end1_coda` / `end2_morning` before their `goto` (no flash of the 1999 net). `end_3`'s roll-back steps 330, 270,
+  210, 150, 90, 30, 0, −10.
+- **Loop.** `loop_echo_1` is a **condition** (hour = 00:00, 30 s into the hour, in 302 or c3, not JS1-armed, not in
+  laps 2–3) instead of minute 100: loop nights drop the floors, so the clock usually never reaches 00:40 inside 00:00.
+  `loop_del_0000` has priority 1 (20's `h00_chapter` also sends GC_DEL_L_0000; chat dedupes).
+- **Dev presets:** `dev.02:00` (in 302, before the knock), `dev.03:00` (key taken, JS2 answered), `dev.04:44` (tin
+  held, in the office), `dev.05:30` (name written); `dev.end1` / `dev.end2` (= 2a) / `dev.end3` set flags and enter
+  05:30.
+
+**Preload requests for WORLD** (story `say` / `sound` media are warmed only by view `preload`, ambience, pools and clip
+cues; these are in none of them):
+- every 302 view: `FS_1999_COTTON` (02:00), `R11 R18 R20` (03:00), `X12` (loop ≥ 2 at 03:00), `E01 E02 FS_GIRLS_RUN
+  AMB_TAPE_HISS` (loop echo; also on the c3 views);
+- every view where the 04:44 book calls can come (302, c3, st, 4f, 414, hall, office): `C01 C02 C03 C04 C05 ZN01`
+  (with STORY-EARLY's `R19`); V_OFF_DESK / C_BOOK: `EL_MIC_TAP OB_LIGHT_SWITCH`; V_4F_EAST and the st views:
+  `OS_TUBE_CLUNK_ON`; C_TIN: `OB_PAPER_HANDLE`;
+- 05:30, every view (the card and a 4 s silence give it time): `EL_SCHOOL_BELL OS_TUBE_CLUNK_ON OUT_BOILER_START V16
+  V03 V04 V05 V06 V07 V09 R01 R02 R03 R04 R22 ZN01 V21 V17 X09 V19 V22 V23 V24 X01_FAINT A02`;
+- ending 1: V_HALL_WINDOW `DR_SERVICE_WINDOW V20`; V_EXT_PORCH `FS_SNOW_CRUNCH M01 X10 OS_TUBE_CLUNK_ON`; V_302_RIGHT
+  `M_END_THEME R23 R25 OB_SUITCASE_WHEELS`.
+
+**Playthroughs** (all pass against the current content): `20_ending1` (scares on: 02:00 knock refused → descent →
+JS2 answered → hand on the glass → key → back to bed → 03:00 real invitation (went) → 4F unlock, three laps, the turn
+→ 414 → the tin → step out: JS3 → late descent → office → 照着写 → 05:30 答到 → the padlock → `counted`),
+`30_ending2a` (scares off: no name, two book calls answered → `erased` a), `31_ending2b` (no tin at 04:44: late route,
+ink fades twice, then the name copied; 不出声 twice → `erased` b), `40_ending3_loop` (no name → `loop` with zn1 and the
+persistent `mem_2300` / `bed6_warmed`; G3_2252_LOOP, GC_DEL_L_0000, the loose 4F chain at 00:00; a second loop
+adds zn2).

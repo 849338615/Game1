@@ -136,3 +136,28 @@ whole file):** what DESIGN needs, what the content does instead, and the fix tha
    VAR_302_RIGHT_NETDOWN still is seen (DESIGN "the net drops away on frosted slats").
 
 ## STORY-LATE
+
+1. **04:45 chat before the first book call.** DESIGN §7.6 stamps 王小雨's "广播在喊老周的名字" at 04:45, but the first
+   call (C01) comes at 04:47 (60 s after JS3, never during the blast). Workaround: G3_0445_A ("广播咋响了？？") goes out
+   at 04:45 (the exercise music); G3_0445_B and G3_0446 follow the first call by 5 s and 9 s (`h44_chat_0446` at
+   minute 347). Their display stamps stay 04:45 / 04:46. Fix: restamp them 04:47 in chat.json if the clock mismatch
+   matters.
+2. **Loop nights and the tin before 03:00.** The 4F chain is loose from 00:00 on loop nights (DESIGN §8.3), so 414 and
+   the tin are reachable from 01:00, while the 03:00 gate is "step out of 414 holding the tin". If the tin was taken
+   early, nothing would end 03:00 but the cap. Workaround: `h03_tin_early` (loop ≥ 1): lying down in 302 at 03:00 with
+   the tin runs the 04:44 change (JS3 then plays wherever the player is). Writing still waits for 04:44.
+3. **Loop echo 1 "about 00:40".** Loop nights drop the pacing floors, so the 00:00 hour usually ends long before the
+   clock reaches 00:40 (minute 100). Workaround: `loop_echo_1` is a condition 30 s into 00:00 while the player is in
+   302 or c3 (not during laps 2–3 or JS1).
+4. **JS2 palms with scares on.** A variant's `fade` applies both ways: after the 0.45 s C_GLASS_PALMS flash the view
+   returns to clean glass and the prints dissolve back in over 6 s before they melt. Workaround: the scare path holds
+   6 s (chain rattle, silence) so the prints are fully up before the melt starts. Fix: separate fade-in / fade-out on
+   variants, or a hard-cut variant for the instant after the slam.
+5. **Ending 1's snow footprints** are a single moving FS_SNOW_CRUNCH (seeded issue 5: no decals); V17's breath
+   pre-roll is short (REGISTRY issue 4), so `silence 8` before V17 is near-silent in endings 1 and 2b.
+6. **CCTV #3 is not covered by the playthroughs:** the headless runner raises `cctvFeed` only for `cctv` actions, not
+   for entering C_CCTV, so `h02_reenact` runs only in the real game (checked by reading, not by a script).
+7. **Scripted media are not warmed** (as STORY-EARLY issue 1): the 02:00–05:30 voices and one-shots listed in
+   CONTENT_PLAN "Additions by STORY-LATE author" → "Preload requests" are in no view `preload`. Fix (zero cost): WORLD
+   adds them.
+8. **Fonts:** the new subtitles and the 五点半 / 起床铃 card add characters; run `npm run fonts` before a build.
