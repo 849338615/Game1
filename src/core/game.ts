@@ -12,24 +12,39 @@
  * Anything can drive the game by emitting 'input:tap' on the bus (dev tools, tests).
  *
  * Bus inputs handled: input:tap, input:drag, ui:flashlight, ui:phone, ui:chatOpen, ui:settings, ui:back,
- * ui:menu (save and return to the title screen). Content sounds `ui_flashlight` / `ui_phone` (if defined) play when the
- * flashlight is switched and when the phone opens.
+ * ui:menu (save and return to the title screen), ui:pause (settings open during play: pauses the story clocks),
+ * ui:doc (open a document the player holds: Notes rereads, chat messages with `doc`) and ui:chatReply (a reply chip).
+ * Content sounds `ui_flashlight` / `ui_phone` / `turn` (if defined) play when the flashlight is switched, when the
+ * phone opens and on every turn.
+ *
+ * Clock (beats mode, game.clock): a clip exit adds `exit` minutes (default 2), a clipless move `pushStep` (default 1)
+ * and a close-up or hotspot document `closeup` (default 0); Exit.minutes overrides. All are capped advances (see
+ * story.ts). Story pauses have reasons ('hidden', 'settings'); the story runs only when there are none.
+ *
+ * Signal: the resolved view's `signal` (variant > view > location; undefined everywhere = unrestricted, the phone UI
+ * is never touched). A chat message whose requirement (msg.minSignal ?? member.minSignal ?? 0) exceeds the bars
+ * waits in state.chatQueue (no banner) and is delivered, in order and 0.6 s apart, when the bars rise far enough.
  */
-import { HOURS, type Area, type Clip, type ContentBundle, type Condition, type CctvFeed, type HourId, type Hotspot, type Note, type Placement, type Primitive, type Rect, type View } from '../content/schema'
-import type { AudioEngine, DocContext, EffectKind, EventBus, GameState, Renderer, ResolvedClipRef, Settings, TurnDir, UI } from './contracts'
+import { HOURS, type Action, type Area, type ChatMessage, type ChatThread, type Clip, type ContentBundle, type Condition, type CctvFeed, type Doc, type HourId, type Hotspot, type Note, type Placement, type Primitive, type Rect, type View } from '../content/schema'
+import type { AudioEngine, CctvFeedView, CompareSample, DocContext, EffectKind, EndingOpts, EndingStyledLine, EventBus, GameState, Renderer, ResolvedClipRef, Settings, SoundOpts, TurnDir, UI } from './contracts'
 import { cctvStamp, formatClock } from './clock'
 import { indexContent, type ContentIndex } from './graph'
 import { GyroTracker } from './gyro'
 import { planPreload } from './preload'
-import { clipRef as makeClipRef, interactiveKey, resolveView, soundsKey, visualKey, type ResolvedExit, type ResolvedViewEx } from './resolve'
+import { clipRef as makeClipRef, interactiveKey, layersKey, resolveThreads, resolveView, soundsKey, variantTransition, visualKey, type ResolvedExit, type ResolvedViewEx } from './resolve'
 import { SaveStore, defaultStore, loadSettings, sanitizeSettings, saveSettings, type KeyValueStore } from './save'
+import { startMinute } from './state'
 import { createStoryEngine, type StoryHost, type StoryRuntime } from './story'
 import { effectiveTension } from './tension'
 import { clamp01, onceLogger, safely, withTimeout } from './util'
-import { ZONE_RECTS, isDrag, pickSmallest, zoneAt, DRAG_TIME, type Zone } from './zones'
+import { ZONE_RECTS, areaFocus, isDrag, pickSmallest, zoneAt, DRAG_TIME, type Zone } from './zones'
 
 export const TURN_MS = 450
 const SAVE_DEBOUNCE_MS = 1200
+/** seconds between queued chat messages bursting out when the signal returns */
+const CHAT_BURST_SEC = 0.6
+/** seconds a Sound.caption stays up */
+const CAPTION_SEC = 1.5
 /** a session's first picture taking longer than this (cold start, slow network) shows the loading indicator */
 const LOADING_DELAY_MS = 700
 
@@ -41,7 +56,7 @@ export interface GameOptions {
   ui: UI
   /** persistence (default: localStorage, or memory when blocked) */
   store?: KeyValueStore
-  /** timer for { do: 'wait' } (tests) */
+  /** timer for { do: 'wait' }, chat bursts and ending voices (tests pass an instant one) */
   sleep?: (sec: number) => Promise<void>
   /** called when an ending (or ui:menu) returns to the title screen */
   onTitle?: () => void
@@ -52,7 +67,17 @@ export interface GameOptions {
 export interface LogEntry { t: number; msg: string }
 
 interface PointerTrack { id: number; x0: number; y0: number; x: number; y: number; t0: number; drag: boolean; timer: ReturnType<typeof setTimeout> | null }
-interface CctvState { feeds: CctvFeed[]; index: number; key: string }
+interface CctvState {
+  feeds: CctvFeed[]
+  index: number
+  key: string
+  /** split4 monitor (renderer.cctvSplit and view.cctvLayout 'split4') */
+  split: boolean
+  /** split mode: the channel shown full-screen, or null for the 4-way overview */
+  zoom: number | null
+}
+
+type PauseReason = 'hidden' | 'settings'
 
 export class Game implements StoryHost {
   readonly content: ContentBundle
@@ -85,6 +110,23 @@ export class Game implements StoryHost {
   private chatTimes: Record<string, string> = {}
   private flashDisabled = false
   private cctvState: CctvState | null = null
+  private pauseReasons = new Set<PauseReason>()
+  private choiceChain: Promise<unknown> = Promise.resolve()
+  private readonly sleepFn: (sec: number) => Promise<void>
+  /** resolved signal of the current view (undefined = unrestricted) */
+  private signalBars: number | undefined = undefined
+  /** a defined signal has been shown this session (going back to unrestricted then shows 4 bars) */
+  private signalShown = false
+  private flushing = false
+  private flushAgain = false
+  /** delivered message id → recalled state last pushed to the phone */
+  private recallState = new Map<string, boolean>()
+  private threadsKey = ''
+  private readonly hasThreadVariants: boolean
+  private readonly startMinute: number
+  private readonly sampleDocs: Doc[]
+  private endingToken = 0
+  private captionOwner = -1
   private preloaded = new Set<string>()
   private saveTimer: ReturnType<typeof setTimeout> | null = null
   private pendingSave = false
@@ -117,7 +159,11 @@ export class Game implements StoryHost {
     this.onTitle = opts.onTitle
     this.devLog = !!opts.dev
     this.warn = onceLogger('[game]', m => { console.warn(m); this.log(m) })
+    this.sleepFn = opts.sleep ?? ((sec: number) => new Promise<void>(r => setTimeout(r, Math.max(0, sec) * 1000)))
     this.index = indexContent(opts.content)
+    this.startMinute = startMinute(opts.content.game)
+    this.hasThreadVariants = (opts.content.chat?.threads ?? []).some(t => t.variants?.length || t.members?.some(m => m.variants?.length))
+    this.sampleDocs = (opts.content.docs ?? []).filter(d => typeof d.sample === 'string' && d.sample)
     this.store = opts.store ?? defaultStore()
     this.saves = new SaveStore(this.store, opts.content.game, id => this.index.views.has(id))
     this.settings = loadSettings(this.store)
@@ -163,11 +209,11 @@ export class Game implements StoryHost {
 
     const vis = () => {
       if (document.visibilityState === 'hidden') {
-        this.story.setPaused(true)
+        this.setPauseReason('hidden', true)
         this.saveNow()
       } else {
         this.lastFrame = 0
-        if (this.running && !this.endingActive) this.story.setPaused(false)
+        this.setPauseReason('hidden', false)
       }
     }
     document.addEventListener('visibilitychange', vis)
@@ -248,12 +294,21 @@ export class Game implements StoryHost {
     this.flashDisabled = false
     this.jumpScareCount = fresh ? 0 : this.jumpScareCount
     this.preloaded.clear()
+    this.pauseReasons.clear()
+    this.signalBars = undefined
+    this.signalShown = false
+    this.recallState.clear()
     // nothing is running yet: this state is consistent and can be written while the first sequences run
     this.idleSnapshot = { state: this.story.serialize(), written: false }
     this.pendingSave = false
     this.running = true
     this.endingActive = false
-    this.story.setPaused(false)
+    // the story stays paused (no clocks, no condition checks) until the first picture is up and the night's first
+    // events are queued, so condition triggers can never run ahead of 'start' / 'enterView'
+    this.story.setPaused(true)
+    const first = this.index.views.has(this.state.view) ? this.state.view : this.fallbackStart()
+    // restore the saved view's signal silently, so it does not read as a condition edge on 继续
+    this.story.setSignal(this.resolve(first)?.signal, { silent: true })
     this.syncPhone()
     safely(() => this.renderer.setFlashlight({ on: this.state.flashlight }), this.warn, 'renderer.setFlashlight')
     this.lastTension = -1
@@ -278,7 +333,23 @@ export class Game implements StoryHost {
     } finally {
       hideLoading()
     }
+    this.syncPause()
+    if (this.state.chatQueue?.length) void this.flushChatQueue()
     this.saveNow()
+  }
+
+  // ================================================================ pause reasons
+
+  private setPauseReason(r: PauseReason, on: boolean): void {
+    if (on) this.pauseReasons.add(r)
+    else this.pauseReasons.delete(r)
+    this.syncPause()
+  }
+
+  /** the story runs only while the game runs, no ending is on screen and nothing pauses it */
+  private syncPause(): void {
+    if (!this.running || this.endingActive) return
+    this.story.setPaused(this.pauseReasons.size > 0)
   }
 
   /**
@@ -343,7 +414,35 @@ export class Game implements StoryHost {
       }),
       b.on('ui:back', () => { if (this.canAct()) void this.back() }),
       b.on('ui:menu', () => this.quitToTitle()),
+      b.on('ui:pause', p => this.setPauseReason('settings', !!p?.paused)),
+      b.on('ui:doc', p => { if (p?.doc) this.onUiDoc(p.doc) }),
+      b.on('ui:chatReply', p => { if (p && typeof p.message === 'string') this.onChatReply(p.message, p.index) }),
     )
+  }
+
+  /** a document the player holds (kept, seen, or attached to a delivered message), opened from the phone */
+  private onUiDoc(id: string): void {
+    if (!this.running || this.endingActive || !this.index.docs.has(id)) return
+    const delivered = this.deliveredIds()
+    const held = this.state.notes.includes(id) || this.state.seen.includes(id)
+      || [...delivered].some(m => this.index.messages.get(m)?.doc === id)
+    if (!held) return
+    void this.openDoc(id)
+  }
+
+  /** the player tapped reply chip `index` under chat message `messageId` (answered once per night) */
+  private onChatReply(messageId: string, index: number): void {
+    if (!this.running || this.endingActive) return
+    const msg = this.index.messages.get(messageId)
+    const r = Number.isInteger(index) ? msg?.replies?.[index] : undefined
+    if (!msg || !r) return
+    if (!this.deliveredIds().has(messageId)) return
+    if (this.state.replies?.[messageId] !== undefined) return
+    ;(this.state.replies ??= {})[messageId] = index
+    this.pushMessage(msg, { silent: true })
+    const actions: Action[] = [...(r.message ? [{ do: 'chat', message: r.message } as Action] : []), ...(r.actions ?? [])]
+    this.scheduleSave()
+    if (actions.length) void this.story.run(actions)
   }
 
   /** save and leave to the title screen (the save can be continued) */
@@ -484,10 +583,11 @@ export class Game implements StoryHost {
       try {
         if (this.cctvState) await this.exitCctvMode()
         const to = this.resolve(id)!
-        this.story.setView(id)
+        this.story.setView(id, prev?.id === id ? { revisit: true } : undefined)
         this.state.returnView = this.returnStack[this.returnStack.length - 1]
         if (this.state.returnView === undefined) delete this.state.returnView
         this.current = to
+        this.applySignal(to)
         if (to.locationId !== prevLoc) {
           safely(() => this.audio.setLocation(entry.location, c => this.story.evaluate(c), f => this.story.getFlag(f)), this.warn, 'audio.setLocation')
         }
@@ -540,11 +640,23 @@ export class Game implements StoryHost {
     const ep = this.story.epoch
     this.busyInput++
     try {
-      if (exit.actions?.length) await this.story.run(exit.actions)
-      if (this.story.epoch !== ep || this.state.view !== from || !this.running) return
-      if (!this.index.views.has(exit.to)) { this.warn(`exit ${exit.id}: missing view "${exit.to}"`); return }
+      if (exit.actions?.length) {
+        // flag changes made by the exit's actions show up on the arrival, never on the departure view
+        this.navCount++
+        try {
+          await this.story.run(exit.actions)
+        } finally {
+          this.navCount--
+        }
+      }
+      if (this.story.epoch !== ep || this.state.view !== from || !this.running || !this.index.views.has(exit.to)) {
+        if (this.running && this.index.views.has(from) && !this.index.views.has(exit.to)) this.warn(`exit ${exit.id}: missing view "${exit.to}"`)
+        this.flushReresolve()
+        return
+      }
       void this.story.emit('exit', exit.id)
       const clip = exit.clip ? this.clipRef(exit.clip) : undefined
+      const clipDef = clip ? this.index.clips.get(clip.id) : undefined
       const surface = this.index.views.get(from)?.location.surface ?? 'tile'
       const kind = this.index.views.get(exit.to)!.view.kind ?? 'scene'
       if (kind === 'scene') this.returnStack = []
@@ -554,19 +666,38 @@ export class Game implements StoryHost {
           await this.renderer.transition(clip, to, {
             onStart: t0 => {
               this.scheduleCues(clip.id, t0)
-              safely(() => this.audio.footsteps(surface, Math.max(2, Math.round(clip.duration * 1.7)), clip.duration), this.warn, 'audio.footsteps')
+              if (clipDef?.footsteps !== false) safely(() => this.audio.footsteps(surface, Math.max(2, Math.round(clip.duration * 1.7)), clip.duration), this.warn, 'audio.footsteps')
             },
           })
         } else {
           const style = exit.style ?? 'walk'
           if (style === 'walk') safely(() => this.audio.footsteps(surface, 3, 1.2), this.warn, 'audio.footsteps')
-          await this.renderer.move(to, style)
+          const focus = areaFocus(exit.area)
+          await this.renderer.move(to, style, focus ? { focus } : undefined)
         }
       }, { yawMs: clip ? clip.duration * 1000 : 0, timeoutMs: ((clip?.duration ?? 2) + 12) * 1000 })
-      if (ok && this.state.clockMode === 'beats') this.story.advance(1 + Math.round(Math.random()), { cap: true })
+      if (ok && this.state.clockMode === 'beats') {
+        const cfg = this.content.game?.clock ?? {}
+        const add = exit.minutes ?? (clip ? cfg.exit ?? 2 : cfg.pushStep ?? 1)
+        this.story.advance(add, { cap: true })
+      }
     } finally {
       this.busyInput--
     }
+  }
+
+  /** a re-resolve deferred while navigating, when the navigation did not happen after all */
+  private flushReresolve(): void {
+    if (this.reresolvePending && this.navCount === 0) {
+      this.reresolvePending = false
+      this.reresolve()
+    }
+  }
+
+  /** beats mode: the clock cost of a close-up or a hotspot document (game.clock.closeup, default 0) */
+  private closeupAdvance(): void {
+    if (this.state.clockMode !== 'beats') return
+    this.story.advance(this.content.game?.clock?.closeup ?? 0, { cap: true })
   }
 
   async turn(dir: TurnDir): Promise<void> {
@@ -577,6 +708,7 @@ export class Game implements StoryHost {
     try {
       if ((this.index.views.get(target)!.view.kind ?? 'scene') === 'scene') this.returnStack = []
       safely(() => this.audio.footsteps(surface, 1, TURN_MS / 1000), this.warn, 'audio.footsteps')
+      this.uiSound('turn')
       await this.arrive(target, to => this.renderer.turn(to, dir, TURN_MS), { yawMs: TURN_MS })
     } finally {
       this.busyInput--
@@ -603,9 +735,13 @@ export class Game implements StoryHost {
         this.returnStack.push(from)
         const ok = await this.arrive(h.closeup, to => (clipPlayed ? this.renderer.showView(to, 'fade') : this.renderer.move(to, 'walk')))
         if (!ok) this.returnStack.pop()
+        else this.closeupAdvance()
       } else {
         if (h.closeup) this.warn(`hotspot ${h.id}: missing close-up "${h.closeup}"`)
-        if (h.doc) await this.openDoc(h.doc)
+        if (h.doc) {
+          await this.openDoc(h.doc)
+          if (this.story.epoch === ep) this.closeupAdvance()
+        }
         if (clipPlayed && this.state.view === from && this.current) await this.renderer.showView(this.current, 'fade')
       }
       if (this.story.epoch !== ep) return
@@ -665,15 +801,29 @@ export class Game implements StoryHost {
     return ref
   }
 
-  /** cues of a clip; derived reversed / retimed clips without their own cues inherit the source's, mirrored / scaled */
-  private cuesOf(clip: Clip): NonNullable<Clip['cues']> {
+  /**
+   * cues of a clip; derived reversed / retimed / graded clips without their own cues inherit the source's (a trim
+   * drops the cues outside [start, end] and shifts the rest by −start), mirrored / scaled to this clip's duration
+   */
+  cuesOf(clip: Clip): NonNullable<Clip['cues']> {
     if (clip.cues?.length) return clip.cues
     const d = clip.derive
-    const src = d?.reverseOf ? this.index.clips.get(d.reverseOf) : d?.retimeOf ? this.index.clips.get(d.retimeOf) : undefined
-    if (!src?.cues?.length) return []
-    if (d?.reverseOf) return src.cues.map(c => ({ ...c, t: Math.max(0, clip.duration - c.t * (clip.duration / (src.duration || clip.duration))) })).sort((a, b) => a.t - b.t)
-    const scale = src.duration > 0 ? clip.duration / src.duration : 1 / (d?.speed || 1)
-    return src.cues.map(c => ({ ...c, t: c.t * scale }))
+    const srcId = d?.reverseOf ?? d?.retimeOf ?? d?.gradeOf
+    const src = srcId ? this.index.clips.get(srcId) : undefined
+    if (!d || !src) return []
+    const srcCues = this.cuesOf(src)
+    if (!srcCues.length) return []
+    let cues = srcCues
+    let srcDur = src.duration
+    const trim = d.trim
+    if (trim && trim.length === 2 && trim[1] > trim[0]) {
+      const [a, b] = trim
+      cues = cues.filter(c => c.t >= a && c.t <= b).map(c => ({ ...c, t: c.t - a }))
+      srcDur = Math.max(0, Math.min(b, src.duration > 0 ? src.duration : b) - a)
+    }
+    if (d.reverseOf) return cues.map(c => ({ ...c, t: Math.max(0, clip.duration - c.t * (clip.duration / (srcDur || clip.duration))) })).sort((x, y) => x.t - y.t)
+    const scale = srcDur > 0 ? clip.duration / srcDur : 1 / (d.speed || 1)
+    return cues.map(c => ({ ...c, t: c.t * scale }))
   }
 
   /** schedule a clip's sound cues relative to the moment its first frame was presented (performance.now() t0) */
@@ -688,7 +838,20 @@ export class Game implements StoryHost {
       const delay = cue.t - elapsed
       if (delay < -0.25) continue
       safely(() => this.audio.play(cue.sound, { at: cue.at, gain: cue.gain, delay: Math.max(0, delay) }), this.warn, `cue ${cue.sound}`)
+      if (this.index.sounds.get(cue.sound)?.caption) {
+        const ep = this.story.epoch
+        setTimeout(() => { if (this.running && this.story.epoch === ep) this.showCaption(cue.sound) }, Math.max(0, delay) * 1000)
+      }
     }
+  }
+
+  /** a Sound.caption ("〔咔哒〕"), when subtitles are on and no voice line owns the subtitle */
+  private showCaption(soundId: string): void {
+    const cap = this.index.sounds.get(soundId)?.caption
+    if (!cap || !this.settings.subtitles) return
+    if (this.subOwner !== 0 && this.subOwner !== this.captionOwner) return
+    void this.subtitle(cap, CAPTION_SEC)
+    this.captionOwner = this.subOwner
   }
 
   // ================================================================ state refresh
@@ -700,6 +863,7 @@ export class Game implements StoryHost {
       this.refreshQueued = false
       if (!this.running) return
       safely(() => this.audio.refresh(), this.warn, 'audio.refresh')
+      this.refreshChat()
       if (this.navCount > 0) { this.reresolvePending = true; return }
       this.reresolve()
     })
@@ -712,12 +876,18 @@ export class Game implements StoryHost {
     const next = this.resolve(cur.id)
     if (!next) return
     const vChanged = visualKey(next) !== visualKey(cur)
+    const lChanged = layersKey(next) !== layersKey(cur)
     const iChanged = interactiveKey(next) !== interactiveKey(cur)
     const sChanged = soundsKey(next) !== soundsKey(cur)
     this.current = next
-    if (vChanged && !this.cctvState) safely(() => this.renderer.showView(next, 'fade'), this.warn, 'renderer.showView')
+    this.applySignal(next)
+    if ((vChanged || lChanged) && !this.cctvState) {
+      const def = this.index.views.get(cur.id)?.view
+      const sec = def ? variantTransition(def, cur.variants, next.variants) : undefined
+      safely(() => this.renderer.showView(next, sec === 0 ? 'cut' : 'fade', sec ? { fadeMs: sec * 1000 } : undefined), this.warn, 'renderer.showView')
+    }
     if (sChanged) safely(() => this.audio.setViewSounds(next.sounds), this.warn, 'audio.setViewSounds')
-    if (vChanged || iChanged) {
+    if (vChanged || iChanged || lChanged) {
       this.updateHints()
       this.preload(next)
       this.bus.emit('state:view', { view: next, from: cur.id })

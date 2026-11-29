@@ -30,6 +30,21 @@ function pointInPoly(pts: [number, number][], x: number, y: number): boolean {
   return inside
 }
 
+/** centre of an area: the rect centre, or the centre of a polygon's bounding box (null when malformed) */
+export function areaFocus(a: Area | undefined): [number, number] | null {
+  if (!a || !Array.isArray(a) || a.length === 0) return null
+  const c = (v: number) => Math.min(1, Math.max(0, v))
+  if (isRect(a)) {
+    const [x0, y0, x1, y1] = a
+    return [x0, y0, x1, y1].every(Number.isFinite) ? [c((x0 + x1) / 2), c((y0 + y1) / 2)] : null
+  }
+  const pts = (a as [number, number][]).filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]))
+  if (!pts.length) return null
+  const xs = pts.map(p => p[0])
+  const ys = pts.map(p => p[1])
+  return [c((Math.min(...xs) + Math.max(...xs)) / 2), c((Math.min(...ys) + Math.max(...ys)) / 2)]
+}
+
 /** area size as a fraction of the frame (used to prefer the smallest of overlapping areas) */
 export function areaSize(a: Area | undefined): number {
   if (!a || !Array.isArray(a)) return Infinity

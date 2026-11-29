@@ -41,3 +41,29 @@ export function noise1(t: number, seed = 0): number {
   const b = hash1((i + 1) * 7919 + seed * 104729)
   return (a + (b - a) * u) * 2 - 1
 }
+
+/** 'fade' length in ms: opts.fadeMs when it is a finite number ≥ 0, else 450 */
+export function fadeMsOf(fadeMs: number | undefined): number {
+  return typeof fadeMs === 'number' && Number.isFinite(fadeMs) && fadeMs >= 0 ? fadeMs : 450
+}
+
+/**
+ * Screen uv (0..1, origin top-left) of a frame point under a cover fit (parallax ignored); the centre when the
+ * point is missing or invalid. `fit` = { w, h, fw, fh, ox, oy } in CSS px.
+ */
+export function focusUv(fit: { w: number; h: number; fw: number; fh: number; ox: number; oy: number }, focus?: [number, number] | null): [number, number] {
+  if (!Array.isArray(focus) || focus.length !== 2 || !Number.isFinite(focus[0]) || !Number.isFinite(focus[1])) return [0.5, 0.5]
+  const w = fit.w > 0 ? fit.w : 1
+  const h = fit.h > 0 ? fit.h : 1
+  const x = (fit.ox + clamp01(focus[0]) * fit.fw) / w
+  const y = (fit.oy + clamp01(focus[1]) * fit.fh) / h
+  return [clamp01(x), clamp01(y)]
+}
+
+/**
+ * Post-pass offset that makes a zoom of `zoom` scale about screen point `c` (uv) instead of the centre: the
+ * compositor samples (uv − 0.5 − off) / zoom + 0.5, so off = (c − 0.5)(1 − zoom) keeps c fixed.
+ */
+export function zoomOffset(c: [number, number], zoom: number): [number, number] {
+  return [(c[0] - 0.5) * (1 - zoom), (c[1] - 0.5) * (1 - zoom)]
+}

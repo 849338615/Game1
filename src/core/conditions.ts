@@ -10,6 +10,10 @@
  * - `hour` compares chapters by their order in HOURS (so "04:44" < "05:30" and "23:00" < "00:00").
  * - `minute` compares game minutes since 23:00.
  * - `visited` / `seen` test membership; `setting` reads the player's settings; `loop` reads the loop counter.
+ * - `at` is true when the id is the current view or the current location.
+ * - `timer` reads a real-time timer in seconds (gte / lt both apply); a timer that is not running is false.
+ * - `remembered` tests membership in state.memory (seen or kept on an earlier loop night).
+ * - `signal` compares the current phone signal bars (unrestricted = 4).
  * - Anything malformed is false (and reported once through `warn`).
  */
 import { HOURS, type Condition, type HourId, type Primitive } from '../content/schema'
@@ -24,6 +28,16 @@ export interface ConditionContext {
   loop: number
   settings?: Pick<Settings, 'jumpScares' | 'subtitles' | 'hints'>
   warn?: (msg: string) => void
+  /** current view id ({ at }) */
+  view?: string
+  /** current location id ({ at }) */
+  location?: string
+  /** real-time timers in seconds ({ timer }) */
+  timers?: Readonly<Record<string, number>>
+  /** ids remembered from earlier loop nights ({ remembered }) */
+  memory?: readonly string[] | ReadonlySet<string>
+  /** phone signal bars; undefined = unrestricted (4) */
+  signal?: number
 }
 
 export function hourIndex(h: string | undefined): number {
@@ -100,6 +114,32 @@ export function evaluateCondition(c: Condition | undefined, ctx: ConditionContex
     if (!isObj(l)) return bad(c, ctx)
     if (l.gte !== undefined && !(ctx.loop >= l.gte)) return false
     if (l.eq !== undefined && ctx.loop !== l.eq) return false
+    return true
+  }
+  if ('at' in c) {
+    const id = (c as { at: string }).at
+    if (typeof id !== 'string') return bad(c, ctx)
+    return id === ctx.view || id === ctx.location
+  }
+  if ('timer' in c) {
+    const t = c as { timer: string; gte?: number; lt?: number }
+    if (typeof t.timer !== 'string') return bad(c, ctx)
+    const v = ctx.timers?.[t.timer]
+    if (typeof v !== 'number') return false
+    if (t.gte !== undefined && !(v >= t.gte)) return false
+    if (t.lt !== undefined && !(v < t.lt)) return false
+    return true
+  }
+  if ('remembered' in c) {
+    const id = (c as { remembered: string }).remembered
+    return !!ctx.memory && has(ctx.memory, String(id))
+  }
+  if ('signal' in c) {
+    const g = (c as { signal: { gte?: number; lt?: number } }).signal
+    if (!isObj(g)) return bad(c, ctx)
+    const bars = ctx.signal ?? 4
+    if (g.gte !== undefined && !(bars >= g.gte)) return false
+    if (g.lt !== undefined && !(bars < g.lt)) return false
     return true
   }
   return bad(c, ctx)

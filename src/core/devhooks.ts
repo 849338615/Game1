@@ -4,7 +4,8 @@
  * Installed on window.__dorm7 in dev builds or when the URL has ?dev. With ?dev, src/dev/index.ts (if present) is
  * lazy-loaded and its installDev(hooks) is called; it is a separate chunk that production players never download.
  */
-import { HOURS, HOUR_MINUTE, type Condition, type ContentBundle, type Exit, type HourId, type Hotspot, type Primitive } from '../content/schema'
+import type { Action, Condition, ContentBundle, Exit, HourId, Hotspot, Primitive } from '../content/schema'
+import { MIN_MINUTE, chapterForMinute } from './clock'
 import type { AudioEngine, AudioSourceInfo, EventBus, GameState, RenderStats, Renderer, ResolvedView, Settings, UI } from './contracts'
 import type { Game, LogEntry } from './game'
 
@@ -39,10 +40,13 @@ export interface DevHooks {
   /** enter a chapter now (moves the clock and fires its chapter triggers) */
   jumpToHour(hour: HourId): void
   /**
-   * place the clock at game minute `m` (since 23:00). Forward moves fire the minute and chapter triggers in between;
-   * a backward move enters the chapter containing `m` first.
+   * place the clock at game minute `m` (since 23:00; ≥ MIN_MINUTE, negative = before 23:00). Forward moves fire the
+   * minute and chapter triggers in between; a backward move enters the chapter containing `m` first, then places
+   * the minute exactly (backward moves fire no minute triggers).
    */
   setMinute?(m: number): void
+  /** run actions as the story would (dev presets: game.sequences "dev.*") */
+  run?(actions: Action[]): Promise<void>
   /** move to any view (cut) */
   jumpToView(id: string): Promise<void>
   views(): DevViewInfo[]
@@ -81,14 +85,16 @@ export function createDevHooks(game: Game): DevHooks {
     setFlag: (f, v) => game.setFlag(f, v),
     jumpToHour: h => game.jumpToHour(h),
     setMinute: m => {
-      if (!Number.isFinite(m) || m < 0) return
+      if (!Number.isFinite(m) || m < MIN_MINUTE) return
       const target = Math.round(m)
       if (target < game.state.minute) {
-        const hour = [...HOURS].reverse().find(h => HOUR_MINUTE[h] <= target) ?? HOURS[0]
-        game.jumpToHour(hour)
+        game.jumpToHour(chapterForMinute(target))
+        if (game.state.minute !== target) void game.story.run([{ do: 'time', minute: target }])
+        return
       }
       if (target > game.state.minute) game.story.advance(target - game.state.minute)
     },
+    run: actions => game.story.run(actions),
     jumpToView: id => game.jumpToView(id, 'cut'),
     views: () => [...game.index.views.values()].map(({ view, location }) => ({
       id: view.id, locationId: location.id, kind: view.kind ?? 'scene', ...(view.label ? { label: view.label } : {}),

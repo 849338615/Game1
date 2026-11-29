@@ -16,6 +16,15 @@ const CSS = `
 .r7-cctv-name{position:absolute;left:calc(6.5% + env(safe-area-inset-left,0px));top:calc(7% + env(safe-area-inset-top,0px));white-space:pre}
 .r7-cctv-time{position:absolute;right:calc(6.5% + env(safe-area-inset-right,0px));bottom:calc(7.5% + env(safe-area-inset-bottom,0px));white-space:pre}
 .r7-cctv-rec{color:rgba(255,70,60,.95);text-shadow:0 0 6px rgba(255,60,50,.6);margin-right:.5em;animation:r7-rec 1.2s steps(1,end) infinite}
+.r7-nosignal .r7-cctv-rec{visibility:hidden}
+.r7-cctv-split{font-size:clamp(10px,1.15vw,16px)}
+.r7-cctv-q{position:absolute;width:50%;height:50%}
+.r7-cctv-q .r7-cctv-name{left:calc(9% + 4px);top:7%}
+.r7-cctv-q .r7-cctv-time{right:calc(9% + 4px);bottom:7%}
+.r7-text.r7-fx-emboss{color:rgba(40,36,32,.5);text-shadow:.04em .05em 0 rgba(255,250,240,.32),-.03em -.035em 0 rgba(0,0,0,.55)}
+.r7-text.r7-fx-scratch{color:rgba(232,226,212,.62);letter-spacing:.03em;text-shadow:0 .05em 0 rgba(0,0,0,.65),.02em 0 0 rgba(255,255,255,.18);filter:blur(.15px)}
+.r7-text.r7-fx-fog{color:rgba(22,28,32,.5);text-shadow:0 0 .14em rgba(214,224,228,.4),0 .1em .18em rgba(12,16,20,.35);filter:blur(.45px)}
+.r7-text.r7-fx-glow{text-shadow:0 0 .18em currentColor,0 0 .5em currentColor,0 0 1.1em currentColor}
 @keyframes r7-rec{0%{opacity:1}50%{opacity:.15}}
 .r7-videos{position:fixed;left:0;top:0;width:64px;height:48px;overflow:hidden;pointer-events:none;opacity:1;z-index:-2147483647}
 .r7-videos>video{position:absolute;left:0;top:0;width:64px;height:48px;object-fit:cover}

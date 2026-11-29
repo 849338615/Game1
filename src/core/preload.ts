@@ -4,11 +4,16 @@
  * - The current view: still, depth, dark edit, ambient mask, light-only images, loop and overlay.
  * - Its exits' transition clips, hotspot interaction clips and the reversed back clip (the renderer keeps up to
  *   6 video elements; videos are listed most-needed first).
+ * - Story media: the clips, images and sounds of the triggers that target the current view, its location, its
+ *   current hotspots and its current exits (index.storyMedia), then View.preload / Variant.addPreload entries
+ *   (a clip id → its file and cue sounds; a sound or voice id → audio; anything else → an image path).
+ * - CCTV: the feed stills and overlay clips of the current view's active feeds and of one-hop CCTV views.
  * - Neighbours one hop away (exits, turns, close-ups, back, CCTV feeds): still, depth, dark edit, ambient mask.
  * - Views two hops away are kept (not released) but not actively loaded. Everything else may be released.
- * - Sounds: cue sounds of those clips, plus the ambience / one-shots / view sounds of neighbouring locations.
+ * - Sounds: cue sounds of those clips, plus the ambience / one-shots / view sounds of neighbouring locations
+ *   (voice line ids are included: the audio engine preloads both).
  */
-import type { Clip, Location } from '../content/schema'
+import type { CctvFeed, Clip, Location } from '../content/schema'
 import type { ResolvedView } from './contracts'
 import { bfs, type ContentIndex } from './graph'
 import type { ResolvedViewEx } from './resolve'
@@ -62,6 +67,33 @@ export function planPreload(index: ContentIndex, current: ResolvedViewEx, resolv
   if (current.backClip) addClip(index.reversed.get(current.backClip))
   for (const s of current.sounds) sounds.add(s.sound)
 
+  // story media of the triggers around here
+  const story = (id: string | undefined) => {
+    const m = id ? index.storyMedia?.get(id) : undefined
+    if (!m) return
+    for (const c of m.clips) addClip(clipFile(c))
+    for (const p of m.images) add(p)
+    for (const s of m.sounds) sounds.add(s)
+  }
+  story(current.id)
+  story(current.locationId)
+  for (const h of current.hotspots) story(h.id)
+  for (const e of current.exits) story(e.id)
+  // explicit View.preload / Variant.addPreload
+  for (const p of current.preload ?? []) {
+    if (index.clips.has(p)) addClip(index.clips.get(p))
+    else if (index.sounds.has(p) || index.voice.has(p)) sounds.add(p)
+    else add(p)
+  }
+  // CCTV feeds shown here
+  const addFeeds = (feeds: readonly CctvFeed[]) => {
+    for (const f of feeds) {
+      add(f.still)
+      if (f.overlayClip) add(clipFile(f.overlayClip.clip)?.file)
+    }
+  }
+  addFeeds(current.feeds)
+
   const dist = bfs(index, current.id, 2, { feeds: true })
   const curLoc = current.locationId
   const twoHop: string[] = []
@@ -71,6 +103,7 @@ export function planPreload(index: ContentIndex, current: ResolvedViewEx, resolv
     const v = resolve(id)
     if (!v) continue
     for (const p of imagesOf(v)) add(p)
+    if (v.kind === 'cctv') addFeeds(v.feeds)
     if (v.locationId !== curLoc) {
       const loc = index.locations.get(v.locationId)
       if (loc) for (const s of locationSounds(loc)) sounds.add(s)
@@ -91,5 +124,5 @@ export function planPreload(index: ContentIndex, current: ResolvedViewEx, resolv
       if (variant.depth) keep.add(variant.depth)
     }
   }
-  return { preload: ordered, keep, sounds: [...sounds].filter(s => index.sounds.has(s)) }
+  return { preload: ordered, keep, sounds: [...sounds].filter(s => index.sounds.has(s) || index.voice.has(s)) }
 }

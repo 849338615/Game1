@@ -1,14 +1,18 @@
 /**
  * Game clock helpers (pure). Time is game minutes since 23:00 (23:00 = 0, 00:00 = 60, 05:30 = 390).
+ * Negative minutes are before 23:00 (the prologue starts at −10 = 22:50); the floor is MIN_MINUTE.
  */
 import { HOURS, HOUR_MINUTE, type HourId } from '../content/schema'
 
+/** the earliest game minute (21:00); the prologue uses −10 = 22:50 */
+export const MIN_MINUTE = -120
+
 const p2 = (n: number) => String(n).padStart(2, '0')
 
-/** wall-clock "HH:MM" for a game minute */
+/** wall-clock "HH:MM" for a game minute (negative minutes are before 23:00) */
 export function formatClock(minute: number): string {
-  const m = Math.max(0, Math.floor(minute))
-  const total = (23 * 60 + m) % (24 * 60)
+  const m = Number.isFinite(minute) ? Math.floor(minute) : 0
+  const total = (((23 * 60 + m) % 1440) + 1440) % 1440
   return `${p2(Math.floor(total / 60))}:${p2(total % 60)}`
 }
 
@@ -25,7 +29,7 @@ export function formatClockSeconds(minute: number, seconds = 0): string {
 export function cctvStamp(minute: number, seconds = 0, baseDate?: string): string {
   const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(baseDate?.trim() ?? '')
   if (!m) return formatClockSeconds(minute, seconds)
-  const ms = Date.UTC(+m[1]!, +m[2]! - 1, +m[3]!, 23, 0, 0) + (Math.max(0, Math.floor(minute)) * 60 + (Math.floor(seconds) % 60)) * 1000
+  const ms = Date.UTC(+m[1]!, +m[2]! - 1, +m[3]!, 23, 0, 0) + (Math.floor(Number.isFinite(minute) ? minute : 0) * 60 + (Math.max(0, Math.floor(seconds)) % 60)) * 1000
   const d = new Date(ms)
   if (!Number.isFinite(ms)) return formatClockSeconds(minute, seconds)
   return `${d.getUTCFullYear()}-${p2(d.getUTCMonth() + 1)}-${p2(d.getUTCDate())} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}:${p2(d.getUTCSeconds())}`

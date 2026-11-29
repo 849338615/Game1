@@ -38,6 +38,8 @@ export class Program {
   f3(n: string, a: number, b: number, c: number): void { this.gl.uniform3f(this.loc(n), a, b, c) }
   f4(n: string, a: number, b: number, c: number, d: number): void { this.gl.uniform4f(this.loc(n), a, b, c, d) }
   i1(n: string, v: number): void { this.gl.uniform1i(this.loc(n), v) }
+  /** vec4 array uniform (name of the array, e.g. 'uLRect') */
+  f4v(n: string, v: Float32Array): void { this.gl.uniform4fv(this.loc(n), v) }
 
   dispose(): void { this.gl.deleteProgram(this.prog) }
 }

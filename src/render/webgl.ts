@@ -5,10 +5,13 @@ import { ImageStore, type Decoded, type ImageKind } from './images'
 import { warnOnce } from './log'
 import { OVERSCAN_ZOOM } from './parallax'
 import { regionMapping, type Backend, type FrameState, type Scene } from './scene'
+import { splitViewport } from './cctv'
 import { POST_FRAG, SCENE_FRAG, VERT } from './shaders'
 import type { VideoEntry, VideoPool } from './video'
 
 interface GLTex { tex: WebGLTexture; w: number; h: number }
+/** a quadrant viewport for split CCTV (GL pixels, bottom-left origin): the scene fills it with no cover crop */
+interface SceneViewport { x: number; y: number; w: number; h: number }
 interface VidTex { tex: WebGLTexture; serial: number; uploaded: boolean; mediaTime: number; w: number; h: number }
 
 export class GLBackend implements Backend {
@@ -212,12 +215,14 @@ export class GLBackend implements Backend {
     const gl = this.gl
     if (gl.isContextLost()) return
     const needB = !!f.b && (f.slide || f.mix > 0.0001)
-    for (const s of [f.a, needB ? f.b : null]) {
+    const split = f.split && f.a ? f.split : null
+    for (const s of [...(split ?? [f.a]), needB ? f.b : null]) {
       if (!s) continue
       for (const e of s.videos()) this.uploadVideo(e)
     }
     gl.bindVertexArray(this.vao)
-    if (f.a) this.renderScene(f.a, this.targets[0]!, f)
+    if (split) this.renderSplit(split, this.targets[0]!, f)
+    else if (f.a) this.renderScene(f.a, this.targets[0]!, f)
     if (needB && f.b) this.renderScene(f.b, this.targets[1]!, f)
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
@@ -245,6 +250,7 @@ export class GLBackend implements Backend {
     p.f1('uRollB', f.rollB)
     p.f2('uBlur', f.blur[0], f.blur[1])
     p.f1('uRadial', f.radial)
+    p.f2('uRadC', f.radialC[0], f.radialC[1])
     p.f1('uBright', f.bright)
     p.f4('uFx1', f.fx.white, f.fx.fade, f.fx.glitch, f.fx.heart)
     p.f4('uFx2', f.fx.shakeX, f.fx.shakeY, f.fx.breath, f.fx.breathT)
@@ -271,17 +277,46 @@ export class GLBackend implements Backend {
     }
   }
 
-  private renderScene(s: Scene, t: Target, f: FrameState): void {
+  /** split CCTV monitor: clear target A to black and draw each feed into its quadrant (4:3, contained) */
+  private renderSplit(quads: (Scene | null)[], t: Target, f: FrameState): void {
     const gl = this.gl
     gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo)
     gl.viewport(0, 0, t.w, t.h)
+    gl.disable(gl.SCISSOR_TEST)
+    gl.clearColor(0, 0, 0, 1)
+    gl.clear(gl.COLOR_BUFFER_BIT)
+    gl.enable(gl.SCISSOR_TEST)
+    const gap = Math.max(2, Math.round(t.h * 0.006))
+    for (let i = 0; i < 4; i++) {
+      const s = quads[i]
+      if (!s) continue
+      const [x, yTop, w, h] = splitViewport(i, t.w, t.h, gap)
+      // GL window y grows upwards; splitViewport measures from the top
+      const vp = { x, y: t.h - yTop - h, w, h }
+      gl.scissor(vp.x, vp.y, vp.w, vp.h)
+      this.renderScene(s, t, f, vp)
+    }
+    gl.disable(gl.SCISSOR_TEST)
+  }
+
+  private renderScene(s: Scene, t: Target, f: FrameState, vp?: SceneViewport): void {
+    const gl = this.gl
+    gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo)
+    if (vp) gl.viewport(vp.x, vp.y, vp.w, vp.h)
+    else gl.viewport(0, 0, t.w, t.h)
     const p = this.sceneProg
     p.use()
-    const fu = fitUniform(f.fit)
-    p.f4('uFit', fu[0], fu[1], fu[2], fu[3])
-    p.f1('uZoom', OVERSCAN_ZOOM)
-    const mul = s.spec.parallax
-    p.f2('uPar', f.par[0] * mul, f.par[1] * mul)
+    if (vp) {
+      p.f4('uFit', 1, 1, 0, 0)
+      p.f1('uZoom', 1)
+      p.f2('uPar', 0, 0)
+    } else {
+      const fu = fitUniform(f.fit)
+      p.f4('uFit', fu[0], fu[1], fu[2], fu[3])
+      p.f1('uZoom', OVERSCAN_ZOOM)
+      const mul = s.spec.parallax
+      p.f2('uPar', f.par[0] * mul, f.par[1] * mul)
+    }
 
     // base
     let baseTex: WebGLTexture = this.neutral
@@ -337,6 +372,7 @@ export class GLBackend implements Backend {
     p.i1('uDark', dk.mode)
     p.f1('uDarkLevel', dk.level)
     p.f1('uDarkMix', dk.mix)
+    p.f1('uGlow', dk.mode !== 0 ? dk.glow : 0)
     const di = dk.mode === 2 ? (s.darkImg?.value as GLTex | null | undefined) : null
     this.bind(4, di ? di.tex : this.neutral)
     const amb = dk.mode !== 0 ? (s.amb?.value as GLTex | null | undefined) : null
@@ -355,6 +391,18 @@ export class GLBackend implements Backend {
     }
     for (let i = n; i < 4; i++) this.bind(6 + i, this.neutral)
     p.i1('uLoCount', n)
+
+    // procedural layers (never on clip scenes or in CCTV mode)
+    const L = !s.baseVideo && f.cctv < 0.5 && s.layers.size ? s.layers.pack(f.now / 1000, { low: f.quality === 'low' }) : null
+    if (L && L.count > 0) {
+      p.i1('uLCount', L.count)
+      p.f4v('uLRect', L.rect)
+      p.f4v('uLCol', L.col)
+      p.f4v('uLP', L.p)
+    } else {
+      p.i1('uLCount', 0)
+    }
+    p.f1('uNoise', s.noise)
 
     const lit = f.cctv > 0.5
     p.f4('uBeam', f.beam.x, f.beam.y, f.beam.radius, lit ? 0 : f.beam.intensity)

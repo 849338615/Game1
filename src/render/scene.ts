@@ -4,11 +4,13 @@
  * per-frame FrameState into pixels.
  */
 import type { DarkSpec, Rect } from '../content/schema'
-import type { ResolvedClipRef, ResolvedView } from '../core/contracts'
+import type { ResolvedClipRef, ResolvedLayer, ResolvedView } from '../core/contracts'
 import type { Fit, ParallaxMap } from './fit'
 import type { Beam } from './flashlight'
 import type { FxUniforms } from './effects'
 import type { ImageCache, ImageHandle } from './images'
+import { LayerSet } from './layers'
+import type { QualityLevel } from './quality'
 import type { VideoEntry, VideoPool } from './video'
 import { OVERSCAN_ZOOM } from './parallax'
 
@@ -24,6 +26,8 @@ export interface SceneSpec {
   parallax: number
   loop?: ResolvedClipRef
   overlay?: ResolvedClipRef
+  /** procedural layers (not part of the signature: a layer-only change updates in place) */
+  layers?: ResolvedLayer[]
 }
 
 export function specFromView(v: ResolvedView): SceneSpec {
@@ -36,11 +40,15 @@ export function specFromView(v: ResolvedView): SceneSpec {
     parallax: Number.isFinite(v.parallax) ? v.parallax : 1,
     loop: v.loop,
     overlay: v.overlay,
+    layers: Array.isArray(v.layers) ? v.layers : undefined,
   }
 }
 
-/** CCTV feeds show the camera's lit image (no darkness, no flashlight, no parallax) */
-export function specForCctv(v: ResolvedView, overlay?: ResolvedClipRef): SceneSpec {
+/**
+ * CCTV feeds show the camera's lit image (no darkness, no flashlight, no parallax, no layers).
+ * `allowOverlay` false drops the animated overlay (split monitors play at most two).
+ */
+export function specForCctv(v: ResolvedView, overlay?: ResolvedClipRef, allowOverlay = true): SceneSpec {
   return {
     key: 'cctv:' + v.id,
     still: v.still,
@@ -48,7 +56,7 @@ export function specForCctv(v: ResolvedView, overlay?: ResolvedClipRef): SceneSp
     lightOnly: [],
     parallax: 0,
     loop: v.loop,
-    overlay: overlay ?? v.overlay,
+    overlay: allowOverlay ? overlay ?? v.overlay : undefined,
   }
 }
 
@@ -62,11 +70,30 @@ export interface DarkRamp {
   toMix: number
   fromLevel: number
   toLevel: number
+  /** DarkSpec.glow on either side (0 when unset) */
+  fromGlow: number
+  toGlow: number
 }
 
-export function darkOf(spec: DarkSpec | undefined): { mix: number; level: number } {
-  if (!spec || spec.mode === 'none') return { mix: 0, level: 0.9 }
-  return { mix: 1, level: Number.isFinite(spec.level) ? (spec.level as number) : 0.9 }
+/** DarkSpec.glow clamped to 0..1 (0 when unset) */
+export function glowOf(spec: DarkSpec | undefined): number {
+  const g = spec?.glow
+  return typeof g === 'number' && Number.isFinite(g) ? Math.max(0, Math.min(1, g)) : 0
+}
+
+export function darkOf(spec: DarkSpec | undefined): { mix: number; level: number; glow: number } {
+  if (!spec || spec.mode === 'none') return { mix: 0, level: 0.9, glow: 0 }
+  return { mix: 1, level: Number.isFinite(spec.level) ? (spec.level as number) : 0.9, glow: glowOf(spec) }
+}
+
+/** darkness of a clip scene at progress t (0..1) through the clip: mix, level and glow ramp between the views */
+export function rampDarkness(r: DarkRamp | null, t: number): { mode: 0 | 1; level: number; mix: number; glow: number } {
+  if (!r) return { mode: 0, level: 0.9, mix: 0, glow: 0 }
+  const k = Math.min(1, Math.max(0, t))
+  const mix = r.fromMix + (r.toMix - r.fromMix) * k
+  const level = r.fromLevel + (r.toLevel - r.fromLevel) * k
+  const glow = r.fromGlow + (r.toGlow - r.fromGlow) * k
+  return mix <= 0.001 ? { mode: 0, level, mix: 0, glow } : { mode: 1, level, mix, glow }
 }
 
 let sceneIds = 1
@@ -92,6 +119,10 @@ export class Scene {
   overlayAlpha = 0
   /** temporary overlay from playClip(layer 'overlay') */
   overlayOverride: { entry: VideoEntry; region?: Rect; fade: number } | null = null
+  /** procedural layers (light, snow, steam, dust, frost) */
+  readonly layers = new LayerSet()
+  /** heavy static over this scene (a dead channel in a split CCTV monitor), 0..1 */
+  noise = 0
   ready: Promise<void> = Promise.resolve()
   disposed = false
   private store: ImageCache<unknown> | null = null
@@ -152,21 +183,15 @@ export class Scene {
     return { zoom: OVERSCAN_ZOOM, ox: px * mul, oy: py * mul, depth: useDepth ? this.depth!.grid : null, global: !useDepth }
   }
 
-  /** current darkness (clips ramp between the views on either side) */
-  darkness(): { mode: 0 | 1 | 2; level: number; mix: number } {
-    if (this.baseVideo) {
-      const r = this.baseRamp
-      if (!r) return { mode: 0, level: 0.9, mix: 0 }
-      const t = Math.min(1, Math.max(0, this.baseProgress))
-      const mix = r.fromMix + (r.toMix - r.fromMix) * t
-      const level = r.fromLevel + (r.toLevel - r.fromLevel) * t
-      return mix <= 0.001 ? { mode: 0, level, mix: 0 } : { mode: 1, level, mix }
-    }
+  /** current darkness (clips ramp between the views on either side); glow = DarkSpec.glow */
+  darkness(): { mode: 0 | 1 | 2; level: number; mix: number; glow: number } {
+    if (this.baseVideo) return rampDarkness(this.baseRamp, this.baseProgress)
     const d = this.spec.dark
-    if (d.mode === 'none') return { mode: 0, level: 0.9, mix: 0 }
+    if (d.mode === 'none') return { mode: 0, level: 0.9, mix: 0, glow: 0 }
     const level = Number.isFinite(d.level) ? (d.level as number) : 0.9
-    if (d.mode === 'image' && this.darkImg && !this.darkImg.failed && this.darkImg.value != null) return { mode: 2, level, mix: 1 }
-    return { mode: 1, level, mix: 1 }
+    const glow = glowOf(d)
+    if (d.mode === 'image' && this.darkImg && !this.darkImg.failed && this.darkImg.value != null) return { mode: 2, level, mix: 1, glow }
+    return { mode: 1, level, mix: 1, glow }
   }
 
   private unbindImages(): void {
@@ -238,6 +263,8 @@ export interface DisplayState {
   rollB: number
   blur: [number, number]
   radial: number
+  /** screen uv the radial (walk) blur centres on */
+  radialC: [number, number]
   bright: number
 }
 
@@ -254,6 +281,9 @@ export interface FrameState extends DisplayState {
   flash: { img: ImageHandle<unknown>; alpha: number } | null
   cctv: number
   cctvStatic: number
+  /** split CCTV monitor: up to 4 feed scenes drawn into the quadrants instead of `a` (index = channel − 1) */
+  split: (Scene | null)[] | null
+  quality: QualityLevel
   post: { grain: number; vignette: number; chroma: number }
 }
 

@@ -5,9 +5,12 @@
 import type {
   Action, Area, Condition, CctvFeed, Doc, DarkSpec, Exit, HourId, Hotspot, Location, Placement,
   Primitive, Rect, Sound, TextOverlay, TriggerEvent, VoiceLine, ChatMessage, ChatThread, Note, SpaceId,
+  SceneLayer,
 } from '../content/schema'
 
 // ============================================================== shared runtime types
+
+export type ResolvedLayer = SceneLayer & { active: boolean }
 
 /** A view after its variants have been applied for the current game state. All paths are web paths (not yet base-prefixed). */
 export interface ResolvedView {
@@ -30,6 +33,13 @@ export interface ResolvedView {
   back?: string
   backClip?: string
   feeds: CctvFeed[]
+  /** phone signal bars here (variant > view > location); undefined = unrestricted */
+  signal?: number
+  /** view layers + applied variants' addLayers (upsert by id), each with active = its `when` holds now.
+   *  A layer missing from a later list fades out with its last known `out`. */
+  layers?: ResolvedLayer[]
+  /** View.preload + applied Variant.addPreload */
+  preload?: string[]
 }
 
 export interface ResolvedClipRef {
@@ -37,6 +47,8 @@ export interface ResolvedClipRef {
   file: string
   duration: number
   region?: Rect
+  /** seconds: final crossfade into the target view (default 0.13) */
+  endFade?: number
 }
 
 export type TurnDir = 'left' | 'right' | 'back'
@@ -81,6 +93,18 @@ export interface GameState {
   loop: number
   endingsSeen: string[]
   flashlight: boolean
+  /** beats-advance cap set by the 'hold' action (cleared on chapter change) */
+  hold?: number
+  /** real-time timers in seconds (advance while the story is not paused); 'chapter' and 'night' are built in */
+  timers?: Record<string, number>
+  /** ids seen or kept on earlier loop nights (seen ∪ notes, accumulated by the loop ending) */
+  memory?: string[]
+  /** chat message ids waiting for signal, in arrival order */
+  chatQueue?: string[]
+  /** chat message id → picked reply index */
+  replies?: Record<string, number>
+  /** doc block id → sample doc ids compared against it */
+  compares?: Record<string, string[]>
 }
 
 // ============================================================== event bus
@@ -101,8 +125,14 @@ export interface BusEvents {
   'state:chapter': { hour: HourId }
   'state:view': { view: ResolvedView; from?: string }
   'state:tension': { tension: number }
-  'game:ending': { id: 'counted' | 'erased' | 'loop' }
+  'game:ending': { id: 'counted' | 'erased' | 'loop'; variant?: string }
   'dev:log': { msg: string }
+  /** the settings panel opened / closed during play (not on the title screen) */
+  'ui:pause': { paused: boolean }
+  /** open a document by id (Notes reread, a chat message with `doc`) */
+  'ui:doc': { doc: string }
+  /** the player tapped reply chip `index` under chat message `message` */
+  'ui:chatReply': { message: string; index: number }
 }
 
 export interface EventBus {
@@ -128,10 +158,24 @@ export interface ClipPlayOptions {
   onStart?: (t0: number) => void
 }
 
+export interface CctvFeedView {
+  view: ResolvedView
+  name: string
+  time: string
+  /** alternate the label between `time` and `timeAlt` every `altEvery` seconds (both keep ticking) */
+  timeAlt?: string
+  altEvery?: number
+  overlay?: ResolvedClipRef
+  /** dead channel: hold heavy static; `time` carries the 无信号 text and does not tick */
+  noSignal?: boolean
+}
+
 export interface Renderer {
   init(canvas: HTMLCanvasElement, overlayRoot: HTMLElement): Promise<void>
-  /** display a view (still + loop + overlay + light-only + text). Resolves when its first frame is on screen. */
-  showView(view: ResolvedView, style?: 'cut' | 'fade' | 'black'): Promise<void>
+  /** display a view (still + loop + overlay + light-only + text). Resolves when its first frame is on screen.
+   *  opts.fadeMs: cross-dissolve length for style 'fade' (default 450). A view whose picture is unchanged but
+   *  whose text or layers changed updates in place (no dissolve). */
+  showView(view: ResolvedView, style?: 'cut' | 'fade' | 'black', opts?: { fadeMs?: number }): Promise<void>
   /** procedural whip-pan turn to another view of the same location */
   turn(to: ResolvedView, dir: TurnDir, durationMs?: number): Promise<void>
   /**
@@ -141,8 +185,9 @@ export interface Renderer {
    * If the clip file fails to load, fall back to a 'walk' style (zoom-blur + fade) so the game never stalls.
    */
   transition(clip: ResolvedClipRef, to: ResolvedView, opts?: ClipPlayOptions): Promise<void>
-  /** a non-walk move without a clip: 'walk' = forward zoom-blur into fade; others as named */
-  move(to: ResolvedView, style: 'cut' | 'fade' | 'black' | 'walk'): Promise<void>
+  /** a non-walk move without a clip: 'walk' = forward zoom-blur into fade; others as named.
+   *  opts.focus: frame point the 'walk' zoom heads for (default centre) */
+  move(to: ResolvedView, style: 'cut' | 'fade' | 'black' | 'walk', opts?: { focus?: [number, number] }): Promise<void>
   /** play a clip over/as the current view (interaction, story motion, jump scare). Resolves at clip end. */
   playClip(clip: ResolvedClipRef, opts?: ClipPlayOptions): Promise<void>
   /** show a full-frame still briefly (jump-scare image etc.) */
@@ -156,9 +201,14 @@ export interface Renderer {
   getFlashlight(): { on: boolean; x: number; y: number; radius: number }
   /** true if the frame point is visible: inside the beam, or the view is lit */
   isLit(fx: number, fy: number): boolean
+  /** opts.dur is in MILLISECONDS (Game converts content seconds) */
   effect(kind: EffectKind, opts?: { dur?: number; strength?: number }): Promise<void>
-  /** CCTV monitor mode: render `view` through the CCTV look with a label and timestamp; null exits */
-  setCctv(feed: { view: ResolvedView; name: string; time: string; overlay?: ResolvedClipRef } | null): Promise<void>
+  /** CCTV monitor mode: render `view` through the CCTV look with a label and timestamp; null exits.
+   *  `split` (index = channel − 1, null = black quadrant) draws a 4-way monitor; a renderer without split support
+   *  ignores it and draws the top-level feed */
+  setCctv(feed: (CctvFeedView & { split?: (CctvFeedView | null)[] }) | null): Promise<void>
+  /** true when setCctv draws `split`. Game uses split mode only then. */
+  readonly cctvSplit?: boolean
   /** -1..1 parallax input (gyro or touch); the renderer smooths and clamps */
   setParallaxInput(x: number, y: number): void
   /** hint mode: faint outlines of hotspot/exit areas + turn arrows */
@@ -189,6 +239,12 @@ export interface AudioSourceInfo {
   level: number
 }
 
+export interface SoundOpts {
+  /** reverb send 0..1 (0 = dry); overrides Sound.reverb */ reverb?: number
+  /** glide from `at` to `to` over `move` seconds */ to?: Placement; move?: number
+  /** seconds */ fadeIn?: number
+}
+
 export interface AudioEngine {
   /** create graph (context may be suspended until unlock) */
   init(): Promise<void>
@@ -207,7 +263,7 @@ export interface AudioEngine {
   refresh(): void
   /** listener orientation: the camera's azimuth in location coordinates; animate over durationMs */
   setYaw(yaw: number, durationMs?: number): void
-  play(soundId: string, opts?: { at?: Placement; gain?: number; occlusion?: number; pa?: boolean; loop?: boolean; delay?: number }): SoundHandle | null
+  play(soundId: string, opts?: { at?: Placement; gain?: number; occlusion?: number; pa?: boolean; loop?: boolean; delay?: number } & SoundOpts): SoundHandle | null
   stop(soundId: string, fade?: number): void
   /** voice line with subtitle callbacks; resolves at the end of the line */
   say(lineId: string, onSub?: (text: string | null, speaker?: string) => void): Promise<void>
@@ -218,6 +274,7 @@ export interface AudioEngine {
   /** duck everything except room tone + heartbeat to near silence, hold, then recover */
   silence(durSec: number): Promise<void>
   setVolumes(s: Pick<Settings, 'master' | 'amb' | 'sfx' | 'voice' | 'music'>): void
+  /** sound ids AND voice line ids */
   preload(soundIds: string[]): Promise<void>
   /** stop all location-bound sound (ending, loading) */
   stopAll(fade?: number): void
@@ -227,19 +284,30 @@ export interface AudioEngine {
 
 // ============================================================== UI (src/ui)
 
+export interface NotesMeta {
+  /** section order and titles (Game.noteSections); notes without a known section go last */
+  sections?: { id: string; title: string }[]
+  /** hand id → font family (Note.hand) */
+  fonts?: Record<string, string>
+}
+
 export interface PhoneApi {
-  open(app?: 'home' | 'chat' | 'notes'): void
+  open(app?: 'home' | 'chat' | 'notes', thread?: string): void
   close(): void
   isOpen(): boolean
   setClock(minute: number): void
   setThreads(threads: ChatThread[]): void
   pushChat(msg: ChatMessage, opts?: { silent?: boolean }): void
-  setNotes(notes: Note[]): void
-  ring(on: boolean): void
+  setNotes(notes: Note[], meta?: NotesMeta): void
+  ring(on: boolean, caller?: string): void
   setFlashlight(on: boolean, disabled?: boolean): void
   setBattery(pct: number): void
   setSignal(bars: number): void
+  /** replace thread + member metadata (names, counts, avatars, cards) and keep messages and unread counts */
+  updateThreads?(threads: ChatThread[]): void
 }
+
+export interface CompareSample { id: string; title: string; hand: string }
 
 export interface DocContext {
   evaluate: (c?: Condition) => boolean
@@ -248,7 +316,16 @@ export interface DocContext {
   marks: Record<string, '真' | '假' | '?'>
   onMark: (blockId: string, mark: '真' | '假' | '?' | null) => void
   hands: Record<string, string>
+  /** handwriting samples the player has (docs with `sample`, read or kept), excluding this doc */
+  samples?: CompareSample[]
+  /** comparisons already made: block id → sample doc ids */
+  compares?: Record<string, string[]>
+  /** the player compared block `blockId` (hand known to the UI) with sample `sampleId` */
+  onCompare?(blockId: string, sampleId: string, same: boolean): void
 }
+
+export interface EndingStyledLine { text: string; font?: string; color?: string; write?: boolean }
+export interface EndingOpts { heading?: string; /** when present, used instead of `lines` */ styled?: EndingStyledLine[] }
 
 export interface UI {
   mount(root: HTMLElement, bus: EventBus, strings: Record<string, string>): void
@@ -262,14 +339,18 @@ export interface UI {
   /** resolves with the chosen index, or -1 on timeout */
   choice(prompt: string | undefined, options: string[], timeoutSec?: number): Promise<number>
   /** finger-trace the characters of `text` (e.g. writing a name in the roll call book); resolves when done */
-  trace(text: string, prompt?: string): Promise<void>
-  showEnding(id: 'counted' | 'erased' | 'loop', lines: string[], credits?: string[]): Promise<void>
+  trace(text: string, prompt?: string, opts?: { fade?: boolean }): Promise<void>
+  showEnding(id: 'counted' | 'erased' | 'loop', lines: string[], credits?: string[], opts?: EndingOpts): Promise<void>
   readonly phone: PhoneApi
   setSettings(s: Settings): void
   openSettings(): void
   setInputBlocked(blocked: boolean): void
   /** dev/hint helpers */
   setHintsAvailable(on: boolean): void
+  /** full-screen hour card; resolves when it has faded out (blocks input while shown) */
+  card?(text: string, opts?: { sub?: string; font?: string; dur?: number }): Promise<void>
+  /** small on-screen clock (reads the phone clock) */
+  setHudClock?(on: boolean): void
 }
 
 // ============================================================== story (src/core)
@@ -278,26 +359,27 @@ export interface UI {
 export interface ActionHost {
   goto(view: string, clip?: string, style?: 'cut' | 'fade' | 'black'): Promise<void>
   playClip(clipId: string, region?: Rect, layer?: 'base' | 'overlay', wait?: boolean): Promise<void>
-  sound(soundId: string, at?: Placement, gain?: number, occlusion?: number, pa?: boolean): void
+  sound(soundId: string, at?: Placement, gain?: number, occlusion?: number, pa?: boolean, opts?: SoundOpts): void
   stopSound(soundId: string, fade?: number): void
   say(lineId: string, wait?: boolean): Promise<void>
   subtitle(text: string, dur?: number, speaker?: string): Promise<void>
-  chat(messageId: string): void
+  chat(messageId: string, force?: boolean): void
   notify(text: string, icon?: 'chat' | 'battery' | 'signal' | 'clock'): void
   doc(docId: string): Promise<void>
   note(noteId: string): void
   choice(prompt: string | undefined, options: string[], timeout?: number): Promise<number>
-  trace(text: string, prompt?: string): Promise<void>
+  trace(text: string, prompt?: string, opts?: { fade?: boolean }): Promise<void>
   jumpScare(id: string, clip: string | undefined, image: string | undefined, sound: string): Promise<boolean>
   effect(kind: EffectKind, dur?: number, strength?: number): Promise<void>
   flashlight(on?: boolean, flicker?: number, disabled?: boolean): void
-  phone(open?: boolean, app?: 'home' | 'chat' | 'notes', ring?: boolean): void
+  phone(open?: boolean, app?: 'home' | 'chat' | 'notes', ring?: boolean, opts?: { thread?: string; caller?: string }): void
   cctv(open: boolean, feed?: string): Promise<void>
-  ending(id: 'counted' | 'erased' | 'loop'): Promise<void>
+  ending(id: 'counted' | 'erased' | 'loop', variant?: string): Promise<void>
   tension(set?: number, add?: number): void
   silence(dur: number, wait?: boolean): Promise<void>
   save(): void
   onStateChange(kind: 'flag' | 'minute' | 'chapter', key?: string): void
+  card?(text: string, opts?: { sub?: string; hand?: string; dur?: number }): Promise<void>
 }
 
 export interface StoryEngine {

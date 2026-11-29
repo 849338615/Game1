@@ -5,9 +5,12 @@
  * Rules:
  * - Defaults: kind 'scene', yaw 0, parallax 1, dark { mode: 'none' }.
  * - Every variant whose `when` holds applies in declaration order (later overrides earlier):
- *   still / depth / dark / overlayClip replace; `loop: null` removes the loop, a LoopRef replaces it;
- *   lightOnly, addText and addSounds append; hideHotspots / hideExits remove by id; addHotspots / addExits add
- *   (an added item with an existing id replaces it in place).
+ *   still / depth / dark / overlayClip replace; `loop: null` / `overlayClip: null` remove the loop / overlay, a
+ *   LoopRef replaces it; lightOnly, addText and addSounds append; hideHotspots / hideExits remove by id;
+ *   addHotspots / addExits add (an added item with an existing id replaces it in place); addLayers upserts by id
+ *   (a layer with an existing id is merged field by field over it); addPreload appends; `signal` overrides.
+ * - Layers carry `active` = their own `when` holds now. Signal = the last applied variant's `signal` ?? the view's
+ *   ?? the location's (undefined = unrestricted). Preload = View.preload + applied addPreload.
  * - Hotspots and text are then filtered by their own `when`. Exits whose `when` is false are dropped, except
  *   exits that have `locked` actions: those stay tappable and are marked `blocked: true` (tapping runs `locked`).
  * - Light-only images and CCTV feeds are filtered by their own `when`.
@@ -15,8 +18,8 @@
  *   refresh()), so they can switch on and off without a re-resolve.
  * - Clip references that do not exist in clips.json are dropped (reported once through `warn`).
  */
-import type { Clip, Condition, Exit, Hotspot, Location, LoopRef, SoundPlacement, TextOverlay, View } from '../content/schema'
-import type { ResolvedClipRef, ResolvedView } from './contracts'
+import type { ChatMember, ChatThread, Clip, Condition, Exit, Hotspot, Location, LoopRef, SceneLayer, SoundPlacement, TextOverlay, View } from '../content/schema'
+import type { ResolvedClipRef, ResolvedLayer, ResolvedView } from './contracts'
 
 export type ResolvedExit = Exit & { blocked?: boolean }
 
@@ -43,7 +46,11 @@ export function clipRef(clips: ClipLookup, ref: LoopRef | undefined | null, warn
     return undefined
   }
   const region = ref.region ?? c.region
-  return { id: c.id, file: c.file, duration: c.duration > 0 ? c.duration : 0, ...(region ? { region: [...region] as typeof region } : {}) }
+  return {
+    id: c.id, file: c.file, duration: c.duration > 0 ? c.duration : 0,
+    ...(region ? { region: [...region] as typeof region } : {}),
+    ...(typeof c.endFade === 'number' && Number.isFinite(c.endFade) ? { endFade: c.endFade } : {}),
+  }
 }
 
 function upsert<T extends { id: string }>(list: T[], items: readonly T[] | undefined): void {
@@ -72,6 +79,9 @@ export function resolveView(
   const exits: Exit[] = [...(view.exits ?? [])]
   const sounds: SoundPlacement[] = [...(view.sounds ?? [])]
   const text: TextOverlay[] = [...(view.text ?? [])]
+  const layers: SceneLayer[] = [...(view.layers ?? [])]
+  const preload: string[] = [...(view.preload ?? [])]
+  let variantSignal: number | undefined
   const applied: string[] = []
 
   for (const v of view.variants ?? []) {
@@ -82,7 +92,8 @@ export function resolveView(
     if (v.dark) dark = v.dark
     if (v.loop === null) loop = undefined
     else if (v.loop) loop = v.loop
-    if (v.overlayClip) overlay = v.overlayClip
+    if (v.overlayClip === null) overlay = undefined
+    else if (v.overlayClip) overlay = v.overlayClip
     if (v.lightOnly) lightOnly.push(...v.lightOnly)
     if (v.hideHotspots?.length) {
       const hide = new Set(v.hideHotspots)
@@ -96,6 +107,9 @@ export function resolveView(
     upsert(exits, v.addExits)
     if (v.addSounds) sounds.push(...v.addSounds)
     upsert(text, v.addText)
+    mergeLayers(layers, v.addLayers)
+    if (v.addPreload) preload.push(...v.addPreload)
+    if (typeof v.signal === 'number') variantSignal = v.signal
   }
 
   const resolvedExits: ResolvedExit[] = []
@@ -133,6 +147,70 @@ export function resolveView(
   if (overlayRef) out.overlay = overlayRef
   if (view.back) out.back = view.back
   if (view.backClip) out.backClip = view.backClip
+  const signal = variantSignal ?? view.signal ?? location.signal
+  if (typeof signal === 'number') out.signal = signal
+  if (layers.length) out.layers = layers.map((l): ResolvedLayer => ({ ...l, active: evaluate(l.when) }))
+  if (preload.length) out.preload = [...new Set(preload)]
+  return out
+}
+
+/** upsert by id; an existing layer is merged field by field (so a variant can restate only what changes) */
+function mergeLayers(list: SceneLayer[], items: readonly SceneLayer[] | undefined): void {
+  for (const it of items ?? []) {
+    if (!it || typeof it.id !== 'string') continue
+    const i = list.findIndex(x => x.id === it.id)
+    if (i >= 0) list[i] = { ...list[i]!, ...it }
+    else list.push(it)
+  }
+}
+
+/** key of the scene layers (kind, geometry, pattern and the active flags); a change re-shows the view in place */
+export function layersKey(v: ResolvedView): string {
+  return JSON.stringify(v.layers ?? [])
+}
+
+/**
+ * Cross-dissolve seconds for a variant change: the largest `fade` among the variants that switched on or off
+ * (the symmetric difference of the applied ids). undefined when none of them sets `fade` (renderer default).
+ */
+export function variantTransition(view: View, prevIds: readonly string[], nextIds: readonly string[]): number | undefined {
+  const a = new Set(prevIds)
+  const b = new Set(nextIds)
+  let best: number | undefined
+  for (const v of view.variants ?? []) {
+    if (!v || a.has(v.id) === b.has(v.id)) continue
+    if (typeof v.fade === 'number' && Number.isFinite(v.fade) && v.fade >= 0) best = best === undefined ? v.fade : Math.max(best, v.fade)
+  }
+  return best
+}
+
+/**
+ * Chat threads for the phone: thread and member `variants` applied in order (every match applies, the later one
+ * wins), `count` resolved (variant ?? thread.count; left out when neither sets it), `variants` stripped.
+ */
+export function resolveThreads(threads: readonly ChatThread[], evaluate: (c?: Condition) => boolean): ChatThread[] {
+  return threads.map(t => {
+    const { variants, ...rest } = t
+    const out: ChatThread = { ...rest, members: (t.members ?? []).map(m => resolveMember(m, evaluate)) }
+    for (const v of variants ?? []) {
+      if (!v || !evaluate(v.when)) continue
+      if (v.name !== undefined) out.name = v.name
+      if (v.count !== undefined) out.count = v.count
+    }
+    return out
+  })
+}
+
+function resolveMember(m: ChatMember, evaluate: (c?: Condition) => boolean): ChatMember {
+  const { variants, ...rest } = m
+  const out: ChatMember = { ...rest }
+  for (const v of variants ?? []) {
+    if (!v || !evaluate(v.when)) continue
+    if (v.name !== undefined) out.name = v.name
+    if (v.deleted !== undefined) out.deleted = v.deleted
+    if (v.avatar !== undefined) out.avatar = v.avatar
+    if (v.card !== undefined) out.card = [...v.card]
+  }
   return out
 }
 
@@ -141,7 +219,7 @@ export function visualKey(v: ResolvedView): string {
   return JSON.stringify([
     v.id, v.still, v.depth ?? '', v.dark, v.lightOnly, v.loop ? [v.loop.file, v.loop.region ?? null] : null,
     v.overlay ? [v.overlay.file, v.overlay.region ?? null] : null, v.parallax,
-    v.text.map(t => [t.id, t.text, t.quad, t.hand ?? '', t.color ?? '', t.size ?? 0, !!t.lightOnly]),
+    v.text.map(t => [t.id, t.text, t.quad, t.hand ?? '', t.color ?? '', t.size ?? 0, !!t.lightOnly, t.reveal ?? 0, t.bg ?? '', t.effect ?? '']),
   ])
 }
 

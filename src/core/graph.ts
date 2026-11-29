@@ -21,7 +21,14 @@ export interface ContentIndex {
   notes: Map<string, Note>
   sounds: Map<string, Sound>
   voice: Map<string, VoiceLine>
+  /**
+   * trigger target (view / location / hotspot / exit / … id) → the media its triggers' actions play: playClip,
+   * goto and jumpScare clips, jumpScare images and sounds (warmed by planPreload while the target is near)
+   */
+  storyMedia: Map<string, StoryMedia>
 }
+
+export interface StoryMedia { clips: string[]; images: string[]; sounds: string[] }
 
 function byId<T extends { id: string }>(list: readonly T[] | undefined): Map<string, T> {
   const m = new Map<string, T>()
@@ -43,8 +50,29 @@ export function indexContent(content: ContentBundle): ContentIndex {
     const of = c?.derive?.reverseOf
     if (of && !reversed.has(of)) reversed.set(of, c)
   }
+  const storyMedia = new Map<string, StoryMedia>()
+  for (const t of content.triggers ?? []) {
+    if (!t || typeof t.target !== 'string' || !t.target) continue
+    let m = storyMedia.get(t.target)
+    const push = (list: keyof StoryMedia, v: string | undefined) => {
+      if (!v) return
+      if (!m) storyMedia.set(t.target!, (m = { clips: [], images: [], sounds: [] }))
+      if (!m[list].includes(v)) m[list].push(v)
+    }
+    const seqs = new Set<string>()
+    const visit = (a: Action) => {
+      if (a.do === 'playClip' || a.do === 'goto') push('clips', a.clip)
+      else if (a.do === 'jumpScare') { push('clips', a.clip); push('images', a.image); push('sounds', a.sound) }
+      else if (a.do === 'run' && !seqs.has(a.seq)) {
+        // follow named sequences (once each)
+        seqs.add(a.seq)
+        walkActions(content.game?.sequences?.[a.seq], visit)
+      }
+    }
+    walkActions(t.actions, visit)
+  }
   return {
-    content, views, locations, clips, reversed,
+    content, views, locations, clips, reversed, storyMedia,
     docs: byId(content.docs),
     messages: byId(content.chat?.messages),
     threads: byId(content.chat?.threads),
@@ -106,7 +134,7 @@ export function bfs(index: ContentIndex, start: string, maxDepth: number, opts: 
   return dist
 }
 
-/** depth-first walk over an action list and every nested list (if / choice / trace / jumpScare fallback) */
+/** depth-first walk over an action list and every nested list (if / choice options, onTimeout and reprompt / trace / jumpScare fallback) */
 export function walkActions(actions: readonly Action[] | undefined, fn: (a: Action) => void, depth = 0): void {
   if (!Array.isArray(actions) || depth > 64) return
   for (const a of actions) {
@@ -114,7 +142,11 @@ export function walkActions(actions: readonly Action[] | undefined, fn: (a: Acti
     fn(a)
     switch (a.do) {
       case 'if': walkActions(a.then, fn, depth + 1); walkActions(a.else, fn, depth + 1); break
-      case 'choice': for (const o of a.options ?? []) walkActions(o.actions, fn, depth + 1); walkActions(a.onTimeout, fn, depth + 1); break
+      case 'choice':
+        for (const o of a.options ?? []) walkActions(o.actions, fn, depth + 1)
+        walkActions(a.onTimeout, fn, depth + 1)
+        walkActions(a.reprompt?.actions, fn, depth + 1)
+        break
       case 'trace': walkActions(a.actions, fn, depth + 1); break
       case 'jumpScare': walkActions(a.fallback, fn, depth + 1); break
       default: break
@@ -122,9 +154,10 @@ export function walkActions(actions: readonly Action[] | undefined, fn: (a: Acti
   }
 }
 
-/** every action list in the content (triggers, sequences, exit/locked actions, hotspot actions) */
+/** every action list in the content (triggers, sequences, exit/locked actions, hotspot actions, chat replies) */
 export function allActionLists(content: ContentBundle): Action[][] {
   const lists: Action[][] = []
+  for (const m of content.chat?.messages ?? []) for (const r of m.replies ?? []) lists.push(r.actions ?? [])
   for (const t of content.triggers ?? []) lists.push(t.actions ?? [])
   for (const s of Object.values(content.game?.sequences ?? {})) lists.push(s ?? [])
   for (const loc of content.locations ?? []) {

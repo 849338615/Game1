@@ -7,7 +7,7 @@
  */
 import type { Area } from '../content/schema'
 import type {
-  ClipPlayOptions, EffectKind, EventBus, RenderStats, Renderer, ResolvedClipRef, ResolvedView, TurnDir,
+  CctvFeedView, ClipPlayOptions, EffectKind, EventBus, RenderStats, Renderer, ResolvedClipRef, ResolvedView, TurnDir,
 } from '../core/contracts'
 import { Effects, type FxUniforms } from './effects'
 import { computeFit, distFrame, frameToScreen as fitFrameToScreen, IDENTITY_PARALLAX, screenToFrame as fitScreenToFrame, type Fit, type ParallaxMap } from './fit'
@@ -16,14 +16,16 @@ import { HintsLayer } from './hints'
 import type { ImageHandle } from './images'
 import { warnOnce } from './log'
 import {
-  clamp01, easeInCubic, easeInOutCubic, easeInOutCubicVel, easeInOutSine, easeInQuad, easeOutCubic, smoothK, smoothstep,
+  clamp01, easeInCubic, easeInOutCubic, easeInOutCubicVel, easeInOutSine, easeInQuad, easeOutCubic, fadeMsOf, focusUv,
+  smoothK, smoothstep, zoomOffset,
 } from './math'
 import { ParallaxMotion } from './parallax'
 import { QualityController, type QualityMode } from './quality'
 import {
   darkOf, Scene, specForCctv, specFromView, specSignature, type Backend, type DisplayState, type FrameState, type SceneSpec,
 } from './scene'
-import { CctvLabel } from './cctv'
+import { CctvLabel, CctvSplitLabels, type LabelFeed } from './cctv'
+import { layerAlpha } from './layers'
 import { injectStyles } from './styles'
 import { TextLayer } from './text'
 import { isImagePath, isMapPath, isVideoPath, VideoPool, type VideoEntry } from './video'
@@ -56,9 +58,16 @@ const race = <T>(p: Promise<T>, ms: number): Promise<T | undefined> =>
 function freshDisplay(): DisplayState {
   return {
     a: null, b: null, slide: false, mix: 0, offA: [0, 0], offB: [0, 0], zoomA: 1, zoomB: 1, rollA: 0, rollB: 0,
-    blur: [0, 0], radial: 0, bright: 1,
+    blur: [0, 0], radial: 0, radialC: [0.5, 0.5], bright: 1,
   }
 }
+
+/** at most this many animated overlays play in a split CCTV monitor */
+const SPLIT_MAX_OVERLAYS = 2
+/** static held over a dead (noSignal) CCTV channel */
+const NO_SIGNAL_STATIC = 0.9
+
+const nowSec = () => performance.now() / 1000
 
 export class Director implements Renderer {
   private backend: Backend | null = null
@@ -72,6 +81,8 @@ export class Director implements Renderer {
   private current: Scene | null = null
   private d: DisplayState = freshDisplay()
   private cctvScene: Scene | null = null
+  /** split monitor: one feed scene per quadrant (index = channel − 1), drawn instead of cctvScene */
+  private cctvQuads: (Scene | null)[] | null = null
   private cctvStatic = 0
   private flash: { img: ImageHandle<unknown>; alpha: number } | null = null
   private scenes = new Set<Scene>()
@@ -89,6 +100,7 @@ export class Director implements Renderer {
   private text!: TextLayer
   private hints!: HintsLayer
   private label!: CctvLabel
+  private splitLabels!: CctvSplitLabels
   private textVis = 0
   private raf = 0
   private startT = 0
@@ -133,6 +145,7 @@ export class Director implements Renderer {
     this.text = new TextLayer(this.layer, this.opts.hands)
     this.hints = new HintsLayer(this.layer)
     this.label = new CctvLabel(this.layer)
+    this.splitLabels = new CctvSplitLabels(this.layer)
 
     const wantDom = this.opts.preferDom || /[?&]render=dom\b/.test(location.search)
     this.backend = wantDom ? null : this.tryBackend('webgl2')
@@ -307,6 +320,8 @@ export class Director implements Renderer {
       flash: this.flash,
       cctv: this.cctvScene && this.d.a === this.cctvScene ? 1 : 0,
       cctvStatic: this.cctvStatic,
+      split: this.cctvQuads && this.cctvScene && this.d.a === this.cctvScene ? this.cctvQuads : null,
+      quality: lvl,
       post: { grain: lvl === 'low' ? 0.06 : 0.075, vignette: 0.55, chroma: lvl === 'low' ? 0 : 1.6 },
     }
   }
@@ -315,7 +330,7 @@ export class Director implements Renderer {
     const b = this.backend
     if (!b) return
     const k = smoothK(dt, 0.07)
-    for (const s of [this.d.a, this.d.b]) {
+    for (const s of [this.d.a, this.d.b, ...(this.cctvQuads ?? [])]) {
       if (!s || s.disposed) continue
       if (s.loop) s.loopAlpha += ((b.videoReady(s.loop) ? 1 : 0) - s.loopAlpha) * k
       const ov = s.overlayOverride?.entry ?? s.overlay
@@ -341,7 +356,9 @@ export class Director implements Renderer {
       this.text.update(this.screenFit, map, vis, dark, this.beamState)
     }
     this.hints.update(this.screenFit, map, vis)
-    this.label.update(now, this.cctvScene && this.d.a === this.cctvScene ? 1 - fx.fade : 0)
+    const cctvVis = this.cctvScene && this.d.a === this.cctvScene ? 1 - fx.fade : 0
+    this.label.update(now, cctvVis)
+    this.splitLabels.update(now, cctvVis)
   }
 
   private mapFor(s: Scene | null): ParallaxMap {
@@ -420,13 +437,16 @@ export class Director implements Renderer {
     const toDark = darkOf((to ?? from)?.dark)
     const s = this.makeScene({ key: 'clip:' + key, dark: { mode: 'none' }, lightOnly: [], parallax: 1 }, null, false)
     s.baseVideo = entry
-    s.baseRamp = { fromMix: fromDark.mix, toMix: toDark.mix, fromLevel: fromDark.level, toLevel: toDark.level }
+    s.baseRamp = {
+      fromMix: fromDark.mix, toMix: toDark.mix, fromLevel: fromDark.level, toLevel: toDark.level,
+      fromGlow: fromDark.glow, toGlow: toDark.glow,
+    }
     return s
   }
 
   private gc(): void {
     const keep = new Set<Scene>()
-    for (const s of [this.current, this.d.a, this.d.b, this.cctvScene]) if (s) keep.add(s)
+    for (const s of [this.current, this.d.a, this.d.b, this.cctvScene, ...(this.cctvQuads ?? [])]) if (s) keep.add(s)
     for (const s of this.opPins) keep.add(s)
     for (const s of [...this.scenes]) {
       if (keep.has(s)) continue
@@ -439,7 +459,8 @@ export class Director implements Renderer {
 
   /** shown scenes' loops/overlays play; everything else pauses (its frame-0 seek is kept by the pool) */
   private syncPlayback(): void {
-    const shown = [this.d.a, this.d.b].filter(Boolean) as Scene[]
+    const quads = this.cctvQuads && this.cctvScene && this.d.a === this.cctvScene ? this.cctvQuads : []
+    const shown = [this.d.a, this.d.b, ...quads].filter(Boolean) as Scene[]
     const used = new Set<VideoEntry>()
     for (const s of shown) {
       for (const e of [s.loop, s.overlayOverride ? null : s.overlay]) {
@@ -459,7 +480,24 @@ export class Director implements Renderer {
 
   private setCurrent(s: Scene): void {
     this.current = s
-    this.text.set(s.view?.text ?? [])
+    this.text.set(s.view?.text ?? [], s.view?.id ?? '')
+  }
+
+  /**
+   * A scene for a view, with its layers: a new picture of the view on screen inherits the running layer states
+   * (glides, ramps and seeds continue; new layers ramp in); any other view starts its layers at once.
+   */
+  private viewScene(view: ResolvedView): Scene {
+    const scene = this.makeScene(specFromView(view), view)
+    const now = nowSec()
+    const cur = this.current
+    if (cur && cur.view?.id === view.id) {
+      scene.layers.inherit(cur.layers, now)
+      scene.layers.update(view.layers, now, false)
+    } else {
+      scene.layers.update(view.layers, now, true)
+    }
+    return scene
   }
 
   private async ready(s: Scene, ms: number): Promise<void> {
@@ -475,18 +513,21 @@ export class Director implements Renderer {
 
   // ================================================================ Renderer: views
 
-  showView(view: ResolvedView, style: 'cut' | 'fade' | 'black' = 'cut'): Promise<void> {
+  showView(view: ResolvedView, style: 'cut' | 'fade' | 'black' = 'cut', opts?: { fadeMs?: number }): Promise<void> {
     return this.enqueue('showView', async () => {
       if (!view) return
       const spec = specFromView(view)
       const cur = this.current
       if (cur && cur.view?.id === view.id && cur.sig === specSignature(spec) && (this.d.a === cur || this.cctvScene)) {
-        // same picture: only the text / interactive data changed
+        // same picture: only the text / layers / interactive data changed (updated in place, no dissolve)
         cur.view = view
-        this.text.set(view.text ?? [])
+        this.text.set(view.text ?? [], view.id)
+        cur.layers.update(view.layers, nowSec(), false)
         return
       }
-      const scene = this.makeScene(spec, view)
+      const fadeMs = fadeMsOf(opts?.fadeMs)
+      if (style === 'fade' && fadeMs <= 0) style = 'cut'
+      const scene = this.viewScene(view)
       await this.ready(scene, 4000)
       if (this.cctvScene) {
         this.setCurrent(scene)
@@ -501,16 +542,19 @@ export class Director implements Renderer {
           await this.presented()
         } else {
           if (style === 'black') this.fx.resetFade()
-          await this.animate(style === 'black' ? 700 : 450, t => { this.d.bright = easeInOutSine(t) })
+          await this.animate(style === 'black' ? 700 : fadeMs, t => { this.d.bright = easeInOutSine(t) })
         }
         return
       }
-      await this.swapTo(scene, style)
+      await this.swapTo(scene, style, { fadeMs })
     })
   }
 
-  /** replace the displayed scene with `scene` using a simple style */
-  private async swapTo(scene: Scene, style: 'cut' | 'fade' | 'black' | 'walk'): Promise<void> {
+  /**
+   * replace the displayed scene with `scene` using a simple style.
+   * opts.fadeMs: 'fade' length (default 450); opts.focus: frame point the 'walk' zoom heads for (default centre)
+   */
+  private async swapTo(scene: Scene, style: 'cut' | 'fade' | 'black' | 'walk', opts?: { fadeMs?: number; focus?: [number, number] }): Promise<void> {
     if (style === 'cut' || !this.d.a) {
       this.setCurrent(scene)
       this.resetDisplay(scene)
@@ -533,9 +577,14 @@ export class Director implements Renderer {
       this.d.b = scene
       this.d.slide = false
       this.syncPlayback()
+      // zoom about the focus point (its screen position stays fixed while the picture grows around it)
+      const c = focusUv(this.fit, opts?.focus)
+      this.d.radialC = c
       await this.animate(850, t => {
         this.d.zoomA = 1 + 0.24 * easeInQuad(t)
         this.d.zoomB = 1.05 - 0.05 * easeOutCubic(t)
+        this.d.offA = zoomOffset(c, this.d.zoomA)
+        this.d.offB = zoomOffset(c, this.d.zoomB)
         this.d.radial = 0.075 * Math.sin(Math.PI * Math.min(1, t * 1.15))
         this.d.mix = smoothstep(0.32, 0.95, t)
       })
@@ -543,7 +592,7 @@ export class Director implements Renderer {
       this.d.b = scene
       this.d.slide = false
       this.syncPlayback()
-      await this.animate(450, t => { this.d.mix = easeInOutSine(t) })
+      await this.animate(fadeMsOf(opts?.fadeMs), t => { this.d.mix = easeInOutSine(t) })
     }
     this.setCurrent(scene)
     this.resetDisplay(scene)
@@ -553,7 +602,7 @@ export class Director implements Renderer {
   turn(to: ResolvedView, dir: TurnDir, durationMs?: number): Promise<void> {
     return this.enqueue('turn', async () => {
       if (!to) return
-      const scene = this.makeScene(specFromView(to), to)
+      const scene = this.viewScene(to)
       await this.ready(scene, 2500)
       if (!this.d.a || this.cctvScene) {
         this.setCurrent(scene)
@@ -587,13 +636,13 @@ export class Director implements Renderer {
     })
   }
 
-  move(to: ResolvedView, style: 'cut' | 'fade' | 'black' | 'walk'): Promise<void> {
-    return this.enqueue('move', () => this.doMove(to, style))
+  move(to: ResolvedView, style: 'cut' | 'fade' | 'black' | 'walk', opts?: { focus?: [number, number] }): Promise<void> {
+    return this.enqueue('move', () => this.doMove(to, style, opts?.focus))
   }
 
-  private async doMove(to: ResolvedView, style: 'cut' | 'fade' | 'black' | 'walk'): Promise<void> {
+  private async doMove(to: ResolvedView, style: 'cut' | 'fade' | 'black' | 'walk', focus?: [number, number]): Promise<void> {
     if (!to) return
-    const scene = this.makeScene(specFromView(to), to)
+    const scene = this.viewScene(to)
     await this.ready(scene, 3000)
     if (this.cctvScene) { this.setCurrent(scene); return }
     if (!this.d.a) {
@@ -603,7 +652,7 @@ export class Director implements Renderer {
       await this.presented()
       return
     }
-    await this.swapTo(scene, style)
+    await this.swapTo(scene, style, { focus })
     this.parallax.setGain(1, 0.6)
   }
 
@@ -623,7 +672,7 @@ export class Director implements Renderer {
       if (!to) { this.pool.unpin(early); return }
       if (!clip || !clip.file) { await this.doMove(to, 'walk'); return }
       const entry = early ?? this.pool.acquire(clip.file)
-      const target = this.makeScene(specFromView(to), to)
+      const target = this.viewScene(to)
       // the 1.5 s budget starts when this op starts (not while it waited behind another one)
       const start = early ? t0 : performance.now()
       const budget = () => Math.max(0, (this.pool.playBlocked ? 400 : FIRST_FRAME_TIMEOUT) - (performance.now() - start))
@@ -664,12 +713,12 @@ export class Director implements Renderer {
       const dur = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : clip.duration
       const left = Math.max(0, dur - el.currentTime)
       await this.pool.whenEnded(entry, left * 1000 + 4000)
-      // hold the clip's last frame until the target is decoded
+      // hold the clip's last frame until the target is decoded, then crossfade (Clip.endFade, default 0.13 s)
       await this.ready(target, 3000)
       this.d.b = target
       this.d.mix = 0
       this.syncPlayback()
-      await this.animate(130, t => { this.d.mix = easeInOutSine(t) })
+      await this.animate(endFadeMs(clip), t => { this.d.mix = easeInOutSine(t) })
       this.setCurrent(target)
       this.resetDisplay(target)
       this.syncPlayback()
@@ -706,6 +755,12 @@ export class Director implements Renderer {
       earlyPlay = this.pool.play(early)
     }
     return this.enqueue('playClip', async () => {
+      if (this.cctvScene) {
+        // CCTV mode: a base clip plays as a full-frame overlay on the monitor (the CCTV look stays on)
+        if (early) { this.pool.pause(early); this.pool.unpin(early) }
+        await this.overlayOn(this.cctvScene, { ...clip, region: undefined }, opts)
+        return
+      }
       const entry = early ?? this.pool.acquire(clip.file)
       if (!entry) return
       const start = early ? t0 : performance.now()
@@ -743,8 +798,14 @@ export class Director implements Renderer {
     })
   }
 
-  private async playOverlay(clip: ResolvedClipRef, opts?: ClipPlayOptions): Promise<void> {
-    const scene = this.current
+  private playOverlay(clip: ResolvedClipRef, opts?: ClipPlayOptions): Promise<void> {
+    // in CCTV mode the overlay goes on the monitor scene (the view underneath isn't drawn)
+    const scene = this.cctvScene ?? this.current
+    if (!scene || scene.disposed) return Promise.resolve()
+    return this.overlayOn(scene, clip, opts)
+  }
+
+  private async overlayOn(scene: Scene, clip: ResolvedClipRef, opts?: ClipPlayOptions): Promise<void> {
     if (!scene || scene.disposed) return
     const entry = this.pool.acquire(clip.file)
     if (!entry) return
@@ -809,23 +870,60 @@ export class Director implements Renderer {
     }
   }
 
-  setCctv(feed: { view: ResolvedView; name: string; time: string; overlay?: ResolvedClipRef } | null): Promise<void> {
+  /** true when setCctv draws a 4-way `split` monitor (the WebGL backend); the DOM fallback draws the top feed */
+  get cctvSplit(): boolean {
+    return this.backend?.kind === 'webgl2'
+  }
+
+  setCctv(feed: (CctvFeedView & { split?: (CctvFeedView | null)[] }) | null): Promise<void> {
     return this.enqueue('cctv', async () => {
       if (feed && feed.view) {
         const scene = this.makeScene(specForCctv(feed.view, feed.overlay), feed.view)
-        await this.ready(scene, 3000)
+        let quads: (Scene | null)[] | null = null
+        if (Array.isArray(feed.split) && this.cctvSplit) {
+          let overlays = 0
+          quads = [0, 1, 2, 3].map(i => {
+            const f = feed.split![i]
+            if (!f || !f.view) return null
+            const hasOverlay = !!(f.overlay ?? f.view.overlay)
+            const allow = hasOverlay && overlays < SPLIT_MAX_OVERLAYS
+            if (allow) overlays++
+            const q = this.makeScene(specForCctv(f.view, f.overlay, allow), f.view)
+            q.noise = f.noSignal ? NO_SIGNAL_STATIC : 0
+            return q
+          })
+        }
+        await Promise.all([scene, ...(quads ?? [])].map(q => (q ? this.ready(q, 3000) : null)))
         await this.animate(this.cctvScene ? 90 : 150, t => { this.cctvStatic = easeInOutSine(t) })
         this.cctvScene = scene
+        this.cctvQuads = quads
         this.resetDisplay(scene)
         this.d.bright = 1
-        this.label.show(feed.name ?? '', feed.time ?? '', performance.now())
+        const now = performance.now()
+        if (quads) {
+          this.label.hide()
+          this.splitLabels.show([0, 1, 2, 3].map(i => {
+            const f = feed.split![i]
+            return f && f.view ? labelFeed(f) : null
+          }), now)
+        } else {
+          this.splitLabels.hide()
+          this.label.show(feed.name ?? '', feed.time ?? '', now, feed.timeAlt, feed.altEvery, feed.noSignal)
+        }
         this.syncPlayback()
         await this.presented()
-        await this.animate(280, t => { this.cctvStatic = 1 - easeInOutSine(t) })
-      } else if (this.cctvScene) {
-        await this.animate(120, t => { this.cctvStatic = easeInOutSine(t) })
+        const hold = !quads && feed.noSignal ? NO_SIGNAL_STATIC : 0
+        await this.animate(280, t => { this.cctvStatic = 1 - (1 - hold) * easeInOutSine(t) })
+        this.cctvStatic = hold
+        return
+      }
+      if (this.cctvScene) {
+        const from = this.cctvStatic
+        await this.animate(120, t => { this.cctvStatic = from + (1 - from) * easeInOutSine(t) })
         this.label.hide()
+        this.splitLabels.hide()
         this.cctvScene = null
+        this.cctvQuads = null
         this.resetDisplay(this.current)
         this.syncPlayback()
         await this.presented()
@@ -875,6 +973,8 @@ export class Director implements Renderer {
     if (s.darkness().mode === 0) return true
     const amb = s.amb?.grid
     if (amb && amb.sample(fx, fy) > 0.5) return true
+    // inside an active light layer that is currently bright
+    if (s.layers.size && s.layers.lightAt(fx, fy, nowSec()) > 0.5) return true
     if (this.beam.on && this.beamState.intensity > 0.2) {
       const [cx, cy] = this.beam.centre
       return distFrame(fx, fy, cx, cy) <= BEAM_RADIUS * 0.9
@@ -932,17 +1032,35 @@ export class Director implements Renderer {
     probe: { mean: number; max: number } | null
     scenes: number
     videos: { path: string; pins: number; state: string; playing: boolean }[]
-    display: { a: string | null; b: string | null; mix: number; slide: boolean }
+    display: { a: string | null; b: string | null; mix: number; slide: boolean; zoomA: number; offA: [number, number] }
     current: string | null
     backing: [number, number]
+    cctv: { on: boolean; split: number; static: number; overlay: boolean; label: string | null; splitLabels: (string | null)[] }
+    layers: { id: string; kind: string; alpha: number; active: boolean; removed: boolean }[]
+    text: { revealed: string[] }
   } {
+    const now = performance.now()
+    const layers = this.current ? this.current.layers.drawable(now / 1000).map(st => ({
+      id: st.id, kind: st.layer.kind, alpha: layerAlpha(st, now / 1000), active: st.active, removed: st.removed,
+    })) : []
+    const cs = this.cctvScene
     return {
       probe: this.backend?.probe?.() ?? null,
       scenes: this.scenes.size,
       videos: this.pool.list().map(e => ({ path: e.path, pins: e.pins, state: e.state, playing: !e.el.paused })),
-      display: { a: this.d.a?.spec.key ?? null, b: this.d.b?.spec.key ?? null, mix: this.d.mix, slide: this.d.slide },
+      display: { a: this.d.a?.spec.key ?? null, b: this.d.b?.spec.key ?? null, mix: this.d.mix, slide: this.d.slide, zoomA: this.d.zoomA, offA: [this.d.offA[0], this.d.offA[1]] },
       current: this.current?.spec.key ?? null,
       backing: [this.canvas?.width ?? 0, this.canvas?.height ?? 0],
+      cctv: {
+        on: !!cs && this.d.a === cs,
+        split: this.cctvQuads ? this.cctvQuads.filter(Boolean).length : 0,
+        static: this.cctvStatic,
+        overlay: !!cs?.overlayOverride,
+        label: this.label?.visible ? (this.layer.querySelector('.r7-cctv:not(.r7-cctv-split) .r7-cctv-time')?.textContent ?? null) : null,
+        splitLabels: this.splitLabels?.visible ? this.splitLabels.texts(now) : [],
+      },
+      layers,
+      text: { revealed: this.text?.revealedKeys() ?? [] },
     }
   }
 
@@ -962,9 +1080,21 @@ export class Director implements Renderer {
     this.text?.dispose()
     this.hints?.dispose()
     this.label?.dispose()
+    this.splitLabels?.dispose()
     this.layer?.remove()
     this.holder?.remove()
     this.initialized = false
   }
 }
 
+
+/** CctvFeedView → split label */
+function labelFeed(f: CctvFeedView): LabelFeed {
+  return { name: f.name ?? '', time: f.time ?? '', timeAlt: f.timeAlt, altEvery: f.altEvery, noSignal: f.noSignal }
+}
+
+/** the final crossfade of a transition clip into its target view (ms): Clip.endFade seconds, default 130 ms */
+export function endFadeMs(clip: Pick<ResolvedClipRef, 'endFade'> | null | undefined): number {
+  const e = clip?.endFade
+  return typeof e === 'number' && Number.isFinite(e) && e >= 0 ? Math.max(1, e * 1000) : 130
+}

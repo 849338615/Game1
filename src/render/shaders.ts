@@ -1,7 +1,8 @@
 /**
  * GLSL ES 3.00 sources.
- *  scene pass  one view (still or video base, masked loop + overlay, depth parallax, darkness, flashlight)
- *              rendered in SCREEN space into an FBO (A or B).
+ *  scene pass  one view (still or video base, masked loop + overlay, depth parallax, darkness, flashlight,
+ *              procedural layers: light / snow / steam / dust / frost) rendered in SCREEN space into an FBO (A or B).
+ *              A split CCTV monitor renders up to four feeds into quadrant viewports of target A.
  *  post pass   composites A/B (crossfade, whip-pan slide + directional blur + roll, walk zoom + radial blur),
  *              then CCTV look, effects, flash image, vignette, chroma fringe and film grain → canvas.
  * Texture convention: every texture's row 0 is the TOP of the image; uv (0,0) = top-left everywhere.
@@ -81,6 +82,14 @@ uniform int uLoCount;
 
 uniform vec4 uBeam;
 uniform float uTime;
+uniform float uGlow;
+uniform float uNoise;
+
+// procedural layers (src/render/layers.ts packLayers): rect, tint + alpha, (code, amount, glow | wind, seed)
+uniform int uLCount;
+uniform vec4 uLRect[8];
+uniform vec4 uLCol[8];
+uniform vec4 uLP[8];
 
 ${COMMON}
 
@@ -88,6 +97,109 @@ float rectMask(vec2 p, vec4 r, vec2 fe) {
   vec2 a = smoothstep(r.xy, r.xy + fe, p);
   vec2 b = 1.0 - smoothstep(r.zw - fe, r.zw, p);
   return a.x * a.y * b.x * b.y;
+}
+
+float maxc(vec3 c) { return max(c.r, max(c.g, c.b)); }
+float sat(vec3 c) { float m = maxc(c); return m > 1e-4 ? (m - min(c.r, min(c.g, c.b))) / m : 0.0; }
+
+// area mask of a layer: soft-edged rect, or the soft ellipse inscribed in it
+float areaMask(vec2 p, vec4 r, float ellipse) {
+  vec2 c = (r.xy + r.zw) * 0.5;
+  vec2 hs = max((r.zw - r.xy) * 0.5, vec2(1e-4));
+  if (ellipse > 0.5) {
+    float d = length((p - c) / hs);
+    return 1.0 - smoothstep(0.5, 1.0, d);
+  }
+  vec2 q = abs(p - c) / hs;
+  vec2 fe = clamp(vec2(0.01, 0.0133) / hs, vec2(0.001), vec2(0.5));
+  vec2 m = 1.0 - smoothstep(1.0 - fe, vec2(1.0), q);
+  return m.x * m.y;
+}
+
+// bloom halo around a light's area (1 inside, exponential falloff outside; aspect-corrected distance)
+float haloMask(vec2 p, vec4 r, float ellipse) {
+  vec2 c = (r.xy + r.zw) * 0.5;
+  vec2 hs = max((r.zw - r.xy) * 0.5, vec2(1e-4));
+  float d;
+  if (ellipse > 0.5) {
+    vec2 q = (p - c) / hs;
+    d = max(length(q) - 1.0, 0.0) * min(hs.x, hs.y * 0.75);
+  } else {
+    vec2 o = max(abs(p - c) - hs, vec2(0.0));
+    d = length(o * vec2(1.0, 0.75));
+  }
+  float rad = 0.012 + 0.6 * min(hs.x, hs.y * 0.75);
+  return exp(-d / rad);
+}
+
+// falling snow: three depth layers of hashed flakes drifting with the wind
+float snowField(vec2 p, float t, float wind, float dens, float seed) {
+  float acc = 0.0;
+  for (int k = 0; k < 3; k++) {
+    float fk = float(k);
+    float cells = 26.0 + fk * 18.0;
+    float speed = 0.16 - fk * 0.035;
+    vec2 q = vec2(p.x * cells, p.y * cells * 0.75);
+    float fall = t * speed * cells * 0.75;
+    q.y -= fall;
+    q.x -= wind * fall * 0.8;
+    vec2 cell = floor(q);
+    vec2 fr = fract(q);
+    float h = hash2(cell, seed + fk * 17.0);
+    if (h > dens * (0.55 - fk * 0.1)) continue;
+    vec2 c = 0.25 + 0.5 * vec2(hash2(cell, seed + fk * 17.0 + 3.0), hash2(cell, seed + fk * 17.0 + 5.0));
+    c.x += 0.16 * sin(t * (0.8 + h * 1.7) + h * 40.0) * (1.0 - abs(wind));
+    float r = 0.11 - fk * 0.025;
+    acc += (1.0 - smoothstep(r * 0.35, r, length(fr - c))) * (1.0 - fk * 0.28);
+  }
+  return clamp(acc, 0.0, 1.0);
+}
+
+// rising steam: fbm wisps, dense at the bottom of the area, thinning out at the top
+float steamField(vec2 p, vec4 r, float t, float wind, float seed) {
+  vec2 u = (p - r.xy) / max(r.zw - r.xy, vec2(1e-4));
+  float rise = 1.0 - u.y;
+  vec2 q = vec2(u.x * 3.0 - wind * t * 0.25 - rise * wind * 0.8, u.y * 2.2 + t * 0.35);
+  float n = fbm(q + seed * 0.37);
+  float n2 = fbm(q * 2.1 + vec2(t * 0.1, t * 0.2) + seed * 0.71);
+  float dens = (1.0 - pow(clamp(rise, 0.0, 1.0), 1.6)) * (1.0 - smoothstep(0.28, 0.5, abs(u.x - 0.5 + rise * wind * 0.15)));
+  return smoothstep(0.42, 0.78, n * 0.65 + n2 * 0.35) * dens;
+}
+
+// dust motes: small, slow, twinkling; the caller multiplies them by the light reaching them
+float dustField(vec2 p, float t, float wind, float dens, float seed) {
+  float acc = 0.0;
+  for (int k = 0; k < 2; k++) {
+    float fk = float(k);
+    float cells = 70.0 + fk * 50.0;
+    vec2 q = vec2(p.x * cells, p.y * cells * 0.75);
+    q += vec2(t * (0.12 + wind * 0.6) * (1.0 + fk), -t * 0.07 * (1.0 + fk));
+    q += 0.4 * vec2(sin(t * 0.3 + fk), cos(t * 0.27 + fk * 2.0));
+    vec2 cell = floor(q);
+    vec2 fr = fract(q);
+    float h = hash2(cell, seed + 31.0 + fk * 11.0);
+    if (h > dens * 0.35) continue;
+    vec2 c = 0.2 + 0.6 * vec2(hash2(cell, seed + 41.0 + fk), hash2(cell, seed + 43.0 + fk));
+    c += 0.15 * vec2(sin(t * (0.5 + h) + h * 30.0), cos(t * (0.4 + h) + h * 20.0));
+    float tw = 0.6 + 0.4 * sin(t * (1.0 + h * 3.0) + h * 50.0);
+    acc += (1.0 - smoothstep(0.03, 0.09, length(fr - c))) * tw;
+  }
+  return clamp(acc, 0.0, 1.0);
+}
+
+// frost: an fbm front growing from one side (or all edges, or the centre) as coverage goes 0 → 1
+float frostField(vec2 p, vec4 r, float from, float cov, float seed) {
+  vec2 u = clamp((p - r.xy) / max(r.zw - r.xy, vec2(1e-4)), 0.0, 1.0);
+  float g;
+  if (from < 0.5) g = 2.0 * min(min(u.x, 1.0 - u.x), min(u.y, 1.0 - u.y));
+  else if (from < 1.5) g = u.y;
+  else if (from < 2.5) g = 1.0 - u.y;
+  else if (from < 3.5) g = u.x;
+  else if (from < 4.5) g = 1.0 - u.x;
+  else g = clamp(length(u - 0.5) * 1.414, 0.0, 1.0);
+  float n = fbm(u * 7.0 + seed * 0.13);
+  float v = clamp(g * 0.75 + n * 0.35 - 0.05, 0.0, 1.0);
+  return 1.0 - smoothstep(cov * 1.1 - 0.1, cov * 1.1, v);
 }
 
 // dark grade: ~linear light, mostly desaturated, scaled to ~10% luminance at level 0.9,
@@ -141,6 +253,35 @@ void main() {
     if (m > 0.0) lit = mix(lit, textureLod(uOver, (f - uOverMap.xy) / uOverMap.zw, 0.0).rgb, m);
   }
 
+  // layers, before grading: snow, steam and frost change the picture; a dead light darkens its area
+  // (so the beam shows it dead too)
+  for (int i = 0; i < 8; i++) {
+    if (i >= uLCount) break;
+    vec4 lp = uLP[i];
+    int kind = int(mod(lp.x, 8.0) + 0.5);
+    if (kind == 3) continue;
+    float sub = floor(lp.x / 8.0 + 0.001);
+    vec4 lr = uLRect[i];
+    float ell = kind == 0 ? mod(sub, 2.0) : 0.0;
+    float m = areaMask(f, lr, ell) * uLCol[i].a;
+    if (m <= 0.001) continue;
+    if (kind == 0) {
+      if (sub >= 1.5) lit *= 1.0 - 0.7 * lp.y * m;
+    } else if (kind == 1) {
+      float sn = snowField(f, uTime, lp.z, lp.y, lp.w);
+      lit = mix(lit, uLCol[i].rgb, sn * m);
+    } else if (kind == 2) {
+      float st = steamField(f, lr, uTime, lp.z, lp.w);
+      lit = mix(lit, uLCol[i].rgb, st * m * min(1.0, lp.y) * 0.6);
+    } else if (kind == 4) {
+      float fr = frostField(f, lr, sub, min(1.0, uLCol[i].a * lp.y), lp.w);
+      vec2 u = (f - lr.xy) / max(lr.zw - lr.xy, vec2(1e-4));
+      float crystal = 0.72 + 0.28 * vnoise(u * 90.0 + lp.w);
+      vec3 fc = vec3(0.80, 0.87, 0.94) * uLCol[i].rgb * crystal;
+      lit = mix(lit, fc + lit * 0.2, fr * 0.85 * areaMask(f, lr, 0.0));
+    }
+  }
+
   // light-only edits: add each edit's difference from the still (works for opaque edits and alpha cut-outs)
   vec3 detail = lit;
   if (uLoCount > 0) { vec4 e = textureLod(uLo0, f, 0.0); detail += (e.rgb - still) * e.a; }
@@ -171,10 +312,49 @@ void main() {
       dk = textureLod(uDarkImg, f, 0.0).rgb + (dk - darkGrade(still, uDarkLevel));
     }
     if (uHasAmb > 0.5) dk = mix(dk, ambientGrade(lit), textureLod(uAmb, f, 0.0).r);
+    // DarkSpec.glow: bright saturated sources (signs, lamps) keep their colour in the dark grade
+    if (uGlow > 0.001) dk = mix(dk, ambientGrade(lit), uGlow * smoothstep(0.5, 0.85, maxc(lit)) * (0.4 + 0.6 * sat(lit)));
+    // light layers light their area in the dark (tinted)
+    for (int i = 0; i < 8; i++) {
+      if (i >= uLCount) break;
+      vec4 lp = uLP[i];
+      if (int(mod(lp.x, 8.0) + 0.5) != 0) continue;
+      float sub = floor(lp.x / 8.0 + 0.001);
+      if (sub >= 1.5) continue;
+      float m = areaMask(f, uLRect[i], mod(sub, 2.0)) * uLCol[i].a;
+      if (m > 0.001) dk = mix(dk, ambientGrade(lit) * uLCol[i].rgb, clamp(lp.y * m, 0.0, 1.0));
+    }
     dk = mix(lit, dk, uDarkMix);
     vec3 bl = beamGrade(detail, rd);
     col = mix(dk, bl, beam);
     col = mix(col, mix(dk, bl, 0.3), halo * 0.22 * (1.0 - beam));
+  }
+
+  // layers, after the beam: light bloom (and flicker dimming in lit views), dust motes caught by the light
+  for (int i = 0; i < 8; i++) {
+    if (i >= uLCount) break;
+    vec4 lp = uLP[i];
+    int kind = int(mod(lp.x, 8.0) + 0.5);
+    float a = uLCol[i].a;
+    if (kind == 0) {
+      float sub = floor(lp.x / 8.0 + 0.001);
+      if (sub >= 1.5) continue;
+      float ell = mod(sub, 2.0);
+      if (uDark == 0) col *= mix(1.0, 0.55 + 0.45 * clamp(lp.y, 0.0, 1.0), areaMask(f, uLRect[i], ell) * a);
+      if (lp.z > 0.001) col += uLCol[i].rgb * lp.z * lp.y * a * haloMask(f, uLRect[i], ell) * 0.5;
+    } else if (kind == 3) {
+      float m = areaMask(f, uLRect[i], 0.0) * a;
+      if (m <= 0.001) continue;
+      float motes = dustField(f, uTime, lp.z, lp.y, lp.w);
+      float light = uDark == 0 ? 0.3 : 0.08 + 0.9 * beam;
+      col += uLCol[i].rgb * motes * m * light * 0.55;
+    }
+  }
+
+  if (uNoise > 0.001) {
+    float n = hash2(floor(gl_FragCoord.xy / 2.0), uTime * 60.0 + 7.0);
+    float roll = 0.75 + 0.25 * sin(gl_FragCoord.y * 0.15 + uTime * 30.0);
+    col = mix(col, vec3(0.78, 0.86, 0.8) * n * roll, uNoise);
   }
   outColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
@@ -203,6 +383,7 @@ uniform float uRollA;
 uniform float uRollB;
 uniform vec2 uBlur;
 uniform float uRadial;
+uniform vec2 uRadC;
 uniform float uBright;
 uniform vec4 uFx1;      // white, fade, glitch, heart
 uniform vec4 uFx2;      // shakeX, shakeY, breath, breathT
@@ -269,7 +450,7 @@ void main() {
       float k = float(i) / 8.0;
       float t = k - 0.5;
       float w = 1.0 - abs(t) * 1.1;
-      vec2 o = uBlur * t + (uv - 0.5) * uRadial * k;
+      vec2 o = uBlur * t + (uv - uRadC) * uRadial * k;
       col += comp(uv - o) * w;
       ws += w;
     }
