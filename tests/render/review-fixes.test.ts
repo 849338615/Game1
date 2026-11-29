@@ -4,6 +4,9 @@
  * Runs in Node with a fake video element.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { ResolvedLayer } from '../../src/core/contracts'
+import { StampClock } from '../../src/render/cctv'
+import { LayerSet, layerRect } from '../../src/render/layers'
 import { VideoPool } from '../../src/render/video'
 
 class FakeVideo {
@@ -94,5 +97,52 @@ describe('VideoPool.preloadList', () => {
     pool.acquire('b.mp4')
     pool.preloadList(['c.mp4'])
     expect(held(pool)).toEqual(['a.mp4', 'b.mp4'])
+  })
+})
+
+describe('LayerSet caches without going stale', () => {
+  const L = (o: Partial<ResolvedLayer> & { id: string }): ResolvedLayer => ({ kind: 'light', active: true, ...o }) as ResolvedLayer
+  it('reuses the draw order between frames and rebuilds it after update, prune and inherit', () => {
+    const s = new LayerSet()
+    s.update([L({ id: 'a' }), L({ id: 'b', out: 1 })], 0, true)
+    const d1 = s.drawable(0.1)
+    expect(s.drawable(0.2)).toBe(d1)
+    expect(d1.map(x => x.id)).toEqual(['a', 'b'])
+    s.update([L({ id: 'c' }), L({ id: 'a' })], 1, false)
+    expect(s.drawable(1.1).map(x => x.id)).toEqual(['c', 'a', 'b']) // b fades out last
+    expect(s.drawable(2.5).map(x => x.id)).toEqual(['c', 'a']) // pruned
+    const t = new LayerSet()
+    t.inherit(s, 3)
+    expect(t.drawable(3).map(x => x.id)).toEqual(['c', 'a'])
+    s.clear()
+    expect(s.drawable(3)).toEqual([])
+  })
+  it('packs colour and gliding rects from the cached definition (same values as layerRect)', () => {
+    const beam = L({ id: 'beam', color: '#ff0000', rect: [0.05, 0.25, 0.3, 0.7], to: [0.62, 0.18, 0.9, 0.62], dur: 6 })
+    const s = new LayerSet()
+    s.update([beam], 0, true)
+    for (const now of [0, 1.5, 3, 6, 9]) {
+      const u = s.pack(now, { low: false })
+      const r = layerRect(beam, now)
+      for (let k = 0; k < 4; k++) expect(u.rect[k]).toBeCloseTo(r[k]!, 6)
+      expect([u.col[0], u.col[1], u.col[2]]).toEqual([1, 0, 0])
+    }
+    // a new definition object (a re-resolve) is parsed afresh
+    s.update([{ ...beam, color: '#0000ff', to: undefined }], 10, false)
+    const u = s.pack(10, { low: false })
+    expect([u.col[0], u.col[2]]).toEqual([0, 1])
+    expect(u.rect[0]).toBeCloseTo(0.05, 6)
+  })
+})
+
+describe('StampClock caches its text per second', () => {
+  it('ticks once a second and flips with its phase', () => {
+    const c = new StampClock('2019-01-20 04:44:00', 1000, { timeAlt: '1999-01-20 04:44:00', altEvery: 0.7 })
+    expect(c.text(1000)).toBe('2019-01-20 04:44:00')
+    expect(c.text(1500)).toBe('2019-01-20 04:44:00')
+    expect(c.text(1800)).toBe('1999-01-20 04:44:00') // phase flip inside the same second
+    expect(c.text(2100)).toBe('1999-01-20 04:44:01')
+    expect(c.text(2500)).toBe('2019-01-20 04:44:01')
+    expect(c.text(1000)).toBe('2019-01-20 04:44:00') // going back recomputes
   })
 })

@@ -9,6 +9,8 @@
  *     list fades out with its last known `out`, then is dropped.
  *   - at most MAX_LAYERS ids are kept; the rest are ignored with a single warning.
  * Times are seconds on one clock (the Director uses performance.now() / 1000).
+ * pack() runs per scene per frame and allocates nothing: the draw order is cached until the states change, and a
+ * layer definition's colour and rects are parsed once (cached per ResolvedLayer object, which core never mutates).
  */
 import type { Rect } from '../content/schema'
 import type { ResolvedLayer } from '../core/contracts'
@@ -173,6 +175,28 @@ export interface LayerUniforms {
   p: Float32Array
 }
 
+/** a layer definition's parsed constants (tint, normalised rects), cached per ResolvedLayer object */
+interface Prepared {
+  tint: readonly [number, number, number]
+  rect: Rect
+  /** glide target, or null when the layer does not glide */
+  to: Rect | null
+}
+const prepCache = new WeakMap<ResolvedLayer, Prepared>()
+
+function prepared(l: ResolvedLayer): Prepared {
+  let p = prepCache.get(l)
+  if (!p) {
+    p = {
+      tint: parseHexColor(l.color) ?? KIND_TINT[l.kind],
+      rect: normRect(l.rect),
+      to: l.to && finite(l.dur) && l.dur > 0 ? normRect(l.to) : null,
+    }
+    prepCache.set(l, p)
+  }
+  return p
+}
+
 export function emptyUniforms(): LayerUniforms {
   return { count: 0, rect: new Float32Array(MAX_LAYERS * 4), col: new Float32Array(MAX_LAYERS * 4), p: new Float32Array(MAX_LAYERS * 4) }
 }
@@ -193,8 +217,8 @@ export function packLayers(states: readonly LayerState[], now: number, opts: { l
     if (alpha <= 0.001) continue
     const kind = l.kind
     const strength = finite(l.strength) ? Math.max(0, Math.min(2, l.strength)) : LAYER_DEFAULTS.strength
-    const tint = parseHexColor(l.color) ?? KIND_TINT[kind]
-    const r = layerRect(l, Math.max(0, now - st.activatedAt))
+    const prep = prepared(l)
+    const tint = prep.tint
     let code = KIND_CODE[kind]
     let amount = strength
     let z = 0
@@ -213,7 +237,15 @@ export function packLayers(states: readonly LayerState[], now: number, opts: { l
       code += 8 * FROM_CODE[l.from ?? 'all']
     }
     const i = n * 4
-    out.rect[i] = r[0]; out.rect[i + 1] = r[1]; out.rect[i + 2] = r[2]; out.rect[i + 3] = r[3]
+    // the rect now (rect → to over dur, eased; same as layerRect) written straight into the buffer
+    const r = prep.rect
+    const to = prep.to
+    if (to) {
+      const k = easeInOutCubic(clamp01(Math.max(0, now - st.activatedAt) / (l.dur as number)))
+      out.rect[i] = lerp(r[0], to[0], k); out.rect[i + 1] = lerp(r[1], to[1], k); out.rect[i + 2] = lerp(r[2], to[2], k); out.rect[i + 3] = lerp(r[3], to[3], k)
+    } else {
+      out.rect[i] = r[0]; out.rect[i + 1] = r[1]; out.rect[i + 2] = r[2]; out.rect[i + 3] = r[3]
+    }
     out.col[i] = tint[0]; out.col[i + 1] = tint[1]; out.col[i + 2] = tint[2]; out.col[i + 3] = alpha
     out.p[i] = code; out.p[i + 1] = amount; out.p[i + 2] = z; out.p[i + 3] = st.seed
     n++
@@ -226,6 +258,10 @@ export function packLayers(states: readonly LayerState[], now: number, opts: { l
 export class LayerSet {
   readonly states = new Map<string, LayerState>()
   private uniforms = emptyUniforms()
+  /** every state in draw order (listed first, then fading out), rebuilt only after a change */
+  private ordered: LayerState[] | null = null
+  /** the first MAX_LAYERS of `ordered` */
+  private capped: LayerState[] | null = null
 
   get size(): number { return this.states.size }
 
@@ -243,6 +279,7 @@ export class LayerSet {
         break
       }
       seen.add(l.id)
+      this.ordered = null
       const active = l.active !== false
       const st = this.states.get(l.id)
       if (!st) {
@@ -270,6 +307,7 @@ export class LayerSet {
       st.active = false
       st.removed = true
     }
+    this.ordered = null
     this.prune(now)
   }
 
@@ -277,21 +315,42 @@ export class LayerSet {
   inherit(other: LayerSet | null | undefined, _now: number): void {
     if (!other || other === this) return
     for (const [id, st] of other.states) this.states.set(id, { ...st })
+    this.ordered = null
+  }
+
+  /** all states in draw order (cached until something changes) */
+  private order(): LayerState[] {
+    if (!this.ordered) {
+      const all = [...this.states.values()]
+      all.sort((a, b) => (a.removed === b.removed ? a.order - b.order : a.removed ? 1 : -1))
+      this.ordered = all
+      this.capped = all.length > MAX_LAYERS ? all.slice(0, MAX_LAYERS) : all
+    }
+    return this.ordered
   }
 
   /** drop removed layers whose fade-out has finished */
   prune(now: number): void {
-    for (const [id, st] of this.states) {
-      if (st.removed && layerAlpha(st, now) <= 0.0005) this.states.delete(id)
+    const all = this.order()
+    let dropped = false
+    for (let i = 0; i < all.length; i++) {
+      const st = all[i]!
+      if (st.removed && layerAlpha(st, now) <= 0.0005 && this.states.get(st.id) === st) {
+        this.states.delete(st.id)
+        dropped = true
+      }
     }
+    if (dropped) this.ordered = null
   }
 
-  /** states to draw, listed ones first (in list order), then fading-out ones; at most MAX_LAYERS */
+  /**
+   * states to draw, listed ones first (in list order), then fading-out ones; at most MAX_LAYERS. The array is
+   * cached and reused until the states change: do not mutate it.
+   */
   drawable(now: number): LayerState[] {
     this.prune(now)
-    const all = [...this.states.values()]
-    all.sort((a, b) => (a.removed === b.removed ? a.order - b.order : a.removed ? 1 : -1))
-    return all.slice(0, MAX_LAYERS)
+    this.order()
+    return this.capped!
   }
 
   /** uniforms for this frame (the returned object is reused) */
@@ -321,5 +380,6 @@ export class LayerSet {
 
   clear(): void {
     this.states.clear()
+    this.ordered = null
   }
 }

@@ -9,6 +9,10 @@ import { splitViewport } from './cctv'
 import { POST_FRAG, SCENE_FRAG, VERT } from './shaders'
 import type { VideoEntry, VideoPool } from './video'
 
+/** LayerSet.pack options, reused every frame (no per-frame object) */
+const PACK_LOW = { low: true } as const
+const PACK_HIGH = { low: false } as const
+
 interface GLTex { tex: WebGLTexture; w: number; h: number }
 /** a quadrant viewport for split CCTV (GL pixels, bottom-left origin): the scene fills it with no cover crop */
 interface SceneViewport { x: number; y: number; w: number; h: number }
@@ -393,7 +397,7 @@ export class GLBackend implements Backend {
     p.i1('uLoCount', n)
 
     // procedural layers (never on clip scenes or in CCTV mode)
-    const L = !s.baseVideo && f.cctv < 0.5 && s.layers.size ? s.layers.pack(f.now / 1000, { low: f.quality === 'low' }) : null
+    const L = !s.baseVideo && f.cctv < 0.5 && s.layers.size ? s.layers.pack(f.now / 1000, f.quality === 'low' ? PACK_LOW : PACK_HIGH) : null
     if (L && L.count > 0) {
       p.i1('uLCount', L.count)
       p.f4v('uLRect', L.rect)

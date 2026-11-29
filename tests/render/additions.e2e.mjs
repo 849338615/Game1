@@ -369,6 +369,44 @@ async function suite(browser) {
   check(split.q[3].hf > split.q[0].hf * 2, `the dead channel shows static (noise ${split.q[3].hf.toFixed(1)} vs ${split.q[0].hf.toFixed(1)})`)
   await page.screenshot({ path: `${SHOTS}/p5-split.png` })
 
+  // a base clip on the split overview collapses it: the clip shows full frame (the black gaps between the quadrants
+  // fill in), the quadrant labels hide, and the split comes back when the clip ends
+  const splitClip = await page.evaluate(async () => {
+    const r = window.__r
+    const c = document.getElementById('game')
+    const o = document.createElement('canvas'); o.width = c.width; o.height = c.height
+    const g = o.getContext('2d')
+    // mean luminance of a thin cross along the centre lines (the gaps of the split)
+    const gaps = () => {
+      g.drawImage(c, 0, 0)
+      const W = o.width, H = o.height
+      let s = 0, n = 0
+      for (const [x, y, w, h] of [[Math.round(W * 0.1), Math.round(H / 2) - 1, Math.round(W * 0.8), 2], [Math.round(W / 2) - 1, Math.round(H * 0.1), 2, Math.round(H * 0.8)]]) {
+        const d = g.getImageData(x, y, w, h).data
+        for (let i = 0; i < d.length; i += 4) { s += (d[i] + d[i + 1] + d[i + 2]) / 3; n++ }
+      }
+      return s / n
+    }
+    const before = gaps()
+    const during = []
+    let done = false
+    const p = r.playClip(window.__clips.T_ROOM_COR, { layer: 'base' }).then(() => { done = true })
+    while (!done) {
+      const d = r.debug().cctv
+      during.push({ drawn: d.splitDrawn, ov: d.overlay, gaps: gaps(), labels: d.splitLabels.filter(Boolean).length })
+      await window.__wait(120)
+    }
+    await p
+    await window.__wait(300)
+    const after = r.debug().cctv
+    return { before, during, afterDrawn: after.splitDrawn, afterGaps: gaps() }
+  })
+  const up = splitClip.during.filter(x => !x.drawn && x.ov)
+  check(splitClip.before < 20, `the split overview has dark gaps (${splitClip.before.toFixed(1)})`)
+  check(up.length > 2, `a playClip collapses the split while it plays (${up.length} of ${splitClip.during.length} samples)`)
+  check(Math.max(...up.map(x => x.gaps)) > splitClip.before + 20, `and the clip is on screen across the gaps (max ${Math.max(...up.map(x => x.gaps)).toFixed(1)} vs ${splitClip.before.toFixed(1)})`)
+  check(splitClip.afterDrawn && splitClip.afterGaps < 20, `the split comes back after the clip (gaps ${splitClip.afterGaps.toFixed(1)})`)
+
   const nosig = await page.evaluate(async () => {
     const r = window.__r
     await r.setCctv({ view: window.__views.B, name: '通道4', time: '无信号', noSignal: true })
@@ -383,6 +421,29 @@ async function suite(browser) {
   check(Math.abs(nosig.a.static - 0.9) < 0.02 && Math.abs(nosig.b.static - 0.9) < 0.02, `noSignal holds the static at 0.9 (${nosig.a.static.toFixed(2)})`)
   check(nosig.a.label === '无信号' && nosig.b.label === '无信号', 'and its label does not tick')
   check(!nosig.c.on && nosig.c.static === 0, 'leaving CCTV clears the static')
+
+  // the preload pass keeps the head of an over-long video list and reloads nothing on a repeat pass
+  const pass = await page.evaluate(async () => {
+    const r = window.__r
+    const base = window.__clips.T_ROOM_COR.file
+    const plan = Array.from({ length: 10 }, (_, i) => `${base}?p${i}`)
+    let loads = 0
+    const orig = HTMLMediaElement.prototype.load
+    HTMLMediaElement.prototype.load = function () { loads++; return orig.call(this) }
+    try {
+      r.preload(plan)
+      const first = r.debug().videos.map(v => v.path).sort()
+      const loads1 = loads
+      r.preload(plan)
+      r.preload(plan)
+      const second = r.debug().videos.map(v => v.path).sort()
+      return { first, second, loads1, loads2: loads - loads1, head: plan.slice(0, 3).every(p => first.includes(p)), tail: first.includes(plan[9]) }
+    } finally {
+      HTMLMediaElement.prototype.load = orig
+    }
+  })
+  check(pass.first.length <= 6 && pass.head && !pass.tail, `an over-long preload keeps the head of the list (${pass.first.length} held)`)
+  check(pass.loads2 === 0 && JSON.stringify(pass.first) === JSON.stringify(pass.second), `repeat passes load nothing (${pass.loads2} load() calls)`)
 
   check(errors.length === 0, `no console errors (${errors.slice(0, 3).join(' | ')})`)
   await ctx.close()
