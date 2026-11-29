@@ -74,12 +74,12 @@ Start / end frames are SHOTLIST IDs; "A + B" = the composite of still A with pat
 
 | ID | File | E/N | Model | Start frame | End frame | Gen length | Game duration | Region | Credits |
 |---|---|---|---|---|---|---|---|---|---|
-| L_302_TREE | assets/video/l_302_tree.mp4 | E | Seedance 2.5 720p | crop of V_302_WINDOW | same crop | 4 s | 4 s (played as L_302_TREE_PP, 8 s) | region: TBD after masters, aspect 4:3; the window with the bare tree (WORLD [0.30, 0.12, 0.72, 0.55] is 1.30:1, snap to [0.30, 0.12, 0.72, 0.54]) | 1,760 |
-| L_BAL_CLOTHES | assets/video/l_bal_clothes.mp4 | E | Seedance 2.5 720p | crop of V_BAL | same crop | 4 s | 4 s loop | region: TBD after masters, aspect 4:3; the two lines of laundry (WORLD [0.00, 0.00, 0.70, 0.65] is 1.44:1, snap to [0.00, 0.00, 0.70, 0.70]) | 1,760 |
-| L_BED6_NET | assets/video/l_bed6_net.mp4 | E | Seedance 2.5 720p | crop of V_302_RIGHT + VAR_302_RIGHT_NET | same crop | 4 s | 4 s (played as L_BED6_NET_PP, 8 s) | region: TBD after masters, aspect 3:4; bed 6's net (WORLD [0.02, 0.05, 0.34, 0.62] is 0.75:1) | 1,760 |
-| L_302_CURTAINS | assets/video/l_302_curtains.mp4 | N | Seedance 2.5 720p | crop of V_302_LEFT | same crop | 4 s | 4 s loop | region: TBD after masters, aspect 16:9; the three closed curtains across the top (planned [0.00, 0.00, 1.00, 0.75]) | 1,760 |
-| L_WR_DRIP | assets/video/l_wr_drip.mp4 | N | Seedance 2.0 Mini 720p | crop of V_WR_TAPS | same crop | 4 s | 4 s loop | region: TBD after masters, aspect 1:1; one tap and the trough below it | 560 |
-| L_WR_TAPRUN | assets/video/l_wr_taprun.mp4 | N | Seedance 2.0 Mini 720p | crop of V_WR_TAPS | none: start keyframe only (§5 note 10) | 4 s | 4 s loop | region: TBD after masters, aspect 1:1; the same tap as L_WR_DRIP | 560 |
+| L_302_TREE | assets/video/l_302_tree.mp4 | E | Seedance 2.5 720p | crop of V_302_WINDOW | same crop | 4 s | 4 s (played as L_302_TREE_PP, 8 s) | region [0.3725, 0.2651, 0.6075, 0.6847], 3:4 (1128x1504 px of the 4K raw, measured on the accepted still); the window panes with the tree (WORLD rect missed the lower panes) | 1,760 |
+| L_BAL_CLOTHES | assets/video/l_bal_clothes.mp4 | E | Seedance 2.5 720p | crop of V_BAL | same crop | 4 s | 4 s loop | region [0.0, 0.0, 1.0, 0.7533], 16:9 (4800x2700 px of the 4K raw, measured on the accepted still); full width so only the bottom edge needs a feather | 1,760 |
+| L_BED6_NET | assets/video/l_bed6_net.mp4 | E | Seedance 2.5 720p | crop of V_302_RIGHT + VAR_302_RIGHT_NET | same crop | 4 s | 4 s (played as L_BED6_NET_PP, 8 s) | region [0.06, 0.06, 0.54, 0.5421], 4:3 (2304x1728 px of the 4K raw, measured on the accepted still); bed 6's net (the net is wider than tall on the master) | 1,760 |
+| L_302_CURTAINS | assets/video/l_302_curtains.mp4 | N | Seedance 2.5 720p | crop of V_302_LEFT | same crop | 4 s | 4 s loop | region [0.0, 0.0, 1.0, 0.5739], 21:9 (4800x2057 px of the 4K raw, measured on the accepted still); stops above the desk-2 snack bags | 1,760 |
+| L_WR_DRIP | assets/video/l_wr_drip.mp4 | N | Seedance 2.0 Mini 720p | crop of V_WR_TAPS | same crop | 4 s | 4 s loop | region [0.205, 0.5499, 0.435, 0.858], 1:1 (1104x1104 px of the 4K raw, measured on the accepted still); the verdigris tap (second from the camera) and the trough floor | 560 |
+| L_WR_TAPRUN | assets/video/l_wr_taprun.mp4 | N | Seedance 2.0 Mini 720p | crop of V_WR_TAPS | none: start keyframe only (§5 note 10) | 4 s | 4 s loop | region [0.205, 0.5499, 0.435, 0.858], 1:1 (1104x1104 px of the 4K raw, measured on the accepted still); same rect as L_WR_DRIP | 560 |
 
 ### 3.2 Transitions (ASSET_PLAN §4.2, WORLD §7)
 
@@ -113,14 +113,14 @@ Start / end frames are SHOTLIST IDs; "A + B" = the composite of still A with pat
 | ID | File | E/N | Model | Start frame | End frame | Gen length | Game duration | Region | Credits |
 |---|---|---|---|---|---|---|---|---|---|
 | S_TURN | assets/video/s_turn.mp4 | E | Seedance 2.5 1080p | VAR_C_WEST_1999 | V_C_EAST | 4 s | 2.0 s | full frame | 3,160 |
-| S_HANDLE | assets/video/s_handle.mp4 | E | Seedance 2.5 720p | crop of V_302_DOOR | same crop | 4 s | 4.0 s | region: TBD after masters, aspect 1:1; the door's lever handle (WORLD [0.46, 0.50, 0.56, 0.62] is 1.11:1, snap to [0.455, 0.49, 0.56, 0.63]) | 1,760 |
+| S_HANDLE | assets/video/s_handle.mp4 | E | Seedance 2.5 720p | crop of V_302_DOOR | same crop | 4 s | 4.0 s | region [0.45, 0.4799, 0.585, 0.6607], 1:1 (648x648 px of the 4K raw, measured on the accepted still); lever, lock plate and bolt | 1,760 |
 | SC_FRONTDOOR | assets/video/sc_frontdoor.mp4 | E | Seedance 2.5 1080p | VAR_HALL_DOORS_DAWN | VAR_HALL_DOORS_OPEN | 5 s | 5.0 s | full frame | 3,950 |
 | S_TURN_4F | assets/video/s_turn_4f.mp4 | N | Seedance 2.5 1080p | VAR_4F_WEST + VAR_4F_WEST_TORN | VAR_4F_EAST + VAR_4F_EAST_AJAR | 4 s | 2.0 s | full frame | 3,160 |
 | S_JS2_PALMS | assets/video/s_js2_palms.mp4 | N | Seedance 2.5 1080p | C_GLASS | C_GLASS_PALMS | 4 s | 4.0 s (slam at 2.4 s) | full frame | 3,160 |
-| S_FIGURE_FAR | assets/video/s_figure_far.mp4 | N | Seedance 2.5 720p | crop of V_C_WEST | same crop | 4 s | 4.0 s | region: TBD after masters, aspect 1:1; the far end of the corridor (planned [0.42, 0.28, 0.58, 0.49]) | 1,760 |
-| S_NET_SIL | assets/video/s_net_sil.mp4 | N | Seedance 2.5 720p | crop of V_302_RIGHT + DRK_302_RIGHT_SIL (dark layer) | same crop | 4 s | 4.0 s | region: TBD after masters, aspect 3:4; the net, as L_BED6_NET | 1,760 |
-| S_WR_SHAPE | assets/video/s_wr_shape.mp4 | N | Seedance 2.5 720p | crop of V_WR_MIRROR + VAR_WR_MIRROR_TWO | same crop | 4 s | 4.0 s | region: TBD after masters, aspect 1:1; the mirror crack (planned [0.56, 0.12, 0.935, 0.62]) | 1,760 |
-| S_BASIN | assets/video/s_basin.mp4 | N | Seedance 2.5 720p | crop of VAR_414_LEFT | crop of VAR_414_LEFT + VAR_414_LEFT_BASINDOWN | 4 s | 3.0 s | region: TBD after masters, aspect 9:16; bunk edge down to the floor (planned [0.55, 0.10, 0.92, 0.98]) | 1,760 |
+| S_FIGURE_FAR | assets/video/s_figure_far.mp4 | N | Seedance 2.5 720p | crop of V_C_WEST | same crop | 4 s | 4.0 s | region [0.41, 0.3301, 0.59, 0.5711], 1:1 (864x864 px of the 4K raw, measured on the accepted still); far end incl. the whole wash-room doorway | 1,760 |
+| S_NET_SIL | assets/video/s_net_sil.mp4 | N | Seedance 2.5 720p | crop of V_302_RIGHT + DRK_302_RIGHT_SIL (dark layer) | same crop | 4 s | 4.0 s | region [0.06, 0.06, 0.54, 0.5421], 4:3 (2304x1728 px of the 4K raw, measured on the accepted still); same rect as L_BED6_NET | 1,760 |
+| S_WR_SHAPE | assets/video/s_wr_shape.mp4 | N | Seedance 2.5 720p | crop of V_WR_MIRROR + VAR_WR_MIRROR_TWO | same crop | 4 s | 4.0 s | region [0.42, 0.25, 0.72, 0.6518], 1:1 (1440x1440 px of the 4K raw, measured on the accepted still); the reflected doorway with the frosted shape and the crack | 1,760 |
+| S_BASIN | assets/video/s_basin.mp4 | N | Seedance 2.5 720p | crop of VAR_414_LEFT | crop of VAR_414_LEFT + VAR_414_LEFT_BASINDOWN | 4 s | 3.0 s | region [0.47, 0.1501, 0.92, 0.9537], 3:4 (2160x2880 px of the 4K raw, measured on the accepted still); widened from the planned 9:16 so the landed basin stays inside | 1,760 |
 
 ### 3.5 CCTV clips (ASSET_PLAN §4.4, DESIGN §11)
 
@@ -136,7 +136,7 @@ Start / end frames are SHOTLIST IDs; "A + B" = the composite of still A with pat
 |---|---|---|---|---|---|---|---|---|---|
 | L_302_TREE_PP | assets/video/l_302_tree_pp.mp4 | E | derived: ping-pong of L_302_TREE | crop of V_302_WINDOW | same | — | 8.0 s loop | as L_302_TREE | 0 |
 | L_BED6_NET_PP | assets/video/l_bed6_net_pp.mp4 | E | derived: ping-pong of L_BED6_NET | crop of V_302_RIGHT + VAR_302_RIGHT_NET | same | — | 8.0 s loop | as L_BED6_NET | 0 |
-| S_BAL_ONESHIRT | assets/video/s_bal_oneshirt.mp4 | E | derived: SUB-REGION of L_BAL_CLOTHES (one shirt), retimed to 5 s (speed 0.8), played once | V_BAL | V_BAL | — | 5.0 s | region: TBD inside L_BAL_CLOTHES's region (one school tracksuit jacket) | 0 |
+| S_BAL_ONESHIRT | assets/video/s_bal_oneshirt.mp4 | E | derived: SUB-REGION of L_BAL_CLOTHES (one shirt), retimed to 5 s (speed 0.8), played once | V_BAL | V_BAL | — | 5.0 s | region (proposal): the single right-hand tracksuit jacket (with its hanger) at about [0.68, 0.17, 0.79, 0.48] of the full frame, inside L_BAL_CLOTHES [0.0, 0.0, 1.0, 0.7533] | 0 |
 | I_LOCKER_R | assets/video/i_locker_r.mp4 | E | derived: reverse of I_LOCKER | C_LOCKER | V_302_DOOR | — | 1.8 s | full frame | 0 |
 | T_HALL_OFFICE_R | assets/video/t_hall_office_r.mp4 | E | derived: reverse of T_HALL_OFFICE | V_OFF_BACK | V_HALL_WINDOW | — | 2.2 s | full frame | 0 |
 | T_ST_DOWN_FAST | assets/video/t_st_down_fast.mp4 | E | derived: retime of T_ST_DOWN | V_ST_DOWN | V_ST_DOWN | — | 2.2 s per floor | full frame | 0 |

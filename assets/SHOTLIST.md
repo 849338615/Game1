@@ -439,24 +439,24 @@ Crops wider than 2,048 px at 4K (`VAR_302_DOOR_SLIP*`, `VAR_302_RIGHT_PRINTS`, `
 
 ### 3.7 Engine crop close-ups (0 credits)
 
-Cut locally from the 4K raw by `npm run assets:crops` from `assets/crops.json`. Rect = `[x0,y0,x1,y1]` in frame fractions, 4:3, at least 0.285 of the frame width (≥ 1,366 px of the 4,800-px raw, per WORLD §0), filled in by a later agent once the master exists. Only `C_BOARD` is named in WORLD; the other 13 IDs are proposed here.
+Cut locally from the 4K raw by `npm run assets:crops` from `assets/crops.json`. Rect = `[x0,y0,x1,y1]` in frame fractions, 4:3, at least 0.285 of the frame width (≥ 1,366 px of the 4,800-px raw, per WORLD §0), filled in by a later agent once the master exists. Only `C_BOARD` is named in WORLD; the other 13 IDs are proposed here. Rects measured on the accepted masters (grid overlay) and recorded in `assets/crops.json` (object form `{ "crops": [...] }`, read by both `scripts/crops.ts` and `scripts/build-crops.ts`); `scripts/crops.ts` fits each rect to exact 4:3 pixels, upscales to 2,048 px wide and cuts the parent's depth map with the same rect into `assets/src/assets/depth/<id>.png`.
 
 | ID | File | Source | Rect | Notes |
 |---|---|---|---|---|
-| C_BOARD | assets/img/c_board.webp | V_C_WEST | TBD | Notice board: engine text (守则 photocopy, 补课 timetable; 1999 量化考核表 in loop lap 1) on the two blank sheets. |
-| C_DOORCARD | assets/img/c_doorcard.webp | V_C_DOOR | TBD | Door card sleeve, room plate and pennant: engine text and erasure states. |
-| C_SLIPROW | assets/img/c_sliprow.webp | V_302_DOOR | TBD | Slipper count. Patch-aware: the engine must map `VAR_302_DOOR_SLIP6`, `_SLIPDOOR`, `_NOPINK` into this rect (or the crop script cuts each composite). |
-| C_DOORGAP | assets/img/c_doorgap.webp | V_302_DOOR | TBD | Gap under the door: engine light, frost creep, "no feet". Must include the bottom 10 cm of the door. |
-| C_CUPLEDGE | assets/img/c_cupledge.webp | V_WR_TAPS | TBD | Cup count. Patch-aware: `VAR_WR_TAPS_CUP6`, `VAR_WR_TAPS_CUPGONE`. |
-| C_RULES_HALL | assets/img/c_rules_hall.webp | V_HALL_WINDOW | TBD | Framed 守则: engine text; footer crossed out in the ending-1 coda. |
-| C_LEADERS | assets/img/c_leaders.webp | V_HALL_WINDOW | TBD | 历任校领导 board: engine text on the blank brass plates. |
-| C_SLIP | assets/img/c_slip.webp | V_HALL_WINDOW | TBD | The service-window slip "夜里要热水，下楼敲窗。——韩" (engine). Patch-aware for `VAR_HALL_WINDOW_KEYS` if the rect overlaps it. |
-| C_KEYBOARD | assets/img/c_keyboard.webp | V_OFF_BACK | TBD | Key board tags (engine), the worn 四楼 tag. Patch-aware: `VAR_OFF_BACK_NOKEY`. |
-| C_BUNKTAGS | assets/img/c_bunktags.webp | V_B1_BUNKS | TBD | Asset tags 七-302-1…6 (engine). |
-| C_ARCHIVE | assets/img/c_archive.webp | V_B1_BUNKS | TBD | Archive box on the bunk, then the document reader. |
-| C_414_CALENDAR | assets/img/c_414_calendar.webp | VAR_414_WINDOW | TBD | 1999 calendar crossed off to the 20th (engine). |
-| C_414_COUNTDOWN | assets/img/c_414_countdown.webp | VAR_414_WINDOW | TBD | Countdown card "距高考还有168天" (engine). |
-| C_414_WALL | assets/img/c_414_wall.webp | VAR_414_LEFT | TBD | The bare plaster wall between the bunks: the six 1999 lines (engine pencil and ballpoint). |
+| C_BOARD | assets/img/c_board.webp | V_C_WEST | [0.63, 0.19, 0.99, 0.55] | Notice board: engine text (守则 photocopy, 补课 timetable; 1999 量化考核表 in loop lap 1) on the two blank sheets. |
+| C_DOORCARD | assets/img/c_doorcard.webp | V_C_DOOR | [0.33, 0.135, 0.75, 0.555] | Door card sleeve, room plate and pennant: engine text and erasure states. |
+| C_SLIPROW | assets/img/c_sliprow.webp | V_302_DOOR | [0.32, 0.64, 0.68, 1.00] | Slipper count. Patch-aware: the engine must map `VAR_302_DOOR_SLIP6`, `_SLIPDOOR`, `_NOPINK` into this rect (or the crop script cuts each composite). |
+| C_DOORGAP | assets/img/c_doorgap.webp | V_302_DOOR | [0.43, 0.60, 0.72, 0.89] | Gap under the door: engine light, frost creep, "no feet". Must include the bottom 10 cm of the door. |
+| C_CUPLEDGE | assets/img/c_cupledge.webp | V_WR_TAPS | [0.00, 0.31, 0.42, 0.73] | Cup count. Patch-aware: `VAR_WR_TAPS_CUP6`, `VAR_WR_TAPS_CUPGONE`. |
+| C_RULES_HALL | assets/img/c_rules_hall.webp | V_HALL_WINDOW | [0.00, 0.225, 0.29, 0.515] | Framed 守则: engine text; footer crossed out in the ending-1 coda. |
+| C_LEADERS | assets/img/c_leaders.webp | V_HALL_WINDOW | [0.52, 0.28, 0.81, 0.57] | 历任校领导 board: engine text on the blank brass plates. |
+| C_SLIP | assets/img/c_slip.webp | V_HALL_WINDOW | [0.25, 0.285, 0.54, 0.575] | The service-window slip "夜里要热水，下楼敲窗。——韩" (engine). Patch-aware for `VAR_HALL_WINDOW_KEYS` if the rect overlaps it. |
+| C_KEYBOARD | assets/img/c_keyboard.webp | V_OFF_BACK | [0.335, 0.17, 0.625, 0.46] | Key board tags (engine), the worn 四楼 tag. Patch-aware: `VAR_OFF_BACK_NOKEY`. |
+| C_BUNKTAGS | assets/img/c_bunktags.webp | V_B1_BUNKS | [0.17, 0.24, 0.62, 0.69] | Asset tags 七-302-1…6 (engine). |
+| C_ARCHIVE | assets/img/c_archive.webp | V_B1_BUNKS | [0.68, 0.52, 1.00, 0.84] | Archive box on the bunk, then the document reader. |
+| C_414_CALENDAR | assets/img/c_414_calendar.webp | VAR_414_WINDOW | [0.175, 0.42, 0.46, 0.705] | 1999 calendar crossed off to the 20th (engine). |
+| C_414_COUNTDOWN | assets/img/c_414_countdown.webp | VAR_414_WINDOW | [0.67, 0.58, 0.955, 0.865] | Countdown card "距高考还有168天" (engine). |
+| C_414_WALL | assets/img/c_414_wall.webp | VAR_414_LEFT | [0.325, 0.205, 0.70, 0.58] (measured on take 9Z5hsUVNYZ; cut once var_414_left.png exists) | The bare plaster wall between the bunks: the six 1999 lines (engine pencil and ballpoint). |
 
 Not in this table: the **lying-state view** (躺下) is a runtime zoom of `V_302_WINDOW` toward bed 6 under the `TX_CURTAIN` overlay, not a pre-cut file, because every bed-6 patch must apply through it.
 

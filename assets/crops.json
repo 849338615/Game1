@@ -1,0 +1,18 @@
+{
+  "crops": [
+    {"id": "C_BOARD", "from": "V_C_WEST", "rect": [0.63, 0.19, 0.99, 0.55], "aspect": "4:3", "notes": "Notice board on the right wall: red header strip, the two blank A4 sheets (engine text) and the top slips."},
+    {"id": "C_DOORCARD", "from": "V_C_DOOR", "rect": [0.33, 0.135, 0.75, 0.555], "aspect": "4:3", "notes": "Room plate, curtained pane, red pennant and the card sleeve (engine text and erasure states)."},
+    {"id": "C_SLIPROW", "from": "V_302_DOOR", "rect": [0.32, 0.64, 0.68, 1.0], "aspect": "4:3", "notes": "Slipper row with the empty slot at the left end; covers the slipper patch regions (patch-aware: map VAR_302_DOOR_SLIP6 / _SLIPDOOR / _NOPINK into this rect)."},
+    {"id": "C_DOORGAP", "from": "V_302_DOOR", "rect": [0.43, 0.6, 0.72, 0.89], "aspect": "4:3", "notes": "Bottom of the door and the lit gap under it (y 0.80 in the master); stops just above the slippers."},
+    {"id": "C_CUPLEDGE", "from": "V_WR_TAPS", "rect": [0.0, 0.31, 0.42, 0.73], "aspect": "4:3", "notes": "Cup ledge with five cups and the free space for the sixth (patch-aware: VAR_WR_TAPS_CUP6, VAR_WR_TAPS_CUPGONE)."},
+    {"id": "C_RULES_HALL", "from": "V_HALL_WINDOW", "rect": [0.0, 0.225, 0.29, 0.515], "aspect": "4:3", "notes": "Framed 守则 with its blank sheet (engine text)."},
+    {"id": "C_LEADERS", "from": "V_HALL_WINDOW", "rect": [0.52, 0.28, 0.81, 0.57], "aspect": "4:3", "notes": "历任校领导 board with blank brass plates (engine text)."},
+    {"id": "C_SLIP", "from": "V_HALL_WINDOW", "rect": [0.25, 0.285, 0.54, 0.575], "aspect": "4:3", "notes": "Service window with the blank slip taped inside (engine text); overlaps the VAR_HALL_WINDOW_KEYS region (patch-aware)."},
+    {"id": "C_KEYBOARD", "from": "V_OFF_BACK", "rect": [0.335, 0.17, 0.625, 0.46], "aspect": "4:3", "notes": "Plywood key board with blank tags and the brass 四楼 tag, second row (patch-aware: VAR_OFF_BACK_NOKEY)."},
+    {"id": "C_BUNKTAGS", "from": "V_B1_BUNKS", "rect": [0.17, 0.24, 0.62, 0.69], "aspect": "4:3", "notes": "Nearest bunk stack with its two blank aluminium asset tags (engine text 七-302-n)."},
+    {"id": "C_ARCHIVE", "from": "V_B1_BUNKS", "rect": [0.68, 0.52, 1.0, 0.84], "aspect": "4:3", "notes": "Archive boxes, the top one open, behind the ladder."},
+    {"id": "C_414_CALENDAR", "from": "VAR_414_WINDOW", "rect": [0.175, 0.42, 0.46, 0.705], "aspect": "4:3", "notes": "1999 wall calendar hung between the left-wall bunks, blank grid (engine crosses off to the 20th)."},
+    {"id": "C_414_COUNTDOWN", "from": "VAR_414_WINDOW", "rect": [0.67, 0.58, 0.955, 0.865], "aspect": "4:3", "notes": "Blank standing card on desk 6 by the window (engine text 距高考还有168天)."},
+    {"id": "C_414_WALL", "from": "VAR_414_LEFT", "rect": [0.325, 0.205, 0.7, 0.58], "aspect": "4:3", "notes": "Bare plaster wall between the two east-wall bunks, ceiling line to dado top (engine pencil and ballpoint lines). Rect measured on the VAR_414_LEFT take 9Z5hsUVNYZ before it was entered in the manifest; re-check if a different take is accepted."}
+  ]
+}

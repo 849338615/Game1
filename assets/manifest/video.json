@@ -1,0 +1,936 @@
+{
+  "T_C_WALK_W": {
+    "file": "assets/src/assets/video/t_c_walk_w.mp4",
+    "creation": "lJvpJJ3gv9",
+    "webUrl": "https://www.magnific.com/app/creation/lJvpJJ3gv9",
+    "model": "bytedance-seedance-pro-2.5 1080p 4s",
+    "credits": 3160,
+    "prompt": "Start frame: a long, lit school dormitory corridor at night, seen from its middle, looking toward its far end about 45 m away: white tiled lower walls, pale green-grey doors on both sides receding in one-point perspective, a line of bare ceiling tubes, a notice board close on the right-hand wall, a green exit-sign box halfway down and another far away, and at the end the open doorway of a wash room with white tile and a lit tube.\n\nEnd frame: inside that wash room, just inside its doorway, facing along the room: a long waist-high grey terrazzo trough with a row of old brass taps running away along the left wall, a narrow tiled ledge with cups and toothbrushes above it, the end of a wall mirror at the left edge, wet grey floor tiles, a frosted window at the far end with one pane replaced by cardboard, one bare tube over the trough.\n\nBeats (4 s): 0.0-0.3 s: the camera starts exactly on the start frame and sets off. 0.3-2.6 s: it walks straight down the middle of the corridor at one steady pace, time-compressed so that the long corridor goes by quickly but evenly, with no speed-up and no slow-down: the notice board slides out of the frame on the right, doors and tube pools stream past on both sides, the first exit sign passes overhead, and the far doorway grows steadily larger; the corridor stays straight and the doorway stays centred. 2.6-3.3 s: it reaches the end, passes under the last exit sign and through the open doorway onto the wet tiles, turning right as it enters. 3.3-3.7 s: the wash room swings into view: the trough and its taps along the left wall, the frosted window ahead. 3.7-4.0 s: it slows and stops, settling exactly on the end frame. The corridor never stretches, repeats or bends.\n\nFirst-person point of view, filmed on a 2019 smartphone held at eye height (1.55 m) by someone walking at an unhurried pace: a gentle natural bob, no shake, no jerks. One smooth, continuous camera path with no cuts: the video starts exactly on the start frame and ends exactly on the end frame, slowing and holding still on it for the last few frames. Nobody is in the video: no people, no hands, no arms, no feet, no shadow of a person; doors and objects move on their own as described. Nothing morphs, melts, bends, appears or disappears except what is described; walls, doors, furniture, signs and lights keep their shape and position. No text appears anywhere. Keep the light, colour, grain and harsh, documentary look of the frames throughout. Silent.",
+    "refs": [
+      "V_C_WEST",
+      "V_WR_TAPS"
+    ],
+    "region": null,
+    "durationSec": 2.8,
+    "genDurationSec": 4.04,
+    "width": 1668,
+    "height": 1244,
+    "notes": "Attempt 1 of 1. Keyframes by creation id (start 3zrCCWxREY = V_C_WEST creation, without the raw's local retouch of the X2 exit-sign mark; end w4EXoMv7EI). Straight, centred, steady walk for the first ~2.3 s (OK for the lap trims); the far end of the corridor reads a little darker and the wash-room doorway gains a door leaf before a quick right turn (motion blur at ~2.9 s) onto the wash room, settling on the end frame. Raw = the Magnific master (master hevc 1668x1244 yuv444p10le, via creations_register_download video_master) transcoded locally to H.264 yuv420p crf 12, audio dropped.",
+    "attempts": [
+      "lJvpJJ3gv9"
+    ],
+    "creditsTotal": 3160,
+    "frameMatchSsim": {
+      "first": 0.989,
+      "last": 0.987,
+      "method": "gray SSIM at 640x478 vs the raw still (last ref of an A+B composite)"
+    }
+  },
+  "T_ST_DOWN": {
+    "file": "assets/src/assets/video/t_st_down.mp4",
+    "creation": "3zrEzYGREY",
+    "webUrl": "https://www.magnific.com/app/creation/3zrEzYGREY",
+    "model": "bytedance-seedance-pro-2.5 1080p 4s",
+    "credits": 3160,
+    "prompt": "Start frame: the camera stands on a floor landing at the head of a flight going down, tilted slightly downward: about ten worn cast-concrete steps descend to a half-landing where a tall frosted window glows cold grey; a dark green iron balustrade with a worn wooden handrail runs along the stair well on the right; on the left wall a sky-blue dado with scuffed white paint above, a small blank white panel with a thin red border, a red fire-hose cabinet, a small green exit-arrow box; a bare tube overhead.\n\nEnd frame: exactly the same view, one floor lower.\n\nBeats (4 s): 0.0-0.3 s: the camera starts exactly on the start frame and steps down. 0.3-1.4 s: it walks down the ten steps at an even pace, the balustrade on the right, the frosted window growing ahead. 1.4-2.1 s: on the half-landing it turns right, round the end of the balustrade, doubling back; the frosted window sweeps past on the left. 2.1-3.1 s: it walks down the second flight to the floor landing below, the balustrade still on the right. 3.1-3.7 s: on that landing it turns right again, round the end of the balustrade, to the head of the next flight down. 3.7-4.0 s: it settles exactly on the end frame. The stairs, walls and windows are identical on every floor; the white panel stays blank.\n\nFirst-person point of view, filmed on a 2019 smartphone held at eye height (1.55 m) by someone walking at an unhurried pace: a gentle natural bob, no shake, no jerks. One smooth, continuous camera path with no cuts: the video starts exactly on the start frame and ends exactly on the end frame, slowing and holding still on it for the last few frames. Nobody is in the video: no people, no hands, no arms, no feet, no shadow of a person; doors and objects move on their own as described. Nothing morphs, melts, bends, appears or disappears except what is described; walls, doors, furniture, signs and lights keep their shape and position. No text appears anywhere. Keep the light, colour, grain and harsh, documentary look of the frames throughout. Silent.",
+    "refs": [
+      "V_ST_DOWN",
+      "V_ST_DOWN"
+    ],
+    "region": null,
+    "durationSec": 2.8,
+    "genDurationSec": 4.04,
+    "width": 1668,
+    "height": 1244,
+    "notes": "Attempt 1 of 1. Keyframes by creation id (1loW0G5r4r = V_ST_DOWN creation, without the raw's local blur of the hose-cabinet plaque letters). Walks down the first flight to the half-landing window, then one continuous right turn (about 2.6-3.0 s) that settles directly on the identical start view: the second flight and second U-turn are elided, so it reads as one floor down in a single turn. No warping, no people; the white panel stays blank. Raw = the Magnific master (master hevc 1668x1244 yuv444p10le, via creations_register_download video_master) transcoded locally to H.264 yuv420p crf 12, audio dropped.",
+    "attempts": [
+      "3zrEzYGREY"
+    ],
+    "creditsTotal": 3160,
+    "frameMatchSsim": {
+      "first": 0.992,
+      "last": 0.989,
+      "method": "gray SSIM at 640x478 vs the raw still (last ref of an A+B composite)"
+    }
+  },
+  "T_DOOR_IN": {
+    "file": "assets/src/assets/video/t_door_in.mp4",
+    "creation": "Bh3wuIaoQR",
+    "webUrl": "https://www.magnific.com/app/creation/Bh3wuIaoQR",
+    "model": "bytedance-seedance-pro-2.5 1080p 4s",
+    "credits": 3160,
+    "prompt": "Start frame: a lit school dormitory corridor at night; the camera stands with its back to the corridor wall, facing a pale green-grey wooden dormitory door straight on, 2 m away: a small glass pane at head height glowing faintly through a thin floral cloth, an aluminium lever handle on the right, a red felt pennant on a nail, white tiles either side.\n\nEnd frame: inside that room, a cramped six-bed girls' dormitory lit by one bare ceiling tube. The camera stands in the aisle a little past the first pair of bunks, looking down the room to the window wall: bunk-over-desk units in pale grey-green steel along both walls, closed bed curtains, a bare bunk at the upper right, a wide old window with a bare tree outside, a radiator under it, a narrow glass balcony door to its right.\n\nLight: the room is lit only by its single bare fluorescent tube, exactly as in the end frame: cold, flat, slightly greenish-white light, the same colour temperature as the corridor. From the moment the door opens to the last frame the room is never warm, yellow, orange or amber; the white balance stays cold and constant throughout, with no colour shift.\n\nBeats (4 s): 0.0-0.5 s: the camera starts exactly on the door and steps toward it. 0.5-1.3 s: as it comes within arm's length the door unlatches and swings inward, away from the camera, pivoting on its hinges at its left edge, opening onto the cold-lit room. 1.3-2.2 s: the camera passes through the doorway: the open door and its frame slide past on the left, the tall grey steel lockers just inside slide past on the right, and the two rows of bunks open up ahead. 2.2-3.4 s: it walks straight down the aisle between the rows, past the first pair of bunks (a closed navy curtain on the left, a sky-blue curtain tied open on the right), the window growing larger. 3.4-4.0 s: it slows and stops, level, facing the window, settling exactly on the end frame.\n\nFirst-person point of view, filmed on a 2019 smartphone held at eye height (1.55 m) by someone walking at an unhurried pace: a gentle natural bob, no shake, no jerks. One smooth, continuous camera path with no cuts: the video starts exactly on the start frame and ends exactly on the end frame, slowing and holding still on it for the last few frames. Nobody is in the video: no people, no hands, no arms, no feet, no shadow of a person; doors and objects move on their own as described. Nothing morphs, melts, bends, appears or disappears except what is described; walls, doors, furniture, signs and lights keep their shape and position. No text appears anywhere. Keep the light, colour, grain and harsh, documentary look of the frames throughout. Silent.",
+    "refs": [
+      "V_C_DOOR",
+      "V_302_WINDOW"
+    ],
+    "region": null,
+    "durationSec": 2.6,
+    "genDurationSec": 4.04,
+    "width": 1668,
+    "height": 1244,
+    "notes": "Attempt 2 of 2. Keyframes by creation id (6AkaCSbiJO, Cqc63O8EEy; both raws equal their creations). Attempt 1 (P3qm3i542C) was usable but the room read warm amber for ~1.5 s before cooling to the end frame; attempt 2 adds a light paragraph to the VIDEOLIST prompt (stored here) and keeps the cold tube light throughout. Door swings inward on left hinges, the grey lockers pass on the right, navy curtain left and sky-blue right, settles on the window wall. Raw = the Magnific master (master hevc 1668x1244 yuv444p10le, via creations_register_download video_master) transcoded locally to H.264 yuv420p crf 12, audio dropped.",
+    "attempts": [
+      "P3qm3i542C",
+      "Bh3wuIaoQR"
+    ],
+    "creditsTotal": 6320,
+    "frameMatchSsim": {
+      "first": 0.992,
+      "last": 0.988,
+      "method": "gray SSIM at 640x478 vs the raw still (last ref of an A+B composite)"
+    }
+  },
+  "T_DOOR_OUT": {
+    "file": "assets/src/assets/video/t_door_out.mp4",
+    "creation": "vQn9QuIa47",
+    "webUrl": "https://www.magnific.com/app/creation/vQn9QuIa47",
+    "model": "bytedance-seedance-pro-2.5 1080p 4s",
+    "credits": 3160,
+    "prompt": "Start frame: inside a lit six-bed girls' dormitory, the camera stands in the aisle near the window end, looking back at the door wall about 4 m away: the pale green-grey door slightly right of centre, its lever handle on its left side at the centre of the frame, a line of light under it, a small brown loudspeaker box above it, two tall grey steel lockers to its left, a broom in the corner to its right, a row of plastic slippers on the floor in front of it, bunks with curtains along both walls.\n\nEnd frame: the lit school corridor outside, the camera in the middle of it, looking along its near end about 12 m away: white tiled lower walls, pale green-grey doors on both sides, bare tubes on the ceiling, and across the end a floor-to-ceiling grille of dark green iron bars, chained, with a green exit-sign box above it and a stair landing beyond.\n\nBeats (4 s): 0.0-0.4 s: the camera starts exactly on the door wall and walks toward the door. 0.4-1.5 s: it walks up the aisle between the bunks; the slipper row slides down out of the bottom of the frame; the lockers grow on the left. 1.5-2.1 s: the door unlatches and swings open toward the camera, pivoting on its hinges at its right edge and folding back to the right, revealing the bright corridor. 2.1-2.8 s: the camera steps through the doorway on the handle side, out into the middle of the corridor, and begins to turn right. 2.8-3.6 s: the corridor swings round from the right: white tiles and doors sweep past until the camera faces along the corridor toward the iron gate at its near end. 3.6-4.0 s: it slows and stops, level, settling exactly on the end frame. The slippers are not kicked or moved.\n\nFirst-person point of view, filmed on a 2019 smartphone held at eye height (1.55 m) by someone walking at an unhurried pace: a gentle natural bob, no shake, no jerks. One smooth, continuous camera path with no cuts: the video starts exactly on the start frame and ends exactly on the end frame, slowing and holding still on it for the last few frames. Nobody is in the video: no people, no hands, no arms, no feet, no shadow of a person; doors and objects move on their own as described. Nothing morphs, melts, bends, appears or disappears except what is described; walls, doors, furniture, signs and lights keep their shape and position. No text appears anywhere. Keep the light, colour, grain and harsh, documentary look of the frames throughout. Silent.",
+    "refs": [
+      "V_302_DOOR",
+      "V_C_EAST"
+    ],
+    "region": null,
+    "durationSec": 2.6,
+    "genDurationSec": 4.04,
+    "width": 1668,
+    "height": 1244,
+    "notes": "Attempt 1 of 1. Keyframes by creation id (3zrCKGCREY = V_302_DOOR raw; O6F8tr1ynm = V_C_EAST creation, without the raw's local retouch of the X1 exit-sign mark). Walks up the aisle, the door swings open toward the camera on right hinges and folds back right, camera steps out. Flaw: the corridor seen through the open door already runs straight ahead to the gate, so the right turn after the doorway is reduced to a slight drift (spatial cheat; no warping or morphing). Slippers untouched. Raw = the Magnific master (master hevc 1668x1244 yuv444p10le, via creations_register_download video_master) transcoded locally to H.264 yuv420p crf 12, audio dropped.",
+    "attempts": [
+      "vQn9QuIa47"
+    ],
+    "creditsTotal": 3160,
+    "frameMatchSsim": {
+      "first": 0.844,
+      "last": 0.833,
+      "method": "gray SSIM at 640x478 vs the raw still (last ref of an A+B composite)"
+    }
+  },
+  "T_C_TO_ST": {
+    "file": "assets/src/assets/video/t_c_to_st.mp4",
+    "creation": "xSITSUwjfW",
+    "webUrl": "https://www.magnific.com/app/creation/xSITSUwjfW",
+    "model": "bytedance-seedance-pro-2.5 1080p 4s",
+    "credits": 3160,
+    "prompt": "Start frame: a lit school corridor at night, seen from its middle, looking toward its near end about 12 m away: white tiled lower walls, doors on both sides, a red fire-extinguisher box on the left, and across the end a grille of dark green iron bars whose middle gate leaf stands half open toward the landing beyond, a galvanised chain hanging loose with an open padlock, a green exit-sign box above it; through the bars, a stair landing with a sky-blue dado and the grey glow of a frosted stairwell window.\n\nEnd frame: the camera stands on that stair landing at the head of a flight going down, tilted slightly downward: about ten worn concrete steps descend to a half-landing with a tall frosted window glowing cold grey; a dark green iron balustrade with a wooden handrail on the right; on the left wall a sky-blue dado, a small blank white panel with a thin red border, a red fire-hose cabinet; a tube overhead.\n\nBeats (4 s): 0.0-0.3 s: the camera starts exactly on the start frame and walks toward the gate. 0.3-1.8 s: it walks straight down the corridor at a steady pace; the fire box slides past on the left; the gate grows and the exit sign rises out of the top of the frame. 1.8-2.6 s: it passes through the open gate leaf onto the landing; the iron bars slide past close on either side. 2.6-3.5 s: on the landing it turns left to the head of the down flight, tilting slightly downward: the blue-dado wall comes round on the left, the balustrade on the right, the steps falling away toward the half-landing window. 3.5-4.0 s: it slows and stops, settling exactly on the end frame. The gate leaf and the loose chain do not move.\n\nFirst-person point of view, filmed on a 2019 smartphone held at eye height (1.55 m) by someone walking at an unhurried pace: a gentle natural bob, no shake, no jerks. One smooth, continuous camera path with no cuts: the video starts exactly on the start frame and ends exactly on the end frame, slowing and holding still on it for the last few frames. Nobody is in the video: no people, no hands, no arms, no feet, no shadow of a person; doors and objects move on their own as described. Nothing morphs, melts, bends, appears or disappears except what is described; walls, doors, furniture, signs and lights keep their shape and position. No text appears anywhere. Keep the light, colour, grain and harsh, documentary look of the frames throughout. Silent.",
+    "refs": [
+      "V_C_EAST+VAR_C_EAST_GATEOPEN",
+      "V_ST_DOWN"
+    ],
+    "region": null,
+    "durationSec": 2.6,
+    "genDurationSec": 4.04,
+    "width": 1668,
+    "height": 1244,
+    "notes": "Attempt 1 of 1. Keyframes by creation id: start TdOrPsjVNR is the full-frame 4K edit behind VAR_C_EAST_GATEOPEN (not the registered composite raw: ~4 px offset, no X1 sign retouch, slight colour difference outside the patch region); end 1loW0G5r4r (V_ST_DOWN creation, without the plaque retouch). Walks down the corridor, through the open leaf, turns left onto the down flight. Flaw: while passing through the bars (~2.15-2.35 s of the generation, ~0.13 s in game) the landing seen through the grille dissolves into the down-flight view (masked by the bars and motion). Raw = the Magnific master (master hevc 1668x1244 yuv444p10le, via creations_register_download video_master) transcoded locally to H.264 yuv420p crf 12, audio dropped.",
+    "attempts": [
+      "xSITSUwjfW"
+    ],
+    "creditsTotal": 3160,
+    "frameMatchSsim": {
+      "first": 0.933,
+      "last": 0.987,
+      "method": "gray SSIM at 640x478 vs the raw still (last ref of an A+B composite)"
+    }
+  },
+  "T_ST_TO_C": {
+    "file": "assets/src/assets/video/t_st_to_c.mp4",
+    "creation": "u5TR5K6QLD",
+    "webUrl": "https://www.magnific.com/app/creation/u5TR5K6QLD",
+    "model": "bytedance-seedance-pro-2.5 1080p 4s",
+    "credits": 3160,
+    "prompt": "Start frame: the camera stands on a stair landing facing the mouth of a dormitory corridor straight on: a floor-to-ceiling grille of dark green iron bars fills most of the frame, its middle gate leaf standing half open toward the camera, a galvanised chain hanging loose with an open padlock; beyond the bars the corridor recedes, white tiled lower walls and pale green-grey doors; a green exit-sign box above the grille; a blank white panel with a thin red border on the landing wall at the right.\n\nEnd frame: the camera stands in the middle of that corridor, about 12 m in, looking along it toward its far end about 45 m away: doors on both sides receding in one-point perspective, a line of bare ceiling tubes all lit, a notice board close on the right-hand wall, the edge of a door frame at the near left, exit-sign boxes halfway down and far away, the doorway of a wash room at the end.\n\nBeats (4 s): 0.0-0.4 s: the camera starts exactly on the start frame and steps toward the open leaf. 0.4-1.3 s: it passes through the gap beside the open leaf; the iron bars slide past close on either side and the exit sign passes overhead. 1.3-3.4 s: it walks straight on down the middle of the corridor at a steady pace; inside, the corridor is brighter than it looked through the bars, its tubes overhead all lit as in the end frame, with no tube flickering or switching on; doors pass on both sides and the notice board comes up on the right. 3.4-4.0 s: level with the notice board it slows and stops, facing straight down the corridor, settling exactly on the end frame. The gate leaf and the chain do not move.\n\nFirst-person point of view, filmed on a 2019 smartphone held at eye height (1.55 m) by someone walking at an unhurried pace: a gentle natural bob, no shake, no jerks. One smooth, continuous camera path with no cuts: the video starts exactly on the start frame and ends exactly on the end frame, slowing and holding still on it for the last few frames. Nobody is in the video: no people, no hands, no arms, no feet, no shadow of a person; doors and objects move on their own as described. Nothing morphs, melts, bends, appears or disappears except what is described; walls, doors, furniture, signs and lights keep their shape and position. No text appears anywhere. Keep the light, colour, grain and harsh, documentary look of the frames throughout. Silent.",
+    "refs": [
+      "V_ST_GATE+VAR_ST_GATE_OPEN",
+      "V_C_WEST"
+    ],
+    "region": null,
+    "durationSec": 2.4,
+    "genDurationSec": 4.04,
+    "width": 1668,
+    "height": 1244,
+    "notes": "Attempt 1 of 1. Keyframes by creation id: start 79uBjLxJAL is the full-frame 4K edit behind VAR_ST_GATE_OPEN (not the registered composite raw: ~4 px offset, no exit-sign retouch); end 3zrCCWxREY (V_C_WEST creation, without the X2 sign / sticker retouch). Steps through the gap beside the open leaf; the dim corridor becomes fully lit at ~2.0 s while the bars pass close in front of the lens (reads as entering, no tube switching on); settles on V_C_WEST with the notice board on the right. Raw = the Magnific master (master hevc 1668x1244 yuv444p10le, via creations_register_download video_master) transcoded locally to H.264 yuv420p crf 12, audio dropped.",
+    "attempts": [
+      "u5TR5K6QLD"
+    ],
+    "creditsTotal": 3160,
+    "frameMatchSsim": {
+      "first": 0.959,
+      "last": 0.984,
+      "method": "gray SSIM at 640x478 vs the raw still (last ref of an A+B composite)"
+    }
+  },
+  "T_ST_UP": {
+    "file": "assets/src/assets/video/t_st_up.mp4",
+    "creation": "cp71pdF0eP",
+    "webUrl": "https://www.magnific.com/app/creation/cp71pdF0eP",
+    "model": "bytedance-seedance-pro-2.5 1080p 4s",
+    "credits": 3160,
+    "prompt": "Start frame: the camera stands on a floor landing at the foot of a flight going up, tilted slightly upward: about ten worn cast-concrete steps rise to a half-landing where a tall frosted window glows cold grey; a dark green iron balustrade with a worn wooden handrail on the right; on the left wall a sky-blue dado with scuffed white paint above and a small blank white panel with a thin red border; a bare tube overhead.\n\nEnd frame: exactly the same view, one floor higher.\n\nBeats (4 s): 0.0-0.3 s: the camera starts exactly on the start frame and steps up. 0.3-1.4 s: it climbs the ten steps at an even pace, the balustrade on the right, the frosted window growing ahead. 1.4-2.1 s: on the half-landing it turns right, round the end of the balustrade, doubling back; the frosted window sweeps past on the left. 2.1-3.1 s: it climbs the second flight to the floor landing above, the balustrade still on the right. 3.1-3.7 s: on that landing it turns right again, round the end of the balustrade, to the foot of the next flight up. 3.7-4.0 s: it settles exactly on the end frame. The stairs, walls and windows are identical on every floor; the white panel stays blank.\n\nFirst-person point of view, filmed on a 2019 smartphone held at eye height (1.55 m) by someone walking at an unhurried pace: a gentle natural bob, no shake, no jerks. One smooth, continuous camera path with no cuts: the video starts exactly on the start frame and ends exactly on the end frame, slowing and holding still on it for the last few frames. Nobody is in the video: no people, no hands, no arms, no feet, no shadow of a person; doors and objects move on their own as described. Nothing morphs, melts, bends, appears or disappears except what is described; walls, doors, furniture, signs and lights keep their shape and position. No text appears anywhere. Keep the light, colour, grain and harsh, documentary look of the frames throughout. Silent.",
+    "refs": [
+      "V_ST_UP",
+      "V_ST_UP"
+    ],
+    "region": null,
+    "durationSec": 2.8,
+    "genDurationSec": 4.04,
+    "width": 1668,
+    "height": 1244,
+    "notes": "Attempt 1 of 1. Keyframes by creation id (UPCdIoJwny = V_ST_UP raw). Climbs the flight to the half-landing window, turns right and settles on the identical start view: as in T_ST_DOWN the second flight and second U-turn are elided (one continuous turn, about 2.3-3.2 s). No warping, no people; the white panel stays blank. Raw = the Magnific master (master hevc 1668x1244 yuv444p10le, via creations_register_download video_master) transcoded locally to H.264 yuv420p crf 12, audio dropped.",
+    "attempts": [
+      "cp71pdF0eP"
+    ],
+    "creditsTotal": 3160,
+    "frameMatchSsim": {
+      "first": 0.993,
+      "last": 0.991,
+      "method": "gray SSIM at 640x478 vs the raw still (last ref of an A+B composite)"
+    }
+  },
+  "S_CCTV_DOUBLE": {
+    "creation": "O6FIRWuynm",
+    "webUrl": "https://www.magnific.com/app/creation/O6FIRWuynm",
+    "model": "minimax-video-3_0-max 768p 5s",
+    "credits": 400,
+    "prompt": "Start frame and end frame: the same still from an old analog security camera high on the ceiling at the end of a third-floor dormitory corridor at night, looking down the whole corridor through a wide lens: doors on both sides receding into grey; the second door on the left, in the near-middle distance, with a small dark triangular pennant on it; a notice board on the right-hand wall opposite it; a blue mop bucket by a door on the left; the ceiling tubes glowing blobs, the terrazzo floor reflecting them; washed-out grey with a faint green cast; empty.\n\nBeats (5 s): 0.0-0.4 s: the empty corridor. 0.4-3.6 s: a teenage girl in a grey fleece jacket and a red knitted scarf, dark hair in a ponytail, the scarf the only dull spot of warm colour, walks into the picture from the bottom edge, from directly beneath the camera, seen only from behind, and walks briskly away from the camera down the middle of the corridor, growing smaller; she passes the second door on the left without turning her head toward it and keeps going. She never turns round: only the back of her head, her ponytail, her back and the scarf are ever seen, never her face. 3.6-4.1 s: a brief roll of analog interference, a band of horizontal noise, sweeps down through the picture, and when it clears she is gone. 4.1-5.0 s: the empty corridor again, exactly as at the start. Only this one figure appears, small and low-detail. Nothing else moves.\n\nFixed security camera: no camera movement at all. Analog low-resolution footage exactly like the frame: video noise, faint scan lines, washed-out near-monochrome, smeared detail; no timestamp, no channel name, no text. The video starts and ends exactly on the given frame.",
+    "refs": [
+      "FEED_C3",
+      "FEED_C3"
+    ],
+    "refCreations": [
+      "u5T3Tv0QLD",
+      "u5T3Tv0QLD"
+    ],
+    "region": null,
+    "durationSec": 5.0,
+    "notes": "Full feed (ch2, shown inside C_CCTV), repeats. Attempt 2: attempt 1 (ksBWgZf16B, she walked toward the camera) rejected because her face was clearly visible as she neared the camera. Accepted take: the red-scarf girl enters from beneath the camera seen only from behind, walks away down the corridor past the pennant door without turning, a band of analog interference rolls through at about 3.6-4.0 s and she is gone; empty corridor from 4.1 s to the end, matching the start frame. Picture is cleaner and higher-contrast than a real feed; the engine CCTV pass degrades it. MiniMax audio is forced on and discarded at build. Deviation from VIDEOLIST beats: walks away from the camera instead of toward it (face rule).",
+    "attempts": 2,
+    "creditsSpent": 800,
+    "width": 1024,
+    "height": 768,
+    "genDurationSec": 5.167,
+    "fps": "24/1",
+    "file": "assets/src/assets/video/s_cctv_double.mp4"
+  },
+  "T_HALL_OFFICE": {
+    "file": "assets/src/assets/video/t_hall_office.mp4",
+    "creation": "jUtV7V6LD0",
+    "webUrl": "https://www.magnific.com/app/creation/jUtV7V6LD0",
+    "model": "bytedance-seedance-pro-2.5 1080p 4s",
+    "credits": 3160,
+    "prompt": "Start frame: a ground-floor entrance hall lit by a bare tube; the camera stands in the middle of the hall facing its long side wall. From left to right: a black-framed glazed sheet, a small sliding service window with warm lamplight behind it, a closed pale green-grey office door with a lever handle near the centre, a dark-red board with small blank brass plates above a wooden bench, a laundry door, and a chained dark green grille at the right edge.\n\nEnd frame: inside that office, just inside the door, facing its back wall in warm, uneven desk-lamp light. From left to right: a doorway hung with a faded cream curtain printed with red peonies, a round electric heater glowing orange on the floor in front of it, a white enamel basin on an iron stand, a plywood key board with two rows of hooks and keys just left of centre, a blank wall calendar, an army-green padded greatcoat on a hook, a green thermos on a stool.\n\nBeats (4 s): 0.0-0.3 s: the camera starts exactly on the start frame and steps toward the office door. 0.3-1.2 s: it crosses the hall toward the door; the service window slides out of the frame on the left and the red board on the right. 1.0-1.8 s: the door unlatches and swings inward, away from the camera, opening on the warm, lamp-lit office and the orange glow of the heater. 1.8-2.6 s: it steps through the doorway; the door edge slides past at the side and the cold tube light of the hall gives way to the warm lamp light. 2.6-3.4 s: just inside, it stops and faces the back wall, the key board just left of centre. 3.4-4.0 s: it settles exactly on the end frame. The back-room curtain hangs closed and still; the office is empty.\n\nFirst-person point of view, filmed on a 2019 smartphone held at eye height (1.55 m) by someone walking at an unhurried pace: a gentle natural bob, no shake, no jerks. One smooth, continuous camera path with no cuts: the video starts exactly on the start frame and ends exactly on the end frame, slowing and holding still on it for the last few frames. Nobody is in the video: no people, no hands, no arms, no feet, no shadow of a person; doors and objects move on their own as described. Nothing morphs, melts, bends, appears or disappears except what is described; walls, doors, furniture, signs and lights keep their shape and position. No text appears anywhere. Keep the light, colour, grain and harsh, documentary look of the frames throughout. Silent.",
+    "refs": [
+      "V_HALL_WINDOW",
+      "V_OFF_BACK"
+    ],
+    "region": null,
+    "durationSec": 2.2,
+    "genDurationSec": 4.04,
+    "width": 1668,
+    "height": 1244,
+    "notes": "Attempt 1 of 1. Keyframes by creation id (yiHIao7PW9 = V_HALL_WINDOW raw; tCAOPdymZJ = V_OFF_BACK creation, whose wall calendar still shows printed day numbers that the raw's local retouch removed; the clip's last frames therefore show faint calendar digits until the engine cuts to the still). Crosses the hall, the office door swings inward, cold tube light gives way to warm lamp light, settles on the back wall. Smooth even walk and door swing, suitable for the reverse (T_HALL_OFFICE_R). Raw = the Magnific master (master hevc 1668x1244 yuv444p10le, via creations_register_download video_master) transcoded locally to H.264 yuv420p crf 12, audio dropped.",
+    "attempts": [
+      "jUtV7V6LD0"
+    ],
+    "creditsTotal": 3160,
+    "frameMatchSsim": {
+      "first": 0.881,
+      "last": 0.905,
+      "method": "gray SSIM at 640x478 vs the raw still (last ref of an A+B composite)"
+    }
+  },
+  "T_C_WALK_E": {
+    "file": "assets/src/assets/video/t_c_walk_e.mp4",
+    "creation": "dt6SvEiXSL",
+    "webUrl": "https://www.magnific.com/app/creation/dt6SvEiXSL",
+    "model": "bytedance-seedance-pro-2.5 1080p 4s",
+    "credits": 3160,
+    "prompt": "Start frame: the camera stands in the doorway of a wash room at the end of a long, lit dormitory corridor, looking straight back along the whole corridor, about 60 m: a green exit-sign box close overhead, another halfway down, a third small one over the far end, where the corridor is closed by dark green iron bars; doors on both sides, a line of tubes, the terrazzo floor shining; a small notice board far away on the left-hand wall; a blue mop bucket by a door on the right; the wet tiled threshold at the bottom edge.\n\nEnd frame: the camera stands with its back to the left-hand corridor wall, facing one pale green-grey dormitory door in the RIGHT-hand wall straight on, 2 m away: a small glass pane at head height glowing through a thin floral cloth, an aluminium lever handle on the right, a red felt pennant, white tiles either side.\n\nBeats (4 s): 0.0-0.3 s: the camera starts exactly on the start frame, steps over the threshold and sets off. 0.3-2.9 s: it walks straight down the middle of the corridor at one steady, time-compressed pace, with no speed-up and no slow-down: the exit sign overhead passes out of the top of the frame, the mop bucket slides past on the right, the second exit sign passes overhead, the notice board grows on the left-hand wall, and the iron grille at the far end grows but stays far away. 2.9-3.6 s: level with the notice board it slows, drifts to the left-hand side of the corridor and turns 90 degrees to its RIGHT (clockwise): the far grille and the corridor slide away out of the LEFT edge of the frame while the right-hand wall swings in to face the camera, and the door with the red pennant, which stands in the right-hand wall opposite the notice board, comes round to the centre. The camera never turns left; the destination door is never on the left-hand wall. 3.6-4.0 s: it settles, straight on to the door, exactly on the end frame. The corridor never stretches, repeats or bends.\n\nFirst-person point of view, filmed on a 2019 smartphone held at eye height (1.55 m) by someone walking at an unhurried pace: a gentle natural bob, no shake, no jerks. One smooth, continuous camera path with no cuts: the video starts exactly on the start frame and ends exactly on the end frame, slowing and holding still on it for the last few frames. Nobody is in the video: no people, no hands, no arms, no feet, no shadow of a person; doors and objects move on their own as described. Nothing morphs, melts, bends, appears or disappears except what is described; walls, doors, furniture, signs and lights keep their shape and position. No text appears anywhere. Keep the light, colour, grain and harsh, documentary look of the frames throughout. Silent.",
+    "refs": [
+      "V_WR_OUT",
+      "V_C_DOOR"
+    ],
+    "region": null,
+    "durationSec": 3.0,
+    "genDurationSec": 4.04,
+    "width": 1668,
+    "height": 1244,
+    "notes": "Attempt 2 of 2. Keyframes by creation id (9Z5hagfNYZ = V_WR_OUT creation, without the raw's local retouch of the X3 exit-sign mark; 6AkaCSbiJO = V_C_DOOR raw). Attempt 1 (LwmMwwXswO) rejected: it put the destination door on the left-hand wall and turned left. Attempt 2 used a prompt edited to stress the right-hand wall and a clockwise turn (stored here). Steady time-compressed walk, mop bucket passes on the right, then a right turn (~2.7-3.2 s) to the pennant door, settling on V_C_DOOR. The notice board on the left wall is not prominent. Raw = the Magnific master (master hevc 1668x1244 yuv444p10le, via creations_register_download video_master) transcoded locally to H.264 yuv420p crf 12, audio dropped.",
+    "attempts": [
+      "LwmMwwXswO",
+      "dt6SvEiXSL"
+    ],
+    "creditsTotal": 6320,
+    "frameMatchSsim": {
+      "first": 0.991,
+      "last": 0.99,
+      "method": "gray SSIM at 640x478 vs the raw still (last ref of an A+B composite)"
+    }
+  },
+  "S_TURN": {
+    "file": "assets/src/assets/video/s_turn.mp4",
+    "creation": "Bh3wfFroQR",
+    "webUrl": "https://www.magnific.com/app/creation/Bh3wfFroQR",
+    "model": "bytedance-seedance-pro-2.5 1080p 4s",
+    "credits": 3160,
+    "prompt": "Start frame: a school dormitory corridor in 1999, seen from its middle, looking toward its far end: glossy dark-green oil paint on the lower walls with a black line along its top, yellowed cracked plaster above, dark ochre-brown doors with small transom windows, older bare tubes on wooden battens, fewer of them lit, dim yellowish light with dark gaps between the pools, faded red paper slogan strips high on the walls, a plain wooden notice board close on the right.\n\nEnd frame: the same corridor in 2019, looking the other way, toward its near end about 12 m away: white tiled lower walls, pale green-grey doors, bare tubes all lit in flat, cold light, a red fire-extinguisher box on the left, and across the end a grille of dark green iron bars with a chain and padlock, a green exit-sign box lit above it, a stair landing beyond.\n\nBeats (4 s): 0.0-0.6 s: the camera holds on the dim 1999 corridor, drifting very slightly, as if listening to something behind it. 0.6-1.0 s: it begins to turn to the right. 1.0-2.6 s: it swings round through a half-turn, quickest in the middle: the notice board and the doors on the right-hand wall streak past in motion blur, and only inside that blur does the dim yellow 1999 light give way to the flat cold light of 2019; no surface changes while it is in focus. 2.6-3.4 s: the turn slows as the near end of the corridor comes round: the iron gate, the lit green exit sign, the fire box on the left. 3.4-4.0 s: it settles exactly on the end frame. The corridor behind is empty; nobody stands there.\n\nFirst-person point of view, filmed on a 2019 smartphone held at eye height (1.55 m) by someone walking at an unhurried pace: a gentle natural bob, no shake, no jerks. One smooth, continuous camera path with no cuts: the video starts exactly on the start frame and ends exactly on the end frame, slowing and holding still on it for the last few frames. Nobody is in the video: no people, no hands, no arms, no feet, no shadow of a person; doors and objects move on their own as described. Nothing morphs, melts, bends, appears or disappears except what is described; walls, doors, furniture, signs and lights keep their shape and position. No text appears anywhere. Keep the light, colour, grain and harsh, documentary look of the frames throughout. Silent.",
+    "refs": [
+      "VAR_C_WEST_1999",
+      "V_C_EAST"
+    ],
+    "region": null,
+    "durationSec": 2.0,
+    "genDurationSec": 4.04,
+    "width": 1668,
+    "height": 1244,
+    "notes": "Attempt 1 of 1. Keyframes by creation id (s7hMFxIl8e = the full-frame edit behind VAR_C_WEST_1999, ~4 px from the registered raw; O6F8tr1ynm = V_C_EAST creation, without the X1 sign retouch). Holds on the dim 1999 corridor, then a right-hand half turn; the 1999-to-2019 change (green dado to white tile, ochre doors to grey-green) happens only inside the motion blur (~1.5-2.6 s), then slows onto the 2019 near end with the gate, settling on V_C_EAST. Nobody appears. Raw = the Magnific master (master hevc 1668x1244 yuv444p10le, via creations_register_download video_master) transcoded locally to H.264 yuv420p crf 12, audio dropped.",
+    "attempts": [
+      "Bh3wfFroQR"
+    ],
+    "creditsTotal": 3160,
+    "frameMatchSsim": {
+      "first": 0.953,
+      "last": 0.985,
+      "method": "gray SSIM at 640x478 vs the raw still (last ref of an A+B composite)"
+    }
+  },
+  "L_302_TREE": {
+    "creation": "VXyjoHsMMU",
+    "webUrl": "https://www.magnific.com/app/creation/VXyjoHsMMU",
+    "model": "bytedance-seedance-pro-2.5 720p 4s 3:4",
+    "credits": 1760,
+    "prompt": "Start frame and end frame: the same crop of a photograph taken inside a lit dormitory room at night: an old double window with white-painted wooden sashes and many small panes, frost ferns in the lower corners of the glass, faded yellow cotton curtains bunched at the sides; a thin wire line runs across the window with a few empty plastic hangers and a pair of socks pegged on it; outside, blue-black night and the bare black branches of a tree, lit faintly from below by a yellow lamp.\n\nBeats (4 s): 0.0-4.0 s: a gusty winter wind moves the tree outside the glass in two or three gusts: the thin outer twigs whip and the larger branches sway slowly, a little out of step with each other; a few fine snowflakes swirl past outside in the gusts, turning and eddying rather than falling one way. By 4.0 s every branch has swung back to exactly where it was at the start. The window is shut: the window frame, the panes, the frost ferns, the curtains, the wire line with its hangers and socks, the reflections on the glass and everything inside the room stay perfectly still; the yellow lamp outside does not flicker; the edges of the frame never move, so the clip can be masked back into the photograph.\n\nLocked-off camera on a tripod: no camera movement, no zoom, no shake. Only the element described moves, subtly and physically; everything else in the frame stays perfectly still. The last frame returns exactly to the first frame unless an end frame is given. No people, no hands, no text. Keep the grain, light and colour of the frame. Silent.",
+    "refs": [
+      "V_302_WINDOW",
+      "V_302_WINDOW"
+    ],
+    "region": [
+      0.3725,
+      0.2651,
+      0.6075,
+      0.6847
+    ],
+    "durationSec": 4.0,
+    "notes": "Region clip (3:4, 1128x1504 px of the 4K raw), measured on the accepted master: the window panes with the bare tree and the yellow lamp; WORLD's planned rect [0.30,0.12,0.72,0.55] missed the lower panes, VIDEOLIST's 4:3 snap replaced by 3:4. Start = end = server-side crop of the master creation (pixel-identical to the raw). Attempt 1 of 1: branches sway and twigs whip inside the panes, faint snow, curtains, hangers, socks and frame static, frame edges still; loop seam small. Played as the derived ping-pong L_302_TREE_PP. Generated without the MiniMax draft pass (locked-off loop, see report).",
+    "attempts": 1,
+    "creditsSpent": 1760,
+    "regionPx": [
+      1788,
+      950,
+      2916,
+      2454
+    ],
+    "regionSource": "v_302_window.png (4800x3584 raw)",
+    "frameCreations": [
+      "P3qmRoN42C",
+      "P3qmRoN42C"
+    ],
+    "master": "Magnific master (original.mov) remuxed to mp4 without re-encoding",
+    "width": 834,
+    "height": 1112,
+    "genDurationSec": 4.042,
+    "fps": "24/1",
+    "codec": "h264 yuv444p",
+    "file": "assets/src/assets/video/l_302_tree.mp4"
+  },
+  "L_BAL_CLOTHES": {
+    "creation": "s7hDOnPl8e",
+    "webUrl": "https://www.magnific.com/app/creation/s7hDOnPl8e",
+    "model": "bytedance-seedance-pro-2.5 720p 4s 16:9",
+    "credits": 1760,
+    "prompt": "Start frame and end frame: the same crop of a night photograph taken from a small open balcony on the third floor: two sagging washing lines hung with laundry on plastic hangers and pegs (a dark navy padded jacket, a black padded jacket, blue-and-white school tracksuit jackets, long dark trousers, tracksuit trousers, grey sweaters) hanging like standing people, lit hard by a phone flashlight from the camera; at the left the corner of the building's brick wall and a concrete overhang; behind and below the laundry, three floors down, a snowed yard in darkness with one lamp post and a small gate; light snow falling.\n\nBeats (4 s): 0.0-4.0 s: a cold, gusty night wind: the garments sway and twist on their hangers, the empty sleeves lift and drop, the trouser legs swing, the hems flutter; the two sagging lines bounce gently in the gusts. Each garment moves a little out of step with the others: the heavy padded jackets swing slowly, the tracksuit jackets and the sweaters more freely, each tracksuit jacket on its own hanger, clearly apart from its neighbours. Fine snowflakes are blown sideways through the beam. The hangers stay hooked on the lines and nothing falls. By 4.0 s every garment, hanger and line has swung back to exactly where it was at the start. The building wall, the yard below, the lamp post, the snow on the ground, the snowy roof and railing at the bottom and the light stay perfectly still; the light does not flicker; the edges of the frame never move, so the clip can be masked back into the photograph.\n\nLocked-off camera on a tripod: no camera movement, no zoom, no shake. Only the element described moves, subtly and physically; everything else in the frame stays perfectly still. The last frame returns exactly to the first frame unless an end frame is given. No people, no hands, no text. Keep the grain, light and colour of the frame. Silent.",
+    "refs": [
+      "V_BAL",
+      "V_BAL"
+    ],
+    "region": [
+      0.0,
+      0.0,
+      1.0,
+      0.7533
+    ],
+    "durationSec": 4.0,
+    "notes": "Region clip (16:9, full width x top 75.3% of the frame, 4800x2700 px) so that the left, top and right edges are frame edges and only the bottom edge (across the snowy porch roof and the railing) needs a feather; covers all the laundry incl. both blue-and-white tracksuit jackets (VIDEOLIST snap [0,0,0.70,0.70] would cut the second jacket). Attempt 1 of 1: every garment sways and twists out of step, lines bounce, snow blown through the beam; yard, wall, porch roof and railing static; no morphing seen. Source for derived S_BAL_ONESHIRT: the overlapping pair of tracksuit jackets is at about [0.57,0.17,0.67,0.53] and the single right-hand jacket (best for the one-shirt beat) at about [0.68,0.17,0.79,0.48] in full-frame fractions.",
+    "attempts": 1,
+    "creditsSpent": 1760,
+    "regionPx": [
+      0,
+      0,
+      4800,
+      2700
+    ],
+    "regionSource": "v_bal.png (4800x3584 raw)",
+    "frameCreations": [
+      "YMUKDq7WeC",
+      "YMUKDq7WeC"
+    ],
+    "master": "Magnific master (original.mov) remuxed to mp4 without re-encoding",
+    "width": 1280,
+    "height": 720,
+    "genDurationSec": 4.042,
+    "fps": "24/1",
+    "codec": "h264 yuv444p",
+    "file": "assets/src/assets/video/l_bal_clothes.mp4"
+  },
+  "S_HANDLE": {
+    "creation": "JNQ8iDPOq4",
+    "webUrl": "https://www.magnific.com/app/creation/JNQ8iDPOq4",
+    "model": "bytedance-seedance-pro-2.5 720p 4s 1:1",
+    "credits": 1760,
+    "prompt": "Start frame and end frame: the same close crop of a photograph taken inside a lit dormitory room: the edge of a pale green-grey wooden door, shut, with an aluminium lever handle on a long lock plate with a keyhole below it; the lever's pivot is at its left end and its free end points to the right, at rest, level; above it a small sliding bolt; the paint worn and grubby around the handle; at the left, the door frame and a thin bright line of light along the door's edge; at the top right the hem of a flowered cloth hanging on the door.\n\nBeats (4 s): 0.0-0.8 s: nothing moves. 0.8-1.8 s: the lever handle presses slowly downward by itself, its free end at the right sinking, as if it were being tried from the other side of the door, about halfway (some 30 degrees), with a slight tremor. 1.8-2.6 s: it holds there, trembling very slightly. 2.6-3.1 s: it is let go and springs back up to level, wobbling once on its spring. 3.1-4.0 s: nothing moves; the handle rests exactly as at the start. The door itself stays shut and does not move; the bolt, the lock plate, the cloth, the paint, the wood, the line of light and the light in the room stay perfectly still; the edges of the frame never move, so the clip can be masked back into the photograph.\n\nLocked-off camera on a tripod: no camera movement, no zoom, no shake. Only the element described moves, subtly and physically; everything else in the frame stays perfectly still. The last frame returns exactly to the first frame unless an end frame is given. No people, no hands, no text. Keep the grain, light and colour of the frame. Silent.",
+    "refs": [
+      "V_302_DOOR",
+      "V_302_DOOR"
+    ],
+    "region": [
+      0.45,
+      0.4799,
+      0.585,
+      0.6607
+    ],
+    "durationSec": 4.0,
+    "notes": "Region clip (1:1, 648x648 px), measured on the accepted master: lever at about x 0.505-0.535, y 0.56-0.59; region also holds the lock plate, the sliding bolt and the door edge. Attempt 1 of 1: the lever presses down about 30 degrees from about 0.8 s, holds trembling, springs back to level by about 3.2 s; door, bolt, cloth and the light line static; seam small.",
+    "attempts": 1,
+    "creditsSpent": 1760,
+    "regionPx": [
+      2160,
+      1720,
+      2808,
+      2368
+    ],
+    "regionSource": "v_302_door.png (4800x3584 raw)",
+    "frameCreations": [
+      "nVS5M1RYQD",
+      "nVS5M1RYQD"
+    ],
+    "master": "Magnific master (original.mov) remuxed to mp4 without re-encoding",
+    "width": 960,
+    "height": 960,
+    "genDurationSec": 4.042,
+    "fps": "24/1",
+    "codec": "h264 yuv444p",
+    "file": "assets/src/assets/video/s_handle.mp4"
+  },
+  "L_WR_DRIP": {
+    "creation": "4Rbh2fI9Aa",
+    "webUrl": "https://www.magnific.com/app/creation/4Rbh2fI9Aa",
+    "model": "bytedance-seedance-mini-2.0 720p 4s 1:1",
+    "credits": 560,
+    "prompt": "Start frame and end frame: the same crop of a photograph of a school wash room: a row of old chrome-plated brass taps on a rusty pipe along a tiled wall, above a long waist-high grey terrazzo trough; the tap in the middle of the frame is a little green with verdigris; wet, dirty white tiles; a shallow film of water on the trough floor; lit by a bare fluorescent tube.\n\nBeats (4 s): a slow, regular drip from the mouth of the verdigris tap in the middle of the frame, three drops in the clip; every other tap stays dry. 0.0-1.3 s: a drop slowly swells at the tip of the tap, catching the tube light, then falls into the trough with a tiny splash and a ring of ripples. 1.3-2.6 s: a second drop swells and falls the same way. 2.6-4.0 s: a third drop swells and falls, and at 4.0 s the tip of the tap looks exactly as it did at 0.0 s, so the loop is seamless. The ripples spread and fade in the shallow water. The taps, the pipe, the tiles, the trough and the light stay perfectly still; the edges of the frame never move, so the clip can be masked back into the photograph.\n\nLocked-off camera on a tripod: no camera movement, no zoom, no shake. Only the element described moves, subtly and physically; everything else in the frame stays perfectly still. The last frame returns exactly to the first frame unless an end frame is given. No people, no hands, no text. Keep the grain, light and colour of the frame. Silent.",
+    "refs": [
+      "V_WR_TAPS",
+      "V_WR_TAPS"
+    ],
+    "region": [
+      0.205,
+      0.5499,
+      0.435,
+      0.858
+    ],
+    "durationSec": 4.0,
+    "notes": "Region clip (1:1, 1104x1104 px): the second tap from the camera (the verdigris one) and the trough floor below it, where falling water is visible; the nearest tap's spout is cut by the left edge and stays dry. Attempt 1 of 1: drops swell and fall with ripples on the trough floor near the lower edge; minor seam difference (drop phase), the build seam fix handles it.",
+    "attempts": 1,
+    "creditsSpent": 560,
+    "regionPx": [
+      984,
+      1971,
+      2088,
+      3075
+    ],
+    "regionSource": "v_wr_taps.png (4800x3584 raw)",
+    "frameCreations": [
+      "YMUKD14WeC",
+      "YMUKD14WeC"
+    ],
+    "width": 960,
+    "height": 960,
+    "genDurationSec": 4.042,
+    "fps": "24/1",
+    "file": "assets/src/assets/video/l_wr_drip.mp4"
+  },
+  "L_WR_TAPRUN": {
+    "creation": "O6FI3hUynm",
+    "webUrl": "https://www.magnific.com/app/creation/O6FI3hUynm",
+    "model": "bytedance-seedance-mini-2.0 720p 4s 1:1",
+    "credits": 560,
+    "prompt": "Start frame: a crop of a photograph of a school wash room: a row of old chrome-plated brass taps on a rusty pipe along a tiled wall, above a long waist-high grey terrazzo trough; the tap in the middle of the frame is a little green with verdigris; wet, dirty white tiles; a shallow film of water on the trough floor; lit by a bare fluorescent tube. All the taps are closed.\n\nBeats (4 s): 0.0-0.5 s: the verdigris tap in the middle of the frame opens by itself (its handle does not need to turn visibly) and water starts to run. 0.5-4.0 s: a thin, steady stream of clear water, about as thick as a pencil, runs from that tap's mouth down into the trough without a break, glinting in the tube light, splashing where it lands and spreading in quick ripples across the shallow water toward the drain; the flow stays exactly the same strength from 1.0 s to the end, so any second of it can be looped. Every other tap stays closed and dry. The taps, the pipe, the tiles, the trough and the light stay perfectly still; the edges of the frame never move, so the clip can be masked back into the photograph.\n\nLocked-off camera on a tripod: no camera movement, no zoom, no shake. Only the element described moves, subtly and physically; everything else in the frame stays perfectly still. No people, no hands, no text. Keep the grain, light and colour of the frame. Silent.",
+    "refs": [
+      "V_WR_TAPS"
+    ],
+    "region": [
+      0.205,
+      0.5499,
+      0.435,
+      0.858
+    ],
+    "durationSec": 4.0,
+    "notes": "Region as L_WR_DRIP (same tap). Start keyframe only (VIDEOLIST note 10). Attempt 1 of 1: the verdigris tap starts running at about 0.5 s with a splash, then a steady pencil-thin stream with ripples from about 1.0 s to the end; other taps dry. Build loops 1.0-4.0 s with a crossfaded seam.",
+    "attempts": 1,
+    "creditsSpent": 560,
+    "regionPx": [
+      984,
+      1971,
+      2088,
+      3075
+    ],
+    "regionSource": "v_wr_taps.png (4800x3584 raw)",
+    "frameCreations": [
+      "YMUKD14WeC"
+    ],
+    "width": 960,
+    "height": 960,
+    "genDurationSec": 4.042,
+    "fps": "24/1",
+    "file": "assets/src/assets/video/l_wr_taprun.mp4"
+  },
+  "I_LOCKER": {
+    "file": "assets/src/assets/video/i_locker.mp4",
+    "creation": "YMUKpKOWeC",
+    "webUrl": "https://www.magnific.com/app/creation/YMUKpKOWeC",
+    "model": "bytedance-seedance-pro-2.5 1080p 4s",
+    "credits": 3160,
+    "prompt": "Start frame: inside a lit six-bed girls' dormitory, the camera stands in the aisle near the window end, looking back at the door wall about 4 m away: the pale green-grey door slightly right of centre with a line of light under it, a small brown loudspeaker box above it, two tall grey steel locker cabinets side by side to its left, each with three stacked doors, a row of plastic slippers on the floor in front of the door, bunks with curtains along both walls.\n\nEnd frame: a close-up at eye height, about half a metre from the top compartment of a grey steel locker: its small door has swung almost fully open on hinges at its right edge, so the door's inner face is seen nearly square-on, filling the right two-thirds of the frame, with a blank yellowed laminated sheet taped to it with beige masking tape and a pink towel on a hook below; at the left, the open compartment with folded clothes, a toiletry bag and a hairbrush.\n\nBeats (4 s): 0.0-0.4 s: the camera starts exactly on the start frame and walks toward the lockers to the left of the door. 0.4-1.8 s: it walks up the aisle and bears left to the right-hand cabinet, the one nearest the door, until its top door fills the middle of the frame. 1.8-2.8 s: about a metre away it pauses while that top door unlatches with a small jolt and swings open toward the camera on its right-hand hinges, round to the right, until it stands almost fully open. 2.8-3.6 s: the camera leans in to about half a metre and turns slightly right to face the inner face of the door and the blank sheet square-on. 3.6-4.0 s: it settles exactly on the end frame. The other locker doors stay shut; the sheet stays blank.\n\nFirst-person point of view, filmed on a 2019 smartphone held at eye height (1.55 m) by someone walking at an unhurried pace: a gentle natural bob, no shake, no jerks. One smooth, continuous camera path with no cuts: the video starts exactly on the start frame and ends exactly on the end frame, slowing and holding still on it for the last few frames. Nobody is in the video: no people, no hands, no arms, no feet, no shadow of a person; doors and objects move on their own as described. Nothing morphs, melts, bends, appears or disappears except what is described; walls, doors, furniture, signs and lights keep their shape and position. No text appears anywhere. Keep the light, colour, grain and harsh, documentary look of the frames throughout. Silent.",
+    "refs": [
+      "V_302_DOOR",
+      "C_LOCKER"
+    ],
+    "region": null,
+    "durationSec": 2.0,
+    "genDurationSec": 4.04,
+    "width": 1668,
+    "height": 1244,
+    "notes": "Attempt 1 of 1. Keyframes by creation id (3zrCKGCREY = V_302_DOOR raw; vQn4nMCa47 = C_LOCKER raw). Walks up the aisle to the locker cabinet left of the door; the right-hand upper door swings open toward the camera on right hinges; the camera leans in and settles on C_LOCKER. Flaw: the cabinet's stacked small doors grow into the taller compartment door of the close-up as the camera closes in (gradual, no pop). Laminated sheet stays blank; reverse use (I_LOCKER_R) reads as the door closing. Raw = the Magnific master (master hevc 1668x1244 yuv444p10le, via creations_register_download video_master) transcoded locally to H.264 yuv420p crf 12, audio dropped.",
+    "attempts": [
+      "YMUKpKOWeC"
+    ],
+    "creditsTotal": 3160,
+    "frameMatchSsim": {
+      "first": 0.993,
+      "last": 0.99,
+      "method": "gray SSIM at 640x478 vs the raw still (last ref of an A+B composite)"
+    }
+  },
+  "I_DRAWER_414": {
+    "file": "assets/src/assets/video/i_drawer_414.mp4",
+    "creation": "mEGPF5mhJQ",
+    "webUrl": "https://www.magnific.com/app/creation/mEGPF5mhJQ",
+    "model": "bytedance-seedance-pro-2.5 1080p 4s",
+    "credits": 3160,
+    "prompt": "Start frame: a close-up at seated height in a dark, sealed storeroom lit only by the phone flashlight held at the camera: the front of an old wooden desk with peeling yellow paint, a shallow drawer in the middle with a small brass pull, shut; at the top edge, the base of a white enamel mug with a skin of ice and frost round its foot; the edge of a pulled-out wooden chair at the left; small fresh cloth-shoe prints in the dust on the floor below.\n\nEnd frame: looking straight down into that drawer, now pulled out: an old rectangular biscuit tin inside it with its lid off and set aside, the lid's printed design faded and illegible; in the tin, laid flat and separate: a buff ruled card, a folded sheet of old letter paper, a small note, a yellowed envelope, a thin red-covered notebook and a small newspaper clipping, every surface blank.\n\nBeats (4 s): 0.0-0.5 s: the camera starts exactly on the start frame and holds on the drawer. 0.5-1.5 s: the drawer slides out toward the camera by itself, stiff and juddering a little on its wooden runners; a biscuit tin comes into view inside it. 1.5-2.6 s: the camera rises and tilts down until it looks straight down into the open drawer. 2.6-3.4 s: the tin's lid lifts off by itself and slides aside within the drawer, revealing the flat papers inside. 3.4-4.0 s: it settles exactly on the end frame. The mug and the chair stay where they are; nothing is written on anything.\n\nFirst-person point of view, filmed on a 2019 smartphone held at eye height (1.55 m) by someone walking at an unhurried pace: a gentle natural bob, no shake, no jerks. One smooth, continuous camera path with no cuts: the video starts exactly on the start frame and ends exactly on the end frame, slowing and holding still on it for the last few frames. Nobody is in the video: no people, no hands, no arms, no feet, no shadow of a person; doors and objects move on their own as described. Nothing morphs, melts, bends, appears or disappears except what is described; walls, doors, furniture, signs and lights keep their shape and position. No text appears anywhere. Keep the light, colour, grain and harsh, documentary look of the frames throughout. Silent.",
+    "refs": [
+      "C_414_DESK6",
+      "C_TIN"
+    ],
+    "region": null,
+    "durationSec": 2.4,
+    "genDurationSec": 4.04,
+    "width": 1668,
+    "height": 1244,
+    "notes": "Attempt 1 of 1. Keyframes by creation id (vQn4ep8a47 = C_414_DESK6 raw; iG1fwwO3uK = C_TIN creation, whose faded pseudo-lettering along the lid edge the raw's local retouch smudged out; it is faint and illegible in the clip). Drawer slides out by itself, camera tilts down, the lid lifts and slides aside; settles on C_TIN. Flaw: the shallow drawer reads deeper/larger once open; papers stay blank. Raw = the Magnific master (master hevc 1668x1244 yuv444p10le, via creations_register_download video_master) transcoded locally to H.264 yuv420p crf 12, audio dropped.",
+    "attempts": [
+      "mEGPF5mhJQ"
+    ],
+    "creditsTotal": 3160,
+    "frameMatchSsim": {
+      "first": 0.992,
+      "last": 0.98,
+      "method": "gray SSIM at 640x478 vs the raw still (last ref of an A+B composite)"
+    }
+  },
+  "T_GATE_4F": {
+    "file": "assets/src/assets/video/t_gate_4f.mp4",
+    "creation": "cp71BTt0eP",
+    "webUrl": "https://www.magnific.com/app/creation/cp71BTt0eP",
+    "model": "bytedance-seedance-pro-2.5 1080p 4s",
+    "credits": 3160,
+    "prompt": "Start frame: a stair landing lit by its own tube, facing the mouth of a sealed corridor: a floor-to-ceiling grille of dark green iron bars, its middle gate leaf shut, two heavy galvanised chains and two padlocks wound through it, yellowed blank paper seal strips pasted across the bars in an X and a band, a blank white board with a red border wired on at chest height, dust drifts on the landing floor; beyond the bars the corridor is pitch dark except for the faint green glow of an exit-sign box.\n\nEnd frame: inside that sealed corridor, about 12 m in, looking along it, lit only by the phone's own flashlight from the camera: a hard oval of cold white light in the centre, deep black around it; dead ceiling tubes, two hanging loose; blank paper seal strips pasted diagonally across every door; dust on the floor; red-and-white tape across a crack further down; faint green battery exit signs.\n\nBeats (4 s): 0.0-0.4 s: the camera starts exactly on the start frame and steps up to the gate. 0.4-1.4 s: the two padlocks drop open by themselves and both chains slither off the bars and fall in a heap at the foot of the gate; the paper seal strips tear down the middle and curl back; the gate leaf swings slowly toward the camera, opening a gap, the blank board swinging with it. 1.4-2.2 s: the camera slips sideways through the gap, the bars sliding past very close; as it passes the grille the landing light falls away behind it and the phone flashlight's hard white oval becomes the only light, dust specks glinting in the beam. 2.2-3.4 s: it walks forward along the dead corridor at a careful pace over the dust. 3.4-4.0 s: it slows and stops in the middle of the corridor, settling exactly on the end frame. No tube lights up.\n\nFirst-person point of view, filmed on a 2019 smartphone held at eye height (1.55 m) by someone walking at an unhurried pace: a gentle natural bob, no shake, no jerks. One smooth, continuous camera path with no cuts: the video starts exactly on the start frame and ends exactly on the end frame, slowing and holding still on it for the last few frames. Nobody is in the video: no people, no hands, no arms, no feet, no shadow of a person; doors and objects move on their own as described. Nothing morphs, melts, bends, appears or disappears except what is described; walls, doors, furniture, signs and lights keep their shape and position. No text appears anywhere. Keep the light, colour, grain and harsh, documentary look of the frames throughout. Silent.",
+    "refs": [
+      "VAR_ST_GATE_4F",
+      "VAR_4F_WEST"
+    ],
+    "region": null,
+    "durationSec": 2.6,
+    "genDurationSec": 4.04,
+    "width": 1668,
+    "height": 1244,
+    "notes": "Attempt 1 of 1 (Nice). Keyframes by creation id (Do4LiZlpcl and Bh3UZLeoQR: the full-frame edits behind VAR_ST_GATE_4F and VAR_4F_WEST, ~4 px from the registered raws). Walks up to the sealed grille; the seal strips split down the middle and the gate leaf swings open (the chains and padlocks are not clearly seen dropping), the camera slips through past a torn strip and the swinging white board, the landing light falls away and the flashlight-lit dead corridor settles on VAR_4F_WEST. The red slogan strip at the upper right carries faint red pseudo-characters inherited from the still. Raw = the Magnific master (master hevc 1668x1244 yuv444p10le, via creations_register_download video_master) transcoded locally to H.264 yuv420p crf 12, audio dropped.",
+    "attempts": [
+      "cp71BTt0eP"
+    ],
+    "creditsTotal": 3160,
+    "frameMatchSsim": {
+      "first": 0.873,
+      "last": 0.838,
+      "method": "gray SSIM at 640x478 vs the raw still (last ref of an A+B composite)"
+    }
+  },
+  "SC_FRONTDOOR": {
+    "file": "assets/src/assets/video/sc_frontdoor.mp4",
+    "creation": "xSIT74XjfW",
+    "webUrl": "https://www.magnific.com/app/creation/xSIT74XjfW",
+    "model": "bytedance-seedance-pro-2.5 1080p 5s",
+    "credits": 3950,
+    "prompt": "Start frame: a ground-floor entrance hall at dawn, the hall tube still on; the camera stands in the middle of the hall facing a pair of aluminium-framed glass inner doors, closed, frost along their edges; a heavy chain and padlock lie heaped on the floor tiles in front of them; beyond the glass, a small glassed porch with its outer doors open, the caged porch bulb glowing weakly, cold blue pre-dawn light, three snowed steps and an old red thermos flask on the top step; a quilted army-green padded door curtain tied back at the left; a black rubber mat.\n\nEnd frame: the same view; both glass doors have swung fully open outward, away from the camera, into the porch; a fan of blown snow lies across the floor tiles toward the camera; the padded curtain at the left lifts in the wind; cold blue dawn light floods in; the chain still lies heaped on the tiles; the thermos still stands on the step.\n\nBeats (5 s): 0.0-0.8 s: stillness; the camera holds, handheld, breathing gently. 0.8-1.0 s: the two doors shudder slightly in their frames. 1.0-2.8 s: both glass doors swing slowly outward together by themselves, away from the camera, into the porch, until they stand fully open. 1.8-4.2 s: the first wind of the night comes in: a gust drives fine snow across the tiles toward the camera in a long fan; the padded curtain at the left lifts and sways; snow swirls in the porch; the cold blue light spreads across the floor. 4.2-5.0 s: the doors rest fully open, the snow keeps drifting in more gently, and everything settles exactly on the end frame. The camera stays where it stands the whole time, with only a faint natural sway. The heaped chain does not move; the thermos stays on the step; the porch and the steps stay empty.\n\nFirst-person point of view, filmed on a 2019 smartphone held at eye height (1.55 m) by someone walking at an unhurried pace: a gentle natural bob, no shake, no jerks. One smooth, continuous camera path with no cuts: the video starts exactly on the start frame and ends exactly on the end frame, slowing and holding still on it for the last few frames. Nobody is in the video: no people, no hands, no arms, no feet, no shadow of a person; doors and objects move on their own as described. Nothing morphs, melts, bends, appears or disappears except what is described; walls, doors, furniture, signs and lights keep their shape and position. No text appears anywhere. Keep the light, colour, grain and harsh, documentary look of the frames throughout. Silent.",
+    "refs": [
+      "VAR_HALL_DOORS_DAWN",
+      "VAR_HALL_DOORS_OPEN"
+    ],
+    "region": null,
+    "durationSec": 5.0,
+    "genDurationSec": 5.04,
+    "width": 1668,
+    "height": 1244,
+    "notes": "Attempt 1 of 1. Keyframes by creation id (TdOrPrkVNR and tCAOYekmZJ: the full-frame edits behind VAR_HALL_DOORS_DAWN / VAR_HALL_DOORS_OPEN, ~4 px from the registered raws). Camera holds in place; both glass doors swing outward into the porch (~1.3-2.4 s), a fan of snow blows across the tiles, the padded curtain at the left lifts and sways, settling on the open-doors frame. Porch and steps stay empty; chain and thermos stay put. Steps beyond still read as rising away (inherited from the stills). Raw = the Magnific master (master hevc 1668x1244 yuv444p10le, via creations_register_download video_master) transcoded locally to H.264 yuv420p crf 12, audio dropped.",
+    "attempts": [
+      "xSIT74XjfW"
+    ],
+    "creditsTotal": 3950,
+    "frameMatchSsim": {
+      "first": 0.966,
+      "last": 0.92,
+      "method": "gray SSIM at 640x478 vs the raw still (last ref of an A+B composite)"
+    }
+  },
+  "T_B1_DESCENT": {
+    "file": "assets/src/assets/video/t_b1_descent.mp4",
+    "creation": "gOae9UCSXO",
+    "webUrl": "https://www.magnific.com/app/creation/gOae9UCSXO",
+    "model": "bytedance-seedance-pro-2.5 1080p 4s",
+    "credits": 3160,
+    "prompt": "Start frame: a ground-floor landing at the head of a flight going down to a basement: a dark green iron grille gate stands wide open against the wall, its chain hanging; rough, chipped, unpainted concrete steps descend between bare grey cement walls with damp stains into darkness; a dead bare bulb hangs on a cord at the bottom; a small blank white panel with a thin red border on the wall at the top; the landing tube lights only the top steps.\n\nEnd frame: the basement storage at the foot of those stairs, lit only by the phone flashlight held at the camera: a hard oval of cold white light in the centre, deep black around it; old iron bunk frames with chipped dark blue-green paint stacked three high along both sides, receding into the dark; brown cardboard archive boxes on a lower bunk at the right and a wooden ladder leaning on a stack; grey insulated pipes along the ceiling; a heavy rusted grey-green iron door at the left; cobwebs; dust in the beam.\n\nBeats (4 s): 0.0-0.3 s: the camera starts exactly on the start frame and steps to the open gate. 0.3-1.0 s: it passes the open gate and starts down the steps. 1.0-2.6 s: it walks down the straight flight at a careful, even pace; the landing light fades behind it and the phone flashlight's hard white oval takes over, sliding over the damp cement walls and the pipes; the dead bulb on its cord passes overhead and stays dark. 2.6-3.3 s: it steps off the last step onto the damp basement floor and walks a few steps straight ahead. 3.3-4.0 s: the beam settles on the stacked bunks receding into the dark, the iron door at the left, and the camera stops exactly on the end frame. No lamp comes on.\n\nFirst-person point of view, filmed on a 2019 smartphone held at eye height (1.55 m) by someone walking at an unhurried pace: a gentle natural bob, no shake, no jerks. One smooth, continuous camera path with no cuts: the video starts exactly on the start frame and ends exactly on the end frame, slowing and holding still on it for the last few frames. Nobody is in the video: no people, no hands, no arms, no feet, no shadow of a person; doors and objects move on their own as described. Nothing morphs, melts, bends, appears or disappears except what is described; walls, doors, furniture, signs and lights keep their shape and position. No text appears anywhere. Keep the light, colour, grain and harsh, documentary look of the frames throughout. Silent.",
+    "refs": [
+      "VAR_ST_DOWN_1F",
+      "V_B1_BUNKS"
+    ],
+    "region": null,
+    "durationSec": 2.8,
+    "genDurationSec": 4.04,
+    "width": 1668,
+    "height": 1244,
+    "notes": "Attempt 1 of 1 (Nice). Keyframes by creation id (N2Kvl4X6D9 = the full-frame edit behind VAR_ST_DOWN_1F, ~4 px from the registered raw; yiHIIzrPW9 = V_B1_BUNKS raw). Passes the open grille gate and moves down toward the dark doorway with the dead bulb, then through it into the basement, where the flashlight-lit stacked bunks, ladder, boxes and iron door at the left settle on V_B1_BUNKS. Flaw: the descent reads shallow (almost a level walk) and the landing light stays bright until the doorway; no lamp comes on, nobody appears. Raw = the Magnific master (master hevc 1668x1244 yuv444p10le, via creations_register_download video_master) transcoded locally to H.264 yuv420p crf 12, audio dropped.",
+    "attempts": [
+      "gOae9UCSXO"
+    ],
+    "creditsTotal": 3160,
+    "frameMatchSsim": {
+      "first": 0.957,
+      "last": 0.984,
+      "method": "gray SSIM at 640x478 vs the raw still (last ref of an A+B composite)"
+    }
+  },
+  "L_BED6_NET": {
+    "creation": "0eJrXFjTfW",
+    "webUrl": "https://www.magnific.com/app/creation/0eJrXFjTfW",
+    "model": "bytedance-seedance-pro-2.5 720p 4s 4:3",
+    "credits": 1760,
+    "prompt": "Start frame and end frame: the same crop of a photograph of a lit dormitory room: a bare upper bunk on a pale grey-green steel frame by the window, enclosed by an old square mosquito net of yellowed white cotton gauze hung from a thin pole frame, closed, darned in two places, its hem hanging just below the slats; through the gauze, the faint shapes of a rolled straw mat and two suitcases; at the left edge the window frame, at the right edge the olive-green curtain of the next bunk; pale green wall paint below, whitewash above.\n\nBeats (4 s): 0.0-2.0 s: the net breathes in: the gauze on the side facing the camera draws very slowly inward by a few centimetres, as if air were being drawn in behind it; the soft folds deepen and the hem lifts a finger's width. 2.0-4.0 s: it breathes out: the gauze swells back just as slowly and settles exactly as at the start. One slow, shallow, even breath; no gust, no flapping. The steel frame, the pole frame, the slats, the shapes behind the gauze, the olive-green curtain, the window, the wall and the light stay perfectly still; the edges of the frame never move, so the clip can be masked back into the photograph.\n\nLocked-off camera on a tripod: no camera movement, no zoom, no shake. Only the element described moves, subtly and physically; everything else in the frame stays perfectly still. The last frame returns exactly to the first frame unless an end frame is given. No people, no hands, no text. Keep the grain, light and colour of the frame. Silent.",
+    "refs": [
+      "V_302_RIGHT+VAR_302_RIGHT_NET",
+      "V_302_RIGHT+VAR_302_RIGHT_NET"
+    ],
+    "region": [
+      0.06,
+      0.06,
+      0.54,
+      0.5421
+    ],
+    "durationSec": 4.0,
+    "notes": "Region clip (4:3, 2304x1728 px) around bed 6's net as measured on the accepted VAR_302_RIGHT_NET (net spans about x 0.10-0.50, y 0.09-0.52; WORLD's 3:4 rect [0.02,0.05,0.34,0.62] does not fit this master, so the region is 4:3). Frames are a server-side crop of the full-frame edit behind VAR_302_RIGHT_NET (vQn4D8Ca47), offset by the 1-2 px registration shift measured against the composite raw; colour inside the patch differs slightly from the colour-matched raw (mean abs diff about 6/255). Attempt 1 of 1: one slow shallow breath of the gauze, darns move with it, frame, slats, suitcases, curtain and window static; seam about 1/255. Played as the derived ping-pong L_BED6_NET_PP. S_NET_SIL uses the same region.",
+    "attempts": 1,
+    "creditsSpent": 1760,
+    "regionPx": [
+      288,
+      215,
+      2592,
+      1943
+    ],
+    "regionSource": "var_302_right_net.png (4800x3584 raw)",
+    "frameCreations": [
+      "O6FIiosynm",
+      "O6FIiosynm"
+    ],
+    "master": "Magnific master (original.mov) remuxed to mp4 without re-encoding",
+    "width": 1112,
+    "height": 834,
+    "genDurationSec": 4.042,
+    "fps": "24/1",
+    "codec": "h264 yuv444p",
+    "file": "assets/src/assets/video/l_bed6_net.mp4"
+  },
+  "L_302_CURTAINS": {
+    "creation": "dt6Sh7oXSL",
+    "webUrl": "https://www.magnific.com/app/creation/dt6Sh7oXSL",
+    "model": "bytedance-seedance-pro-2.5 720p 4s 21:9",
+    "credits": 1760,
+    "prompt": "Start frame and end frame: the same wide crop of a photograph of a lit dormitory room: three upper bunks side by side on pale grey-green steel frames, each enclosed by a closed cloth bed curtain (left: plain navy-blue cotton; middle: pink with a small white flower print; right, nearest the window: grey-and-white gingham check); below them shelves of books, desk lamps and thermos flasks; at the far left a door, at the far right the edge of a window with a faded yellow curtain.\n\nBeats (4 s): 0.0-4.0 s: a faint cold draught from the window at the right moves the bed curtains. The gingham curtain nearest the window bellies inward and outward very gently, a slow ripple running along its hem; the pink curtain moves less, a beat later; the navy curtain at the left barely stirs at its lower edge. It is a slow, even breathing of the cloth, never a gust, and nothing moves behind the curtains. By 4.0 s every fold is back exactly where it was at the start. The bunk frames, rails, ladders, shelves, books, lamps, the door, the window, the walls, the ceiling and the light stay perfectly still; the edges of the frame never move, so the clip can be masked back into the photograph.\n\nLocked-off camera on a tripod: no camera movement, no zoom, no shake. Only the element described moves, subtly and physically; everything else in the frame stays perfectly still. The last frame returns exactly to the first frame unless an end frame is given. No people, no hands, no text. Keep the grain, light and colour of the frame. Silent.",
+    "refs": [
+      "V_302_LEFT",
+      "V_302_LEFT"
+    ],
+    "region": [
+      0.0,
+      0.0,
+      1.0,
+      0.5739
+    ],
+    "durationSec": 4.0,
+    "notes": "Region clip (21:9, full width x top 57.4% of the frame, 4800x2057 px). Changed from VIDEOLIST's 16:9 [0,0,1,0.75] because the start frame had to come from the master creation (local files cannot be uploaded), and the creation still carries the pseudo-Latin snack-bag lettering on desk 2 (x 0.42-0.48, y 0.61-0.67) that the raw has blurred; the 21:9 rect stops above it. Left, top and right edges are frame edges; only the bottom edge (across the shelves) needs a feather. Attempt 1 of 1: gingham curtain breathes most, its centre gap opening and closing a little; pink and navy move less; yellow window curtain stirs; frames, shelves, ceiling static; seam about 1/255.",
+    "attempts": 1,
+    "creditsSpent": 1760,
+    "regionPx": [
+      0,
+      0,
+      4800,
+      2057
+    ],
+    "regionSource": "v_302_left.png (4800x3584 raw)",
+    "frameCreations": [
+      "fHW6qiYCDY",
+      "fHW6qiYCDY"
+    ],
+    "master": "Magnific master (original.mov) remuxed to mp4 without re-encoding",
+    "width": 1470,
+    "height": 630,
+    "genDurationSec": 4.042,
+    "fps": "24/1",
+    "codec": "h264 yuv444p",
+    "file": "assets/src/assets/video/l_302_curtains.mp4"
+  },
+  "S_FIGURE_FAR": {
+    "creation": "rg807yjxtc",
+    "webUrl": "https://www.magnific.com/app/creation/rg807yjxtc",
+    "model": "bytedance-seedance-pro-2.5 720p 4s 1:1",
+    "credits": 1760,
+    "prompt": "Start frame and end frame: the same crop of a photograph of a long, lit school corridor: its far end, about 40 m away, small and soft with distance: the last doors on both sides, two ceiling tubes, a green exit-sign box over the end, and below it the open doorway of a wash room with white tile and a lit tube inside.\n\nBeats (4 s): 0.0-1.2 s: nothing moves. 1.2-2.6 s: a small dark figure, the size of a teenage girl at that distance, in a dark padded jacket, crosses the far end of the corridor from left to right at a slow, slightly shuffling walk, silhouetted against the lit tile of the wash-room doorway: it comes out from behind the left edge of the doorway and passes out of sight behind its right edge. It never turns toward the camera; it is only a dark shape softened by distance and grain, with no face and no features. 2.6-4.0 s: nothing moves; the corridor end is exactly as at the start. The doors, tiles, sign and light stay perfectly still and the light does not flicker; the edges of the frame never move, so the clip can be masked back into the photograph.\n\nLocked-off camera on a tripod: no camera movement, no zoom, no shake. Only the element described moves, subtly and physically; everything else in the frame stays perfectly still. The last frame returns exactly to the first frame unless an end frame is given. Apart from the small dark figure described, no people, no faces, no hands, no text. Keep the grain, light and colour of the frame. Silent.",
+    "refs": [
+      "V_C_WEST",
+      "V_C_WEST"
+    ],
+    "region": [
+      0.41,
+      0.3301,
+      0.59,
+      0.5711
+    ],
+    "durationSec": 4.0,
+    "notes": "Region clip (1:1, 864x864 px) on the far end of the corridor as measured on the accepted master: the wash-room doorway sits at about x 0.485-0.515, y 0.42-0.545, so VIDEOLIST's planned [0.42,0.28,0.58,0.49] (which cut the doorway in half) was moved down to include it. Attempt 1 of 1: from about 1.8 s a small dark figure in a dark padded hooded jacket walks across the lit tile inside the doorway from left to right and passes out of sight behind the open door leaf by about 3.1 s; seen side-on, hair and hood hide the face; doors, sign and lights static. The figure is crisper than a pure silhouette but only about 20 px wide in the 2048 px game frame.",
+    "attempts": 1,
+    "creditsSpent": 1760,
+    "regionPx": [
+      1968,
+      1183,
+      2832,
+      2047
+    ],
+    "regionSource": "v_c_west.png (4800x3584 raw)",
+    "frameCreations": [
+      "w4EB9mZ7EI",
+      "w4EB9mZ7EI"
+    ],
+    "master": "Magnific master (original.mov) remuxed to mp4 without re-encoding",
+    "width": 960,
+    "height": 960,
+    "genDurationSec": 4.042,
+    "fps": "24/1",
+    "codec": "h264 yuv444p",
+    "file": "assets/src/assets/video/s_figure_far.mp4"
+  },
+  "S_BASIN": {
+    "creation": "9Z5vzcMNYZ",
+    "webUrl": "https://www.magnific.com/app/creation/9Z5vzcMNYZ",
+    "model": "bytedance-seedance-pro-2.5 720p 4s 3:4",
+    "credits": 1760,
+    "prompt": "Start frame: a crop of a photograph of a dark, sealed storeroom lit only by a phone flashlight from the camera: the end of an old two-tier iron bunk painted dark blue-green, piled with cardboard boxes and rolled bedding, against a bare plaster wall with a pale green dado; a white enamel wash basin with a red rim and a hand-painted red mark on its side is balanced half over the corner of the top tier, on the rolled bedding; a dusty concrete floor below.\n\nEnd frame: the same crop; the basin lies upside down on the dusty floor at the lower left, in front of the bunk, a scuffed mark in the dust where it landed; the corner of the top tier where it stood is bare.\n\nBeats (4 s): 0.0-0.8 s: nothing moves. 0.8-1.4 s: the basin tips slowly over the edge of the top tier by itself, as if its balance had finally gone. 1.4-1.9 s: it falls, turning over once. 1.9-2.4 s: it strikes the floor rim-first, bounces a little and rocks, its rim rattling on the concrete, a puff of dust rising. 2.4-3.2 s: the rocking dies away and it settles upside down. 3.2-4.0 s: nothing moves except the last dust settling in the beam; it ends exactly on the end frame. The bunk, the boxes, the bedding, the wall, the light and the shadows stay perfectly still; the edges of the frame never move, so the clip can be masked back into the photograph.\n\nLocked-off camera on a tripod: no camera movement, no zoom, no shake. Only the element described moves, subtly and physically; everything else in the frame stays perfectly still. No people, no hands, no text. Keep the grain, light and colour of the frame. Silent.",
+    "refs": [
+      "VAR_414_LEFT",
+      "VAR_414_LEFT+VAR_414_LEFT_BASINDOWN"
+    ],
+    "region": [
+      0.47,
+      0.1501,
+      0.92,
+      0.9537
+    ],
+    "durationSec": 3.0,
+    "notes": "Region clip (3:4, 2160x2880 px). VIDEOLIST's planned 9:16 [0.55,0.10,0.92,0.98] would cut off the landed basin (at about x 0.55-0.64 on VAR_414_LEFT_BASINDOWN), so the region was widened to 3:4. Start frame = crop of the VAR_414_LEFT edit creation, end frame = crop of the VAR_414_LEFT_BASINDOWN edit creation (each offset by its measured 3-6 px registration shift). Attempt 1 of 1: the basin tips off the bedding roll about 1.1 s, falls turning, lands rim-first and bounces, settles upside down by about 2.9 s, lands on the end frame. FLAW: during the bounce (about 2.1-2.4 s) the basin touches the region's bottom-left corner, so a few motion-blurred frames will be clipped by the region mask; acceptable for a 3 s Nice clip, or crop/feather generously at build.",
+    "attempts": 1,
+    "creditsSpent": 1760,
+    "regionPx": [
+      2256,
+      538,
+      4416,
+      3418
+    ],
+    "regionSource": "var_414_left.png (4800x3584 raw)",
+    "frameCreations": [
+      "dt6Sm4vXSL",
+      "Eb035WVuuO"
+    ],
+    "master": "Magnific master (original.mov) remuxed to mp4 without re-encoding",
+    "width": 834,
+    "height": 1112,
+    "genDurationSec": 4.042,
+    "fps": "24/1",
+    "codec": "h264 yuv444p",
+    "file": "assets/src/assets/video/s_basin.mp4"
+  },
+  "S_CCTV_END2": {
+    "creation": "nVS5d3dYQD",
+    "webUrl": "https://www.magnific.com/app/creation/nVS5d3dYQD",
+    "model": "minimax-video-3_0-max 768p 5s",
+    "credits": 400,
+    "prompt": "Start frame and end frame: the same still from an old analog security camera high on the ceiling at the end of a third-floor dormitory corridor, in the morning: every ceiling tube lit, grey daylight falling from an open doorway on the right; a girl in a grey fleece jacket and a red scarf stands at the second door on the left, facing it, very still; two other girls in blue-and-white school tracksuits, each carrying a plastic wash basin, walk past her mid-stride, motion-blurred, faces unreadable.\n\nBeats (5 s): 0.0-5.0 s: the girl in the red scarf stands perfectly still at the door the whole time, facing it, never turning. 0.0-3.0 s: the two girls with basins walk on along the corridor in the direction they are already going, at an ordinary morning pace, and leave the frame; neither looks at the girl at the door. 2.0-5.0 s: two more girls in the same tracksuits, carrying basins, come along the corridor from the direction the first two came from and walk the same way, so that at 5.0 s they are exactly where the first two were at the start, mid-stride, and the frame matches the start again. Only these figures appear, all small and low detail, motion-blurred, their faces never readable. Nothing else moves.\n\nFixed security camera: no camera movement at all. Analog low-resolution footage exactly like the frame: video noise, faint scan lines, washed-out near-monochrome, smeared detail; no timestamp, no channel name, no text. The video starts and ends exactly on the given frame.",
+    "refs": [
+      "FEED_C3_MORNING",
+      "FEED_C3_MORNING"
+    ],
+    "refCreations": [
+      "5jdngZCKxe",
+      "5jdngZCKxe"
+    ],
+    "region": null,
+    "durationSec": 5.0,
+    "notes": "Full feed (ch2), repeats; ending 2. Attempt 1 of 1. The red-scarf girl stands still at the pennant door the whole clip; the two basin girls walk on and leave the frame at the left by about 2.4 s; from about 3.0 s two more girls with basins come out of the open doorway on the right and walk to roughly the first pair's start positions at 5.0 s (close, not exact: the build should crossfade the repeat as VIDEOLIST note 12 allows). All figures are small and side-on; faces unreadable at CCTV distance. MiniMax audio is forced on and discarded at build.",
+    "attempts": 1,
+    "creditsSpent": 400,
+    "width": 1024,
+    "height": 768,
+    "genDurationSec": 5.167,
+    "fps": "24/1",
+    "codec": "h264 yuv420p",
+    "file": "assets/src/assets/video/s_cctv_end2.mp4"
+  },
+  "S_CCTV_1999": {
+    "creation": "aFYNk0ifSh",
+    "webUrl": "https://www.magnific.com/app/creation/aFYNk0ifSh",
+    "model": "minimax-video-3_0-max 768p 5s",
+    "credits": 400,
+    "prompt": "Start frame and end frame: the same still from an old analog security camera mounted high above a door on the side wall of a 1999 ground-floor entrance hall, looking diagonally down across the hall through a wide lens to a pair of old wooden-framed glass inner doors with a chain on their handles; beyond the glass, a small glassed porch whose lower corners are dark, snow on the steps outside and a caged bulb blooming white; dark-green painted lower walls, yellowed plaster above, a dim tube over the doors; at the left, a doorway hung with a padded olive cloth curtain, a dark stair opening under a plain blank cloth banner, and a wooden bench; nobody in it.\n\nBeats (5 s): 0.0-0.3 s: the empty hall. 0.3-1.5 s: a young woman in a long grey padded cotton coat, seen only from behind, enters from the bottom edge of the frame, from directly beneath the camera, and walks away from the camera straight to the right-hand inner door, holding a small electric flashlight (a metal hand torch) that throws a cool white cone of light ahead of her. There is no candle and no flame anywhere. 1.5-3.4 s: she stands close to the right-hand glass door with her back to the camera, one hand resting on the chain, and points the flashlight down through the glass into the dark lower corner of the porch beyond. At 1.9 s, in that lit corner beyond the glass, low down at the height of a crouching child, a small pale hand rises slowly out of the darkness, open, fingers spread, clearly a hand, pale grey in the white beam, and stays raised against the glass for about a second; at 3.0 s it sinks slowly back into the dark. She does not open the door. 3.4-4.6 s: she lowers the flashlight, turns away toward the left, keeping her back and shoulder to the camera, walks to the doorway with the padded curtain, pushes through it and is gone; the curtain sways and hangs still. 4.6-5.0 s: the empty hall again, exactly as at the start. Only these figures appear: the woman, whose face is never seen, and the small hand beyond the glass. Nothing else moves.\n\nFixed security camera: no camera movement at all. Analog low-resolution footage exactly like the frame: video noise, faint scan lines, washed-out near-monochrome, smeared detail; no timestamp, no channel name, no text. The video starts and ends exactly on the given frame.",
+    "refs": [
+      "FEED_HALL_1999",
+      "FEED_HALL_1999"
+    ],
+    "refCreations": [
+      "jUtV7tRLD0",
+      "jUtV7tRLD0"
+    ],
+    "region": null,
+    "durationSec": 5.0,
+    "notes": "Full feed (ch1, shown inside C_CCTV); CCTV #3 at 02:00 and #5 at 04:44. Attempt 3 of 3: attempt 1 (Do4smvlpcl) had her carry a lit candle instead of a flashlight and the hand glowed orange; attempt 2 (jUtVyqdLD0) had the flashlight but no hand appeared. Accepted take: the young duty woman in a long grey padded coat enters from beneath the camera, seen only from behind, walks to the right-hand inner door with a flashlight (white beam), stands with her back to the camera, hand at the chain; a small pale hand presses against the outside of the right-hand glass from about 1.5 s to 2.9 s (at about mid-height of the door, not low as asked; a dark arm shape behind it); she does not open the door, turns left and goes out through the doorway with the padded curtain by about 4.0 s; empty hall to the end, matching the start frame. Her face is never shown. Deviation from VIDEOLIST beats: she exits through the padded-curtain doorway at the left instead of walking back beneath the camera (face rule). Picture is cleaner than a real feed; the engine CCTV pass degrades it. MiniMax audio is forced on and discarded at build.",
+    "attempts": 3,
+    "creditsSpent": 1200,
+    "width": 1024,
+    "height": 768,
+    "genDurationSec": 5.167,
+    "fps": "24/1",
+    "codec": "h264 yuv420p",
+    "file": "assets/src/assets/video/s_cctv_1999.mp4"
+  },
+  "T_BAL_DOOR": {
+    "file": "assets/src/assets/video/t_bal_door.mp4",
+    "creation": "6AkfWCkiJO",
+    "webUrl": "https://www.magnific.com/app/creation/6AkfWCkiJO",
+    "model": "bytedance-seedance-pro-2.5 1080p 4s",
+    "credits": 3160,
+    "prompt": "Start frame: a cramped six-bed girls' dormitory lit by one bare ceiling tube; the camera stands in the aisle a little past the first pair of bunks, looking down the room to the window wall: bunk-over-desk units along both walls, a bare bunk at the upper right, a wide old double window with frost in its corners and a bare tree outside, a radiator under it with a towel, a narrow aluminium-framed glass balcony door to the right of the window, partly behind the bare bunk's end frame, a sagging clothes wire with hangers.\n\nEnd frame: outside on the small open balcony at night, at the rusted rail, looking out and slightly down: two sagging washing lines of hanging laundry (dark padded jackets, blue-and-white school tracksuit jackets, long trousers, a grey sweater) across the upper two-thirds of the frame, lit hard by the phone flashlight; the rail with a ridge of snow across the lower part; three floors below, a snowed yard, the snow-covered porch roof and a warm caged lamp at the lower left, a dark sports field and a far gate lamp at the right; snow falling straight down.\n\nBeats (4 s): 0.0-0.3 s: the camera starts exactly on the start frame and walks toward the window wall. 0.3-1.3 s: it walks down the aisle and bears right toward the narrow glass balcony door, passing the end of the bare bunk on the right; the clothes wire passes overhead. 1.3-1.9 s: the sliding glass door slides aside to the left by itself, frost on its glass, opening on the black night. 1.9-2.8 s: the camera steps out through the doorway onto the snowy concrete of the balcony, beside the hanging laundry; the room's tube light falls away behind it and the phone flashlight lights the laundry hard. 2.8-3.5 s: it moves to the rail, turns a little to the left and looks out and slightly down over the yard, the porch lamp coming into view at the lower left. 3.5-4.0 s: it settles exactly on the end frame. The laundry hangs almost still; snow falls straight down.\n\nFirst-person point of view, filmed on a 2019 smartphone held at eye height (1.55 m) by someone walking at an unhurried pace: a gentle natural bob, no shake, no jerks. One smooth, continuous camera path with no cuts: the video starts exactly on the start frame and ends exactly on the end frame, slowing and holding still on it for the last few frames. Nobody is in the video: no people, no hands, no arms, no feet, no shadow of a person; doors and objects move on their own as described. Nothing morphs, melts, bends, appears or disappears except what is described; walls, doors, furniture, signs and lights keep their shape and position. No text appears anywhere. Keep the light, colour, grain and harsh, documentary look of the frames throughout. Silent.",
+    "refs": [
+      "V_302_WINDOW",
+      "V_BAL"
+    ],
+    "region": null,
+    "durationSec": 2.4,
+    "genDurationSec": 4.04,
+    "width": 1668,
+    "height": 1244,
+    "notes": "Attempt 1 of 1 (Nice). Keyframes by creation id (Cqc63O8EEy = V_302_WINDOW raw; ksBYVWD16B = V_BAL raw). Walks down the aisle, bears right past the bare bunk to the glass balcony door, which opens onto the night (reads as swinging open rather than clearly sliding), steps out past the yellow curtain onto the balcony; the flashlit laundry, snowy rail, porch roof and lamp at the lower left settle on V_BAL. No people. Raw = the Magnific master (master hevc 1668x1244 yuv444p10le, via creations_register_download video_master) transcoded locally to H.264 yuv420p crf 12, audio dropped.",
+    "attempts": [
+      "6AkfWCkiJO"
+    ],
+    "creditsTotal": 3160,
+    "frameMatchSsim": {
+      "first": 0.994,
+      "last": 0.985,
+      "method": "gray SSIM at 640x478 vs the raw still (last ref of an A+B composite)"
+    }
+  },
+  "S_NET_SIL": {
+    "creation": "79uo23kJAL",
+    "webUrl": "https://www.magnific.com/app/creation/79uo23kJAL",
+    "model": "bytedance-seedance-pro-2.5 720p 4s 4:3",
+    "credits": 1760,
+    "prompt": "Start frame and end frame: the same crop of a photograph of a dormitory room at night with every light off: near-black, crushed and noisy; an upper bunk by the window enclosed by an old mosquito net, a faint cold blue glow from the window at the left passing through the thin gauze; inside the net, the soft, solid black outline of a small seated figure with its knees drawn up and its arms round them, head bowed: a flat silhouette only, like a shadow cast on the gauze.\n\nBeats (4 s): 0.0-1.2 s: nothing moves but the faintest breathing stir of the gauze. 1.2-2.2 s: the silhouette's bowed head lifts a little, straight up, as if it has noticed being watched; it does not turn sideways and shows no profile; the gauze shifts softly with it. 2.2-3.0 s: it stays like that, utterly still. 3.0-3.8 s: it slowly lowers its head back into exactly the same bowed position. 3.8-4.0 s: nothing moves. The figure stays a flat, featureless, solid black shape behind the gauze throughout, darker than everything around it, with no lighter areas on the head: no face, no profile, no nose, no features, no hands, no skin, no detail. The bunk frame, the window glow and the darkness stay perfectly still; the edges of the frame never move, so the clip can be masked back into the photograph.\n\nLocked-off camera on a tripod: no camera movement, no zoom, no shake. Only the element described moves, subtly and physically; everything else in the frame stays perfectly still. The last frame returns exactly to the first frame unless an end frame is given. Apart from the black silhouette behind the gauze, no people, no faces, no hands, no text. Keep the grain, light and colour of the frame. Silent.",
+    "refs": [
+      "V_302_RIGHT+DRK_302_RIGHT_SIL",
+      "V_302_RIGHT+DRK_302_RIGHT_SIL"
+    ],
+    "region": [
+      0.06,
+      0.06,
+      0.54,
+      0.5421
+    ],
+    "durationSec": 4.0,
+    "notes": "Region clip, same rect as L_BED6_NET (4:3). Frames: server-side crop of the full-frame dark edit behind DRK_302_RIGHT_SIL (YMU52KAWeC), offset by its measured 2-4 px registration shift. Attempt 2 of 2: attempt 1 (bxezlU25Y2) rejected because the head turned sideways into a readable profile with a lighter face area. Accepted take: the solid black seated silhouette lifts its head and tilts it slightly up and to the right from about 1.5 s, holds, and lowers it back by about 3.8 s; the outline shows a soft profile edge but the head stays solid black with no features; gauze stirs; frame, window glow and curtain static. Dark layer only (01:00-02:59).",
+    "attempts": 2,
+    "creditsSpent": 3520,
+    "regionPx": [
+      288,
+      215,
+      2592,
+      1943
+    ],
+    "regionSource": "drk_302_right_sil.png (4800x3584 raw)",
+    "frameCreations": [
+      "dt6SmgdXSL",
+      "dt6SmgdXSL"
+    ],
+    "master": "Magnific master (original.mov) remuxed to mp4 without re-encoding",
+    "width": 1112,
+    "height": 834,
+    "genDurationSec": 4.042,
+    "fps": "24/1",
+    "codec": "h264 yuv444p",
+    "file": "assets/src/assets/video/s_net_sil.mp4"
+  },
+  "S_WR_SHAPE": {
+    "creation": "YMUKodaWeC",
+    "webUrl": "https://www.magnific.com/app/creation/YMUKodaWeC",
+    "model": "bytedance-seedance-pro-2.5 720p 4s 1:1",
+    "credits": 1760,
+    "prompt": "Start frame and end frame: the same crop of a photograph of a long wall mirror in a lit school wash room: its silver backing spotted, toothpaste flecks; one long diagonal crack runs across the glass from the upper right down to two soap dishes on the ledge at the bottom; in the reflection, the open doorway of the wash room, its door standing open, and the dark corridor beyond with a small green exit-sign glow; standing in that dark reflected doorway, just left of the crack, a frosted, out-of-focus, grey-white standing silhouette, head slightly bowed, arms hanging, as if seen through thick ice. Its head is a smooth, featureless, evenly pale blur like frosted glass: no eyes, no eye sockets, no mouth, no dark spots or shadows on it, no face of any kind.\n\nBeats (4 s): 0.0-1.0 s: nothing moves. 1.0-2.4 s: the frosted shape sways very slowly a few centimetres to the right, toward the crack, staying upright, its bowed head tilting only slightly; it stays just as blurred and featureless. 2.4-3.4 s: it eases back, just as slowly, into exactly its first posture. 3.4-4.0 s: nothing moves. The shape stays soft, frosted and out of focus the whole time, posture only, never sharper, never closer: no face, no features, no hands, no dark marks on the head. The mirror, the crack, the reflected door and doorway, the exit-sign glow, the tiles and the soap dishes stay exactly the same; nothing else appears in the reflection and the camera is never reflected; the edges of the frame never move, so the clip can be masked back into the photograph.\n\nLocked-off camera on a tripod: no camera movement, no zoom, no shake. Only the element described moves, subtly and physically; everything else in the frame stays perfectly still. The last frame returns exactly to the first frame unless an end frame is given. Apart from the frosted shape in the mirror, no people, no faces, no hands, no text. Keep the grain, light and colour of the frame. Silent.",
+    "refs": [
+      "V_WR_MIRROR+VAR_WR_MIRROR_TWO",
+      "V_WR_MIRROR+VAR_WR_MIRROR_TWO"
+    ],
+    "region": [
+      0.42,
+      0.25,
+      0.72,
+      0.6518
+    ],
+    "durationSec": 4.0,
+    "notes": "Region clip (1:1, 1440x1440 px). VIDEOLIST's planned [0.56,0.12,0.935,0.62] holds only the crack and misses the frosted shape, which on the accepted VAR_WR_MIRROR_TWO stands in the reflected doorway at about x 0.53-0.60, y 0.43-0.60; the region is centred on the doorway, shape and crack. Frames: server-side crop of the full-frame edit behind VAR_WR_MIRROR_TWO (JNQow5hOq4), offset by its measured 2 px registration shift. Attempt 2 of 2: attempt 1 (w4EBiZ57EI) rejected because the tilted head showed dark eye sockets and a mouth. Accepted take: the frosted, out-of-focus grey-white shape sways slowly right toward the crack and back; its head stays a smooth featureless blur throughout; mirror, crack, door, exit-sign glow, tiles and soap dishes static.",
+    "attempts": 2,
+    "creditsSpent": 3520,
+    "regionPx": [
+      2016,
+      896,
+      3456,
+      2336
+    ],
+    "regionSource": "var_wr_mirror_two.png (4800x3584 raw)",
+    "frameCreations": [
+      "9Z5v2QkNYZ",
+      "9Z5v2QkNYZ"
+    ],
+    "master": "Magnific master (original.mov) remuxed to mp4 without re-encoding",
+    "width": 960,
+    "height": 960,
+    "genDurationSec": 4.042,
+    "fps": "24/1",
+    "codec": "h264 yuv444p",
+    "file": "assets/src/assets/video/s_wr_shape.mp4"
+  }
+}
