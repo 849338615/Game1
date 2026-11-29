@@ -1,0 +1,308 @@
+{
+  "id": "414",
+  "name": "四一四",
+  "floor": 4,
+  "space": "room",
+  "surface": "dust",
+  "signal": 0,
+  "speakers": [{"az": 0, "el": 40, "dist": 4}],
+  "ambience": [{"sound": "AMB_DEAD_AIR", "gain": 0.5}],
+  "oneShots": [
+    {"id": "settle", "sounds": ["OS_SETTLE_CREAK"], "minGap": 90, "maxGap": 200, "az": [0, 360], "dist": [3, 6]},
+    {
+      "id": "snowslide",
+      "sounds": ["OS_SNOW_SLIDE"],
+      "minGap": 120,
+      "maxGap": 240,
+      "az": [170, 190],
+      "dist": [4, 4],
+      "occlusion": 0.6
+    },
+    {
+      "id": "knock414",
+      "sounds": ["GS_KNOCK_XU_WOOD"],
+      "minGap": 15,
+      "maxGap": 15,
+      "az": [225, 225],
+      "el": [-20, -20],
+      "dist": [2.5, 2.5],
+      "when": {"all": [{"hour": {"eq": "03:00"}}, {"not": {"flag": "record_found"}}, {"not": {"flag": "beacon_loud"}}]}
+    },
+    {
+      "id": "knock414loud",
+      "sounds": ["GS_KNOCK_XU_WOOD"],
+      "minGap": 15,
+      "maxGap": 15,
+      "az": [225, 225],
+      "el": [-20, -20],
+      "dist": [2.5, 2.5],
+      "gain": 1.6,
+      "when": {"all": [{"hour": {"eq": "03:00"}}, {"not": {"flag": "record_found"}}, {"flag": "beacon_loud"}]}
+    }
+  ],
+  "views": [
+    {
+      "id": "V_414_WINDOW",
+      "label": "414: the window end in its 1999 state (arrival of T_DOOR_IN_G)",
+      "yaw": 180,
+      "still": "assets/img/var_414_window.webp",
+      "depth": "assets/depth/var_414_window.png",
+      "dark": {"mode": "shader", "level": 0.95, "glow": 0.3},
+      "turns": {"left": "V_414_LEFT", "right": "V_414_RIGHT", "back": "V_414_DOOR"},
+      "hotspots": [
+        {"id": "h_414_calendar", "area": [0.28, 0.49, 0.35, 0.62], "closeup": "C_414_CALENDAR"},
+        {"id": "h_414_countdown", "area": [0.79, 0.69, 0.85, 0.76], "closeup": "C_414_COUNTDOWN"},
+        {"id": "h_414_window", "area": [0.38, 0.27, 0.61, 0.67]}
+      ],
+      "layers": [
+        {"id": "window", "kind": "light", "rect": [0.38, 0.27, 0.61, 0.67], "color": "#9fb4d6", "strength": 0.3},
+        {"id": "dust", "kind": "dust"}
+      ],
+      "parallax": 1
+    },
+    {
+      "id": "V_414_RIGHT",
+      "label": "414: beds 4-6 side, desk 6 and its drawer",
+      "yaw": 270,
+      "still": "assets/img/var_414_right.webp",
+      "depth": "assets/depth/var_414_right.png",
+      "dark": {"mode": "shader", "level": 0.95, "glow": 0.3},
+      "turns": {"left": "V_414_WINDOW", "right": "V_414_DOOR"},
+      "hotspots": [
+        {"id": "h_414_desk6", "area": [0.15, 0.62, 0.41, 0.85], "closeup": "C_414_DESK6"},
+        {"id": "h_414_mug", "area": [0.31, 0.58, 0.37, 0.65]}
+      ],
+      "layers": [{"id": "dust", "kind": "dust"}],
+      "variants": [
+        {
+          "id": "VAR_414_RIGHT_DRAWER",
+          "when": {
+            "all": [
+              {"not": {"flag": "record_found"}},
+              {"any": [{"hour": {"gte": "04:44"}}, {"flag": "drawer_half"}, {"loop": {"gte": 1}}]}
+            ]
+          },
+          "still": "assets/img/var_414_right_drawer.webp"
+        }
+      ],
+      "parallax": 1
+    },
+    {
+      "id": "V_414_LEFT",
+      "label": "414: the written wall and the textbook box",
+      "yaw": 90,
+      "still": "assets/img/var_414_left.webp",
+      "depth": "assets/depth/var_414_left.png",
+      "dark": {"mode": "shader", "level": 0.95, "glow": 0.3},
+      "turns": {"left": "V_414_DOOR", "right": "V_414_WINDOW"},
+      "hotspots": [
+        {"id": "h_414_wall", "area": [0.4, 0.24, 0.62, 0.56], "closeup": "C_414_WALL"},
+        {"id": "h_414_textbox", "area": [0.135, 0.62, 0.35, 0.8], "closeup": "C_TEXTBOX"}
+      ],
+      "layers": [{"id": "dust", "kind": "dust"}],
+      "variants": [
+        {
+          "id": "VAR_414_LEFT_BASINDOWN",
+          "when": {"flag": "basin_down"},
+          "still": "assets/img/var_414_left_basindown.webp"
+        }
+      ],
+      "preload": ["S_BASIN", "OB_ENAMEL_BASIN"],
+      "parallax": 1
+    },
+    {
+      "id": "V_414_DOOR",
+      "label": "414: the door end, the duty roster frame",
+      "yaw": 0,
+      "still": "assets/img/var_414_door.webp",
+      "depth": "assets/depth/var_414_door.png",
+      "dark": {"mode": "shader", "level": 0.95, "glow": 0.3},
+      "turns": {"left": "V_414_RIGHT", "right": "V_414_LEFT", "back": "V_414_WINDOW"},
+      "exits": [
+        {
+          "id": "x_414_out",
+          "to": "V_4F_EAST",
+          "area": [0.5, 0.21, 0.66, 0.85],
+          "clip": "T_DOOR_OUT_G",
+          "actions": [
+            {
+              "do": "if",
+              "when": {"all": [{"flag": "record_held"}, {"hour": {"eq": "03:00"}}]},
+              "then": [{"do": "set", "flag": "js3_pending", "value": true}]
+            }
+          ]
+        }
+      ],
+      "hotspots": [{"id": "h_414_roster", "area": [0.4, 0.39, 0.47, 0.5]}],
+      "text": [
+        {
+          "id": "t_roster",
+          "quad": [[0.405, 0.395], [0.465, 0.395], [0.465, 0.44], [0.405, 0.44]],
+          "text": "值日表",
+          "hand": "print",
+          "color": "rgba(29, 27, 24, 0.5)",
+          "size": 0.545
+        }
+      ],
+      "layers": [{"id": "dust", "kind": "dust"}],
+      "parallax": 1
+    },
+    {
+      "id": "C_414_DESK6",
+      "label": "desk 6: the drawer, the frozen tea, the cotton-shoe prints",
+      "kind": "closeup",
+      "yaw": 225,
+      "still": "assets/img/c_414_desk6.webp",
+      "depth": "assets/depth/c_414_desk6.png",
+      "dark": {"mode": "shader", "level": 0.95, "glow": 0.3},
+      "hotspots": [
+        {"id": "h_desk6_drawer", "area": [0.3, 0.22, 0.73, 0.41], "clip": "I_DRAWER_414", "closeup": "C_TIN"},
+        {"id": "h_desk6_mug", "area": [0.5, 0.02, 0.68, 0.18]},
+        {"id": "h_desk6_prints", "area": [0.35, 0.55, 0.57, 0.85]}
+      ],
+      "back": "V_414_RIGHT",
+      "parallax": 0.6
+    },
+    {
+      "id": "C_TIN",
+      "label": "the opened tin: the record card, the torn page, the note, the envelope, the red notebook, the clipping",
+      "kind": "closeup",
+      "yaw": 225,
+      "still": "assets/img/c_tin.webp",
+      "depth": "assets/depth/c_tin.png",
+      "dark": {"mode": "shader", "level": 0.95, "glow": 0.3},
+      "hotspots": [
+        {"id": "h_tin_card", "area": [0.22, 0.37, 0.43, 0.54], "doc": "D_XUEJI"},
+        {"id": "h_tin_page", "area": [0.43, 0.37, 0.6, 0.5], "doc": "D_PAGE99"},
+        {"id": "h_tin_note", "area": [0.22, 0.53, 0.37, 0.59], "doc": "D_NOTE"},
+        {"id": "h_tin_envelope", "area": [0.2, 0.59, 0.43, 0.8], "doc": "D_ENVELOPE"},
+        {"id": "h_tin_rednote", "area": [0.45, 0.51, 0.6, 0.8], "doc": "D_REDNOTE"},
+        {"id": "h_tin_clipping", "area": [0.63, 0.57, 0.76, 0.78], "doc": "D_CLIPPING"}
+      ],
+      "back": "V_414_RIGHT",
+      "parallax": 0.6
+    },
+    {
+      "id": "C_TEXTBOX",
+      "label": "the 九九届 textbook box: name-shaped cut-outs, the essay, the letter",
+      "kind": "closeup",
+      "yaw": 90,
+      "still": "assets/img/c_textbox.webp",
+      "depth": "assets/depth/c_textbox.png",
+      "dark": {"mode": "shader", "level": 0.95, "glow": 0.3},
+      "hotspots": [
+        {"id": "h_textbox_cutout", "area": [0.41, 0.27, 0.54, 0.41]},
+        {"id": "h_textbox_essay", "area": [0.33, 0.45, 0.58, 0.62], "doc": "D_ESSAY"},
+        {"id": "h_textbox_letter", "area": [0.58, 0.6, 0.85, 0.88], "doc": "D_LETTER"}
+      ],
+      "back": "V_414_LEFT",
+      "parallax": 0.6
+    },
+    {
+      "id": "C_414_CALENDAR",
+      "label": "the January 1999 calendar, crossed off to the 20th (crop of VAR_414_WINDOW)",
+      "kind": "closeup",
+      "yaw": 180,
+      "still": "assets/img/c_414_calendar.webp",
+      "depth": "assets/depth/c_414_calendar.png",
+      "dark": {"mode": "shader", "level": 0.95, "glow": 0.3},
+      "hotspots": [{"id": "h_cal_look", "area": [0.3, 0.3, 0.7, 0.8]}],
+      "text": [
+        {
+          "id": "t_cal_crosses",
+          "quad": [[0.4, 0.515], [0.605, 0.515], [0.605, 0.635], [0.4, 0.635]],
+          "text": "　　　　　××\n×××××××\n×××××××\n××××　　　",
+          "hand": "girls",
+          "color": "#8a1d1a",
+          "size": 0.19
+        }
+      ],
+      "back": "V_414_WINDOW",
+      "parallax": 0.6
+    },
+    {
+      "id": "C_414_COUNTDOWN",
+      "label": "the countdown card on desk 6 (crop of VAR_414_WINDOW)",
+      "kind": "closeup",
+      "yaw": 180,
+      "still": "assets/img/c_414_countdown.webp",
+      "depth": "assets/depth/c_414_countdown.png",
+      "dark": {"mode": "shader", "level": 0.95, "glow": 0.3},
+      "hotspots": [{"id": "h_countdown_look", "area": [0.35, 0.3, 0.7, 0.7]}],
+      "text": [
+        {
+          "id": "t_countdown",
+          "quad": [[0.425, 0.4], [0.595, 0.4], [0.595, 0.59], [0.425, 0.59]],
+          "text": "距高考还有\n168天",
+          "hand": "girls",
+          "color": "rgba(29, 27, 24, 0.85)",
+          "size": 0.22
+        }
+      ],
+      "back": "V_414_WINDOW",
+      "parallax": 0.6
+    },
+    {
+      "id": "C_414_WALL",
+      "label": "the 414 wall, written June 1999 (crop of VAR_414_LEFT)",
+      "kind": "closeup",
+      "yaw": 90,
+      "still": "assets/img/c_414_wall.webp",
+      "depth": "assets/depth/c_414_wall.png",
+      "dark": {"mode": "shader", "level": 0.95, "glow": 0.3},
+      "hotspots": [{"id": "h_414_wall_read", "area": [0.1, 0.1, 0.9, 0.85], "doc": "D_WALL"}],
+      "text": [
+        {
+          "id": "t_wall_1",
+          "quad": [[0.12, 0.14], [0.62, 0.13], [0.62, 0.21], [0.12, 0.22]],
+          "text": "一个不能少。——302全体　96.9",
+          "hand": "girls",
+          "color": "rgba(60, 60, 70, 0.75)",
+          "size": 0.519
+        },
+        {
+          "id": "t_wall_2",
+          "quad": [[0.5, 0.28], [0.88, 0.29], [0.88, 0.36], [0.5, 0.35]],
+          "text": "许静，对不起。——红霞",
+          "hand": "girls",
+          "color": "#27408b",
+          "size": 0.605
+        },
+        {
+          "id": "t_wall_3",
+          "quad": [[0.15, 0.4], [0.42, 0.395], [0.42, 0.465], [0.15, 0.47]],
+          "text": "我们没下去。",
+          "hand": "girls",
+          "color": "rgba(60, 60, 70, 0.75)",
+          "size": 0.7
+        },
+        {
+          "id": "t_wall_4",
+          "quad": [[0.12, 0.53], [0.84, 0.535], [0.84, 0.61], [0.12, 0.605]],
+          "text": "你的名字我们记着：许静，言午许。",
+          "hand": "girls",
+          "color": "rgba(60, 60, 70, 0.75)",
+          "size": 0.7
+        },
+        {
+          "id": "t_wall_5",
+          "quad": [[0.55, 0.66], [0.88, 0.655], [0.88, 0.725], [0.55, 0.73]],
+          "text": "天冷，你多穿点。",
+          "hand": "girls",
+          "color": "#27408b",
+          "size": 0.7
+        },
+        {
+          "id": "t_wall_6",
+          "quad": [[0.18, 0.76], [0.58, 0.765], [0.58, 0.835], [0.18, 0.83]],
+          "text": "我们毕业了。你也算。",
+          "hand": "girls",
+          "color": "rgba(60, 60, 70, 0.75)",
+          "size": 0.7
+        }
+      ],
+      "back": "V_414_LEFT",
+      "parallax": 0.6
+    }
+  ]
+}

@@ -1,0 +1,634 @@
+{
+  "id": "st",
+  "name": "楼梯间",
+  "floor": 3,
+  "space": "stairwell",
+  "surface": "stairs",
+  "signal": 1,
+  "speakers": [{"az": 0, "el": 30, "dist": 4}],
+  "ambience": [
+    {"sound": "AMB_STAIR_DRAFT", "gain": 0.7},
+    {
+      "sound": "AMB_RADIO_COUNTY",
+      "at": {"az": 0, "el": -80, "dist": 15},
+      "gain": 0.4,
+      "occlusion": 0.85,
+      "when": {"all": [{"hour": {"eq": "01:00"}}, {"minute": {"lt": 161}}, {"flag": "beacon_loud"}]}
+    }
+  ],
+  "oneShots": [
+    {
+      "id": "creak",
+      "sounds": ["OS_SETTLE_CREAK"],
+      "minGap": 60,
+      "maxGap": 180,
+      "az": [0, 360],
+      "dist": [3, 12],
+      "when": {"hour": {"gte": "01:00"}}
+    },
+    {
+      "id": "riser",
+      "sounds": ["OS_PIPE_KNOCK"],
+      "minGap": 35,
+      "maxGap": 45,
+      "az": [350, 10],
+      "dist": [1, 1],
+      "when": {"not": {"flag": "pipes_off"}}
+    },
+    {
+      "id": "chainstir",
+      "sounds": ["DR_CHAIN_RATTLE"],
+      "minGap": 120,
+      "maxGap": 300,
+      "az": [0, 360],
+      "el": [-60, 60],
+      "dist": [6, 6],
+      "occlusion": 0.5
+    },
+    {
+      "id": "beacon4f",
+      "sounds": ["GS_KNOCK_XU_WOOD"],
+      "minGap": 25,
+      "maxGap": 40,
+      "az": [0, 360],
+      "el": [40, 60],
+      "dist": [5, 6],
+      "occlusion": 0.7,
+      "when": {
+        "all": [
+          {"hour": {"eq": "03:00"}},
+          {"flag": "beacon_loud"},
+          {"not": {"flag": "record_found"}},
+          {"flag": "floor", "lte": 3}
+        ]
+      }
+    },
+    {
+      "id": "beacon4f_on",
+      "sounds": ["GS_KNOCK_XU_WOOD"],
+      "minGap": 25,
+      "maxGap": 40,
+      "az": [250, 290],
+      "el": [0, 10],
+      "dist": [8, 12],
+      "occlusion": 0.7,
+      "when": {
+        "all": [
+          {"hour": {"eq": "03:00"}},
+          {"flag": "beacon_loud"},
+          {"not": {"flag": "record_found"}},
+          {"flag": "floor", "eq": 4}
+        ]
+      }
+    },
+    {
+      "id": "beacon4f_lo",
+      "sounds": ["GS_KNOCK_XU_WOOD"],
+      "minGap": 25,
+      "maxGap": 40,
+      "az": [0, 360],
+      "el": [-60, -40],
+      "dist": [6, 10],
+      "occlusion": 0.7,
+      "when": {
+        "all": [
+          {"hour": {"eq": "03:00"}},
+          {"flag": "beacon_loud"},
+          {"not": {"flag": "record_found"}},
+          {"flag": "floor", "gte": 5}
+        ]
+      }
+    },
+    {
+      "id": "beacon44",
+      "sounds": ["GS_KNOCK_XU_WOOD"],
+      "minGap": 25,
+      "maxGap": 35,
+      "az": [0, 360],
+      "el": [-70, -50],
+      "dist": [10, 12],
+      "occlusion": 0.7,
+      "when": {"all": [{"hour": {"eq": "04:44"}}, {"flag": "beacon_loud"}, {"not": {"flag": "name_written"}}]}
+    }
+  ],
+  "views": [
+    {
+      "id": "V_ST_DOWN",
+      "label": "stair landing looking down the next flight (floor from the floor flag)",
+      "yaw": 0,
+      "still": "assets/img/v_st_down.webp",
+      "depth": "assets/depth/v_st_down.png",
+      "dark": {"mode": "shader", "level": 0.9, "glow": 0.6},
+      "turns": {"back": "V_ST_UP", "left": "V_ST_GATE"},
+      "exits": [
+        {
+          "id": "x_st_down",
+          "to": "V_ST_DOWN",
+          "area": [0.2, 0.62, 0.66, 0.85],
+          "clip": "T_ST_DOWN",
+          "when": {
+            "all": [
+              {"flag": "floor", "gte": 3},
+              {
+                "not": {
+                  "all": [
+                    {"hour": {"eq": "01:00"}},
+                    {"flag": "floor", "eq": 3},
+                    {"not": {"flag": "first_descent_done"}}
+                  ]
+                }
+              },
+              {"hour": {"lt": "04:44"}}
+            ]
+          },
+          "actions": [{"do": "inc", "flag": "floor", "by": -1}]
+        },
+        {
+          "id": "x_st_down_1f",
+          "to": "V_HALL_ST_DOWN",
+          "area": [0.2, 0.62, 0.66, 0.85],
+          "clip": "T_ST_DOWN",
+          "when": {"all": [{"flag": "floor", "eq": 2}, {"hour": {"lt": "04:44"}}]},
+          "actions": [{"do": "set", "flag": "floor", "value": 1}]
+        },
+        {
+          "id": "x_st_down_first",
+          "to": "V_ST_DOWN",
+          "area": [0.2, 0.62, 0.66, 0.85],
+          "clip": "T_ST_DOWN_FAST",
+          "when": {
+            "all": [{"hour": {"eq": "01:00"}}, {"flag": "floor", "eq": 3}, {"not": {"flag": "first_descent_done"}}]
+          },
+          "actions": [
+            {"do": "set", "flag": "first_descent_done", "value": true},
+            {"do": "set", "flag": "descent", "value": "first"}
+          ]
+        },
+        {
+          "id": "x_st_down_late",
+          "to": "V_ST_DOWN",
+          "area": [0.2, 0.62, 0.66, 0.85],
+          "clip": "T_ST_DOWN_FAST",
+          "when": {"all": [{"hour": {"gte": "04:44"}}, {"flag": "floor", "gte": 2}]},
+          "actions": [{"do": "set", "flag": "descent", "value": "late"}]
+        }
+      ],
+      "text": [
+        {
+          "id": "t_floornum",
+          "quad": [[0.03, 0.1], [0.16, 0.1], [0.16, 0.38], [0.03, 0.38]],
+          "text": "3",
+          "hand": "print",
+          "color": "rgba(40, 60, 120, 0.85)",
+          "size": 0.6
+        }
+      ],
+      "layers": [
+        {"id": "arrow", "kind": "light", "rect": [0.33, 0.66, 0.35, 0.7], "color": "#3cff8c", "glow": 0.4},
+        {"id": "window", "kind": "light", "rect": [0.48, 0.34, 0.56, 0.58], "color": "#9fb4d6", "strength": 0.4},
+        {
+          "id": "pulse",
+          "kind": "light",
+          "rect": [0, 0, 1, 1],
+          "pattern": "pulse",
+          "rate": 0.6,
+          "strength": 0.4,
+          "when": {"flag": "js3_pulse"}
+        }
+      ],
+      "variants": [
+        {
+          "id": "ST_ST_DOWN_F2",
+          "when": {"flag": "floor", "eq": 2},
+          "addText": [
+            {
+              "id": "t_floornum",
+              "quad": [[0.03, 0.1], [0.16, 0.1], [0.16, 0.38], [0.03, 0.38]],
+              "text": "2",
+              "hand": "print",
+              "color": "rgba(40, 60, 120, 0.85)",
+              "size": 0.6
+            }
+          ],
+          "signal": 2
+        },
+        {
+          "id": "ST_ST_DOWN_F3",
+          "when": {"flag": "floor", "eq": 3},
+          "addText": [
+            {
+              "id": "t_floornum",
+              "quad": [[0.03, 0.1], [0.16, 0.1], [0.16, 0.38], [0.03, 0.38]],
+              "text": "3",
+              "hand": "print",
+              "color": "rgba(40, 60, 120, 0.85)",
+              "size": 0.6
+            }
+          ],
+          "signal": 2
+        },
+        {
+          "id": "ST_ST_DOWN_F4",
+          "when": {"flag": "floor", "eq": 4},
+          "addText": [
+            {
+              "id": "t_floornum",
+              "quad": [[0.03, 0.1], [0.16, 0.1], [0.16, 0.38], [0.03, 0.38]],
+              "text": "4",
+              "hand": "print",
+              "color": "rgba(40, 60, 120, 0.85)",
+              "size": 0.6
+            }
+          ]
+        },
+        {
+          "id": "ST_ST_DOWN_F5",
+          "when": {"flag": "floor", "eq": 5},
+          "addText": [
+            {
+              "id": "t_floornum",
+              "quad": [[0.03, 0.1], [0.16, 0.1], [0.16, 0.38], [0.03, 0.38]],
+              "text": "5",
+              "hand": "print",
+              "color": "rgba(40, 60, 120, 0.85)",
+              "size": 0.6
+            }
+          ]
+        },
+        {
+          "id": "ST_ST_DOWN_F6",
+          "when": {"flag": "floor", "eq": 6},
+          "addText": [
+            {
+              "id": "t_floornum",
+              "quad": [[0.03, 0.1], [0.16, 0.1], [0.16, 0.38], [0.03, 0.38]],
+              "text": "6",
+              "hand": "print",
+              "color": "rgba(40, 60, 120, 0.85)",
+              "size": 0.6
+            }
+          ]
+        },
+        {
+          "id": "VAR_ST_DOWN_PRINTS",
+          "when": {
+            "all": [
+              {"flag": "floor", "lte": 3},
+              {
+                "any": [
+                  {"hour": {"gte": "03:00"}},
+                  {"flag": "prints_forming"},
+                  {"all": [{"flag": "prints_early"}, {"hour": {"gte": "01:00"}}]}
+                ]
+              }
+            ]
+          },
+          "still": "assets/img/var_st_down_prints.webp",
+          "fade": 8
+        }
+      ],
+      "preload": ["T_ST_DOWN_FAST", "GS_KNOCK_XU_GLASS", "DR_GLASS_DOOR_RATTLE"],
+      "parallax": 1
+    },
+    {
+      "id": "V_ST_UP",
+      "label": "stair landing looking up the next flight",
+      "yaw": 180,
+      "still": "assets/img/v_st_up.webp",
+      "depth": "assets/depth/v_st_up.png",
+      "dark": {"mode": "shader", "level": 0.9, "glow": 0.6},
+      "turns": {"back": "V_ST_DOWN", "right": "V_ST_GATE"},
+      "exits": [
+        {
+          "id": "x_st_up",
+          "to": "V_ST_UP",
+          "area": [0.25, 0.57, 0.64, 0.85],
+          "clip": "T_ST_UP",
+          "when": {"flag": "floor", "lte": 3},
+          "actions": [{"do": "inc", "flag": "floor", "by": 1}]
+        },
+        {
+          "id": "x_st_up_fast",
+          "to": "V_ST_UP",
+          "area": [0.25, 0.57, 0.64, 0.85],
+          "clip": "T_ST_UP_FAST",
+          "when": {"any": [{"flag": "floor", "eq": 4}, {"flag": "floor", "eq": 5}]},
+          "actions": [{"do": "inc", "flag": "floor", "by": 1}]
+        }
+      ],
+      "text": [
+        {
+          "id": "t_floornum",
+          "quad": [[0.04, 0.1], [0.16, 0.1], [0.16, 0.45], [0.04, 0.45]],
+          "text": "3",
+          "hand": "print",
+          "color": "rgba(40, 60, 120, 0.85)",
+          "size": 0.6
+        }
+      ],
+      "layers": [
+        {"id": "arrow", "kind": "light", "rect": [0.38, 0.49, 0.39, 0.52], "color": "#3cff8c", "glow": 0.4},
+        {"id": "window", "kind": "light", "rect": [0.47, 0.26, 0.56, 0.49], "color": "#9fb4d6", "strength": 0.4},
+        {
+          "id": "pulse",
+          "kind": "light",
+          "rect": [0, 0, 1, 1],
+          "pattern": "pulse",
+          "rate": 0.6,
+          "strength": 0.4,
+          "when": {"flag": "js3_pulse"}
+        }
+      ],
+      "variants": [
+        {
+          "id": "ST_ST_UP_F2",
+          "when": {"flag": "floor", "eq": 2},
+          "addText": [
+            {
+              "id": "t_floornum",
+              "quad": [[0.04, 0.1], [0.16, 0.1], [0.16, 0.45], [0.04, 0.45]],
+              "text": "2",
+              "hand": "print",
+              "color": "rgba(40, 60, 120, 0.85)",
+              "size": 0.6
+            }
+          ]
+        },
+        {
+          "id": "ST_ST_UP_F3",
+          "when": {"flag": "floor", "eq": 3},
+          "addText": [
+            {
+              "id": "t_floornum",
+              "quad": [[0.04, 0.1], [0.16, 0.1], [0.16, 0.45], [0.04, 0.45]],
+              "text": "3",
+              "hand": "print",
+              "color": "rgba(40, 60, 120, 0.85)",
+              "size": 0.6
+            }
+          ]
+        },
+        {
+          "id": "ST_ST_UP_F4",
+          "when": {"flag": "floor", "eq": 4},
+          "addText": [
+            {
+              "id": "t_floornum",
+              "quad": [[0.04, 0.1], [0.16, 0.1], [0.16, 0.45], [0.04, 0.45]],
+              "text": "4",
+              "hand": "print",
+              "color": "rgba(40, 60, 120, 0.85)",
+              "size": 0.6
+            }
+          ]
+        },
+        {
+          "id": "ST_ST_UP_F5",
+          "when": {"flag": "floor", "eq": 5},
+          "addText": [
+            {
+              "id": "t_floornum",
+              "quad": [[0.04, 0.1], [0.16, 0.1], [0.16, 0.45], [0.04, 0.45]],
+              "text": "5",
+              "hand": "print",
+              "color": "rgba(40, 60, 120, 0.85)",
+              "size": 0.6
+            }
+          ]
+        },
+        {
+          "id": "VAR_ST_UP_6F",
+          "when": {"flag": "floor", "eq": 6},
+          "still": "assets/img/var_st_up_6f.webp",
+          "depth": "assets/depth/var_st_up_6f.png",
+          "addText": [
+            {
+              "id": "t_floornum",
+              "quad": [[0.04, 0.1], [0.16, 0.1], [0.16, 0.45], [0.04, 0.45]],
+              "text": "6",
+              "hand": "print",
+              "color": "rgba(40, 60, 120, 0.85)",
+              "size": 0.6
+            }
+          ],
+          "addExits": [
+            {
+              "id": "x_st_roof",
+              "to": "V_ROOF",
+              "area": [0.46, 0.27, 0.59, 0.57],
+              "style": "walk",
+              "when": {"all": [{"flag": "floor", "eq": 6}, {"hour": {"gte": "03:00"}}]},
+              "locked": [{"do": "sound", "sound": "DR_PADLOCK", "at": {"az": 180, "dist": 2}}],
+              "actions": [{"do": "sound", "sound": "DR_STEEL_DOOR", "at": {"az": 180, "dist": 2}}],
+              "minutes": 1
+            }
+          ]
+        },
+        {
+          "id": "VAR_ST_UP_6F_OPEN",
+          "when": {"all": [{"flag": "floor", "eq": 6}, {"hour": {"gte": "03:00"}}]},
+          "still": "assets/img/var_st_up_6f_open.webp"
+        }
+      ],
+      "parallax": 1
+    },
+    {
+      "id": "V_ST_GATE",
+      "label": "the floor gate from the landing",
+      "yaw": 270,
+      "still": "assets/img/v_st_gate.webp",
+      "depth": "assets/depth/v_st_gate.png",
+      "dark": {"mode": "shader", "level": 0.9, "glow": 0.5},
+      "turns": {"right": "V_ST_DOWN", "left": "V_ST_UP"},
+      "exits": [
+        {
+          "id": "x_st_gate_c3",
+          "to": "V_C_WEST",
+          "area": [0.4, 0.27, 0.65, 0.75],
+          "clip": "T_ST_TO_C",
+          "when": {"all": [{"flag": "floor", "eq": 3}, {"hour": {"gte": "01:00"}}]}
+        },
+        {
+          "id": "x_st_gate_4f_unlock",
+          "to": "V_4F_WEST",
+          "area": [0.4, 0.27, 0.65, 0.75],
+          "clip": "T_GATE_4F",
+          "when": {
+            "all": [
+              {"flag": "floor", "eq": 4},
+              {"flag": "key_4f", "eq": "taken"},
+              {"not": {"flag": "gate_4f_open"}},
+              {"hour": {"gte": "03:00"}}
+            ]
+          },
+          "actions": [
+            {"do": "sound", "sound": "DR_KEY_LOCK", "at": {"az": 270, "dist": 1}},
+            {"do": "sound", "sound": "DR_PADLOCK", "at": {"az": 270, "dist": 1}},
+            {"do": "sound", "sound": "DR_CHAIN_RATTLE", "at": {"az": 270, "dist": 1}},
+            {"do": "set", "flag": "gate_4f_open", "value": true}
+          ]
+        },
+        {
+          "id": "x_st_gate_4f",
+          "to": "V_4F_WEST",
+          "area": [0.4, 0.27, 0.65, 0.75],
+          "clip": "T_ST_TO_C_G",
+          "when": {"all": [{"flag": "floor", "eq": 4}, {"flag": "gate_4f_open"}]}
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "h_st_gate",
+          "area": [0.48, 0.5, 0.56, 0.66],
+          "when": {
+            "any": [
+              {"flag": "floor", "eq": 2},
+              {"flag": "floor", "eq": 5},
+              {"flag": "floor", "eq": 6},
+              {
+                "all": [
+                  {"flag": "floor", "eq": 4},
+                  {"not": {"flag": "gate_4f_open"}},
+                  {"any": [{"flag": "key_4f", "eq": "board"}, {"hour": {"lt": "03:00"}}]}
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "h_st_gate4f_dust",
+          "area": [0.28, 0.8, 0.8, 0.86],
+          "when": {"all": [{"flag": "floor", "eq": 4}, {"hour": {"gte": "01:00"}}, {"not": {"flag": "gate_4f_open"}}]},
+          "needsLight": true
+        }
+      ],
+      "text": [
+        {
+          "id": "t_floornum",
+          "quad": [[0.75, 0.28], [0.81, 0.28], [0.81, 0.46], [0.75, 0.46]],
+          "text": "3",
+          "hand": "print",
+          "color": "rgba(40, 60, 120, 0.85)",
+          "size": 0.6
+        },
+        {
+          "id": "t_weifang",
+          "quad": [[0.39, 0.41], [0.47, 0.41], [0.47, 0.5], [0.39, 0.5]],
+          "text": "危房",
+          "hand": "print",
+          "color": "#a3201c",
+          "size": 0.545,
+          "when": {"flag": "floor", "eq": 4}
+        },
+        {
+          "id": "t_seal",
+          "quad": [[0.52, 0.3], [0.6, 0.3], [0.6, 0.36], [0.52, 0.36]],
+          "text": "封",
+          "hand": "print",
+          "color": "#8a1d1a",
+          "size": 0.76,
+          "when": {"all": [{"flag": "floor", "eq": 4}, {"not": {"flag": "gate_4f_open"}}]}
+        }
+      ],
+      "layers": [
+        {"id": "x1", "kind": "light", "rect": [0.48, 0.19, 0.54, 0.22], "color": "#3cff8c", "glow": 0.35},
+        {"id": "dust", "kind": "dust", "when": {"flag": "floor", "eq": 4}}
+      ],
+      "variants": [
+        {
+          "id": "ST_ST_GATE_F2",
+          "when": {"flag": "floor", "eq": 2},
+          "addText": [
+            {
+              "id": "t_floornum",
+              "quad": [[0.75, 0.28], [0.81, 0.28], [0.81, 0.46], [0.75, 0.46]],
+              "text": "2",
+              "hand": "print",
+              "color": "rgba(40, 60, 120, 0.85)",
+              "size": 0.6
+            }
+          ]
+        },
+        {
+          "id": "ST_ST_GATE_F3",
+          "when": {"flag": "floor", "eq": 3},
+          "addText": [
+            {
+              "id": "t_floornum",
+              "quad": [[0.75, 0.28], [0.81, 0.28], [0.81, 0.46], [0.75, 0.46]],
+              "text": "3",
+              "hand": "print",
+              "color": "rgba(40, 60, 120, 0.85)",
+              "size": 0.6
+            }
+          ]
+        },
+        {
+          "id": "ST_ST_GATE_F4",
+          "when": {"flag": "floor", "eq": 4},
+          "addText": [
+            {
+              "id": "t_floornum",
+              "quad": [[0.75, 0.28], [0.81, 0.28], [0.81, 0.46], [0.75, 0.46]],
+              "text": "4",
+              "hand": "print",
+              "color": "rgba(40, 60, 120, 0.85)",
+              "size": 0.6
+            }
+          ]
+        },
+        {
+          "id": "ST_ST_GATE_F5",
+          "when": {"flag": "floor", "eq": 5},
+          "addText": [
+            {
+              "id": "t_floornum",
+              "quad": [[0.75, 0.28], [0.81, 0.28], [0.81, 0.46], [0.75, 0.46]],
+              "text": "5",
+              "hand": "print",
+              "color": "rgba(40, 60, 120, 0.85)",
+              "size": 0.6
+            }
+          ]
+        },
+        {
+          "id": "ST_ST_GATE_F6",
+          "when": {"flag": "floor", "eq": 6},
+          "addText": [
+            {
+              "id": "t_floornum",
+              "quad": [[0.75, 0.28], [0.81, 0.28], [0.81, 0.46], [0.75, 0.46]],
+              "text": "6",
+              "hand": "print",
+              "color": "rgba(40, 60, 120, 0.85)",
+              "size": 0.6
+            }
+          ]
+        },
+        {
+          "id": "VAR_ST_GATE_OPEN",
+          "when": {"all": [{"flag": "floor", "eq": 3}, {"hour": {"gte": "01:00"}}]},
+          "still": "assets/img/var_st_gate_open.webp"
+        },
+        {
+          "id": "VAR_ST_GATE_4F",
+          "when": {"flag": "floor", "eq": 4},
+          "still": "assets/img/var_st_gate_4f.webp",
+          "lightOnly": [
+            {
+              "image": "assets/img/lt_st_gate_4f_prints.webp",
+              "when": {"all": [{"hour": {"gte": "01:00"}}, {"not": {"flag": "gate_4f_open"}}]}
+            }
+          ]
+        },
+        {
+          "id": "VAR_ST_GATE_4F_OPEN",
+          "when": {"all": [{"flag": "floor", "eq": 4}, {"flag": "gate_4f_open"}]},
+          "still": "assets/img/var_st_gate_4f_open.webp"
+        }
+      ],
+      "preload": ["T_GATE_4F", "DR_KEY_LOCK", "DR_PADLOCK"],
+      "parallax": 1
+    }
+  ]
+}

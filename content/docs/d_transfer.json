@@ -1,0 +1,224 @@
+{
+ "id": "D_TRANSFER",
+ "title": "转学申请",
+ "paper": "form",
+ "keep": true,
+ "section": "files",
+ "pages": [
+  {
+   "blocks": [
+    {
+     "text": "记得",
+     "hand": "zn",
+     "align": "right",
+     "size": 0.8,
+     "when": {
+      "remembered": "D_TRANSFER"
+     },
+     "at": [
+      0.84,
+      0.012
+     ]
+    },
+    {
+     "text": "县第一中学学生转学申请表",
+     "hand": "print",
+     "size": 1.2,
+     "align": "center"
+    },
+    {
+     "text": "（一九九八至一九九九学年第一学期）",
+     "hand": "print",
+     "size": 0.7,
+     "align": "center"
+    },
+    {
+     "text": "姓　　名：　　　　　　　　　性　　别：",
+     "hand": "print",
+     "size": 0.9
+    },
+    {
+     "text": "班　　级：　　　　　　　　　学　　号：",
+     "hand": "print",
+     "size": 0.9
+    },
+    {
+     "text": "籍　　贯：",
+     "hand": "print",
+     "size": 0.9
+    },
+    {
+     "text": "转往学校：",
+     "hand": "print",
+     "size": 0.9
+    },
+    {
+     "text": "转学原因：",
+     "hand": "print",
+     "size": 0.9
+    },
+    {
+     "text": "本人签名：　　　　　　　　　日　　期：",
+     "hand": "print",
+     "size": 0.9
+    },
+    {
+     "text": "家长签名：　　　　　　　　　日　　期：",
+     "hand": "print",
+     "size": 0.9
+    },
+    {
+     "text": "班主任意见：",
+     "hand": "print",
+     "size": 0.9
+    },
+    {
+     "text": "年级组意见：",
+     "hand": "print",
+     "size": 0.9
+    },
+    {
+     "text": "学校意见：",
+     "hand": "print",
+     "size": 0.9
+    },
+    {
+     "text": "注：此表一式两份，学生处、教务处各存一份。",
+     "hand": "print",
+     "size": 0.65
+    },
+    {
+     "text": "徐静",
+     "hand": "du",
+     "size": 1.0,
+     "color": "#1b1a1f",
+     "at": [
+      0.2195,
+      0.1603
+     ]
+    },
+    {
+     "text": "女",
+     "hand": "du",
+     "size": 1.0,
+     "color": "#1b1a1f",
+     "at": [
+      0.6101,
+      0.1603
+     ]
+    },
+    {
+     "text": "高三（2）班",
+     "hand": "du",
+     "size": 1.0,
+     "color": "#1b1a1f",
+     "at": [
+      0.2195,
+      0.21
+     ]
+    },
+    {
+     "text": "960417",
+     "hand": "du",
+     "size": 1.0,
+     "color": "#1b1a1f",
+     "at": [
+      0.6101,
+      0.21
+     ]
+    },
+    {
+     "text": "本县柳河乡",
+     "hand": "du",
+     "size": 1.0,
+     "color": "#1b1a1f",
+     "at": [
+      0.2195,
+      0.2596
+     ]
+    },
+    {
+     "text": "县城，自行联系学校",
+     "hand": "du",
+     "size": 1.0,
+     "color": "#1b1a1f",
+     "at": [
+      0.2195,
+      0.3093
+     ]
+    },
+    {
+     "text": "家庭原因，本人自愿申请转学。",
+     "hand": "du",
+     "size": 1.0,
+     "color": "#1b1a1f",
+     "at": [
+      0.2195,
+      0.3589
+     ]
+    },
+    {
+     "text": "徐静",
+     "hand": "du",
+     "size": 1.0,
+     "color": "#1b1a1f",
+     "at": [
+      0.2195,
+      0.4086
+     ]
+    },
+    {
+     "text": "一九九八年十二月",
+     "hand": "du",
+     "size": 1.0,
+     "color": "#1b1a1f",
+     "at": [
+      0.6101,
+      0.4086
+     ]
+    },
+    {
+     "text": "同意。",
+     "hand": "du",
+     "size": 1.0,
+     "color": "#1b1a1f",
+     "at": [
+      0.2474,
+      0.5079
+     ]
+    },
+    {
+     "text": "同意。　杜建国",
+     "hand": "du",
+     "size": 1.0,
+     "color": "#1b1a1f",
+     "at": [
+      0.2474,
+      0.5575
+     ]
+    },
+    {
+     "text": "同意转出。",
+     "hand": "du",
+     "size": 1.0,
+     "color": "#1b1a1f",
+     "at": [
+      0.2195,
+      0.6072
+     ]
+    },
+    {
+     "text": "县第一中学学生处",
+     "hand": "print",
+     "size": 1.0,
+     "color": "rgba(176, 48, 42, 0.75)",
+     "rotate": -12,
+     "at": [
+      0.52,
+      0.5875
+     ]
+    }
+   ]
+  }
+ ]
+}

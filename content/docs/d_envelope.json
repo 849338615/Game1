@@ -1,0 +1,82 @@
+{
+ "id": "D_ENVELOPE",
+ "title": "药袋",
+ "paper": "card",
+ "keep": true,
+ "section": "files",
+ "pages": [
+  {
+   "blocks": [
+    {
+     "text": "记得",
+     "hand": "zn",
+     "align": "right",
+     "size": 0.8,
+     "when": {
+      "remembered": "D_ENVELOPE"
+     },
+     "at": [
+      0.86,
+      0.02
+     ]
+    },
+    {
+     "text": "县第一中学医务室",
+     "hand": "print",
+     "size": 0.8,
+     "align": "center",
+     "color": "rgba(168, 52, 42, 0.7)",
+     "at": [
+      0.1,
+      0.0869
+     ],
+     "width": 0.8
+    },
+    {
+     "text": "退烧药",
+     "hand": "pang",
+     "size": 1.5,
+     "color": "#16161a",
+     "rotate": -2,
+     "at": [
+      0.36,
+      0.2844
+     ]
+    },
+    {
+     "text": "一次一片",
+     "hand": "pang",
+     "size": 1.35,
+     "color": "#16161a",
+     "rotate": -1,
+     "at": [
+      0.33,
+      0.4503
+     ]
+    },
+    {
+     "text": "烧退了就停",
+     "hand": "pang",
+     "size": 1.35,
+     "color": "#16161a",
+     "rotate": -2.5,
+     "at": [
+      0.3,
+      0.6004
+     ]
+    },
+    {
+     "text": "孟晓燕",
+     "hand": "pang",
+     "size": 1.5,
+     "color": "#16161a",
+     "rotate": -3,
+     "at": [
+      0.62,
+      0.7663
+     ]
+    }
+   ]
+  }
+ ]
+}

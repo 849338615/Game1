@@ -1,0 +1,44 @@
+{
+ "id": "D_ESSAY",
+ "title": "作文本《我的名字》",
+ "paper": "lined",
+ "keep": true,
+ "section": "files",
+ "sample": "xu",
+ "pages": [
+  {
+   "blocks": [
+    {
+     "text": "记得",
+     "hand": "zn",
+     "align": "right",
+     "size": 0.8,
+     "when": {
+      "remembered": "D_ESSAY"
+     }
+    },
+    {
+     "text": "我的名字",
+     "hand": "xu",
+     "size": 1.15,
+     "color": "rgba(50, 50, 60, 0.85)",
+     "align": "center"
+    },
+    {
+     "text": "高一（2）班　许静",
+     "hand": "xu",
+     "size": 0.9,
+     "color": "rgba(50, 50, 60, 0.85)",
+     "align": "right"
+    },
+    {
+     "text": "我叫许静。言午许，不是双人徐。小学老师总写错，我就一回一回地改。我妈不识字，可她会写我的名字，是我教的。她说，许就是说话算数。",
+     "hand": "xu",
+     "size": 1.0,
+     "color": "rgba(50, 50, 60, 0.85)",
+     "indent": 2
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "id": "D_TIMETABLE",
+ "title": "补课作息时间表",
+ "paper": "plain",
+ "keep": true,
+ "section": "files",
+ "pages": [
+  {
+   "blocks": [
+    {
+     "text": "记得",
+     "hand": "zn",
+     "align": "right",
+     "size": 0.8,
+     "when": {
+      "remembered": "D_TIMETABLE"
+     }
+    },
+    {
+     "text": "县第一中学高三年级寒假补课作息时间表",
+     "hand": "print",
+     "size": 1.05,
+     "align": "center"
+    },
+    {
+     "text": "（二〇一九年一月二日至一月二十一日）",
+     "hand": "print",
+     "size": 0.7,
+     "align": "center"
+    },
+    {
+     "text": "6:20　起床\n6:40—7:20　早读\n7:30—11:50　上午四节课\n12:00—13:50　午饭、午休\n14:00—17:40　下午四节课\n18:00　晚饭\n18:40—21:50　晚自习\n22:00　回宿舍\n22:30　水房停止供应热水\n22:40　班主任查寝\n23:00　宿管点名　熄灯\n23:30　宿管查寝",
+     "hand": "print",
+     "size": 0.85,
+     "indent": 2
+    },
+    {
+     "text": "注：补课期间住校生一律按此时间表作息，不得擅自外出。周日晚照常点名查寝。一月二十一日（周一）上午七点半数学周测，考完统一离校。",
+     "hand": "print",
+     "size": 0.72
+    },
+    {
+     "text": "高三年级组　年级主任　马卫东",
+     "hand": "print",
+     "size": 0.8,
+     "align": "right"
+    },
+    {
+     "text": "二〇一九年一月二日",
+     "hand": "print",
+     "size": 0.75,
+     "align": "right"
+    }
+   ]
+  }
+ ]
+}

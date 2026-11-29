@@ -1,0 +1,115 @@
+{
+ "id": "D_DEC98",
+ "title": "一九九八年十二月查寝记录",
+ "paper": "ledger",
+ "keep": true,
+ "section": "files",
+ "pages": [
+  {
+   "blocks": [
+    {
+     "text": "记得",
+     "hand": "zn",
+     "align": "right",
+     "size": 0.8,
+     "when": {
+      "remembered": "D_DEC98"
+     },
+     "at": [
+      0.86,
+      0.045
+     ]
+    },
+    {
+     "text": "七号楼学生查寝记录",
+     "hand": "print",
+     "size": 0.95
+    },
+    {
+     "text": "一九九八年十二月　三楼　三〇二",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b"
+    },
+    {
+     "text": "床号　姓名",
+     "hand": "print",
+     "size": 0.9
+    },
+    {
+     "text": "一号　赵　丽",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b"
+    },
+    {
+     "text": "二号　刘红霞　宿舍长",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b"
+    },
+    {
+     "text": "三号　陈秋菊",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b"
+    },
+    {
+     "text": "四号　张亚楠",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b"
+    },
+    {
+     "text": "五号　孟晓燕",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b"
+    },
+    {
+     "text": "六号",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b"
+    },
+    {
+     "text": "本月查寝　三〇二　应到六　实到六",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b"
+    },
+    {
+     "text": "查寝人：韩桂芝",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b",
+     "align": "right"
+    },
+    {
+     "text": "░░░░",
+     "hand": "print",
+     "size": 1.15,
+     "color": "rgba(150, 128, 96, 0.4)",
+     "fx": [
+      "smear"
+     ],
+     "at": [
+      0.135,
+      0.5453
+     ]
+    },
+    {
+     "text": "言",
+     "hand": "han",
+     "size": 1.15,
+     "color": "rgba(39, 64, 139, 0.3)",
+     "lightOnly": true,
+     "at": [
+      0.142,
+      0.5453
+     ]
+    }
+   ]
+  }
+ ]
+}

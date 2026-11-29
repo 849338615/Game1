@@ -1,0 +1,114 @@
+{
+  "id": "bal",
+  "name": "阳台",
+  "floor": 3,
+  "space": "balcony",
+  "surface": "snow",
+  "signal": 2,
+  "speakers": [{"az": 0, "el": 30, "dist": 5}],
+  "ambience": [
+    {"sound": "AMB_WIND_STRONG", "gain": 0.8, "when": {"hour": {"eq": "23:00"}}},
+    {"sound": "AMB_WIND_WEAK", "gain": 0.7, "when": {"hour": {"eq": "00:00"}}},
+    {"sound": "AMB_SNOW_STILL", "when": {"all": [{"hour": {"gte": "01:00"}}, {"not": {"flag": "dawn"}}]}},
+    {
+      "sound": "AMB_DOGS_DISTANT",
+      "at": {"az": 180, "el": 0, "dist": 80},
+      "gain": 0.4,
+      "when": {"hour": {"lt": "01:00"}}
+    },
+    {"sound": "AMB_DAWN_OUT", "when": {"flag": "dawn"}}
+  ],
+  "oneShots": [
+    {
+      "id": "gust",
+      "sounds": ["OS_WIND_GUST"],
+      "minGap": 10,
+      "maxGap": 30,
+      "az": [200, 260],
+      "dist": [5, 5],
+      "when": {"hour": {"lt": "01:00"}}
+    },
+    {
+      "id": "snowslide",
+      "sounds": ["OS_SNOW_SLIDE"],
+      "minGap": 120,
+      "maxGap": 240,
+      "az": [170, 190],
+      "el": [35, 45],
+      "dist": [3, 3],
+      "when": {"hour": {"gte": "01:00"}}
+    },
+    {
+      "id": "ball",
+      "sounds": ["OS_BASKETBALL"],
+      "minGap": 45,
+      "maxGap": 90,
+      "az": [140, 160],
+      "dist": [50, 50],
+      "when": {"hour": {"eq": "03:00"}}
+    },
+    {
+      "id": "dog",
+      "sounds": ["OS_DOG_BARK_FAR"],
+      "minGap": 60,
+      "maxGap": 180,
+      "az": [120, 240],
+      "dist": [200, 200],
+      "when": {"not": {"flag": "dawn"}}
+    }
+  ],
+  "views": [
+    {
+      "id": "V_BAL",
+      "label": "balcony over the entrance yard, facing south-east",
+      "yaw": 150,
+      "still": "assets/img/v_bal.webp",
+      "depth": "assets/depth/v_bal.png",
+      "dark": {"mode": "image", "image": "assets/img/drk_bal.webp", "level": 0.4, "glow": 0.5},
+      "loop": {"clip": "L_BAL_CLOTHES", "region": [0.0, 0.0, 1.0, 0.7533]},
+      "exits": [
+        {
+          "id": "x_bal_in",
+          "to": "V_302_DOOR",
+          "area": [0.4, 0.88, 0.95, 1.0],
+          "style": "walk",
+          "actions": [{"do": "sound", "sound": "DR_SLIDING_DOOR", "at": {"az": 330, "dist": 1.2}}],
+          "minutes": 1
+        }
+      ],
+      "hotspots": [
+        {"id": "h_bal_porch", "area": [0.18, 0.73, 0.36, 0.86]},
+        {"id": "h_bal_laundry", "area": [0.135, 0.21, 0.46, 0.62]}
+      ],
+      "layers": [
+        {
+          "id": "porch",
+          "kind": "light",
+          "rect": [0.19, 0.74, 0.36, 0.81],
+          "shape": "ellipse",
+          "color": "#ffcf7a",
+          "glow": 0.6
+        },
+        {
+          "id": "gatelamp",
+          "kind": "light",
+          "rect": [0.51, 0.42, 0.55, 0.47],
+          "shape": "ellipse",
+          "color": "#ffe3a8",
+          "glow": 0.4
+        },
+        {"id": "snow", "kind": "snow", "wind": 0.8}
+      ],
+      "variants": [
+        {
+          "id": "ST_BAL_STILL",
+          "when": {"hour": {"gte": "01:00"}},
+          "loop": null,
+          "addLayers": [{"id": "snow", "kind": "snow", "wind": 0}]
+        },
+        {"id": "ST_BAL_DAWN", "when": {"flag": "dawn"}, "dark": {"mode": "none"}, "fade": 3}
+      ],
+      "parallax": 1
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "ext",
+  "name": "门外",
+  "floor": 1,
+  "space": "outside",
+  "surface": "snow",
+  "signal": 0,
+  "ambience": [
+    {"sound": "AMB_DAWN_OUT", "gain": 0.6},
+    {"sound": "OUT_WIND_RETURN", "at": {"az": 0, "el": 0, "dist": 4}, "gain": 0.6}
+  ],
+  "views": [
+    {
+      "id": "V_EXT_PORCH",
+      "label": "from the porch looking out at the snowed yard (ending 1, goto only)",
+      "yaw": 180,
+      "still": "assets/img/v_ext_porch.webp",
+      "depth": "assets/depth/v_ext_porch.png",
+      "dark": {"mode": "none"},
+      "layers": [{"id": "snow", "kind": "snow", "wind": 0.2, "strength": 0.6}],
+      "variants": [
+        {"id": "VAR_EXT_DAWN", "when": {"flag": "end1_ext"}, "still": "assets/img/var_ext_dawn.webp"},
+        {"id": "VAR_EXT_MOTHER", "when": {"flag": "end1_mother"}, "still": "assets/img/var_ext_mother.webp", "fade": 3}
+      ],
+      "parallax": 1
+    }
+  ]
+}

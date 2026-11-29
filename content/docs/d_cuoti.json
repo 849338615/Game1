@@ -1,0 +1,69 @@
+{
+ "id": "D_CUOTI",
+ "title": "错题本",
+ "paper": "lined",
+ "keep": true,
+ "section": "files",
+ "sample": "zn",
+ "pages": [
+  {
+   "blocks": [
+    {
+     "text": "记得",
+     "hand": "zn",
+     "align": "right",
+     "size": 0.8,
+     "when": {
+      "remembered": "D_CUOTI"
+     }
+    },
+    {
+     "text": "错题本　物理",
+     "hand": "zn",
+     "size": 1.1,
+     "color": "#3a3a3a",
+     "align": "center"
+    },
+    {
+     "text": "一、周测第七题：小球从高处由静止落下，问第二秒内下落多高。",
+     "hand": "zn",
+     "size": 0.9,
+     "color": "#3a3a3a"
+    },
+    {
+     "text": "错因：把“第二秒内”当成了“前两秒”，算成二十米。",
+     "hand": "zn",
+     "size": 0.9,
+     "color": "#3a3a3a",
+     "indent": 1
+    },
+    {
+     "text": "改正：前两秒落下二十米，第一秒落下五米，所以第二秒内是十五米。（重力加速度取十）",
+     "hand": "zn",
+     "size": 0.9,
+     "color": "#3a3a3a",
+     "indent": 1
+    },
+    {
+     "text": "二、第十二题：两个电阻串联，电流处处相等，不是电压相等！",
+     "hand": "zn",
+     "size": 0.9,
+     "color": "#3a3a3a"
+    },
+    {
+     "text": "记住：串联分压，并联分流。",
+     "hand": "zn",
+     "size": 0.9,
+     "color": "#3a3a3a",
+     "indent": 1
+    },
+    {
+     "text": "三、第十五题：受力分析先画重力，再找接触面，一个接触面最多两个力。别漏摩擦力。",
+     "hand": "zn",
+     "size": 0.9,
+     "color": "#3a3a3a"
+    }
+   ]
+  }
+ ]
+}

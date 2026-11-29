@@ -1,0 +1,93 @@
+{
+ "id": "D_WALL",
+ "title": "四一四的墙",
+ "paper": "plain",
+ "keep": true,
+ "section": "files",
+ "pages": [
+  {
+   "blocks": [
+    {
+     "text": "记得",
+     "hand": "zn",
+     "align": "right",
+     "size": 0.8,
+     "when": {
+      "remembered": "D_WALL"
+     },
+     "at": [
+      0.84,
+      0.03
+     ]
+    },
+    {
+     "text": "一个不能少。——302全体　96.9",
+     "hand": "girls",
+     "size": 1.5,
+     "color": "rgba(60, 60, 70, 0.75)",
+     "rotate": -2,
+     "at": [
+      0.08,
+      0.0936
+     ]
+    },
+    {
+     "text": "许静，对不起。——红霞",
+     "hand": "girls",
+     "size": 1.45,
+     "color": "#27408b",
+     "rotate": 2,
+     "at": [
+      0.36,
+      0.2376
+     ]
+    },
+    {
+     "text": "我们没下去。",
+     "hand": "girls",
+     "size": 1.35,
+     "color": "rgba(60, 60, 70, 0.75)",
+     "rotate": -1,
+     "at": [
+      0.14,
+      0.3744
+     ]
+    },
+    {
+     "text": "你的名字我们记着：许静，言午许。",
+     "hand": "girls",
+     "size": 1.3,
+     "color": "rgba(60, 60, 70, 0.75)",
+     "rotate": 1,
+     "at": [
+      0.1,
+      0.4968
+     ],
+     "width": 0.84
+    },
+    {
+     "text": "天冷，你多穿点。",
+     "hand": "girls",
+     "size": 1.45,
+     "color": "#27408b",
+     "rotate": -3,
+     "at": [
+      0.46,
+      0.6408
+     ]
+    },
+    {
+     "text": "我们毕业了。你也算。",
+     "hand": "girls",
+     "size": 1.4,
+     "color": "rgba(60, 60, 70, 0.75)",
+     "rotate": -1,
+     "at": [
+      0.28,
+      0.792
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,23 +1,140 @@
 {
-  "title": "七号楼",
-  "subtitle": "应到六人",
-  "start": { "view": "V_302_BED", "hour": "23:00", "flags": {} },
+  "title": "应到六人",
+  "subtitle": "大寒点名",
+  "start": {
+    "view": "V_302_DOOR",
+    "hour": "23:00",
+    "minute": -10,
+    "flags": {
+      "erasure": 0,
+      "floor": 3,
+      "count_calls_answered": 0,
+      "name_attempts": 0,
+      "loop3f_lap": 0,
+      "loop3f_cycle": 0,
+      "loop4f_lap": 0,
+      "rc0530_wait": 0,
+      "toilet_fake": "none",
+      "toilet_real": "none",
+      "mirror": "none",
+      "call_0110": "none",
+      "key_4f": "board",
+      "door_0200": "none",
+      "frontdoor_0200": "none"
+    }
+  },
   "hands": [
-    { "id": "print", "font": "NotoSerifSC", "label": "印刷体" },
-    { "id": "hand_a", "font": "LXGWWenKai", "label": "周宁" },
-    { "id": "hand_b", "font": "ZhiMangXing", "label": "旧笔迹" },
-    { "id": "hand_c", "font": "LongCang", "label": "后加笔迹" },
-    { "id": "hand_xu", "font": "MaShanZheng", "label": "许静" }
+    {
+      "id": "print",
+      "font": "NotoSerifSC",
+      "label": "school print, black toner"
+    },
+    {
+      "id": "book",
+      "font": "NotoSerifSC",
+      "label": "the book's printed lines: offset, 8% darker, sits low"
+    },
+    {
+      "id": "han",
+      "font": "LongCang",
+      "label": "Han Guizhi, heavy blue ballpoint, writes 仃 for 停"
+    },
+    {
+      "id": "cheng",
+      "font": "XiaolaiSC",
+      "label": "Cheng Lu, graphite on masking tape (2009)"
+    },
+    {
+      "id": "xu",
+      "font": "LXGWWenKai",
+      "label": "Xu Jing, faint cold pencil (rules) / graphite (her papers)"
+    },
+    {
+      "id": "zn",
+      "font": "LXGWWenKai",
+      "label": "Zhou Ning, neat graphite (loop lines, notes, the book correction)"
+    },
+    {
+      "id": "girls",
+      "font": "MaShanZheng",
+      "label": "1999 roommates, the 1996 clerk, the letter writer"
+    },
+    {
+      "id": "du",
+      "font": "ZhiMangXing",
+      "label": "Du Jianguo: red on the 1999 page, black on the forged form"
+    },
+    {
+      "id": "pang",
+      "font": "LiuJianMaoCao",
+      "label": "Dr Pang's fountain-pen scrawl on the envelope"
+    }
   ],
-  "persistentFlags": [],
+  "persistentFlags": [
+    "bed6_warmed",
+    "zn1",
+    "zn2",
+    "zn3",
+    "zn4",
+    "zn5",
+    "zn6",
+    "mem_2300",
+    "mem_0000",
+    "mem_0100",
+    "mem_0200"
+  ],
+  "carryOver": [
+    "notes",
+    "marks"
+  ],
+  "clock": {
+    "exit": 2,
+    "pushStep": 1,
+    "closeup": 1,
+    "idleSec": 45,
+    "holdBefore": 2
+  },
+  "battery": [
+    64,
+    41
+  ],
+  "noteSections": [
+    {
+      "id": "rules",
+      "title": "守则"
+    },
+    {
+      "id": "files",
+      "title": "文件"
+    },
+    {
+      "id": "compare",
+      "title": "笔迹对照"
+    },
+    {
+      "id": "breath",
+      "title": "呼吸"
+    },
+    {
+      "id": "q",
+      "title": "问题"
+    },
+    {
+      "id": "album",
+      "title": "相册"
+    }
+  ],
   "strings": {
     "title.start": "开始",
     "title.continue": "继续",
+    "title.confirmNew": "再点一次，从头开始",
     "title.settings": "设置",
-    "title.headphones": "请佩戴耳机，在安静的环境中游玩",
+    "title.headphones": "请戴上耳机，在安静的地方玩",
     "title.motion": "开启体感视差",
+    "title.motionOn": "体感视差已开启",
     "title.fullscreen": "全屏",
-    "rotate": "请将设备横置",
+    "title.homescreen": "在分享菜单里选“添加到主屏幕”，就能全屏玩",
+    "rotate": "请把设备横过来",
     "loading": "加载中",
     "settings.title": "设置",
     "settings.master": "总音量",
@@ -27,34 +144,102 @@
     "settings.music": "音乐",
     "settings.subtitles": "字幕",
     "settings.jumpScares": "惊吓镜头",
-    "settings.hints": "显示可互动区域",
+    "settings.hints": "交互提示",
     "settings.motion": "体感视差",
     "settings.quality": "画质",
     "settings.quality.auto": "自动",
     "settings.quality.high": "高",
     "settings.quality.medium": "中",
     "settings.quality.low": "低",
+    "settings.fullscreen": "全屏",
     "settings.back": "返回",
     "settings.quit": "回到标题",
     "on": "开",
     "off": "关",
+    "phone.open": "手机",
     "phone.chat": "消息",
     "phone.notes": "备忘录",
     "phone.flashlight": "手电筒",
     "phone.back": "返回",
+    "phone.caller": "未知号码",
+    "phone.incoming": "来电",
+    "phone.noThreads": "没有消息",
+    "phone.noService": "无服务",
+    "phone.date": "1月20日 星期日",
+    "phone.date.next": "1月21日 星期一",
+    "chat.deleted": "",
+    "chat.recalled": "撤回了一条消息",
+    "chat.recalledSelf": "消息已撤回",
+    "chat.image": "〔图片〕",
+    "chat.members": "群成员（{n}）",
+    "notes.empty": "没有备忘录",
+    "notes.added": "已记下",
     "doc.close": "放下",
     "doc.mark": "用铅笔标记",
     "mark.true": "真",
     "mark.false": "假",
-    "mark.unknown": "?",
+    "mark.unknown": "？",
+    "compare.toggle": "对照",
+    "compare.same": "像是同一个人写的。",
+    "compare.diff": "不是一个人的字。",
     "choice.wait": "……",
     "trace.prompt": "用手指写下",
-    "ending.counted": "实到",
-    "ending.erased": "缺勤",
-    "ending.loop": "重来",
+    "trace.clear": "重写",
+    "ending.counted": "应到六人",
+    "ending.erased": "查无此人",
+    "ending.loop": "又是熄灯",
     "ending.return": "回到标题",
-    "saved": "已自动保存"
+    "ending.continue": "继续",
+    "cctv.date": "2019-01-20",
+    "cctv.noSignal": "无信号"
+  },
+  "endings": {
+    "counted": {
+      "heading": "应到六人",
+      "lines": [
+        {
+          "text": "一九九九年一月二十日　三〇二　应到六人　实到六人",
+          "hand": "han",
+          "color": "#27408b",
+          "write": true
+        },
+        "许静，县第一中学高三（2）班学生。",
+        "一九九九年一月二十日夜，她去给发烧的室友拿药，回来时，宿舍楼的大门已经上了锁。",
+        "她在门外等了一夜，她以为门会开。",
+        "第二天早上，人们在门口找到了她。",
+        "这件事从来没有被记下来。",
+        "现在记下了。",
+        "七号楼于二〇一九年三月拆除。"
+      ]
+    },
+    "erased.a": {
+      "heading": "查无此人",
+      "lines": [
+        "二〇一九年一月二十一日　三〇二　应到四人　实到四人",
+        "周宁？",
+        "查无此人。"
+      ]
+    },
+    "erased.b": {
+      "heading": "查无此人",
+      "lines": [
+        "二〇一九年一月二十一日　三〇二　应到五人　实到五人",
+        "她被点到了。你没有。"
+      ],
+      "voice": "X11",
+      "voiceAt": 5
+    },
+    "loop": {
+      "heading": "又是熄灯",
+      "lines": [
+        "应到六人，实到五人。",
+        "又一个大寒。"
+      ]
+    }
   },
   "sequences": {},
-  "credits": ["七号楼", "本作品纯属虚构"]
+  "credits": [
+    "应到六人",
+    "本作品纯属虚构，与任何真实的人和学校无关"
+  ]
 }

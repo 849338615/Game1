@@ -1,56 +1,807 @@
 {
-  "id": "L_302",
-  "name": "302寝室",
+  "id": "302",
+  "name": "三〇二寝室",
   "floor": 3,
   "space": "room",
   "surface": "tile",
-  "speakers": [{ "az": 0, "el": 40, "dist": 3 }],
+  "signal": 1,
+  "speakers": [{"az": 0, "el": 40, "dist": 3}],
   "ambience": [
-    { "sound": "amb_room_night", "gain": 0.6 },
-    { "sound": "radiator_tick", "at": { "az": 150, "el": -20, "dist": 2 }, "gain": 0.4, "tension": [0, 0.7] }
+    {"sound": "AMB_ROOM_NIGHT", "gain": 0.6, "when": {"all": [{"not": {"flag": "dawn"}}, {"hour": {"lt": "04:44"}}]}},
+    {"sound": "AMB_ROOM_NIGHT", "gain": 0.25, "when": {"all": [{"not": {"flag": "dawn"}}, {"hour": {"gte": "04:44"}}]}},
+    {"sound": "AMB_ROOM_DAWN", "gain": 0.6, "when": {"flag": "dawn"}},
+    {
+      "sound": "AMB_TUBE_HUM",
+      "at": {"az": 0, "el": 80, "dist": 2},
+      "gain": 0.4,
+      "when": {"not": {"flag": "lights_out"}}
+    },
+    {
+      "sound": "AMB_WIND_STRONG",
+      "at": {"az": 180, "el": 0, "dist": 4},
+      "gain": 0.7,
+      "occlusion": 0.6,
+      "when": {"hour": {"eq": "23:00"}}
+    },
+    {
+      "sound": "AMB_WIND_WEAK",
+      "at": {"az": 180, "el": 0, "dist": 4},
+      "gain": 0.6,
+      "occlusion": 0.6,
+      "when": {"hour": {"eq": "00:00"}}
+    },
+    {
+      "sound": "AMB_DOGS_DISTANT",
+      "at": {"az": 160, "el": 0, "dist": 30},
+      "gain": 0.4,
+      "occlusion": 0.6,
+      "when": {"all": [{"flag": "lights_out"}, {"hour": {"lt": "01:00"}}]},
+      "tension": [0, 0.7]
+    },
+    {
+      "sound": "AMB_DAWN_OUT",
+      "at": {"az": 180, "el": 0, "dist": 8},
+      "gain": 0.6,
+      "occlusion": 0.6,
+      "when": {"flag": "dawn"}
+    },
+    {
+      "sound": "BR_SLEEP_SLOW",
+      "at": {"az": 45, "el": 25, "dist": 2.5},
+      "gain": 0.7,
+      "occlusion": 0.3,
+      "when": {"all": [{"flag": "lights_out"}, {"not": {"flag": "hold_1"}}, {"not": {"flag": "dawn"}}]}
+    },
+    {
+      "sound": "BR_SLEEP_SNIFFLE",
+      "at": {"az": 90, "el": 25, "dist": 2.5},
+      "gain": 0.7,
+      "occlusion": 0.3,
+      "when": {
+        "all": [
+          {"flag": "lights_out"},
+          {"not": {"flag": "hold_2"}},
+          {"not": {"flag": "xy_out"}},
+          {"not": {"flag": "dawn"}}
+        ]
+      }
+    },
+    {
+      "sound": "BR_SNORE_SOFT",
+      "at": {"az": 135, "el": 25, "dist": 3},
+      "gain": 0.6,
+      "occlusion": 0.3,
+      "when": {"all": [{"flag": "lights_out"}, {"not": {"flag": "hold_3"}}, {"hour": {"lt": "02:00"}}]}
+    },
+    {
+      "sound": "BR_SLEEP_FAINT",
+      "at": {"az": 270, "el": 25, "dist": 2},
+      "gain": 0.5,
+      "occlusion": 0.3,
+      "when": {"all": [{"flag": "lights_out"}, {"not": {"flag": "hold_5"}}, {"not": {"flag": "dawn"}}]}
+    },
+    {
+      "sound": "GS_SHIVER_BREATH",
+      "at": {"az": 225, "el": 25, "dist": 3},
+      "gain": 0.6,
+      "when": {
+        "all": [
+          {"any": [{"hour": {"gte": "00:00"}}, {"loop": {"gte": 1}}]},
+          {"not": {"flag": "bed6_warmed"}},
+          {"not": {"all": [{"flag": "bed6_curtain_pulled"}, {"hour": {"lt": "03:00"}}]}},
+          {"hour": {"lt": "05:30"}}
+        ]
+      }
+    },
+    {
+      "sound": "GS_SHIVER_BREATH",
+      "at": {"az": 315, "el": 25, "dist": 1.5},
+      "gain": 0.6,
+      "occlusion": 0.3,
+      "when": {"all": [{"flag": "bed6_curtain_pulled"}, {"hour": {"lt": "03:00"}}]}
+    },
+    {
+      "sound": "BR_SLEEP_SLOW",
+      "at": {"az": 225, "el": 25, "dist": 3},
+      "gain": 0.35,
+      "when": {
+        "all": [
+          {"flag": "bed6_warmed"},
+          {"any": [{"hour": {"gte": "00:00"}}, {"loop": {"gte": 1}}]},
+          {"hour": {"lt": "05:30"}}
+        ]
+      }
+    },
+    {
+      "sound": "GS_SHIVER_SYNC",
+      "at": {"az": 225, "el": 25, "dist": 3},
+      "gain": 0.6,
+      "when": {
+        "all": [
+          {"hour": {"gte": "01:00"}},
+          {"not": {"flag": "bed6_curtain_pulled"}},
+          {"not": {"flag": "bed6_warmed"}},
+          {"hour": {"lt": "05:30"}}
+        ]
+      },
+      "tension": [0.7, 1],
+      "sync": "breath"
+    }
   ],
   "oneShots": [
-    { "id": "bunk_creaks", "sounds": ["sfx_bunk_creak"], "minGap": 14, "maxGap": 40, "az": [-120, 120], "el": [10, 40], "dist": [1.5, 4], "noRepeat": 1, "gain": 0.6 }
+    {
+      "id": "pipes",
+      "sounds": ["OS_PIPE_KNOCK"],
+      "minGap": 35,
+      "maxGap": 45,
+      "az": [170, 190],
+      "el": [-25, -15],
+      "dist": [3.5, 4.5],
+      "when": {"all": [{"not": {"flag": "pipes_off"}}, {"not": {"flag": "dawn"}}]}
+    },
+    {
+      "id": "creak",
+      "sounds": ["MV_BED_CREAK"],
+      "minGap": 40,
+      "maxGap": 120,
+      "az": [45, 135],
+      "el": [20, 30],
+      "dist": [2, 3],
+      "when": {"all": [{"flag": "lights_out"}, {"hour": {"lt": "04:44"}}, {"not": {"flag": "pipes_off"}}]}
+    },
+    {
+      "id": "rings",
+      "sounds": ["DR_CURTAIN_RINGS"],
+      "minGap": 90,
+      "maxGap": 240,
+      "az": [30, 150],
+      "el": [20, 30],
+      "dist": [2, 3],
+      "when": {"all": [{"hour": {"gte": "00:00"}}, {"hour": {"lt": "05:30"}}]}
+    },
+    {
+      "id": "slippers",
+      "sounds": ["FS_SLIPPERS_PASS"],
+      "minGap": 120,
+      "maxGap": 300,
+      "az": [330, 30],
+      "el": [0, 0],
+      "dist": [3, 3],
+      "occlusion": 0.6,
+      "when": {"all": [{"flag": "lights_out"}, {"hour": {"lt": "01:00"}}]}
+    },
+    {
+      "id": "thermos",
+      "sounds": ["OB_THERMOS_CAP"],
+      "minGap": 150,
+      "maxGap": 300,
+      "az": [80, 100],
+      "el": [0, 0],
+      "dist": [2.5, 2.5],
+      "when": {"all": [{"hour": {"eq": "23:00"}}, {"flag": "lights_out"}]}
+    },
+    {
+      "id": "wind",
+      "sounds": ["OS_WIND_GUST", "OS_WINDOW_RATTLE"],
+      "minGap": 20,
+      "maxGap": 60,
+      "az": [170, 190],
+      "el": [0, 0],
+      "dist": [4, 4],
+      "noRepeat": 1,
+      "occlusion": 0.5,
+      "when": {"hour": {"lt": "01:00"}}
+    },
+    {
+      "id": "ball",
+      "sounds": ["OS_BASKETBALL"],
+      "minGap": 60,
+      "maxGap": 120,
+      "az": [140, 160],
+      "el": [0, 0],
+      "dist": [60, 60],
+      "occlusion": 0.5,
+      "when": {"hour": {"eq": "03:00"}}
+    },
+    {
+      "id": "grind",
+      "sounds": ["BR_TEETH_GRIND"],
+      "minGap": 40,
+      "maxGap": 90,
+      "az": [130, 140],
+      "el": [20, 30],
+      "dist": [2.5, 3],
+      "when": {"all": [{"hour": {"gte": "02:00"}}, {"hour": {"lt": "05:30"}}, {"not": {"flag": "hold_3"}}]}
+    },
+    {
+      "id": "rustle",
+      "sounds": ["MV_DUVET_RUSTLE"],
+      "minGap": 30,
+      "maxGap": 80,
+      "az": [40, 140],
+      "el": [20, 30],
+      "dist": [2, 3],
+      "gain": 0.6,
+      "when": {"all": [{"hour": {"eq": "04:44"}}, {"not": {"flag": "pipes_off"}}]}
+    },
+    {
+      "id": "beacon4f",
+      "sounds": ["GS_KNOCK_XU_WOOD"],
+      "minGap": 25,
+      "maxGap": 40,
+      "az": [0, 360],
+      "el": [55, 65],
+      "dist": [5, 6],
+      "occlusion": 0.7,
+      "when": {"all": [{"hour": {"eq": "03:00"}}, {"flag": "beacon_loud"}, {"not": {"flag": "record_found"}}]}
+    }
   ],
   "views": [
     {
-      "id": "V_302_BED",
-      "label": "from 周宁's desk, facing the door",
+      "id": "V_302_DOOR",
+      "label": "302: the door end, facing north (start view)",
       "yaw": 0,
-      "still": "assets/img/302/v_302_bed.webp",
-      "depth": "assets/depth/v_302_bed.png",
-      "dark": { "mode": "shader", "level": 0.9 },
-      "turns": { "left": "V_302_WINDOW", "right": "V_302_WINDOW" },
+      "still": "assets/img/v_302_door.webp",
+      "depth": "assets/depth/v_302_door.png",
+      "dark": {"mode": "shader", "level": 0.9, "glow": 0.5},
+      "turns": {"left": "V_302_RIGHT", "right": "V_302_LEFT", "back": "V_302_WINDOW"},
       "exits": [
-        { "id": "x_302_door", "to": "V_C3_302", "area": [0.4, 0.15, 0.62, 0.9], "clip": "T_DORMDOOR_OUT", "arrow": "door" }
+        {
+          "id": "x_302_door",
+          "to": "V_C_EAST",
+          "area": [0.5, 0.35, 0.65, 0.81],
+          "clip": "T_DOOR_OUT",
+          "when": {"not": {"flag": "knock_active"}},
+          "locked": [{"do": "sound", "sound": "DR_HANDLE_TURN", "at": {"az": 0, "dist": 2}}]
+        }
       ],
       "hotspots": [
-        { "id": "h_locker", "area": [0.05, 0.25, 0.22, 0.9], "clip": "I_LOCKER_OPEN", "closeup": "C_302_LOCKER" }
+        {"id": "h_302_locker", "area": [0.4, 0.39, 0.47, 0.61], "clip": "I_LOCKER", "closeup": "C_LOCKER"},
+        {
+          "id": "h_302_sliprow",
+          "area": [0.4, 0.86, 0.66, 0.96],
+          "when": {"all": [{"hour": {"eq": "23:00"}}, {"flag": "erasure", "eq": 0}]},
+          "closeup": "C_SLIPROW"
+        },
+        {
+          "id": "h_302_sliprow_note",
+          "area": [0.4, 0.86, 0.66, 0.96],
+          "when": {"not": {"all": [{"hour": {"eq": "23:00"}}, {"flag": "erasure", "eq": 0}]}}
+        },
+        {"id": "h_302_doorgap", "area": [0.5, 0.74, 0.65, 0.84], "closeup": "C_DOORGAP"},
+        {"id": "h_302_pa", "area": [0.41, 0.14, 0.47, 0.22]},
+        {"id": "h_302_door_bed4", "area": [0.17, 0.02, 0.31, 0.45]}
       ],
-      "sounds": [
-        { "sound": "breath_roommate_1", "at": { "az": -60, "el": 25, "dist": 2.2 }, "occlusion": 0.3 }
-      ]
+      "layers": [
+        {
+          "id": "doorgap",
+          "kind": "light",
+          "rect": [0.5, 0.79, 0.65, 0.83],
+          "color": "#cfd8e8",
+          "strength": 0.6,
+          "when": {"flag": "lights_out"}
+        },
+        {
+          "id": "beam",
+          "kind": "light",
+          "rect": [0.515, 0.36, 0.535, 0.52],
+          "shape": "ellipse",
+          "to": [0.3, 0.4, 0.6, 0.95],
+          "dur": 4,
+          "color": "#fff2d8",
+          "glow": 0.2,
+          "when": {"flag": "check2330", "eq": "sweep"}
+        },
+        {
+          "id": "frost",
+          "kind": "frost",
+          "rect": [0.48, 0.76, 0.67, 0.86],
+          "from": "bottom",
+          "in": 8,
+          "when": {"flag": "frost_creep"}
+        }
+      ],
+      "variants": [
+        {"id": "ST_302_DOOR_LIT", "when": {"not": {"flag": "lights_out"}}, "dark": {"mode": "none"}, "fade": 0},
+        {"id": "VAR_302_DOOR_SLIP6", "when": {"hour": {"gte": "00:00"}}, "still": "assets/img/var_302_door_slip6.webp"},
+        {
+          "id": "VAR_302_DOOR_SLIPDOOR",
+          "when": {"hour": {"gte": "04:44"}},
+          "still": "assets/img/var_302_door_slipdoor.webp"
+        },
+        {
+          "id": "VAR_302_DOOR_NOPINK",
+          "when": {"flag": "erasure", "gte": 1},
+          "still": "assets/img/var_302_door_nopink.webp"
+        }
+      ],
+      "preload": ["Y01", "Y02", "Y03", "R13", "GS_KNOCK_CHECK", "S_HANDLE", "GS_FROST_CREEP", "DR_HANDLE_TURN"],
+      "parallax": 1
+    },
+    {
+      "id": "V_302_LEFT",
+      "label": "302: beds 1-3, facing east",
+      "yaw": 90,
+      "still": "assets/img/v_302_left.webp",
+      "depth": "assets/depth/v_302_left.png",
+      "dark": {"mode": "shader", "level": 0.9, "glow": 0.5},
+      "loop": {"clip": "L_302_CURTAINS", "region": [0.0, 0.0, 1.0, 0.5739]},
+      "turns": {"left": "V_302_DOOR", "right": "V_302_WINDOW"},
+      "hotspots": [
+        {"id": "h_302_curtain1", "area": [0.135, 0.17, 0.39, 0.49]},
+        {"id": "h_302_curtain2", "area": [0.39, 0.17, 0.61, 0.49]},
+        {"id": "h_302_curtain3", "area": [0.63, 0.17, 0.86, 0.49]}
+      ],
+      "variants": [
+        {"id": "ST_302_LEFT_LIT", "when": {"not": {"flag": "lights_out"}}, "dark": {"mode": "none"}, "fade": 0},
+        {"id": "ST_302_LEFT_STILL", "when": {"hour": {"gte": "01:00"}}, "loop": null},
+        {
+          "id": "VAR_302_LEFT_PULLED",
+          "when": {"flag": "curtain1_pulled"},
+          "still": "assets/img/var_302_left_pulled.webp",
+          "loop": null,
+          "fade": 0
+        },
+        {
+          "id": "VAR_302_LEFT_XY_OUT",
+          "when": {"all": [{"flag": "xy_out"}, {"hour": {"eq": "03:00"}}]},
+          "still": "assets/img/var_302_left_xy_out.webp",
+          "loop": null
+        }
+      ],
+      "preload": ["R09", "MV_DUVET_RUSTLE"],
+      "parallax": 1
+    },
+    {
+      "id": "V_302_RIGHT",
+      "label": "302: beds 4-6, facing west",
+      "yaw": 270,
+      "still": "assets/img/v_302_right.webp",
+      "depth": "assets/depth/v_302_right.png",
+      "dark": {"mode": "shader", "level": 0.9, "glow": 0.5},
+      "turns": {"left": "V_302_WINDOW", "right": "V_302_DOOR"},
+      "hotspots": [
+        {"id": "h_302_bed4", "area": [0.57, 0.44, 0.64, 0.85], "when": {"not": {"flag": "bed4_shut"}}},
+        {"id": "h_302_bed4shut", "area": [0.64, 0.08, 0.86, 0.48], "when": {"flag": "bed4_shut"}},
+        {"id": "h_302_desk4", "area": [0.66, 0.55, 0.86, 0.73], "closeup": "C_DESK4"},
+        {"id": "h_302_curtain5", "area": [0.48, 0.09, 0.64, 0.44]},
+        {
+          "id": "h_302_bed6",
+          "area": [0.135, 0.08, 0.49, 0.47],
+          "when": {"any": [{"all": [{"hour": {"eq": "23:00"}}, {"loop": {"eq": 0}}]}, {"flag": "bed6_curtain_pulled"}]},
+          "closeup": "C_BED6"
+        },
+        {
+          "id": "h_302_bed6_net",
+          "area": [0.135, 0.08, 0.49, 0.47],
+          "when": {
+            "all": [
+              {"any": [{"hour": {"gte": "00:00"}}, {"loop": {"gte": 1}}]},
+              {"not": {"flag": "bed6_curtain_pulled"}},
+              {"hour": {"lt": "05:30"}}
+            ]
+          },
+          "closeup": "C_BED6_NET"
+        },
+        {"id": "h_302_desk6", "area": [0.17, 0.66, 0.41, 0.85]}
+      ],
+      "layers": [
+        {
+          "id": "window",
+          "kind": "light",
+          "rect": [0.0, 0.2, 0.1, 0.88],
+          "color": "#8fa6c8",
+          "strength": 0.4,
+          "when": {"flag": "lights_out"}
+        },
+        {
+          "id": "steam",
+          "kind": "steam",
+          "rect": [0.22, 0.27, 0.29, 0.36],
+          "strength": 0.6,
+          "when": {"flag": "end1_coda"}
+        }
+      ],
+      "variants": [
+        {"id": "ST_302_RIGHT_LIT", "when": {"not": {"flag": "lights_out"}}, "dark": {"mode": "none"}, "fade": 0},
+        {
+          "id": "VAR_302_RIGHT_NET",
+          "when": {
+            "all": [
+              {"any": [{"hour": {"gte": "00:00"}}, {"loop": {"gte": 1}}]},
+              {"not": {"flag": "bed6_curtain_pulled"}}
+            ]
+          },
+          "still": "assets/img/var_302_right_net.webp",
+          "loop": {"clip": "L_BED6_NET_PP", "region": [0.06, 0.06, 0.54, 0.5421]}
+        },
+        {
+          "id": "VAR_302_RIGHT_BOTTLE",
+          "when": {
+            "all": [
+              {"any": [{"hour": {"gte": "00:00"}}, {"loop": {"gte": 1}}]},
+              {"flag": "bed6_warmed"},
+              {"not": {"flag": "bed6_curtain_pulled"}}
+            ]
+          },
+          "still": "assets/img/var_302_right_bottle.webp",
+          "loop": null
+        },
+        {
+          "id": "VAR_302_RIGHT_BED4SHUT",
+          "when": {"all": [{"flag": "bed4_shut"}, {"hour": {"eq": "00:00"}}, {"not": {"flag": "bed6_curtain_pulled"}}]},
+          "still": "assets/img/var_302_right_bed4shut.webp",
+          "loop": {"clip": "L_BED6_NET_PP", "region": [0.06, 0.06, 0.54, 0.5421]},
+          "hideHotspots": ["h_302_bed4"]
+        },
+        {
+          "id": "DRK_302_RIGHT_SIL",
+          "when": {
+            "all": [{"hour": {"gte": "01:00"}}, {"hour": {"lt": "03:00"}}, {"not": {"flag": "bed6_curtain_pulled"}}]
+          },
+          "dark": {"mode": "image", "image": "assets/img/drk_302_right_sil.webp", "level": 0.3, "glow": 0.3},
+          "loop": null
+        },
+        {
+          "id": "VAR_302_RIGHT_PRINTS",
+          "when": {
+            "all": [{"hour": {"gte": "03:00"}}, {"hour": {"lt": "05:30"}}, {"not": {"flag": "bed6_curtain_pulled"}}]
+          },
+          "still": "assets/img/var_302_right_prints.webp",
+          "loop": {"clip": "L_BED6_NET_PP", "region": [0.06, 0.06, 0.54, 0.5421]},
+          "dark": {"mode": "shader", "level": 0.9, "glow": 0.5}
+        },
+        {
+          "id": "VAR_302_RIGHT_NETDOWN",
+          "when": {"flag": "bed6_curtain_pulled"},
+          "still": "assets/img/var_302_right_netdown.webp",
+          "loop": null,
+          "fade": 0
+        },
+        {
+          "id": "VAR_302_RIGHT_DAWN",
+          "when": {"all": [{"flag": "end1_coda"}, {"not": {"flag": "bed6_warmed"}}]},
+          "still": "assets/img/var_302_right_dawn.webp",
+          "loop": null,
+          "dark": {"mode": "none"}
+        },
+        {
+          "id": "VAR_302_RIGHT_DAWN_BOTTLE",
+          "when": {"all": [{"flag": "end1_coda"}, {"flag": "bed6_warmed"}]},
+          "still": "assets/img/var_302_right_dawn_bottle.webp",
+          "loop": null,
+          "dark": {"mode": "none"}
+        },
+        {
+          "id": "VAR_302_RIGHT_END2A",
+          "when": {"all": [{"flag": "end2_morning"}, {"not": {"flag": "name_written"}}]},
+          "still": "assets/img/var_302_right_end2a.webp",
+          "loop": null,
+          "dark": {"mode": "none"}
+        },
+        {
+          "id": "VAR_302_RIGHT_END2B",
+          "when": {"all": [{"flag": "end2_morning"}, {"flag": "name_written"}]},
+          "still": "assets/img/var_302_right_end2b.webp",
+          "loop": null,
+          "dark": {"mode": "none"}
+        }
+      ],
+      "preload": ["R21", "GS_NET_SIGH", "OB_NET_RUSTLE", "OB_HOTWATER_BOTTLE"],
+      "parallax": 1
     },
     {
       "id": "V_302_WINDOW",
-      "label": "facing the balcony window",
+      "label": "302: the window end, facing south (arrival of T_DOOR_IN)",
       "yaw": 180,
-      "still": "assets/img/302/v_302_window.webp",
+      "still": "assets/img/v_302_window.webp",
       "depth": "assets/depth/v_302_window.png",
-      "dark": { "mode": "shader", "level": 0.85 },
-      "loop": { "clip": "L_302_WINDOW", "region": [0.3, 0.05, 0.75, 0.6] },
-      "turns": { "left": "V_302_BED", "right": "V_302_BED" }
+      "dark": {"mode": "shader", "level": 0.9, "glow": 0.5},
+      "loop": {"clip": "L_302_TREE_PP", "region": [0.3725, 0.2651, 0.6075, 0.6847]},
+      "turns": {"left": "V_302_LEFT", "right": "V_302_RIGHT", "back": "V_302_DOOR"},
+      "exits": [
+        {"id": "x_302_bal", "to": "V_BAL", "area": [0.62, 0.28, 0.75, 0.85], "clip": "T_BAL_DOOR", "minutes": 1}
+      ],
+      "hotspots": [
+        {"id": "h_302_window", "area": [0.39, 0.28, 0.59, 0.67]},
+        {"id": "h_302_radiator", "area": [0.43, 0.7, 0.57, 0.85]},
+        {
+          "id": "h_302_win_bed6",
+          "area": [0.69, 0.1, 0.86, 0.53],
+          "when": {"any": [{"all": [{"hour": {"eq": "23:00"}}, {"loop": {"eq": 0}}]}, {"flag": "bed6_curtain_pulled"}]},
+          "closeup": "C_BED6"
+        },
+        {
+          "id": "h_302_win_bed6_net",
+          "area": [0.69, 0.1, 0.86, 0.53],
+          "when": {
+            "all": [
+              {"any": [{"hour": {"gte": "00:00"}}, {"loop": {"gte": 1}}]},
+              {"not": {"flag": "bed6_curtain_pulled"}},
+              {"hour": {"lt": "05:30"}}
+            ]
+          },
+          "closeup": "C_BED6_NET"
+        }
+      ],
+      "layers": [
+        {"id": "snow", "kind": "snow", "rect": [0.3725, 0.2651, 0.6075, 0.6847], "wind": 0.7},
+        {
+          "id": "porch",
+          "kind": "light",
+          "rect": [0.4, 0.56, 0.5, 0.67],
+          "color": "#ffcf7a",
+          "strength": 0.3,
+          "when": {"flag": "lights_out"}
+        },
+        {
+          "id": "handprint",
+          "kind": "frost",
+          "rect": [0.44, 0.4, 0.51, 0.52],
+          "strength": 0.8,
+          "from": "center",
+          "in": 0,
+          "when": {"loop": {"gte": 1}}
+        }
+      ],
+      "variants": [
+        {"id": "ST_302_WIN_LIT", "when": {"not": {"flag": "lights_out"}}, "dark": {"mode": "none"}, "fade": 0},
+        {
+          "id": "ST_302_WIN_STILL",
+          "when": {"hour": {"gte": "01:00"}},
+          "loop": null,
+          "addLayers": [{"id": "snow", "kind": "snow", "wind": 0}]
+        },
+        {
+          "id": "VAR_302_WIN_NET",
+          "when": {
+            "all": [
+              {"any": [{"hour": {"gte": "00:00"}}, {"loop": {"gte": 1}}]},
+              {"not": {"flag": "bed6_curtain_pulled"}},
+              {"not": {"flag": "end1_coda"}},
+              {"not": {"flag": "end2_morning"}}
+            ]
+          },
+          "still": "assets/img/var_302_win_net.webp"
+        },
+        {
+          "id": "DRK_302_WIN_SIL",
+          "when": {
+            "all": [
+              {"hour": {"gte": "01:00"}},
+              {"hour": {"lt": "03:00"}},
+              {"not": {"flag": "bed6_curtain_pulled"}},
+              {"not": {"flag": "end1_coda"}},
+              {"not": {"flag": "end2_morning"}}
+            ]
+          },
+          "dark": {"mode": "image", "image": "assets/img/drk_302_win_sil.webp", "level": 0.3, "glow": 0.3}
+        },
+        {
+          "id": "VAR_302_WIN_NETDOWN",
+          "when": {
+            "all": [{"flag": "bed6_curtain_pulled"}, {"not": {"flag": "end1_coda"}}, {"not": {"flag": "end2_morning"}}]
+          },
+          "still": "assets/img/var_302_win_netdown.webp",
+          "fade": 0
+        }
+      ],
+      "parallax": 1
     },
     {
-      "id": "C_302_LOCKER",
-      "label": "close-up: inside 周宁's locker",
+      "id": "V_302_LYING",
+      "label": "302: lying in bed 4, through the curtain gap toward bed 6 (goto only)",
       "kind": "closeup",
-      "still": "assets/img/302/c_302_locker.webp",
-      "dark": { "mode": "shader", "level": 0.92 },
-      "backClip": "I_LOCKER_OPEN",
+      "yaw": 200,
+      "still": "assets/img/v_302_window.webp",
+      "depth": "assets/depth/v_302_window.png",
+      "dark": {"mode": "shader", "level": 0.93, "glow": 0.4},
+      "loop": {"clip": "L_302_TREE_PP", "region": [0.3725, 0.2651, 0.6075, 0.6847]},
+      "parallax": 0.4,
+      "layers": [
+        {"id": "curtainL", "kind": "light", "rect": [0.0, 0.0, 0.34, 1.0], "pattern": "dead", "strength": 1.3},
+        {"id": "curtainB", "kind": "light", "rect": [0.0, 0.88, 1.0, 1.0], "pattern": "dead", "strength": 1.0},
+        {
+          "id": "beam",
+          "kind": "light",
+          "rect": [0.36, 0.3, 0.5, 0.75],
+          "shape": "ellipse",
+          "to": [0.69, 0.12, 0.99, 0.53],
+          "dur": 6,
+          "color": "#fff2d8",
+          "glow": 0.15,
+          "when": {"flag": "check2330", "eq": "sweep"}
+        },
+        {"id": "snow", "kind": "snow", "rect": [0.3725, 0.2651, 0.6075, 0.6847], "wind": 0.7}
+      ],
+      "variants": [
+        {"id": "ST_302_LYING_LIT", "when": {"not": {"flag": "lights_out"}}, "dark": {"mode": "none"}, "fade": 0},
+        {
+          "id": "ST_302_LYING_STILL",
+          "when": {"hour": {"gte": "01:00"}},
+          "loop": null,
+          "addLayers": [{"id": "snow", "kind": "snow", "wind": 0}]
+        },
+        {
+          "id": "ST_302_LYING_NET",
+          "when": {
+            "all": [
+              {"any": [{"hour": {"gte": "00:00"}}, {"loop": {"gte": 1}}]},
+              {"not": {"flag": "bed6_curtain_pulled"}},
+              {"not": {"flag": "end1_coda"}},
+              {"not": {"flag": "end2_morning"}}
+            ]
+          },
+          "still": "assets/img/var_302_win_net.webp"
+        },
+        {
+          "id": "ST_302_LYING_SIL",
+          "when": {
+            "all": [
+              {"hour": {"gte": "01:00"}},
+              {"hour": {"lt": "03:00"}},
+              {"not": {"flag": "bed6_curtain_pulled"}},
+              {"not": {"flag": "end1_coda"}},
+              {"not": {"flag": "end2_morning"}}
+            ]
+          },
+          "dark": {"mode": "image", "image": "assets/img/drk_302_win_sil.webp", "level": 0.3, "glow": 0.3}
+        },
+        {
+          "id": "ST_302_LYING_NETDOWN",
+          "when": {
+            "all": [{"flag": "bed6_curtain_pulled"}, {"not": {"flag": "end1_coda"}}, {"not": {"flag": "end2_morning"}}]
+          },
+          "still": "assets/img/var_302_win_netdown.webp",
+          "fade": 0
+        }
+      ],
+      "back": "V_302_RIGHT",
+      "preload": ["GS_TALLY_CLICK", "FS_COTTON_SHUFFLE", "DR_KEYS_JINGLE", "X01", "X02"]
+    },
+    {
+      "id": "C_LOCKER",
+      "label": "inside 周宁 locker door: the 守则 sheet",
+      "kind": "closeup",
+      "yaw": 0,
+      "still": "assets/img/c_locker.webp",
+      "depth": "assets/depth/c_locker.png",
+      "dark": {"mode": "shader", "level": 0.9, "glow": 0.5},
+      "hotspots": [{"id": "h_locker_rules", "area": [0.54, 0.16, 0.85, 0.7], "doc": "D_RULES"}],
+      "text": [
+        {
+          "id": "t_locker_title",
+          "quad": [[0.6, 0.24], [0.78, 0.24], [0.78, 0.29], [0.6, 0.29]],
+          "text": "七号宿舍楼学生宿舍守则",
+          "hand": "print",
+          "color": "rgba(29, 27, 24, 0.7)",
+          "size": 0.401
+        }
+      ],
+      "variants": [
+        {"id": "ST_LOCKER_LIT", "when": {"not": {"flag": "lights_out"}}, "dark": {"mode": "none"}, "fade": 0}
+      ],
+      "back": "V_302_DOOR",
+      "backClip": "I_LOCKER",
+      "parallax": 0.6
+    },
+    {
+      "id": "C_BED6",
+      "label": "bed 6 from its ladder: bare frosted slats",
+      "kind": "closeup",
+      "yaw": 225,
+      "still": "assets/img/c_bed6.webp",
+      "depth": "assets/depth/c_bed6.png",
+      "dark": {"mode": "shader", "level": 0.9, "glow": 0.5},
       "hotspots": [
-        { "id": "h_rules", "area": [0.3, 0.15, 0.7, 0.75], "doc": "D_RULES" }
-      ]
+        {"id": "h_bed6_slats", "area": [0.11, 0.5, 0.4, 0.8]},
+        {"id": "h_bed6_cases", "area": [0.44, 0.53, 0.81, 0.69]}
+      ],
+      "variants": [{"id": "ST_BED6_LIT", "when": {"not": {"flag": "lights_out"}}, "dark": {"mode": "none"}, "fade": 0}],
+      "back": "V_302_RIGHT",
+      "parallax": 0.6
+    },
+    {
+      "id": "C_BED6_NET",
+      "label": "bed 6 behind the yellowed 1999 net",
+      "kind": "closeup",
+      "yaw": 225,
+      "still": "assets/img/c_bed6_net.webp",
+      "depth": "assets/depth/c_bed6_net.png",
+      "dark": {"mode": "shader", "level": 0.9, "glow": 0.5},
+      "hotspots": [{"id": "h_bed6net_net", "area": [0.15, 0.04, 0.86, 0.7]}],
+      "layers": [
+        {
+          "id": "sil",
+          "kind": "light",
+          "rect": [0.35, 0.15, 0.65, 0.7],
+          "pattern": "dead",
+          "strength": 0.5,
+          "when": {"all": [{"hour": {"gte": "01:00"}}, {"hour": {"lt": "03:00"}}]}
+        }
+      ],
+      "variants": [
+        {"id": "ST_BED6_NET_LIT", "when": {"not": {"flag": "lights_out"}}, "dark": {"mode": "none"}, "fade": 0}
+      ],
+      "back": "V_302_RIGHT",
+      "parallax": 0.6
+    },
+    {
+      "id": "C_DESK4",
+      "label": "周宁 desk: thermos, hot-water bottle, 错题本, red scarf",
+      "kind": "closeup",
+      "yaw": 300,
+      "still": "assets/img/c_desk4.webp",
+      "depth": "assets/depth/c_desk4.png",
+      "dark": {"mode": "shader", "level": 0.9, "glow": 0.5},
+      "hotspots": [
+        {"id": "h_desk4_thermos", "area": [0.22, 0.22, 0.32, 0.52]},
+        {"id": "h_desk4_bottle", "area": [0.36, 0.26, 0.46, 0.47]},
+        {"id": "h_desk4_cuoti", "area": [0.29, 0.49, 0.46, 0.61], "doc": "D_CUOTI"},
+        {"id": "h_desk4_scarf", "area": [0.47, 0.53, 0.82, 0.85]}
+      ],
+      "variants": [{"id": "ST_DESK4_LIT", "when": {"not": {"flag": "lights_out"}}, "dark": {"mode": "none"}, "fade": 0}],
+      "back": "V_302_RIGHT",
+      "parallax": 0.6
+    },
+    {
+      "id": "C_SLIPROW",
+      "label": "the slipper row (base state only, D-CROPSTATE)",
+      "kind": "closeup",
+      "yaw": 0,
+      "still": "assets/img/c_sliprow.webp",
+      "depth": "assets/depth/c_sliprow.png",
+      "dark": {"mode": "shader", "level": 0.9, "glow": 0.5},
+      "hotspots": [{"id": "h_sliprow_count", "area": [0.1, 0.3, 0.95, 0.85]}],
+      "variants": [
+        {"id": "ST_SLIPROW_LIT", "when": {"not": {"flag": "lights_out"}}, "dark": {"mode": "none"}, "fade": 0}
+      ],
+      "back": "V_302_DOOR",
+      "parallax": 0.6
+    },
+    {
+      "id": "C_DOORGAP",
+      "label": "the light under the door",
+      "kind": "closeup",
+      "yaw": 0,
+      "still": "assets/img/c_doorgap.webp",
+      "depth": "assets/depth/c_doorgap.png",
+      "dark": {"mode": "shader", "level": 0.9, "glow": 0.5},
+      "hotspots": [{"id": "h_doorgap_look", "area": [0.1, 0.4, 0.9, 0.85]}],
+      "layers": [
+        {
+          "id": "gap",
+          "kind": "light",
+          "rect": [0.24, 0.68, 0.76, 0.74],
+          "color": "#cfd8e8",
+          "strength": 0.7,
+          "when": {"flag": "lights_out"}
+        },
+        {
+          "id": "beam",
+          "kind": "light",
+          "rect": [0.4, 0.66, 0.5, 0.76],
+          "to": [0.24, 0.66, 0.76, 0.76],
+          "dur": 4,
+          "color": "#fff2d8",
+          "strength": 1.2,
+          "glow": 0.3,
+          "when": {"flag": "check2330", "eq": "sweep"}
+        },
+        {
+          "id": "frost",
+          "kind": "frost",
+          "rect": [0.2, 0.62, 0.8, 0.8],
+          "from": "bottom",
+          "in": 8,
+          "when": {"flag": "frost_creep"}
+        }
+      ],
+      "variants": [
+        {"id": "ST_DOORGAP_LIT", "when": {"not": {"flag": "lights_out"}}, "dark": {"mode": "none"}, "fade": 0}
+      ],
+      "back": "V_302_DOOR",
+      "parallax": 0.6
     }
   ]
 }

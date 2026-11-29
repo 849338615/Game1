@@ -1,0 +1,59 @@
+{
+ "id": "D_LEADERS",
+ "title": "历任校领导",
+ "paper": "plain",
+ "keep": true,
+ "section": "files",
+ "pages": [
+  {
+   "blocks": [
+    {
+     "text": "记得",
+     "hand": "zn",
+     "align": "right",
+     "size": 0.8,
+     "when": {
+      "remembered": "D_LEADERS"
+     }
+    },
+    {
+     "text": "历任校领导",
+     "hand": "print",
+     "size": 1.25,
+     "align": "center"
+    },
+    {
+     "text": "县第一中学",
+     "hand": "print",
+     "size": 0.8,
+     "align": "center",
+     "color": "rgba(29, 27, 24, 0.7)"
+    },
+    {
+     "text": "校长　郭振华　一九八四—一九九五",
+     "hand": "print",
+     "size": 1.0,
+     "indent": 2
+    },
+    {
+     "text": "校长　何文斌　一九九五—二〇〇三",
+     "hand": "print",
+     "size": 1.0,
+     "indent": 2
+    },
+    {
+     "text": "校长　杜建国　二〇〇三—二〇一四",
+     "hand": "print",
+     "size": 1.0,
+     "indent": 2
+    },
+    {
+     "text": "校长　冯立新　二〇一四—",
+     "hand": "print",
+     "size": 1.0,
+     "indent": 2
+    }
+   ]
+  }
+ ]
+}

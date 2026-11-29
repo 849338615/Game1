@@ -1,0 +1,68 @@
+{
+ "id": "D_BOARD_1999",
+ "title": "量化考核表",
+ "paper": "ledger",
+ "pages": [
+  {
+   "blocks": [
+    {
+     "text": "县第一中学学生宿舍量化考核表",
+     "hand": "print",
+     "size": 1.1,
+     "align": "center"
+    },
+    {
+     "text": "七号楼　三楼　一九九九年一月　第三周",
+     "hand": "print",
+     "size": 0.9,
+     "align": "center"
+    },
+    {
+     "text": "宿舍\t内务\t纪律\t安全\t扣分\t事由",
+     "hand": "print"
+    },
+    {
+     "text": "三〇一\t10\t10\t10\t0\t",
+     "hand": "print"
+    },
+    {
+     "text": "三〇二\t10\t8\t10\t扣2分\t夜不归宿1人",
+     "hand": "print"
+    },
+    {
+     "text": "三〇三\t9\t10\t10\t扣1分\t窗台堆放杂物",
+     "hand": "print"
+    },
+    {
+     "text": "三〇四\t10\t10\t10\t0\t",
+     "hand": "print"
+    },
+    {
+     "text": "三〇五\t10\t10\t9\t扣1分\t违规使用电器",
+     "hand": "print"
+    },
+    {
+     "text": "三〇六\t10\t10\t10\t0\t",
+     "hand": "print"
+    },
+    {
+     "text": "三〇七\t10\t10\t10\t0\t",
+     "hand": "print"
+    },
+    {
+     "text": "本月流动红旗：三〇二",
+     "hand": "print",
+     "size": 0.9
+    },
+    {
+     "text": "取消。夜不归宿，全校通报。　杜",
+     "hand": "du",
+     "size": 1.25,
+     "color": "#b0302a",
+     "indent": 8,
+     "rotate": -2
+    }
+   ]
+  }
+ ]
+}

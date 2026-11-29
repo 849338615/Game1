@@ -1,0 +1,37 @@
+{
+ "id": "D_SLIP",
+ "title": "窗上的纸条",
+ "paper": "plain",
+ "keep": true,
+ "section": "files",
+ "sample": "han",
+ "pages": [
+  {
+   "blocks": [
+    {
+     "text": "记得",
+     "hand": "zn",
+     "align": "right",
+     "size": 0.8,
+     "when": {
+      "remembered": "D_SLIP"
+     }
+    },
+    {
+     "text": "夜里要热水，\n下楼敲窗。",
+     "hand": "han",
+     "size": 1.6,
+     "color": "#27408b",
+     "rotate": -1.5
+    },
+    {
+     "text": "——韩",
+     "hand": "han",
+     "size": 1.4,
+     "color": "#27408b",
+     "align": "right"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,200 @@
+{
+  "id": "4f",
+  "name": "四楼",
+  "floor": 4,
+  "space": "corridor",
+  "surface": "dust",
+  "signal": 0,
+  "speakers": [{"az": 90, "el": 40, "dist": 6}],
+  "ambience": [
+    {"sound": "AMB_DEAD_AIR"},
+    {
+      "sound": "GS_LOOP_PRESSURE",
+      "gain": 0.5,
+      "when": {"all": [{"flag": "loop4f_lap", "gte": 2}, {"not": {"flag": "loop4f_broken"}}]}
+    }
+  ],
+  "oneShots": [
+    {"id": "settle", "sounds": ["OS_SETTLE_CREAK"], "minGap": 60, "maxGap": 180, "az": [0, 360], "dist": [4, 15]},
+    {"id": "chain", "sounds": ["DR_CHAIN_RATTLE"], "minGap": 120, "maxGap": 300, "az": [80, 100], "dist": [15, 15]},
+    {
+      "id": "flicker",
+      "sounds": ["OS_TUBE_FLICKER"],
+      "minGap": 10,
+      "maxGap": 30,
+      "az": [0, 360],
+      "el": [60, 80],
+      "dist": [3, 3],
+      "when": {"all": [{"flag": "loop4f_lap", "eq": 2}, {"not": {"flag": "loop4f_broken"}}]}
+    }
+  ],
+  "views": [
+    {
+      "id": "V_4F_WEST",
+      "label": "sealed 4F corridor facing west (VAR_4F_WEST; the 4F loop)",
+      "yaw": 270,
+      "still": "assets/img/var_4f_west.webp",
+      "depth": "assets/depth/v_c_west.png",
+      "dark": {"mode": "shader", "level": 0.95, "glow": 0.5},
+      "turns": {"back": "V_4F_EAST"},
+      "exits": [
+        {
+          "id": "x_4f_west_lap",
+          "to": "V_4F_WEST",
+          "area": [0.3, 0.55, 0.7, 0.85],
+          "clip": "T_C_WALK_W_4F",
+          "when": {"all": [{"not": {"flag": "loop4f_broken"}}, {"not": {"flag": "loop4f_straight"}}]},
+          "actions": [{"do": "inc", "flag": "loop4f_lap"}],
+          "minutes": 1
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "h_4f_barrier",
+          "area": [0.3, 0.45, 0.7, 0.7],
+          "when": {"any": [{"flag": "loop4f_broken"}, {"flag": "loop4f_straight"}]}
+        }
+      ],
+      "layers": [
+        {"id": "x2", "kind": "light", "rect": [0.46, 0.15, 0.54, 0.2], "color": "#3cff8c", "glow": 0.35},
+        {"id": "x3", "kind": "light", "rect": [0.49, 0.39, 0.51, 0.41], "color": "#3cff8c", "glow": 0.25},
+        {"id": "dust", "kind": "dust"}
+      ],
+      "variants": [
+        {
+          "id": "VAR_4F_WEST_TORN",
+          "when": {"all": [{"flag": "loop4f_lap", "gte": 2}, {"not": {"flag": "loop4f_broken"}}]},
+          "still": "assets/img/var_4f_west_torn.webp"
+        },
+        {
+          "id": "ST_4F_WEST_LAP2",
+          "when": {"flag": "loop4f_lap", "eq": 2},
+          "addLayers": [{"id": "x2", "kind": "light", "pattern": "flicker", "rate": 7}]
+        },
+        {
+          "id": "ST_4F_WEST_LAP3",
+          "when": {"flag": "loop4f_lap", "gte": 3},
+          "addLayers": [{"id": "x2", "kind": "light", "pattern": "dead", "glow": 0}]
+        },
+        {
+          "id": "ST_4F_WEST_FINAL",
+          "when": {
+            "all": [
+              {"not": {"flag": "loop4f_broken"}},
+              {
+                "any": [
+                  {"flag": "loop4f_lap", "gte": 3},
+                  {"all": [{"flag": "bed6_warmed"}, {"flag": "loop4f_lap", "gte": 1}]}
+                ]
+              }
+            ]
+          },
+          "addExits": [
+            {
+              "id": "x_4f_west_turnback",
+              "to": "V_4F_EAST",
+              "area": [0, 0.86, 1, 1],
+              "clip": "S_TURN_G",
+              "actions": [{"do": "set", "flag": "loop4f_broken", "value": true}],
+              "minutes": 0
+            }
+          ],
+          "addPreload": ["S_TURN_G", "GS_KNOCK_XU_WOOD"]
+        }
+      ],
+      "preload": ["T_C_WALK_W_4F"],
+      "parallax": 1
+    },
+    {
+      "id": "V_4F_EAST",
+      "label": "sealed 4F corridor facing east toward the gate (VAR_4F_EAST)",
+      "yaw": 90,
+      "still": "assets/img/var_4f_east.webp",
+      "depth": "assets/depth/v_c_east.png",
+      "dark": {"mode": "shader", "level": 0.95, "glow": 0.3},
+      "turns": {"back": "V_4F_WEST"},
+      "exits": [
+        {
+          "id": "x_4f_east_gate",
+          "to": "V_ST_DOWN",
+          "area": [0.37, 0.23, 0.65, 0.73],
+          "clip": "T_C_TO_ST_G",
+          "when": {"hour": {"lt": "04:44"}},
+          "actions": [{"do": "set", "flag": "floor", "value": 4}]
+        },
+        {
+          "id": "x_4f_east_gate_fast",
+          "to": "V_ST_DOWN",
+          "area": [0.37, 0.23, 0.65, 0.73],
+          "clip": "T_C_TO_ST_G_FAST",
+          "when": {"hour": {"gte": "04:44"}},
+          "actions": [{"do": "set", "flag": "floor", "value": 4}]
+        },
+        {
+          "id": "x_4f_east_414",
+          "to": "V_4F_DOOR",
+          "area": [0.8, 0.28, 0.866, 0.85],
+          "style": "walk",
+          "when": {"flag": "loop4f_broken"},
+          "minutes": 1
+        }
+      ],
+      "layers": [
+        {
+          "id": "x1",
+          "kind": "light",
+          "rect": [0.48, 0.24, 0.54, 0.28],
+          "color": "#3cff8c",
+          "strength": 0.6,
+          "glow": 0.3
+        },
+        {
+          "id": "strobe",
+          "kind": "light",
+          "pattern": "strobe",
+          "rate": 10,
+          "strength": 1.4,
+          "when": {"flag": "js3_strobe"},
+          "in": 0,
+          "out": 0
+        },
+        {
+          "id": "pulse",
+          "kind": "light",
+          "pattern": "pulse",
+          "rate": 0.6,
+          "strength": 0.5,
+          "when": {"flag": "js3_pulse"}
+        },
+        {"id": "dust", "kind": "dust"}
+      ],
+      "variants": [
+        {"id": "VAR_4F_EAST_AJAR", "when": {"flag": "loop4f_broken"}, "still": "assets/img/var_4f_east_ajar.webp"}
+      ],
+      "preload": ["M_EXERCISE", "VX01", "EL_PA_CRACKLE"],
+      "parallax": 1
+    },
+    {
+      "id": "V_4F_DOOR",
+      "label": "414's door, ajar (VAR_4F_DOOR)",
+      "yaw": 180,
+      "still": "assets/img/var_4f_door.webp",
+      "depth": "assets/depth/v_c_door.png",
+      "dark": {"mode": "shader", "level": 0.95, "glow": 0.3},
+      "turns": {"left": "V_4F_EAST", "right": "V_4F_WEST"},
+      "exits": [{"id": "x_4f_door_in", "to": "V_414_WINDOW", "area": [0.37, 0.12, 0.62, 0.85], "clip": "T_DOOR_IN_G"}],
+      "text": [
+        {
+          "id": "t_plate414",
+          "quad": [[0.47, 0.14], [0.54, 0.14], [0.54, 0.17], [0.47, 0.17]],
+          "text": "四一四",
+          "hand": "print",
+          "color": "rgba(29, 27, 24, 0.8)",
+          "size": 0.76
+        }
+      ],
+      "layers": [{"id": "dust", "kind": "dust"}],
+      "parallax": 1
+    }
+  ]
+}

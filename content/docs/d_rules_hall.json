@@ -1,0 +1,103 @@
+{
+ "id": "D_RULES_HALL",
+ "title": "门厅：宿舍守则",
+ "paper": "plain",
+ "keep": true,
+ "section": "rules",
+ "pages": [
+  {
+   "blocks": [
+    {
+     "text": "记得",
+     "hand": "zn",
+     "align": "right",
+     "size": 0.8,
+     "when": {
+      "remembered": "D_RULES_HALL"
+     }
+    },
+    {
+     "text": "七号宿舍楼学生宿舍守则",
+     "hand": "print",
+     "size": 1.15,
+     "align": "center",
+     "color": "#1d1b18"
+    },
+    {
+     "text": "（二〇〇三年九月修订）",
+     "hand": "print",
+     "size": 0.7,
+     "align": "center",
+     "color": "#1d1b18"
+    },
+    {
+     "text": "一、严格遵守作息时间。二十三时整熄灯。熄灯后不得下床走动，不得说话，不得使用手机等电器。",
+     "hand": "print",
+     "size": 0.85,
+     "color": "#1d1b18"
+    },
+    {
+     "text": "二、宿舍楼大门每晚二十三时上锁，次日五时三十分开启，锁门后任何人不得进出。夜不归宿者一经查实，全校通报批评，记入量化考核。",
+     "hand": "print",
+     "size": 0.85,
+     "color": "#1d1b18"
+    },
+    {
+     "text": "三、宿管员每晚二十三时广播点名，二十三时三十分查寝。点名时须本人答“到”；查寝时须在本人床位，宿舍长如实报告人数。",
+     "hand": "print",
+     "size": 0.85,
+     "color": "#1d1b18"
+    },
+    {
+     "text": "四、四楼为危房，已封闭，严禁进入。",
+     "hand": "print",
+     "size": 0.85,
+     "color": "#1d1b18"
+    },
+    {
+     "text": "以上各条由宿管员监督执行，违者按《学生量化考核细则》扣分。",
+     "hand": "print",
+     "size": 0.8,
+     "color": "#1d1b18"
+    },
+    {
+     "text": "县第一中学学生处",
+     "hand": "print",
+     "size": 0.85,
+     "align": "right",
+     "color": "#1d1b18"
+    },
+    {
+     "text": "校长　杜建国",
+     "hand": "print",
+     "size": 0.85,
+     "align": "right",
+     "color": "#1d1b18"
+    },
+    {
+     "text": "安全无小事　七号楼建楼以来未发生一起安全责任事故",
+     "hand": "print",
+     "size": 0.85,
+     "align": "center",
+     "color": "#b0302a",
+     "when": {
+      "not": {
+       "flag": "end1_coda"
+      }
+     }
+    },
+    {
+     "text": "安全无小事　七号楼建楼以来未发生一起安全责任事故",
+     "hand": "print",
+     "size": 0.85,
+     "align": "center",
+     "color": "#b0302a",
+     "strike": true,
+     "when": {
+      "flag": "end1_coda"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,71 @@
+{
+  "id": "laundry",
+  "name": "洗衣房",
+  "floor": 1,
+  "space": "laundry",
+  "surface": "tile",
+  "signal": 0,
+  "speakers": [{"az": 180, "el": 40, "dist": 3}],
+  "ambience": [{"sound": "AMB_LAUNDRY"}],
+  "oneShots": [
+    {"id": "drip", "sounds": ["OS_DRIP_SINGLE"], "minGap": 5, "maxGap": 15, "az": [350, 10], "dist": [2, 2]},
+    {
+      "id": "hammer",
+      "sounds": ["OS_WATER_HAMMER"],
+      "minGap": 60,
+      "maxGap": 150,
+      "az": [350, 10],
+      "el": [30, 30],
+      "dist": [3, 3]
+    }
+  ],
+  "views": [
+    {
+      "id": "V_LAUNDRY",
+      "label": "laundry, facing north: twin tubs, sink, the lost-and-found cabinet",
+      "yaw": 0,
+      "still": "assets/img/v_laundry.webp",
+      "depth": "assets/depth/v_laundry.png",
+      "dark": {"mode": "shader", "level": 0.9, "glow": 0.5},
+      "exits": [
+        {"id": "x_laundry_back", "to": "V_HALL_DOORS", "area": [0.04, 0.86, 0.72, 1.0], "style": "walk", "minutes": 1}
+      ],
+      "hotspots": [{"id": "h_laundry_cabinet", "area": [0.75, 0.18, 0.86, 0.7], "closeup": "C_LOSTFOUND"}],
+      "text": [
+        {
+          "id": "t_lf_card",
+          "quad": [[0.79, 0.33], [0.83, 0.33], [0.83, 0.4], [0.79, 0.4]],
+          "text": "失物\n招领",
+          "hand": "print",
+          "size": 0.35
+        }
+      ],
+      "layers": [
+        {"id": "window", "kind": "light", "rect": [0.41, 0.21, 0.59, 0.52], "color": "#8fa6c8", "strength": 0.2}
+      ],
+      "parallax": 1
+    },
+    {
+      "id": "C_LOSTFOUND",
+      "label": "the cabinet open: the blue-flowered 棉袄 in a fertiliser sack",
+      "kind": "closeup",
+      "yaw": 0,
+      "still": "assets/img/c_lostfound.webp",
+      "depth": "assets/depth/c_lostfound.png",
+      "dark": {"mode": "shader", "level": 0.9, "glow": 0.5},
+      "hotspots": [{"id": "h_lostfound_coat", "area": [0.31, 0.38, 0.73, 0.76]}],
+      "text": [
+        {
+          "id": "t_lf_tag",
+          "quad": [[0.485, 0.63], [0.54, 0.63], [0.54, 0.74], [0.485, 0.74]],
+          "text": "三〇二\n许\n待领",
+          "hand": "han",
+          "color": "#27408b",
+          "size": 0.204
+        }
+      ],
+      "back": "V_LAUNDRY",
+      "parallax": 0.6
+    }
+  ]
+}

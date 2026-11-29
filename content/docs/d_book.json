@@ -1,0 +1,145 @@
+{
+ "id": "D_BOOK",
+ "title": "点名册",
+ "paper": "ledger",
+ "keep": true,
+ "section": "files",
+ "pages": [
+  {
+   "blocks": [
+    {
+     "text": "记得",
+     "hand": "zn",
+     "align": "right",
+     "size": 0.8,
+     "when": {
+      "remembered": "D_BOOK"
+     },
+     "at": [
+      0.86,
+      0.045
+     ]
+    },
+    {
+     "text": "七号楼学生点名册",
+     "hand": "print",
+     "size": 0.95
+    },
+    {
+     "text": "二〇一九年一月二十日　星期日",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b"
+    },
+    {
+     "text": "床号\t姓名\t备注",
+     "hand": "print",
+     "size": 0.9
+    },
+    {
+     "text": "三〇二",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b"
+    },
+    {
+     "text": "一\t李佳怡\t",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b"
+    },
+    {
+     "text": "二\t王小雨\t",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b"
+    },
+    {
+     "text": "三\t孙婷\t",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b"
+    },
+    {
+     "text": "四\t周宁\t宿舍长",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b"
+    },
+    {
+     "text": "五\t马晓蕾\t",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b"
+    },
+    {
+     "text": "六\t（空）\t",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b",
+     "when": {
+      "not": {
+       "flag": "name_written"
+      }
+     }
+    },
+    {
+     "text": "六\t许静　960417\t",
+     "hand": "zn",
+     "size": 1.15,
+     "color": "#3a3a3a",
+     "when": {
+      "flag": "name_written"
+     }
+    },
+    {
+     "text": "应到　五",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b",
+     "when": {
+      "not": {
+       "flag": "name_written"
+      }
+     }
+    },
+    {
+     "text": "应到　五",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b",
+     "strike": true,
+     "when": {
+      "flag": "name_written"
+     }
+    },
+    {
+     "text": "六",
+     "hand": "zn",
+     "size": 1.15,
+     "color": "#3a3a3a",
+     "indent": 3,
+     "when": {
+      "flag": "name_written"
+     }
+    },
+    {
+     "text": "实到　五",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b"
+    },
+    {
+     "text": "修改人：周宁",
+     "hand": "zn",
+     "size": 1.1,
+     "color": "#3a3a3a",
+     "align": "right",
+     "when": {
+      "flag": "name_written"
+     }
+    }
+   ]
+  }
+ ]
+}

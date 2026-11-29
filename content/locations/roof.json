@@ -1,0 +1,81 @@
+{
+  "id": "roof",
+  "name": "天台",
+  "floor": 7,
+  "space": "rooftop",
+  "surface": "snow",
+  "signal": 3,
+  "speakers": [{"az": 200, "el": 10, "dist": 6}],
+  "ambience": [
+    {"sound": "AMB_SNOW_STILL"},
+    {"sound": "AMB_DOGS_DISTANT", "at": {"az": 180, "el": 0, "dist": 150}, "gain": 0.3}
+  ],
+  "oneShots": [
+    {"id": "snowslide", "sounds": ["OS_SNOW_SLIDE"], "minGap": 90, "maxGap": 200, "az": [0, 360], "dist": [5, 5]},
+    {"id": "dog", "sounds": ["OS_DOG_BARK_FAR"], "minGap": 60, "maxGap": 180, "az": [120, 240], "dist": [200, 200]},
+    {
+      "id": "ball",
+      "sounds": ["OS_BASKETBALL"],
+      "minGap": 60,
+      "maxGap": 120,
+      "az": [140, 160],
+      "dist": [80, 80],
+      "when": {"hour": {"eq": "03:00"}}
+    }
+  ],
+  "views": [
+    {
+      "id": "V_ROOF",
+      "label": "the roof facing south: parapet, water tanks, the PA horn",
+      "yaw": 180,
+      "still": "assets/img/v_roof.webp",
+      "depth": "assets/depth/v_roof.png",
+      "dark": {"mode": "image", "image": "assets/img/drk_roof.webp", "level": 0.4, "glow": 0.5},
+      "exits": [
+        {
+          "id": "x_roof_door",
+          "to": "V_ST_DOWN",
+          "area": [0.04, 0.11, 0.16, 0.8],
+          "style": "walk",
+          "actions": [
+            {"do": "set", "flag": "floor", "value": 6},
+            {"do": "sound", "sound": "DR_STEEL_DOOR", "at": {"az": 300, "dist": 2}}
+          ],
+          "minutes": 1
+        }
+      ],
+      "hotspots": [
+        {"id": "h_roof_parapet", "area": [0.4, 0.5, 0.86, 0.75], "closeup": "C_ROOF_EDGE"},
+        {"id": "h_roof_horn", "area": [0.51, 0.24, 0.58, 0.55]}
+      ],
+      "layers": [
+        {"id": "doorspill", "kind": "light", "rect": [0.04, 0.11, 0.16, 0.8], "color": "#ffcf8a", "glow": 0.5},
+        {
+          "id": "gatelamp",
+          "kind": "light",
+          "rect": [0.6, 0.41, 0.62, 0.44],
+          "shape": "ellipse",
+          "color": "#ffe3a8",
+          "glow": 0.4
+        },
+        {"id": "snow", "kind": "snow", "wind": 0}
+      ],
+      "parallax": 1
+    },
+    {
+      "id": "C_ROOF_EDGE",
+      "label": "over the parapet: the porch light, the thermos, the rectangle where no snow settles",
+      "kind": "closeup",
+      "yaw": 180,
+      "still": "assets/img/c_roof_edge.webp",
+      "depth": "assets/depth/c_roof_edge.png",
+      "dark": {"mode": "shader", "level": 0.9, "glow": 0.5},
+      "hotspots": [{"id": "h_roofedge_rect", "area": [0.57, 0.52, 0.68, 0.63]}],
+      "layers": [
+        {"id": "porch", "kind": "light", "rect": [0.38, 0.49, 0.54, 0.62], "color": "#ffcf7a", "strength": 0.5}
+      ],
+      "back": "V_ROOF",
+      "parallax": 0.6
+    }
+  ]
+}

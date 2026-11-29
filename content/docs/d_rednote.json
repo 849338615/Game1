@@ -1,0 +1,907 @@
+{
+ "id": "D_REDNOTE",
+ "title": "红本子",
+ "paper": "old",
+ "keep": true,
+ "section": "files",
+ "pages": [
+  {
+   "blocks": [
+    {
+     "text": "记得",
+     "hand": "zn",
+     "align": "right",
+     "size": 0.8,
+     "when": {
+      "remembered": "D_REDNOTE"
+     }
+    },
+    {
+     "text": "一九九九年一月二十日　大寒　夜",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "三〇二　应到六人　实到五人　缺：许静",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "是我让她去的。主任问，我说不知道。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "十一点二十我上的链子。她回来敲门，说阿姨您说给我留门的。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "我听着呢。我把收音机开大了。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "两点我拿手电照了照，她冲我招手，说阿姨查寝了吗，我在这儿，您给我记上。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "我记的是：正常。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "四点四十四我到门口看了一眼。我又回去了。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "五点半开门。她坐在门斗里，手贴着玻璃，怀里还抱着两个暖壶。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "六点四十她妈来了，在大门口，把棉袄交给我，叫我捎给她。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "我接了。我没说。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    }
+   ]
+  },
+  {
+   "blocks": [
+    {
+     "text": "二〇〇〇年　大寒",
+     "hand": "han",
+     "size": 1.05,
+     "color": "#27408b"
+    },
+    {
+     "text": "三〇二",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "王丽娜　张红梅　李雪　刘艳　赵晶",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "许静",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b",
+     "strike": true
+    },
+    {
+     "text": "十一点点名，三〇二答了六声到。我说实到五人。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "门斗的灯我开着，暖壶灌满了，搁在台阶上。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    }
+   ]
+  },
+  {
+   "blocks": [
+    {
+     "text": "二〇〇一年　大寒",
+     "hand": "han",
+     "size": 1.05,
+     "color": "#27408b"
+    },
+    {
+     "text": "三〇二",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "孙丽华　杨秀芳　周亚男　陈怡　马莉",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "许静",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b",
+     "strike": true
+    },
+    {
+     "text": "有个丫头两点开了门，早上坐在楼梯上，问她叫啥，说不上来。我在守则上写了一条。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "第二天黑夜点名，她答上来了。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    }
+   ]
+  },
+  {
+   "blocks": [
+    {
+     "text": "二〇〇二年　大寒",
+     "hand": "han",
+     "size": 1.05,
+     "color": "#27408b"
+    },
+    {
+     "text": "三〇二",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "吴冬梅　高敏　林芳　何丹　郑佳",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "许静",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b",
+     "strike": true
+    },
+    {
+     "text": "丫头们说台阶上那个暖壶，是给野猫留的水。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "早上暖壶还是满的，凉透了。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    }
+   ]
+  },
+  {
+   "blocks": [
+    {
+     "text": "二〇〇三年　大寒",
+     "hand": "han",
+     "size": 1.05,
+     "color": "#27408b"
+    },
+    {
+     "text": "三〇二",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "冯雪梅　董娟　宋颖　曹倩　田甜",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "许静",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b",
+     "strike": true
+    },
+    {
+     "text": "四楼封了。钥匙我留着。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    }
+   ]
+  },
+  {
+   "blocks": [
+    {
+     "text": "二〇〇四年　大寒",
+     "hand": "han",
+     "size": 1.05,
+     "color": "#27408b"
+    },
+    {
+     "text": "三〇二",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "胡月　罗萌　谢丽　邓佳琪　彭雪",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "许静",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b",
+     "strike": true
+    },
+    {
+     "text": "坐到一点，下锅炉房。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "炉子轰轰的，电话响没响，我听不见。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    }
+   ]
+  },
+  {
+   "blocks": [
+    {
+     "text": "二〇〇五年　大寒",
+     "hand": "han",
+     "size": 1.05,
+     "color": "#27408b"
+    },
+    {
+     "text": "三〇二",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "蒋欣　沈璐　姜楠　崔莹　白雪",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "许静",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b",
+     "strike": true
+    },
+    {
+     "text": "有个丫头半夜下楼，问我谁在敲门。我说是风。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "我在守则上又写了一条。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    }
+   ]
+  },
+  {
+   "blocks": [
+    {
+     "text": "二〇〇六年　大寒",
+     "hand": "han",
+     "size": 1.05,
+     "color": "#27408b"
+    },
+    {
+     "text": "三〇二",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "于晓丽　潘悦　戴娜　夏雨　钟颖",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "许静",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b",
+     "strike": true
+    },
+    {
+     "text": "五点半开的门。我没往外看。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    }
+   ]
+  },
+  {
+   "blocks": [
+    {
+     "text": "二〇〇七年　大寒",
+     "hand": "han",
+     "size": 1.05,
+     "color": "#27408b"
+    },
+    {
+     "text": "三〇二",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "汪洁　范琳　石慧　金鑫　陆瑶",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "许静",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b",
+     "strike": true
+    },
+    {
+     "text": "下了一宿雪，四点多才仃。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "早上扫台阶，暖壶旁边有一小块，雪没落上。我没扫那块。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    }
+   ]
+  },
+  {
+   "blocks": [
+    {
+     "text": "二〇〇八年　大寒",
+     "hand": "han",
+     "size": 1.05,
+     "color": "#27408b"
+    },
+    {
+     "text": "三〇二",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "侯佳　邵丹丹　秦月　贾茹　尹爽",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "许静",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b",
+     "strike": true
+    },
+    {
+     "text": "三楼别的屋暖气都不行了，就三〇二还热。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "六号床那头，还是冷。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    }
+   ]
+  },
+  {
+   "blocks": [
+    {
+     "text": "二〇〇九年　大寒",
+     "hand": "han",
+     "size": 1.05,
+     "color": "#27408b"
+    },
+    {
+     "text": "三〇二",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "王小敏　黄莉　唐悦　程露　魏晨",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "许静",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b",
+     "strike": true
+    },
+    {
+     "text": "四号床那个丫头叫程露，问我六号床咋不住人。我说放行李。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "早上四楼的灰上多了一溜鞋印。她回来了就好。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    }
+   ]
+  },
+  {
+   "blocks": [
+    {
+     "text": "二〇一〇年　大寒",
+     "hand": "han",
+     "size": 1.05,
+     "color": "#27408b"
+    },
+    {
+     "text": "三〇二",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "梁冰　苏晴　任佳慧　阎妮　方圆",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "许静",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b",
+     "strike": true
+    },
+    {
+     "text": "我病了一场，还是来了。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "一点那会儿我在锅炉房坐着，炉子烧得旺。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    }
+   ]
+  },
+  {
+   "blocks": [
+    {
+     "text": "二〇一一年　大寒",
+     "hand": "han",
+     "size": 1.05,
+     "color": "#27408b"
+    },
+    {
+     "text": "三〇二",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "熊菲　邱璐璐　叶子　袁梦　常乐",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "许静",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b",
+     "strike": true
+    },
+    {
+     "text": "门斗那个灯泡憋了，我自己换的。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "暖气后半夜仃了一会儿。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    }
+   ]
+  },
+  {
+   "blocks": [
+    {
+     "text": "二〇一二年　大寒",
+     "hand": "han",
+     "size": 1.05,
+     "color": "#27408b"
+    },
+    {
+     "text": "三〇二",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "韦晓晨　傅丹　雷蕾　康雯　牛雅文",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "许静",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b",
+     "strike": true
+    },
+    {
+     "text": "今年寄到柳河乡的钱，退回来了。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "她妈没了。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "汇款单　收款人：李秀兰　本县柳河乡\n金额：贰佰元整　汇款人：",
+     "hand": "print",
+     "size": 0.72,
+     "color": "rgba(30, 40, 60, 0.85)",
+     "rotate": 1.5,
+     "fx": [
+      "tape"
+     ]
+    },
+    {
+     "text": "退回　收款人已故",
+     "hand": "print",
+     "size": 1.0,
+     "color": "rgba(176, 48, 42, 0.8)",
+     "rotate": -6,
+     "align": "center"
+    }
+   ]
+  },
+  {
+   "blocks": [
+    {
+     "text": "二〇一三年　大寒",
+     "hand": "han",
+     "size": 1.05,
+     "color": "#27408b"
+    },
+    {
+     "text": "三〇二",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "刘雨婷　张欣　王蕊　李梦瑶　杨柳",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "许静",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b",
+     "strike": true
+    },
+    {
+     "text": "今年一点我没下锅炉房，在四一四坐着。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "两点，楼下有人敲门，咚、咚咚。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "我没下去。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    }
+   ]
+  },
+  {
+   "blocks": [
+    {
+     "text": "二〇一四年　大寒",
+     "hand": "han",
+     "size": 1.05,
+     "color": "#27408b"
+    },
+    {
+     "text": "三〇二",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "陈佳琪　赵雪　孙悦　吴桐　郭婷婷",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "许静",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b",
+     "strike": true
+    },
+    {
+     "text": "杜校长退了。学校给他开了欢送会，我没去。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    }
+   ]
+  },
+  {
+   "blocks": [
+    {
+     "text": "二〇一五年　大寒",
+     "hand": "han",
+     "size": 1.05,
+     "color": "#27408b"
+    },
+    {
+     "text": "三〇二",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "任佳　冯琳　黄雨欣　谢婉　曹悦",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "许静",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b",
+     "strike": true
+    },
+    {
+     "text": "上头说七号楼要拆，还没定下来。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "点名，又是六个。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    }
+   ]
+  },
+  {
+   "blocks": [
+    {
+     "text": "二〇一六年　大寒",
+     "hand": "han",
+     "size": 1.05,
+     "color": "#27408b"
+    },
+    {
+     "text": "三〇二",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "邓梓涵　唐诗　叶可欣　周玥　何晴",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "许静",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b",
+     "strike": true
+    },
+    {
+     "text": "丫头们答到答得齐，六声。我说实到五人。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "这话我说了十几年了。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    }
+   ]
+  },
+  {
+   "blocks": [
+    {
+     "text": "二〇一七年　大寒",
+     "hand": "han",
+     "size": 1.05,
+     "color": "#27408b"
+    },
+    {
+     "text": "三〇二",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "马欣怡　朱琳　胡梦　高雨萱　林雪",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "许静",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b",
+     "strike": true
+    },
+    {
+     "text": "腿不行了，上四楼歇了三回。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "茶端上去，没喝几口就凉了。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    }
+   ]
+  },
+  {
+   "blocks": [
+    {
+     "text": "二〇一八年　大寒",
+     "hand": "han",
+     "size": 1.05,
+     "color": "#27408b"
+    },
+    {
+     "text": "三〇二",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "罗思琪　刘诗雨　宋佳　张雨晴　蒋婷",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "许静",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b",
+     "strike": true
+    },
+    {
+     "text": "楼明年开春拆。我跟学校说，我留到最后。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "明年是最后一回了。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    }
+   ]
+  },
+  {
+   "blocks": [
+    {
+     "text": "二〇一九年一月二十日　大寒",
+     "hand": "han",
+     "size": 1.05,
+     "color": "#27408b"
+    },
+    {
+     "text": "三〇二：李佳怡　王小雨　孙婷　周宁　马晓蕾　许静",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "最后一年了。楼要拆了，我也该走了。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "今年我不划了。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "可我也不敢往那本上写。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    }
+   ]
+  }
+ ]
+}

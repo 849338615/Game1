@@ -1,0 +1,215 @@
+{
+  "id": "wash",
+  "name": "水房",
+  "floor": 3,
+  "space": "washroom",
+  "surface": "wet",
+  "signal": 1,
+  "speakers": [{"az": 90, "el": 40, "dist": 4}],
+  "ambience": [
+    {"sound": "AMB_WASH_DRIP", "gain": 0.7, "when": {"all": [{"not": {"flag": "drip_off"}}, {"hour": {"lt": "04:44"}}]}},
+    {
+      "sound": "AMB_WASH_DRIP",
+      "gain": 0.3,
+      "when": {"all": [{"not": {"flag": "drip_off"}}, {"hour": {"gte": "04:44"}}]}
+    },
+    {"sound": "AMB_WC_CISTERN", "at": {"az": 180, "el": 0, "dist": 4}, "gain": 0.5, "occlusion": 0.6},
+    {"sound": "AMB_TUBE_HUM", "at": {"az": 0, "el": 70, "dist": 2}, "gain": 0.3},
+    {
+      "sound": "AMB_WIND_STRONG",
+      "at": {"az": 270, "el": 0, "dist": 4},
+      "occlusion": 0.7,
+      "when": {"hour": {"eq": "23:00"}}
+    },
+    {
+      "sound": "AMB_WIND_WEAK",
+      "at": {"az": 270, "el": 0, "dist": 4},
+      "occlusion": 0.7,
+      "when": {"hour": {"eq": "00:00"}}
+    },
+    {"sound": "OB_TAP_RUN", "at": {"az": 0, "el": 0, "dist": 2}, "gain": 0.7, "when": {"flag": "tap_running"}}
+  ],
+  "oneShots": [
+    {
+      "id": "drip",
+      "sounds": ["OS_DRIP_SINGLE"],
+      "minGap": 4,
+      "maxGap": 12,
+      "az": [350, 10],
+      "dist": [2, 2],
+      "when": {"not": {"flag": "drip_off"}}
+    },
+    {
+      "id": "hammer",
+      "sounds": ["OS_WATER_HAMMER"],
+      "minGap": 60,
+      "maxGap": 150,
+      "az": [350, 10],
+      "el": [30, 30],
+      "dist": [3, 3]
+    }
+  ],
+  "views": [
+    {
+      "id": "V_WR_TAPS",
+      "label": "水房: the trough and the cup ledge, facing north (arrival of T_C_WALK_W)",
+      "yaw": 0,
+      "still": "assets/img/v_wr_taps.webp",
+      "depth": "assets/depth/v_wr_taps.png",
+      "dark": {"mode": "shader", "level": 0.85, "glow": 0.5},
+      "loop": {"clip": "L_WR_DRIP", "region": [0.205, 0.5499, 0.435, 0.858]},
+      "turns": {"left": "V_WR_MIRROR", "right": "V_WR_OUT"},
+      "exits": [{"id": "x_wr_wc", "to": "V_WC_STALLS", "area": [0.78, 0.2, 0.86, 0.85], "style": "walk", "minutes": 1}],
+      "hotspots": [
+        {
+          "id": "h_wr_cups",
+          "area": [0.135, 0.42, 0.45, 0.6],
+          "when": {"hour": {"eq": "23:00"}},
+          "closeup": "C_CUPLEDGE"
+        },
+        {"id": "h_wr_cups_note", "area": [0.135, 0.42, 0.45, 0.6], "when": {"hour": {"gte": "00:00"}}},
+        {"id": "h_wr_tap", "area": [0.17, 0.63, 0.24, 0.75]}
+      ],
+      "layers": [
+        {
+          "id": "tube",
+          "kind": "light",
+          "rect": [0.27, 0.0, 0.38, 0.15],
+          "pattern": "flicker",
+          "rate": 3,
+          "strength": 0.8
+        },
+        {
+          "id": "window",
+          "kind": "light",
+          "rect": [0.54, 0.13, 0.74, 0.52],
+          "color": "#8fa6c8",
+          "strength": 0.3,
+          "when": {"flag": "lights_out"}
+        }
+      ],
+      "variants": [
+        {"id": "ST_WR_TAPS_LIT", "when": {"not": {"flag": "lights_out"}}, "dark": {"mode": "none"}, "fade": 0},
+        {"id": "VAR_WR_TAPS_CUP6", "when": {"hour": {"gte": "00:00"}}, "still": "assets/img/var_wr_taps_cup6.webp"},
+        {"id": "VAR_WR_TAPS_CUPGONE", "when": {"flag": "cup_gone"}, "still": "assets/img/var_wr_taps_cupgone.webp"},
+        {
+          "id": "ST_WR_TAPRUN",
+          "when": {"flag": "tap_running"},
+          "loop": {"clip": "L_WR_TAPRUN_LOOP", "region": [0.205, 0.5499, 0.435, 0.858]}
+        }
+      ],
+      "parallax": 1
+    },
+    {
+      "id": "V_WR_MIRROR",
+      "label": "水房: the cracked mirror, facing west",
+      "yaw": 290,
+      "still": "assets/img/v_wr_mirror.webp",
+      "depth": "assets/depth/v_wr_mirror.png",
+      "dark": {"mode": "shader", "level": 0.85, "glow": 0.5},
+      "turns": {"left": "V_WR_OUT", "right": "V_WR_TAPS"},
+      "hotspots": [{"id": "h_wr_mirror", "area": [0.24, 0.04, 0.86, 0.7]}],
+      "text": [
+        {
+          "id": "t_fog",
+          "quad": [[0.36, 0.18], [0.5, 0.18], [0.5, 0.3], [0.36, 0.3]],
+          "text": "楼下",
+          "hand": "xu",
+          "size": 0.716,
+          "when": {"flag": "fog_write"},
+          "reveal": 2.5,
+          "effect": "fog"
+        }
+      ],
+      "layers": [
+        {"id": "x3r", "kind": "light", "rect": [0.54, 0.34, 0.57, 0.37], "color": "#3cff8c", "glow": 0.3},
+        {
+          "id": "tube",
+          "kind": "light",
+          "rect": [0.31, 0.0, 0.43, 0.07],
+          "pattern": "flicker",
+          "rate": 3,
+          "strength": 0.8
+        }
+      ],
+      "variants": [
+        {"id": "ST_WR_MIRROR_LIT", "when": {"not": {"flag": "lights_out"}}, "dark": {"mode": "none"}, "fade": 0},
+        {
+          "id": "VAR_WR_MIRROR_TWO",
+          "when": {"flag": "mirror_two"},
+          "still": "assets/img/var_wr_mirror_two.webp",
+          "fade": 2
+        }
+      ],
+      "preload": ["GS_TALLY_DOUBLE", "GS_GLASS_FINGER", "S_WR_SHAPE", "OB_ENAMEL_CUP"],
+      "parallax": 1
+    },
+    {
+      "id": "V_WR_OUT",
+      "label": "水房 door looking back east along the corridor",
+      "yaw": 90,
+      "still": "assets/img/v_wr_out.webp",
+      "depth": "assets/depth/v_wr_out.png",
+      "dark": {"mode": "shader", "level": 0.85, "glow": 0.5},
+      "turns": {"left": "V_WR_TAPS", "back": "V_WR_MIRROR"},
+      "exits": [{"id": "x_wr_out_walk", "to": "V_C_DOOR", "area": [0.3, 0.56, 0.7, 0.85], "clip": "T_C_WALK_E"}],
+      "layers": [
+        {"id": "x3", "kind": "light", "rect": [0.46, 0.06, 0.55, 0.11], "color": "#3cff8c", "glow": 0.35},
+        {"id": "x1", "kind": "light", "rect": [0.49, 0.39, 0.51, 0.41], "color": "#3cff8c", "glow": 0.3}
+      ],
+      "variants": [
+        {"id": "ST_WR_OUT_LIT", "when": {"not": {"flag": "lights_out"}}, "dark": {"mode": "none"}, "fade": 0}
+      ],
+      "parallax": 1
+    },
+    {
+      "id": "V_WC_STALLS",
+      "label": "the toilets: squat stalls, facing south",
+      "yaw": 180,
+      "still": "assets/img/v_wc_stalls.webp",
+      "depth": "assets/depth/v_wc_stalls.png",
+      "dark": {"mode": "shader", "level": 0.85, "glow": 0.5},
+      "exits": [{"id": "x_wc_back", "to": "V_WR_TAPS", "area": [0.88, 0.1, 1.0, 0.95], "style": "walk", "minutes": 1}],
+      "hotspots": [{"id": "h_wc_stall2", "area": [0.36, 0.33, 0.47, 0.82]}],
+      "layers": [
+        {
+          "id": "stallglow",
+          "kind": "light",
+          "rect": [0.36, 0.8, 0.47, 0.84],
+          "color": "#bcd4ff",
+          "strength": 0.8,
+          "when": {"flag": "xy_in_stall"}
+        },
+        {
+          "id": "window",
+          "kind": "light",
+          "rect": [0.5, 0.23, 0.65, 0.52],
+          "color": "#8fa6c8",
+          "strength": 0.25,
+          "when": {"flag": "lights_out"}
+        }
+      ],
+      "variants": [
+        {"id": "ST_WC_STALLS_LIT", "when": {"not": {"flag": "lights_out"}}, "dark": {"mode": "none"}, "fade": 0},
+        {"id": "VAR_WC_STALL_SHUT", "when": {"flag": "xy_in_stall"}, "still": "assets/img/var_wc_stall_shut.webp"}
+      ],
+      "preload": ["R12"],
+      "parallax": 1
+    },
+    {
+      "id": "C_CUPLEDGE",
+      "label": "the cup ledge: five enamel cups (base state only, D-CROPSTATE)",
+      "kind": "closeup",
+      "yaw": 0,
+      "still": "assets/img/c_cupledge.webp",
+      "depth": "assets/depth/c_cupledge.png",
+      "dark": {"mode": "shader", "level": 0.85, "glow": 0.5},
+      "hotspots": [{"id": "h_cupledge_count", "area": [0.05, 0.2, 0.95, 0.8]}],
+      "variants": [
+        {"id": "ST_CUPLEDGE_LIT", "when": {"not": {"flag": "lights_out"}}, "dark": {"mode": "none"}, "fade": 0}
+      ],
+      "back": "V_WR_TAPS",
+      "parallax": 0.6
+    }
+  ]
+}

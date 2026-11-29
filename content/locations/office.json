@@ -1,0 +1,643 @@
+{
+  "id": "office",
+  "name": "值班室",
+  "floor": 1,
+  "space": "office",
+  "surface": "tile",
+  "signal": 0,
+  "speakers": [{"az": 90, "el": 40, "dist": 1.5}],
+  "ambience": [
+    {"sound": "AMB_OFFICE", "gain": 0.7, "when": {"not": {"flag": "true_silence"}}},
+    {"sound": "AMB_OFFICE", "gain": 0.25, "when": {"flag": "true_silence"}},
+    {
+      "sound": "AMB_RADIO_COUNTY",
+      "at": {"az": 90, "el": 0, "dist": 1},
+      "gain": 0.6,
+      "when": {"all": [{"hour": {"eq": "01:00"}}, {"minute": {"lt": 161}}]}
+    },
+    {
+      "sound": "EL_RADIO_STATIC",
+      "at": {"az": 90, "el": 0, "dist": 1},
+      "gain": 0.3,
+      "when": {"any": [{"hour": {"eq": "02:00"}}, {"hour": {"eq": "03:00"}}]}
+    },
+    {
+      "sound": "AMB_RADIO_COUNTY",
+      "at": {"az": 270, "el": 0, "dist": 3},
+      "gain": 0.4,
+      "occlusion": 0.3,
+      "when": {"all": [{"hour": {"eq": "04:44"}}, {"not": {"flag": "true_silence"}}]}
+    },
+    {
+      "sound": "EL_HEATER",
+      "at": {"az": 270, "el": 0, "dist": 2},
+      "gain": 0.5,
+      "when": {"not": {"flag": "true_silence"}}
+    },
+    {
+      "sound": "EL_CRT_HUM",
+      "at": {"az": 90, "el": 0, "dist": 1.2},
+      "gain": 0.4,
+      "when": {"not": {"flag": "true_silence"}}
+    },
+    {
+      "sound": "BR_SNORE_OLD",
+      "at": {"az": 270, "el": 0, "dist": 3},
+      "gain": 0.6,
+      "occlusion": 0.3,
+      "when": {"any": [{"hour": {"eq": "02:00"}}, {"hour": {"eq": "03:00"}}]}
+    }
+  ],
+  "oneShots": [
+    {"id": "tick", "sounds": ["OS_RADIATOR_TICK"], "minGap": 15, "maxGap": 40, "az": [350, 10], "dist": [1.5, 1.5]},
+    {
+      "id": "cot",
+      "sounds": ["MV_BED_CREAK"],
+      "minGap": 60,
+      "maxGap": 180,
+      "az": [265, 275],
+      "dist": [3, 3],
+      "occlusion": 0.3,
+      "when": {"all": [{"hour": {"gte": "02:00"}}, {"not": {"flag": "true_silence"}}]}
+    },
+    {
+      "id": "cough",
+      "sounds": ["BR_COUGH_OLD"],
+      "minGap": 40,
+      "maxGap": 90,
+      "az": [265, 275],
+      "dist": [3, 3],
+      "occlusion": 0.3,
+      "when": {"all": [{"hour": {"eq": "04:44"}}, {"not": {"flag": "true_silence"}}]}
+    },
+    {
+      "id": "drawer",
+      "sounds": ["GS_KNOCK_XU_WOOD"],
+      "minGap": 20,
+      "maxGap": 20,
+      "az": [85, 95],
+      "el": [-30, -30],
+      "dist": [0.8, 0.8],
+      "when": {
+        "all": [
+          {"hour": {"eq": "04:44"}},
+          {"not": {"flag": "writing"}},
+          {"not": {"flag": "name_written"}},
+          {"not": {"flag": "beacon_loud"}}
+        ]
+      }
+    },
+    {
+      "id": "drawerloud",
+      "sounds": ["GS_KNOCK_XU_WOOD"],
+      "minGap": 20,
+      "maxGap": 20,
+      "az": [85, 95],
+      "el": [-30, -30],
+      "dist": [0.8, 0.8],
+      "gain": 1.6,
+      "when": {
+        "all": [
+          {"hour": {"eq": "04:44"}},
+          {"not": {"flag": "writing"}},
+          {"not": {"flag": "name_written"}},
+          {"flag": "beacon_loud"}
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "id": "V_OFF_BACK",
+      "label": "office: the back wall, key board and back-room curtain, facing west (arrival of T_HALL_OFFICE)",
+      "yaw": 270,
+      "still": "assets/img/v_off_back.webp",
+      "depth": "assets/depth/v_off_back.png",
+      "dark": {"mode": "shader", "level": 0.6, "glow": 0.5},
+      "turns": {"back": "V_OFF_DESK"},
+      "exits": [{"id": "x_off_out", "to": "V_HALL_WINDOW", "area": [0.88, 0.05, 1.0, 0.95], "clip": "T_HALL_OFFICE_R"}],
+      "hotspots": [
+        {
+          "id": "h_off_keyboard",
+          "area": [0.38, 0.22, 0.58, 0.41],
+          "when": {"all": [{"hour": {"gte": "02:00"}}, {"flag": "key_4f", "eq": "board"}]},
+          "closeup": "C_KEYBOARD"
+        },
+        {
+          "id": "h_off_keyboard_empty",
+          "area": [0.38, 0.22, 0.58, 0.41],
+          "when": {"any": [{"hour": {"eq": "01:00"}}, {"flag": "key_4f", "eq": "taken"}]}
+        },
+        {
+          "id": "h_off_key4f",
+          "area": [0.52, 0.31, 0.57, 0.4],
+          "when": {"all": [{"hour": {"gte": "02:00"}}, {"flag": "key_4f", "eq": "board"}]}
+        },
+        {"id": "h_off_curtain", "area": [0.135, 0.13, 0.33, 0.82]},
+        {"id": "h_off_coat", "area": [0.74, 0.14, 0.86, 0.71]},
+        {"id": "h_off_heater", "area": [0.135, 0.69, 0.22, 0.86]}
+      ],
+      "layers": [
+        {
+          "id": "heater",
+          "kind": "light",
+          "rect": [0.09, 0.69, 0.22, 0.92],
+          "color": "#ff7a2a",
+          "glow": 0.6,
+          "pattern": "pulse",
+          "rate": 0.3
+        },
+        {
+          "id": "curtainlamp",
+          "kind": "light",
+          "rect": [0.11, 0.13, 0.33, 0.82],
+          "color": "#ffcf8a",
+          "strength": 0.4,
+          "when": {"all": [{"hour": {"eq": "04:44"}}, {"not": {"flag": "true_silence"}}]}
+        }
+      ],
+      "variants": [
+        {
+          "id": "ST_OFF_BACK_DARK",
+          "when": {"any": [{"hour": {"eq": "02:00"}}, {"hour": {"eq": "03:00"}}]},
+          "dark": {"mode": "shader", "level": 0.93, "glow": 0.5}
+        },
+        {
+          "id": "VAR_OFF_BACK_NOKEY",
+          "when": {"any": [{"hour": {"eq": "01:00"}}, {"flag": "key_4f", "eq": "taken"}]},
+          "still": "assets/img/var_off_back_nokey.webp"
+        },
+        {
+          "id": "ST_OFF_BACK_0444",
+          "when": {"hour": {"eq": "04:44"}},
+          "dark": {"mode": "shader", "level": 0.85, "glow": 0.5}
+        }
+      ],
+      "preload": ["V13", "DR_KEYS_JINGLE", "DR_CURTAIN_RINGS", "V15"],
+      "parallax": 1
+    },
+    {
+      "id": "V_OFF_DESK",
+      "label": "office: the desk under the service window, facing east",
+      "yaw": 90,
+      "still": "assets/img/v_off_desk.webp",
+      "depth": "assets/depth/v_off_desk.png",
+      "dark": {"mode": "shader", "level": 0.6, "glow": 0.5},
+      "turns": {"back": "V_OFF_BACK"},
+      "exits": [{"id": "x_off_cctv", "to": "C_CCTV", "area": [0.77, 0.38, 0.86, 0.63], "style": "fade", "minutes": 0}],
+      "hotspots": [
+        {"id": "h_off_book", "area": [0.33, 0.61, 0.67, 0.75], "closeup": "C_BOOK"},
+        {"id": "h_off_log", "area": [0.54, 0.51, 0.67, 0.6], "doc": "D_DUTYLOG"},
+        {"id": "h_off_phone", "area": [0.17, 0.51, 0.3, 0.64]},
+        {"id": "h_off_radio", "area": [0.135, 0.3, 0.19, 0.7]},
+        {"id": "h_off_tea", "area": [0.71, 0.58, 0.8, 0.7]},
+        {"id": "h_off_tally", "area": [0.48, 0.54, 0.53, 0.61]},
+        {"id": "h_off_mic", "area": [0.65, 0.34, 0.76, 0.59]},
+        {"id": "h_off_drawer", "area": [0.33, 0.8, 0.71, 0.86]}
+      ],
+      "layers": [
+        {
+          "id": "lamp",
+          "kind": "light",
+          "rect": [0.28, 0.25, 0.39, 0.56],
+          "color": "#ffd9a0",
+          "strength": 0.6,
+          "when": {"any": [{"hour": {"eq": "01:00"}}, {"hour": {"eq": "04:44"}}]}
+        },
+        {
+          "id": "crt",
+          "kind": "light",
+          "rect": [0.79, 0.41, 0.95, 0.59],
+          "color": "#9fc4ff",
+          "glow": 0.5,
+          "pattern": "flicker",
+          "rate": 1,
+          "strength": 0.6
+        },
+        {
+          "id": "mic",
+          "kind": "light",
+          "rect": [0.7, 0.53, 0.73, 0.57],
+          "shape": "ellipse",
+          "color": "#ff2a1a",
+          "glow": 1.2,
+          "when": {"all": [{"hour": {"eq": "04:44"}}, {"not": {"flag": "name_written"}}]}
+        },
+        {
+          "id": "steam",
+          "kind": "steam",
+          "rect": [0.72, 0.48, 0.79, 0.58],
+          "strength": 0.5,
+          "when": {
+            "any": [{"hour": {"eq": "01:00"}}, {"all": [{"hour": {"eq": "04:44"}}, {"not": {"flag": "true_silence"}}]}]
+          }
+        }
+      ],
+      "variants": [
+        {
+          "id": "ST_OFF_DESK_DARK",
+          "when": {"any": [{"hour": {"eq": "02:00"}}, {"hour": {"eq": "03:00"}}]},
+          "dark": {"mode": "shader", "level": 0.92, "glow": 0.5}
+        },
+        {
+          "id": "ST_OFF_DESK_0444",
+          "when": {"hour": {"eq": "04:44"}},
+          "dark": {"mode": "shader", "level": 0.85, "glow": 0.5}
+        }
+      ],
+      "preload": [
+        "P01",
+        "Y04",
+        "EL_PHONE_BELL_OLD",
+        "EL_PHONE_PICKUP",
+        "EL_DIAL_TONE",
+        "GS_INK_FADE",
+        "OB_PEN_WRITE",
+        "V15"
+      ],
+      "parallax": 1
+    },
+    {
+      "id": "C_BOOK",
+      "label": "tonight's 点名册, top-down",
+      "kind": "closeup",
+      "yaw": 90,
+      "still": "assets/img/c_book.webp",
+      "depth": "assets/depth/c_book.png",
+      "dark": {"mode": "shader", "level": 0.75, "glow": 0.5},
+      "hotspots": [
+        {"id": "h_book_row6", "area": [0.12, 0.68, 0.49, 0.75]},
+        {"id": "h_book_page", "area": [0.53, 0.29, 0.92, 0.81], "doc": "D_BOOK"}
+      ],
+      "text": [
+        {
+          "id": "t_book_date",
+          "quad": [[0.13, 0.292], [0.48, 0.292], [0.48, 0.328], [0.13, 0.328]],
+          "text": "二〇一九年一月二十日　星期日",
+          "hand": "han",
+          "color": "#27408b",
+          "size": 0.75
+        },
+        {
+          "id": "t_book_room",
+          "quad": [[0.55, 0.292], [0.7, 0.292], [0.7, 0.328], [0.55, 0.328]],
+          "text": "三〇二",
+          "hand": "han",
+          "color": "#27408b",
+          "size": 0.75
+        },
+        {
+          "id": "t_book_r1",
+          "quad": [[0.14, 0.364], [0.42, 0.364], [0.42, 0.42], [0.14, 0.42]],
+          "text": "一　李佳怡",
+          "hand": "han",
+          "color": "#27408b",
+          "size": 0.6
+        },
+        {
+          "id": "t_book_r2",
+          "quad": [[0.14, 0.428], [0.42, 0.428], [0.42, 0.484], [0.14, 0.484]],
+          "text": "二　王小雨",
+          "hand": "han",
+          "color": "#27408b",
+          "size": 0.6
+        },
+        {
+          "id": "t_book_r3",
+          "quad": [[0.14, 0.492], [0.42, 0.492], [0.42, 0.548], [0.14, 0.548]],
+          "text": "三　孙婷",
+          "hand": "han",
+          "color": "#27408b",
+          "size": 0.6
+        },
+        {
+          "id": "t_book_r4",
+          "quad": [[0.14, 0.556], [0.42, 0.556], [0.42, 0.612], [0.14, 0.612]],
+          "text": "四　周宁",
+          "hand": "han",
+          "color": "#27408b",
+          "size": 0.6
+        },
+        {
+          "id": "t_book_r5",
+          "quad": [[0.14, 0.62], [0.42, 0.62], [0.42, 0.676], [0.14, 0.676]],
+          "text": "五　马晓蕾",
+          "hand": "han",
+          "color": "#27408b",
+          "size": 0.6
+        },
+        {
+          "id": "t_book_r6",
+          "quad": [[0.14, 0.684], [0.42, 0.684], [0.42, 0.74], [0.14, 0.74]],
+          "text": "六　（空）",
+          "hand": "han",
+          "color": "#27408b",
+          "size": 0.6
+        },
+        {
+          "id": "t_book_due",
+          "quad": [[0.56, 0.37], [0.74, 0.37], [0.74, 0.42], [0.56, 0.42]],
+          "text": "应到　五",
+          "hand": "han",
+          "color": "#27408b",
+          "size": 0.7
+        },
+        {
+          "id": "t_book_act",
+          "quad": [[0.56, 0.45], [0.74, 0.45], [0.74, 0.5], [0.56, 0.5]],
+          "text": "实到　五",
+          "hand": "han",
+          "color": "#27408b",
+          "size": 0.7
+        },
+        {
+          "id": "t_book_card",
+          "quad": [[0.7, 0.62], [0.92, 0.62], [0.92, 0.8], [0.7, 0.8]],
+          "text": "学籍卡\n许静　960417\n本人签名：许静",
+          "hand": "print",
+          "size": 0.214,
+          "when": {"flag": "record_held"},
+          "bg": "#d9c9a3"
+        }
+      ],
+      "variants": [
+        {
+          "id": "ST_BOOK_DARK",
+          "when": {"any": [{"hour": {"eq": "02:00"}}, {"hour": {"eq": "03:00"}}]},
+          "dark": {"mode": "shader", "level": 0.9, "glow": 0.5}
+        },
+        {
+          "id": "ST_BOOK_WRITTEN",
+          "when": {"flag": "name_written"},
+          "addText": [
+            {
+              "id": "t_book_r6",
+              "quad": [[0.14, 0.684], [0.42, 0.684], [0.42, 0.74], [0.14, 0.74]],
+              "text": "六　许静　960417",
+              "hand": "zn",
+              "color": "#3a3a3a",
+              "size": 0.6,
+              "reveal": 2
+            },
+            {
+              "id": "t_book_due_fix",
+              "quad": [[0.75, 0.37], [0.9, 0.37], [0.9, 0.42], [0.75, 0.42]],
+              "text": "五→六",
+              "hand": "zn",
+              "color": "#3a3a3a",
+              "size": 0.7,
+              "reveal": 1.2
+            },
+            {
+              "id": "t_book_signed",
+              "quad": [[0.56, 0.53], [0.82, 0.53], [0.82, 0.58], [0.56, 0.58]],
+              "text": "修改人：周宁",
+              "hand": "zn",
+              "color": "#3a3a3a",
+              "size": 0.7,
+              "reveal": 1.5
+            }
+          ]
+        }
+      ],
+      "back": "V_OFF_DESK",
+      "parallax": 0.6
+    },
+    {
+      "id": "C_CCTV",
+      "label": "the CRT monitor, split four ways",
+      "kind": "cctv",
+      "yaw": 90,
+      "still": "assets/img/c_cctv.webp",
+      "depth": "assets/depth/c_cctv.png",
+      "back": "V_OFF_DESK",
+      "feeds": [
+        {
+          "id": "ch1_shape",
+          "name": "通道1　大门",
+          "view": "C_CCTV",
+          "still": "assets/img/feed_hall_shape.webp",
+          "channel": 1,
+          "when": {"flag": "cctv_shape"},
+          "stamp": {"date": "1999-01-20"}
+        },
+        {
+          "id": "ch1_1999",
+          "name": "通道1　大门",
+          "view": "C_CCTV",
+          "still": "assets/img/feed_hall_1999.webp",
+          "channel": 1,
+          "when": {"all": [{"flag": "cctv_1999"}, {"not": {"flag": "cctv_shape"}}]},
+          "stamp": {"date": "1999-01-20"},
+          "overlayClip": {"clip": "S_CCTV_1999"}
+        },
+        {
+          "id": "ch1_0444",
+          "name": "通道1　大门",
+          "view": "C_CCTV",
+          "still": "assets/img/feed_hall_1999.webp",
+          "channel": 1,
+          "when": {"all": [{"hour": {"eq": "04:44"}}, {"not": {"flag": "cctv_1999"}}, {"not": {"flag": "cctv_shape"}}]},
+          "stamp": {"date": "2019-01-20", "alt": "1999-01-20", "altEvery": 0.7},
+          "overlayClip": {"clip": "S_CCTV_1999"}
+        },
+        {
+          "id": "ch1_live",
+          "name": "通道1　大门",
+          "view": "C_CCTV",
+          "still": "assets/img/feed_hall.webp",
+          "channel": 1,
+          "when": {
+            "all": [{"not": {"flag": "cctv_shape"}}, {"not": {"flag": "cctv_1999"}}, {"not": {"hour": {"eq": "04:44"}}}]
+          }
+        },
+        {
+          "id": "ch2_morning",
+          "name": "通道2　三楼走廊",
+          "view": "C_CCTV",
+          "still": "assets/img/feed_c3_morning.webp",
+          "channel": 2,
+          "when": {"flag": "end2_morning"},
+          "overlayClip": {"clip": "S_CCTV_END2"}
+        },
+        {
+          "id": "ch2_walk",
+          "name": "通道2　三楼走廊",
+          "view": "C_CCTV",
+          "still": "assets/img/feed_c3.webp",
+          "channel": 2,
+          "when": {"all": [{"hour": {"eq": "04:44"}}, {"not": {"flag": "end2_morning"}}]},
+          "overlayClip": {"clip": "S_CCTV_DOUBLE"}
+        },
+        {
+          "id": "ch2_double",
+          "name": "通道2　三楼走廊",
+          "view": "C_CCTV",
+          "still": "assets/img/feed_c3_double.webp",
+          "channel": 2,
+          "when": {"all": [{"flag": "erasure", "gte": 1}, {"hour": {"lt": "04:44"}}, {"not": {"flag": "end2_morning"}}]}
+        },
+        {
+          "id": "ch2_live",
+          "name": "通道2　三楼走廊",
+          "view": "C_CCTV",
+          "still": "assets/img/feed_c3.webp",
+          "channel": 2,
+          "when": {
+            "all": [
+              {"not": {"flag": "end2_morning"}},
+              {"not": {"hour": {"eq": "04:44"}}},
+              {"not": {"all": [{"flag": "erasure", "gte": 1}, {"hour": {"lt": "04:44"}}]}}
+            ]
+          }
+        },
+        {
+          "id": "ch2_replay",
+          "name": "通道2　回放",
+          "view": "C_CCTV",
+          "still": "assets/img/feed_c3.webp",
+          "channel": 2,
+          "when": {"all": [{"hour": {"gte": "03:00"}}, {"not": {"flag": "end2_morning"}}]},
+          "stamp": {"date": "2019-01-20", "minute": 180}
+        },
+        {
+          "id": "ch3_prints",
+          "name": "通道3　楼梯间",
+          "view": "C_CCTV",
+          "still": "assets/img/feed_stair_prints.webp",
+          "channel": 3,
+          "when": {"any": [{"hour": {"gte": "03:00"}}, {"flag": "prints_forming"}]}
+        },
+        {
+          "id": "ch3_live",
+          "name": "通道3　楼梯间",
+          "view": "C_CCTV",
+          "still": "assets/img/feed_stair.webp",
+          "channel": 3,
+          "when": {"not": {"any": [{"hour": {"gte": "03:00"}}, {"flag": "prints_forming"}]}}
+        },
+        {
+          "id": "ch4_dead",
+          "name": "通道4　四楼",
+          "view": "C_CCTV",
+          "still": "assets/img/feed_4f.webp",
+          "channel": 4,
+          "when": {"hour": {"lt": "04:44"}},
+          "noSignal": true
+        },
+        {
+          "id": "ch4_live",
+          "name": "通道4　四楼",
+          "view": "C_CCTV",
+          "still": "assets/img/feed_4f.webp",
+          "channel": 4,
+          "when": {"all": [{"hour": {"gte": "04:44"}}, {"not": {"flag": "record_held"}}]}
+        },
+        {
+          "id": "ch4_empty",
+          "name": "通道4　四楼",
+          "view": "C_CCTV",
+          "still": "assets/img/feed_4f_empty.webp",
+          "channel": 4,
+          "when": {"all": [{"hour": {"gte": "04:44"}}, {"flag": "record_held"}]}
+        }
+      ],
+      "cctvLayout": "split4",
+      "preload": ["X08", "S_CCTV_1999", "S_CCTV_DOUBLE"],
+      "parallax": 0
+    },
+    {
+      "id": "C_KEYBOARD",
+      "label": "the key board, tags, the brass 四楼 tag (crop of V_OFF_BACK)",
+      "kind": "closeup",
+      "yaw": 270,
+      "still": "assets/img/c_keyboard.webp",
+      "depth": "assets/depth/c_keyboard.png",
+      "dark": {"mode": "shader", "level": 0.6, "glow": 0.5},
+      "hotspots": [
+        {"id": "h_keyboard_key4f", "area": [0.62, 0.5, 0.82, 0.8], "when": {"flag": "key_4f", "eq": "board"}}
+      ],
+      "text": [
+        {
+          "id": "t_key_1",
+          "quad": [[0.2, 0.3], [0.31, 0.3], [0.31, 0.4], [0.2, 0.4]],
+          "text": "一楼",
+          "hand": "print",
+          "color": "rgba(29, 27, 24, 0.75)",
+          "size": 0.675
+        },
+        {
+          "id": "t_key_2",
+          "quad": [[0.35, 0.3], [0.46, 0.3], [0.46, 0.4], [0.35, 0.4]],
+          "text": "二楼",
+          "hand": "print",
+          "color": "rgba(29, 27, 24, 0.75)",
+          "size": 0.675
+        },
+        {
+          "id": "t_key_3",
+          "quad": [[0.5, 0.3], [0.61, 0.3], [0.61, 0.4], [0.5, 0.4]],
+          "text": "三楼",
+          "hand": "print",
+          "color": "rgba(29, 27, 24, 0.75)",
+          "size": 0.675
+        },
+        {
+          "id": "t_key_b",
+          "quad": [[0.65, 0.3], [0.78, 0.3], [0.78, 0.4], [0.65, 0.4]],
+          "text": "地下室",
+          "hand": "print",
+          "color": "rgba(29, 27, 24, 0.75)",
+          "size": 0.532
+        },
+        {
+          "id": "t_key_5",
+          "quad": [[0.2, 0.6], [0.31, 0.6], [0.31, 0.7], [0.2, 0.7]],
+          "text": "五楼",
+          "hand": "print",
+          "color": "rgba(29, 27, 24, 0.75)",
+          "size": 0.675
+        },
+        {
+          "id": "t_key_6",
+          "quad": [[0.35, 0.6], [0.46, 0.6], [0.46, 0.7], [0.35, 0.7]],
+          "text": "六楼",
+          "hand": "print",
+          "color": "rgba(29, 27, 24, 0.75)",
+          "size": 0.675
+        },
+        {
+          "id": "t_key_g",
+          "quad": [[0.5, 0.6], [0.63, 0.6], [0.63, 0.7], [0.5, 0.7]],
+          "text": "锅炉房",
+          "hand": "print",
+          "color": "rgba(29, 27, 24, 0.75)",
+          "size": 0.532
+        },
+        {
+          "id": "t_key_4",
+          "quad": [[0.675, 0.58], [0.775, 0.58], [0.775, 0.73], [0.675, 0.73]],
+          "text": "四楼",
+          "hand": "print",
+          "color": "#5a4a20",
+          "size": 0.409,
+          "when": {"flag": "key_4f", "eq": "board"}
+        }
+      ],
+      "variants": [
+        {
+          "id": "ST_KEYBOARD_DARK",
+          "when": {"any": [{"hour": {"eq": "02:00"}}, {"hour": {"eq": "03:00"}}]},
+          "dark": {"mode": "shader", "level": 0.93, "glow": 0.5}
+        },
+        {
+          "id": "ST_KEYBOARD_0444",
+          "when": {"hour": {"eq": "04:44"}},
+          "dark": {"mode": "shader", "level": 0.85, "glow": 0.5}
+        }
+      ],
+      "back": "V_OFF_BACK",
+      "parallax": 0.6
+    }
+  ]
+}

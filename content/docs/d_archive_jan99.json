@@ -1,0 +1,190 @@
+{
+ "id": "D_ARCHIVE_JAN99",
+ "title": "一九九九年一月查寝记录（重抄）",
+ "paper": "ledger",
+ "keep": true,
+ "section": "files",
+ "pages": [
+  {
+   "blocks": [
+    {
+     "text": "记得",
+     "hand": "zn",
+     "align": "right",
+     "size": 0.8,
+     "when": {
+      "remembered": "D_ARCHIVE_JAN99"
+     },
+     "at": [
+      0.86,
+      0.045
+     ]
+    },
+    {
+     "text": "七号楼学生查寝记录　一九九九年一月　三楼",
+     "hand": "print",
+     "size": 0.9
+    },
+    {
+     "text": "三〇二：赵丽　刘红霞　陈秋菊　张亚楠　孟晓燕",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "日期\t宿舍\t应到\t实到\t查寝人",
+     "hand": "print",
+     "size": 0.9
+    },
+    {
+     "text": "一月一日\t三〇二\t五\t五\t韩桂芝",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "一月二日\t三〇二\t五\t五\t韩桂芝",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "一月三日\t三〇二\t五\t五\t韩桂芝",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "一月四日\t三〇二\t五\t五\t韩桂芝",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "一月五日\t三〇二\t五\t五\t韩桂芝",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "一月六日\t三〇二\t五\t五\t韩桂芝",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "一月七日\t三〇二\t五\t五\t韩桂芝",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "一月八日\t三〇二\t五\t五\t韩桂芝",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "一月九日\t三〇二\t五\t五\t韩桂芝",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "一月十日\t三〇二\t五\t五\t韩桂芝",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "一月十一日\t三〇二\t五\t五\t韩桂芝",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    }
+   ]
+  },
+  {
+   "blocks": [
+    {
+     "text": "日期\t宿舍\t应到\t实到\t查寝人",
+     "hand": "print",
+     "size": 0.9
+    },
+    {
+     "text": "一月十二日\t三〇二\t五\t五\t韩桂芝",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "一月十三日\t三〇二\t五\t五\t韩桂芝",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "一月十四日\t三〇二\t五\t五\t韩桂芝",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "一月十五日\t三〇二\t五\t五\t韩桂芝",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "一月十六日\t三〇二\t五\t五\t韩桂芝",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "一月十七日\t三〇二\t五\t五\t韩桂芝",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "一月十八日\t三〇二\t五\t五\t韩桂芝",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "一月十九日\t三〇二\t五\t五\t韩桂芝",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "一月二十日\t三〇二\t五\t五\t韩桂芝",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "一月二十一日\t三〇二\t五\t五\t韩桂芝",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "一月二十二日起，三〇二学生调至四一四住宿。",
+     "hand": "han",
+     "size": 1.0,
+     "color": "#27408b"
+    },
+    {
+     "text": "以下空白",
+     "hand": "han",
+     "size": 0.9,
+     "color": "#27408b",
+     "align": "center"
+    }
+   ]
+  }
+ ]
+}

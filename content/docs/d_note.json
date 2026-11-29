@@ -1,0 +1,50 @@
+{
+ "id": "D_NOTE",
+ "title": "纸条",
+ "paper": "old",
+ "keep": true,
+ "section": "files",
+ "sample": "xu",
+ "pages": [
+  {
+   "blocks": [
+    {
+     "text": "记得",
+     "hand": "zn",
+     "align": "right",
+     "size": 0.8,
+     "when": {
+      "remembered": "D_NOTE"
+     }
+    },
+    {
+     "text": "韩阿姨：",
+     "hand": "xu",
+     "size": 1.05,
+     "color": "rgba(50, 50, 60, 0.85)"
+    },
+    {
+     "text": "我们宿舍孟晓燕发高烧，烧得说胡话，医务室放假锁门了。我去家属院找庞大夫拿点退烧药，再打两壶开水，马上回来。您说给我留门，谢谢阿姨。",
+     "hand": "xu",
+     "size": 1.05,
+     "color": "rgba(50, 50, 60, 0.85)",
+     "indent": 2
+    },
+    {
+     "text": "三〇二　许静",
+     "hand": "xu",
+     "size": 1.05,
+     "color": "rgba(50, 50, 60, 0.85)",
+     "align": "right"
+    },
+    {
+     "text": "晚十点三十五",
+     "hand": "xu",
+     "size": 1.0,
+     "color": "rgba(50, 50, 60, 0.85)",
+     "align": "right"
+    }
+   ]
+  }
+ ]
+}

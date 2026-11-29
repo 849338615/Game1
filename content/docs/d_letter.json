@@ -1,0 +1,42 @@
+{
+ "id": "D_LETTER",
+ "title": "妈的信",
+ "paper": "old",
+ "keep": true,
+ "section": "files",
+ "pages": [
+  {
+   "blocks": [
+    {
+     "text": "记得",
+     "hand": "zn",
+     "align": "right",
+     "size": 0.8,
+     "when": {
+      "remembered": "D_LETTER"
+     }
+    },
+    {
+     "text": "静静：",
+     "hand": "girls",
+     "size": 1.15,
+     "color": "#2b2723"
+    },
+    {
+     "text": "天要大冷了，妈给你絮了件新棉袄，用的咱家今年的新棉花。二十一号一早，妈搭头班车给你送去。旧的那件袖子短了，你先将就两天，别冻着手。",
+     "hand": "girls",
+     "size": 1.15,
+     "color": "#2b2723",
+     "indent": 2
+    },
+    {
+     "text": "妈",
+     "hand": "girls",
+     "size": 1.15,
+     "color": "#2b2723",
+     "align": "right"
+    }
+   ]
+  }
+ ]
+}

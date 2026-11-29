@@ -1,0 +1,113 @@
+{
+ "id": "D_PAGE99",
+ "title": "撕下来的一页",
+ "paper": "ledger",
+ "keep": true,
+ "section": "files",
+ "pages": [
+  {
+   "blocks": [
+    {
+     "text": "记得",
+     "hand": "zn",
+     "align": "right",
+     "size": 0.8,
+     "when": {
+      "remembered": "D_PAGE99"
+     },
+     "at": [
+      0.86,
+      0.045
+     ]
+    },
+    {
+     "text": "一九九九年一月二十日　星期三　大寒　最低气温零下二十四度",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b"
+    },
+    {
+     "text": "二十三时点名　二十三时三十分查寝",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b"
+    },
+    {
+     "text": "三〇二　应到六人　实到五人",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b"
+    },
+    {
+     "text": "一号　赵　丽　到　　二号　刘红霞（宿舍长）到　　三号　陈秋菊　到",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b"
+    },
+    {
+     "text": "四号　张亚楠　到　　五号　孟晓燕　到（发烧）",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b"
+    },
+    {
+     "text": "六号　许　静",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b"
+    },
+    {
+     "text": "查寝人：韩桂芝",
+     "hand": "han",
+     "size": 1.15,
+     "color": "#27408b",
+     "align": "right"
+    },
+    {
+     "text": "　",
+     "hand": "han",
+     "size": 1.15
+    },
+    {
+     "text": "二十三点二十六，她回来了，敲门。我没开。",
+     "hand": "han",
+     "size": 1.1,
+     "color": "rgba(39, 64, 139, 0.72)",
+     "rotate": -0.8
+    },
+    {
+     "text": "一时十分老庞来电话，问到了没有。我说到了。",
+     "hand": "han",
+     "size": 1.1,
+     "color": "rgba(39, 64, 139, 0.72)",
+     "rotate": 0.6
+    },
+    {
+     "text": "两点她冲我招手，叫我给她记上。我记的是正常。",
+     "hand": "han",
+     "size": 1.1,
+     "color": "rgba(39, 64, 139, 0.72)",
+     "rotate": -1.1
+    },
+    {
+     "text": "门是我锁的。",
+     "hand": "han",
+     "size": 1.1,
+     "color": "rgba(39, 64, 139, 0.72)",
+     "rotate": 0.9
+    },
+    {
+     "text": "缺　夜不归宿　锁门，不得开。杜",
+     "hand": "du",
+     "size": 1.2,
+     "color": "#b0302a",
+     "rotate": -1.5,
+     "at": [
+      0.235,
+      0.3832
+     ]
+    }
+   ]
+  }
+ ]
+}
