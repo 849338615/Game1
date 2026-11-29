@@ -2,7 +2,7 @@
 
 Companion to ASSET_PLAN §5 (inventory), DESIGN §3, §9 and §12 (haunting logic, scares, the 70 lines), WORLD §4 (what plays where) and TECH_PLAN §5 (the audio engine). Paths and manifests follow ASSET_CONVENTIONS.md, which is binding.
 
-**Status: plan only. Nothing in this list has been generated.** Every price below was checked with `simulate_cost` on 2026-11-28 (balance at the time: 465,560 credits). Each batch still needs the user's OK before it runs (DECISIONS §1.4).
+**Status: the production list is complete. Writing it generated nothing.** Generation by the asset agents began on 2026-11-28. Their takes land in `assets/src/assets/audio/takes/` and `assets/src/assets/audio/vo/takes/`, with a take ledger at `vo/takes/ledger.jsonl`. An ID counts as done only when it has an entry in `assets/manifest/audio.json` **and** a valid raw file (§1.6). Prices were checked with `simulate_cost` on 2026-11-28 and re-checked at 23:45 UTC that day, when the balance was 462,314 credits: a 30 s SFX costs 150, a 5 s SFX × 3 takes costs 75, a 23-character Gemini line costs 6 and a Lyria 3 Pro piece costs 160. The catalogue was re-read with `audio_voices_list` at the same time and the casting in §3 still holds. Each batch still needs the user's OK before it runs (DECISIONS §1.4).
 
 **What changed from ASSET_PLAN §5:**
 - The 106 "CC0" sounds of §5.1 are **generated with Magnific SFX** instead, because this environment cannot reach CC0 libraries. All are Essential, one take each, priced at the SFX rate (5 credits per second; 25 per 5 s). Beds are 30 s, the generator's maximum.
@@ -84,6 +84,7 @@ Raw acceptance (before normalisation): sample peak at or below −0.3 dBFS (no c
 
 ### 1.6 Workflow
 
+0. **Resume before you spend.** Read `assets/manifest/*.json` and list the raw files. Skip every ID that has both a manifest entry and a raw file that passes §1.7. If takes exist for an ID but no manifest entry does, check those takes first: the ledger (`vo/takes/ledger.jsonl`) and `creations_search` / `creations_list` give their creation ids. Then choose a take, register it, and only then regenerate whatever is still missing. Never pay twice for an ID.
 1. Call `magnific_start` once. Audio slots are shared with another agent: keep **at most 2 audio generations in flight**. A `variations: 3` call may hold more than one slot, so check `inUse` before sending the next.
 2. Generate, then `creations_wait`, then `creations_register_download`, then curl the URL to the takes or raw path (§1.1).
 3. Run the checks in §1.7. Choose the take. Copy or process it to the raw path.
@@ -254,7 +255,7 @@ By kind (former CC0 set + 2 additions): bed 19 (2,850 credits), one-shot 76 (1,6
 | `GS_KNOCK_CHECK` | `assets/audio/gs_knock_check.m4a` | E | one-shot (mono) | 5 s × 3 takes | 75 |
 | `GS_CHAIN_DRAW` | `assets/audio/gs_chain_draw.m4a` | E | one-shot (mono) | 5 s × 3 takes | 75 |
 | `GS_FROST_CREEP` | `assets/audio/gs_frost_creep.m4a` | E | one-shot (mono) | 5 s × 3 takes | 75 |
-| `GS_SHIVER_BREATH` | `assets/audio/gs_shiver_breath.m4a` | E | loop (mono) | 5 s × 3 takes | 75 |
+| `GS_SHIVER_BREATH` | `assets/audio/gs_shiver_breath.m4a` | E | loop (mono; pool of 3 looping takes) | 5 s loop × 3 takes | 75 |
 | `GS_SHIVER_SYNC` | `assets/audio/gs_shiver_sync.m4a` | E | one-shot (mono) | 5 s × 3 takes | 75 |
 | `GS_INK_FADE` | `assets/audio/gs_ink_fade.m4a` | E | one-shot (mono) | 5 s × 3 takes | 75 |
 | `GS_DRONE_LOW` | `assets/audio/gs_drone_low.m4a` | E | loop (stereo) | 5 s loop × 3 takes | 75 |
@@ -982,10 +983,10 @@ Each entry gives the `audio_sfx_generate` parameters, then the prompt verbatim, 
 *Use:* 01:58 drain, frost under the door.
 
 ### GS_SHIVER_BREATH
-`durationSeconds: 5` · `loop: false` · `variations: 3` · 75 credits (Essential)  
-> A cold girl shivering under a thin cotton net: shallow trembling breaths with faint teeth chattering, quiet, close-miked, dry, no reverb.
+`durationSeconds: 5` · `loop: true` · `variations: 3` · 75 credits (Essential)  
+> A cold girl shivering under a thin cotton net: shallow trembling breaths with faint teeth chattering, quiet, close-miked, dry, no reverb. Seamless loop.
 
-*Use:* bed 6 from 00:00; 3 takes form a non-repeating pool.
+*Use:* bed 6 from 00:00. Each take loops, and the three takes form a non-repeating pool (the engine switches takes at a loop boundary), so the all-night breath never repeats audibly.
 
 ### GS_SHIVER_SYNC
 `durationSeconds: 5` · `loop: false` · `variations: 3` · 75 credits (Essential)  
@@ -1110,7 +1111,7 @@ ffmpeg -i assets/src/assets/audio/vo/takes/y01_t1.mp3 -af "highpass=f=90,equaliz
 
 **V17's 8 s of breath on the mic.** The Gemini direction asks for audible unsteady breathing, and the line starts with `<breath>`. The build extends the pre-roll by looping the breath segment at the head of the take. If that sounds mechanical, the contingency is a 10 s SFX generation: "a woman in her fifties breathing unsteadily close to a desk microphone, trying not to cry, dry" (50 credits).
 
-**V13 split at the chip.** Generate part a and part b as two calls (shown as || in §3.7). The build joins them with 2.0 s of silence into `v13.m4a` and records two cue ranges, so the engine can play part a, wait for [三〇二的], then play part b.
+**V13 split at the chip.** Generate part a and part b as two calls, each with its own `systemInstruction` (two `V13` rows with `"part"` in §3.7). The build joins them with 2.0 s of silence into `v13.m4a` and records two cue ranges, so the engine can play part a, wait for [三〇二的], then play part b.
 
 ### 3.4 Order, takes and selection
 
@@ -1213,7 +1214,7 @@ Credits = per take × takes. Direction gives the performance; for ElevenLabs lin
 
 ### 3.7 Exact TTS inputs (for the generating agent)
 
-One JSON object per line: model, voice id, exact `text` (|| marks a split into two calls), the full `systemInstruction` for Gemini lines, `stability` for ElevenLabs lines, and takes.
+One JSON object per call: model, voice id, exact `text`, the full `systemInstruction` for Gemini lines, `stability` for ElevenLabs lines, and takes. V13 is two calls (`"part": "a"` and `"b"`), joined by the build. Notation follows `audio_tts_direction` (re-read 2026-11-28). For `sonic_boom`, `text` holds only the script and the inline events `<breath>`, `<sigh>`, `<cough>` and `<short pause>`; any other word in it is read aloud, and all direction goes in `systemInstruction`. For `eleven_v4`, direction is inline `[tags]` that describe something heard.
 
 ```jsonl
 {"id": "V01", "model": "sonic_boom", "voiceId": 707, "text": "喂，喂。都上床啊，马上熄灯。三零二，准备点名。", "takes": 1, "systemInstruction": "Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, routine, bored, into a desk microphone"}
@@ -1226,7 +1227,8 @@ One JSON object per line: model, voice id, exact `text` (|| marks a split into t
 {"id": "V08", "model": "sonic_boom", "voiceId": 707, "text": "<sigh> ……三零二，应到五人，实到五人。睡觉。", "takes": 1, "systemInstruction": "Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, begins with a long tired hum, tired, refusing, final"}
 {"id": "V09", "model": "sonic_boom", "voiceId": 707, "text": "……周宁？", "takes": 2, "systemInstruction": "Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, questioning, waiting, a little impatient"}
 {"id": "V10", "model": "sonic_boom", "voiceId": 707, "text": "……又一年了。那张纸，我要是扔进炉子里，也就啥都没了。我没扔。我留着呢，静静。……留着有啥用。<cough>", "takes": 1, "systemInstruction": "Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, talking to herself, quiet, bitter, grieving, muttering"}
-{"id": "V13", "model": "sonic_boom", "voiceId": 707, "text": "……谁在那儿？ || ……三零二的。那天黑夜，是我让她出去的，我说给她留门。主任来了，我说不知道。她敲门，我听见了。我寻思等主任走远了，十二点就给她开……后来就没敢。……二十年了。", "takes": 1, "systemInstruction": "Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, part a: startled, wary; part b: confessing, ashamed, slow, voice breaking"}
+{"id": "V13", "part": "a", "model": "sonic_boom", "voiceId": 707, "text": "……谁在那儿？", "takes": 1, "systemInstruction": "Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, startled, wary, calling out quietly from behind a curtain"}
+{"id": "V13", "part": "b", "model": "sonic_boom", "voiceId": 707, "text": "……三零二的。那天黑夜，是我让她出去的，我说给她留门。主任来了，我说不知道。她敲门，我听见了。我寻思等主任走远了，十二点就给她开……后来就没敢。……二十年了。", "takes": 1, "systemInstruction": "Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, confessing, ashamed, slow, voice breaking"}
 {"id": "V15", "model": "sonic_boom", "voiceId": 707, "text": "……写上了？……许静。……回去吧，要点名了。", "takes": 1, "systemInstruction": "Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, stunned, very quiet, then gentle and tired"}
 {"id": "V16", "model": "sonic_boom", "voiceId": 707, "text": "起床了。各宿舍点名。三零二。", "takes": 1, "systemInstruction": "Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, morning routine announcement, flat, tired"}
 {"id": "V17", "model": "sonic_boom", "voiceId": 707, "text": "<breath> ……六号床。<breath> ……许静。", "takes": 2, "systemInstruction": "Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, audible unsteady breathing before speaking, very quiet, trembling, saying a name she has not said in twenty years"}
@@ -1301,7 +1303,7 @@ Lyria 3 Pro chooses its own length (30–180 s). Any take of 60–150 s is accep
 ### M_EXERCISE
 `model: google-lyria-3-pro` (fallback `elevenlabs-music-generation-v2`, `durationSeconds: 90`, `instrumental: true`)
 
-> Original instrumental school calisthenics march in the spirit of a 1990s Chinese school broadcast-exercise tune, newly composed: do not quote or imitate any existing exercise music, anthem, march or well-known melody. Bright, brisk and optimistic, strict 2/4 march at 120 BPM, B-flat major, no tempo changes, no rubato, no fade-in. Instruments: bright brass band (trumpets, trombones, tuba), an upright piano playing staccato chords on every beat and doubling the bass, snare drum and bass drum, a little glockenspiel. Form, about 90 seconds: a 4-bar brass fanfare; then four 16-bar sections, each opening with 4 bars of only snare, bass drum and staccato piano chords, leaving clear room for a spoken count over the top, followed by 12 bars of full brass melody; a 2-bar ending on the tonic chord. Square 8-beat phrases. A mid-range-heavy mix that still reads through a small loudspeaker. Instrumental only: no vocals, no singing, no spoken words, no counting voice, no lyrics.
+> Newly composed, original instrumental march to accompany group morning exercises in a school yard: simple, square and cheerful, with a slightly old-fashioned 1990s band-recording sound. The melody must be new: do not quote, imitate or resemble any existing piece, anthem, march, children's song or well-known melody. Bright, brisk and optimistic, strict 2/4 march at 120 BPM, B-flat major, no tempo changes, no rubato, no fade-in. Instruments: bright brass band (trumpets, trombones, tuba), an upright piano playing staccato chords on every beat and doubling the bass, snare drum and bass drum, a little glockenspiel. Form, about 90 seconds (one bar is one second): a 4-bar brass fanfare; then four 20-bar sections, each opening with 4 bars of only snare, bass drum and staccato piano chords, leaving clear room for a spoken count over the top, followed by 16 bars of full brass melody; a 2-bar ending on the tonic chord (86 bars in all). Square 8-beat phrases. A mid-range-heavy mix that still reads through a small loudspeaker. Instrumental only: no vocals, no singing, no spoken words, no counting voice, no lyrics.
 
 *Use:* JS3, the blast from every PA at once; the 04:44 swell from far below (JS3 off); the ending 3 echo. It always plays through the PA chain. **VX01 sits in the 4-bar gaps:** the build places each counted number on a beat of the first gap after the fanfare, using `audio_timing_get` word starts. For the stuck count, it repeats the beat-5 slice of the music (half a bar) under each 五……, so music and voice stick together and never reach 六. No lyrics, and no announcer phrase such as "第×套…现在开始": the count is our own line.
 

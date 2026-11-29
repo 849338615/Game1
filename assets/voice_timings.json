@@ -1,0 +1,2962 @@
+{
+  "V08": {
+    "durationSec": 7.12,
+    "words": [
+      {
+        "text": "〔叹气〕",
+        "start": 0.05,
+        "end": 0.631,
+        "event": true
+      },
+      {
+        "text": "……三〇二，",
+        "start": 0.631,
+        "end": 2.513
+      },
+      {
+        "text": "应到五人，",
+        "start": 2.513,
+        "end": 3.946
+      },
+      {
+        "text": "实到五人。",
+        "start": 3.946,
+        "end": 5.109
+      },
+      {
+        "text": "睡觉。",
+        "start": 5.109,
+        "end": 6.83
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "X09": {
+    "durationSec": 0.7,
+    "words": [
+      {
+        "text": "到。",
+        "start": 0.05,
+        "end": 0.34
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level, linearly re-anchored to the detected speech span)"
+  },
+  "Y02": {
+    "durationSec": 8.2,
+    "words": [
+      {
+        "text": "一、",
+        "start": 0.06,
+        "end": 0.32
+      },
+      {
+        "text": "二、",
+        "start": 1.04,
+        "end": 1.33
+      },
+      {
+        "text": "三、",
+        "start": 2.03,
+        "end": 2.29
+      },
+      {
+        "text": "四、",
+        "start": 3.02,
+        "end": 3.29
+      },
+      {
+        "text": "五……",
+        "start": 4.08,
+        "end": 4.34
+      },
+      {
+        "text": "六号，",
+        "start": 4.91,
+        "end": 5.3
+      },
+      {
+        "text": "许静——",
+        "start": 5.54,
+        "end": 6.7
+      },
+      {
+        "text": "缺。",
+        "start": 7.91,
+        "end": 8.13
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "V13": {
+    "durationSec": 31.93,
+    "words": [
+      {
+        "text": "……谁在那儿？",
+        "start": 0.05,
+        "end": 1.71
+      },
+      {
+        "text": "三",
+        "start": 3.83,
+        "end": 4.87
+      },
+      {
+        "text": "〇",
+        "start": 4.87,
+        "end": 5.91
+      },
+      {
+        "text": "二",
+        "start": 5.91,
+        "end": 6.95
+      },
+      {
+        "text": "的。",
+        "start": 6.95,
+        "end": 7.99
+      },
+      {
+        "text": "那天",
+        "start": 7.99,
+        "end": 8.49
+      },
+      {
+        "text": "黑夜，",
+        "start": 8.49,
+        "end": 9.27
+      },
+      {
+        "text": "是",
+        "start": 10.51,
+        "end": 10.66
+      },
+      {
+        "text": "我",
+        "start": 10.66,
+        "end": 10.81
+      },
+      {
+        "text": "让",
+        "start": 10.81,
+        "end": 11.01
+      },
+      {
+        "text": "她",
+        "start": 11.01,
+        "end": 11.21
+      },
+      {
+        "text": "出去",
+        "start": 11.21,
+        "end": 11.59
+      },
+      {
+        "text": "的，",
+        "start": 11.59,
+        "end": 12.21
+      },
+      {
+        "text": "我",
+        "start": 12.21,
+        "end": 12.545
+      },
+      {
+        "text": "说给",
+        "start": 12.545,
+        "end": 13.215
+      },
+      {
+        "text": "她",
+        "start": 13.215,
+        "end": 13.55
+      },
+      {
+        "text": "留",
+        "start": 13.55,
+        "end": 13.81
+      },
+      {
+        "text": "门。",
+        "start": 13.81,
+        "end": 15.81
+      },
+      {
+        "text": "主任",
+        "start": 15.81,
+        "end": 16.04
+      },
+      {
+        "text": "来",
+        "start": 16.04,
+        "end": 16.23
+      },
+      {
+        "text": "了，",
+        "start": 16.23,
+        "end": 16.61
+      },
+      {
+        "text": "我",
+        "start": 16.61,
+        "end": 16.8
+      },
+      {
+        "text": "说",
+        "start": 16.8,
+        "end": 16.99
+      },
+      {
+        "text": "不知道。",
+        "start": 16.99,
+        "end": 17.63
+      },
+      {
+        "text": "她",
+        "start": 17.63,
+        "end": 19.01
+      },
+      {
+        "text": "敲门，",
+        "start": 19.01,
+        "end": 19.25
+      },
+      {
+        "text": "我",
+        "start": 19.25,
+        "end": 19.51
+      },
+      {
+        "text": "听见了。",
+        "start": 19.51,
+        "end": 21.25
+      },
+      {
+        "text": "我",
+        "start": 21.43,
+        "end": 21.81
+      },
+      {
+        "text": "寻",
+        "start": 21.81,
+        "end": 21.88
+      },
+      {
+        "text": "思",
+        "start": 21.88,
+        "end": 21.95
+      },
+      {
+        "text": "等",
+        "start": 21.95,
+        "end": 22.31
+      },
+      {
+        "text": "主任",
+        "start": 22.31,
+        "end": 22.63
+      },
+      {
+        "text": "走",
+        "start": 22.63,
+        "end": 22.99
+      },
+      {
+        "text": "远",
+        "start": 22.99,
+        "end": 23.13
+      },
+      {
+        "text": "了，",
+        "start": 23.13,
+        "end": 23.73
+      },
+      {
+        "text": "十二",
+        "start": 23.95,
+        "end": 24.33
+      },
+      {
+        "text": "点",
+        "start": 24.33,
+        "end": 24.53
+      },
+      {
+        "text": "就",
+        "start": 24.53,
+        "end": 24.69
+      },
+      {
+        "text": "给",
+        "start": 24.69,
+        "end": 25.053
+      },
+      {
+        "text": "她",
+        "start": 25.053,
+        "end": 25.416
+      },
+      {
+        "text": "开……",
+        "start": 25.416,
+        "end": 26.504
+      },
+      {
+        "text": "后来",
+        "start": 26.504,
+        "end": 27.23
+      },
+      {
+        "text": "就",
+        "start": 27.23,
+        "end": 27.45
+      },
+      {
+        "text": "没",
+        "start": 27.45,
+        "end": 27.998
+      },
+      {
+        "text": "敢。……",
+        "start": 27.998,
+        "end": 30.19
+      },
+      {
+        "text": "二十",
+        "start": 30.19,
+        "end": 31.43
+      },
+      {
+        "text": "年",
+        "start": 31.43,
+        "end": 31.73
+      },
+      {
+        "text": "了。",
+        "start": 31.73,
+        "end": 31.93
+      }
+    ],
+    "timingSource": "part a: estimated from speech segments; part b: Gemini provider alignment (word level)",
+    "cues": {
+      "a": [
+        0.0,
+        1.79
+      ],
+      "b": [
+        3.79,
+        31.93
+      ]
+    }
+  },
+  "VX01": {
+    "durationSec": 6.18,
+    "words": [
+      {
+        "text": "一、",
+        "start": 0.03,
+        "end": 0.34
+      },
+      {
+        "text": "二、",
+        "start": 0.73,
+        "end": 1.05
+      },
+      {
+        "text": "三、",
+        "start": 1.4,
+        "end": 1.88
+      },
+      {
+        "text": "四、",
+        "start": 2.23,
+        "end": 2.67
+      },
+      {
+        "text": "五……",
+        "start": 3.35,
+        "end": 3.64
+      },
+      {
+        "text": "五……",
+        "start": 4.49,
+        "end": 4.78
+      },
+      {
+        "text": "五……",
+        "start": 5.73,
+        "end": 6.02
+      }
+    ],
+    "timingSource": "speech segments (one per counted number)"
+  },
+  "R03": {
+    "durationSec": 0.68,
+    "words": [
+      {
+        "text": "到。",
+        "start": 0.05,
+        "end": 0.49
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level, linearly re-anchored to the detected speech span)"
+  },
+  "X02": {
+    "durationSec": 1.52,
+    "words": [
+      {
+        "text": "到。",
+        "start": 0.63,
+        "end": 1.11
+      }
+    ],
+    "timingSource": "last voiced speech segment (the word itself; earlier breath excluded)"
+  },
+  "R17": {
+    "durationSec": 3.47,
+    "words": [
+      {
+        "text": "高考前背个处分，",
+        "start": 0.04,
+        "end": 2.14
+      },
+      {
+        "text": "你就完了……",
+        "start": 2.46,
+        "end": 3.29
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level; provider alignment was offset by the inline tag)"
+  },
+  "R01": {
+    "durationSec": 0.41,
+    "words": [
+      {
+        "text": "到。",
+        "start": 0.05,
+        "end": 0.28
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level, linearly re-anchored to the detected speech span)"
+  },
+  "X05": {
+    "durationSec": 4.97,
+    "words": [
+      {
+        "text": "我去",
+        "start": 1.22,
+        "end": 1.419
+      },
+      {
+        "text": "给",
+        "start": 1.419,
+        "end": 1.579
+      },
+      {
+        "text": "晓",
+        "start": 1.579,
+        "end": 1.659
+      },
+      {
+        "text": "燕",
+        "start": 1.659,
+        "end": 1.898
+      },
+      {
+        "text": "拿",
+        "start": 1.898,
+        "end": 2.058
+      },
+      {
+        "text": "药",
+        "start": 2.058,
+        "end": 2.297
+      },
+      {
+        "text": "了。",
+        "start": 2.297,
+        "end": 3.015
+      },
+      {
+        "text": "阿姨",
+        "start": 3.015,
+        "end": 3.414
+      },
+      {
+        "text": "说给",
+        "start": 3.414,
+        "end": 3.972
+      },
+      {
+        "text": "我留",
+        "start": 3.972,
+        "end": 4.292
+      },
+      {
+        "text": "门",
+        "start": 4.292,
+        "end": 4.531
+      },
+      {
+        "text": "的。",
+        "start": 4.531,
+        "end": 4.85
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level, linearly re-anchored to the detected speech span)"
+  },
+  "V01": {
+    "durationSec": 5.84,
+    "words": [
+      {
+        "text": "喂，",
+        "start": 0.0,
+        "end": 0.27
+      },
+      {
+        "text": "喂。",
+        "start": 0.27,
+        "end": 0.82
+      },
+      {
+        "text": "都",
+        "start": 0.82,
+        "end": 1.37
+      },
+      {
+        "text": "上床",
+        "start": 1.37,
+        "end": 1.95
+      },
+      {
+        "text": "啊，",
+        "start": 1.95,
+        "end": 2.53
+      },
+      {
+        "text": "马上",
+        "start": 2.53,
+        "end": 2.91
+      },
+      {
+        "text": "熄灯。",
+        "start": 2.91,
+        "end": 3.25
+      },
+      {
+        "text": "三",
+        "start": 3.25,
+        "end": 3.575
+      },
+      {
+        "text": "〇",
+        "start": 3.575,
+        "end": 3.9
+      },
+      {
+        "text": "二，",
+        "start": 3.9,
+        "end": 4.55
+      },
+      {
+        "text": "准备",
+        "start": 4.55,
+        "end": 5.25
+      },
+      {
+        "text": "点",
+        "start": 5.25,
+        "end": 5.51
+      },
+      {
+        "text": "名。",
+        "start": 5.51,
+        "end": 5.71
+      }
+    ],
+    "timingSource": "Gemini provider alignment (word level; zero-length words spread evenly)"
+  },
+  "P01": {
+    "durationSec": 26.4,
+    "words": [
+      {
+        "text": "喂？",
+        "start": 0.0,
+        "end": 0.38
+      },
+      {
+        "text": "七",
+        "start": 0.7,
+        "end": 1.1
+      },
+      {
+        "text": "号",
+        "start": 1.1,
+        "end": 1.22
+      },
+      {
+        "text": "楼",
+        "start": 1.22,
+        "end": 1.36
+      },
+      {
+        "text": "不？",
+        "start": 1.36,
+        "end": 1.54
+      },
+      {
+        "text": "我",
+        "start": 2.08,
+        "end": 2.48
+      },
+      {
+        "text": "家属",
+        "start": 2.48,
+        "end": 2.76
+      },
+      {
+        "text": "院",
+        "start": 2.76,
+        "end": 2.88
+      },
+      {
+        "text": "老",
+        "start": 2.88,
+        "end": 3.18
+      },
+      {
+        "text": "庞。",
+        "start": 3.18,
+        "end": 3.28
+      },
+      {
+        "text": "今儿",
+        "start": 4.18,
+        "end": 4.36
+      },
+      {
+        "text": "黑夜",
+        "start": 4.36,
+        "end": 4.76
+      },
+      {
+        "text": "三",
+        "start": 4.76,
+        "end": 4.98
+      },
+      {
+        "text": "〇",
+        "start": 4.98,
+        "end": 5.2
+      },
+      {
+        "text": "二",
+        "start": 5.2,
+        "end": 5.42
+      },
+      {
+        "text": "有",
+        "start": 5.42,
+        "end": 5.58
+      },
+      {
+        "text": "个",
+        "start": 5.58,
+        "end": 5.76
+      },
+      {
+        "text": "女",
+        "start": 5.76,
+        "end": 5.92
+      },
+      {
+        "text": "娃，",
+        "start": 5.92,
+        "end": 6.04
+      },
+      {
+        "text": "叫",
+        "start": 6.38,
+        "end": 7.2
+      },
+      {
+        "text": "许",
+        "start": 7.2,
+        "end": 7.38
+      },
+      {
+        "text": "静，",
+        "start": 7.38,
+        "end": 7.56
+      },
+      {
+        "text": "来给",
+        "start": 7.82,
+        "end": 8.3
+      },
+      {
+        "text": "同学",
+        "start": 8.3,
+        "end": 8.62
+      },
+      {
+        "text": "拿",
+        "start": 8.62,
+        "end": 8.96
+      },
+      {
+        "text": "退烧药，",
+        "start": 8.96,
+        "end": 9.46
+      },
+      {
+        "text": "我",
+        "start": 9.98,
+        "end": 10.1
+      },
+      {
+        "text": "不在家，",
+        "start": 10.1,
+        "end": 10.66
+      },
+      {
+        "text": "叫",
+        "start": 10.86,
+        "end": 10.94
+      },
+      {
+        "text": "她",
+        "start": 10.94,
+        "end": 11.08
+      },
+      {
+        "text": "等",
+        "start": 11.08,
+        "end": 11.26
+      },
+      {
+        "text": "了",
+        "start": 11.26,
+        "end": 11.4
+      },
+      {
+        "text": "老半天。",
+        "start": 11.4,
+        "end": 11.86
+      },
+      {
+        "text": "药",
+        "start": 12.86,
+        "end": 12.94
+      },
+      {
+        "text": "我",
+        "start": 12.94,
+        "end": 13.5
+      },
+      {
+        "text": "搁",
+        "start": 13.5,
+        "end": 13.58
+      },
+      {
+        "text": "信封",
+        "start": 13.58,
+        "end": 13.86
+      },
+      {
+        "text": "里",
+        "start": 13.86,
+        "end": 14.06
+      },
+      {
+        "text": "了，",
+        "start": 14.06,
+        "end": 14.48
+      },
+      {
+        "text": "一次",
+        "start": 14.6,
+        "end": 14.86
+      },
+      {
+        "text": "一片。",
+        "start": 14.86,
+        "end": 15.2
+      },
+      {
+        "text": "她",
+        "start": 15.68,
+        "end": 16.06
+      },
+      {
+        "text": "提了",
+        "start": 16.06,
+        "end": 16.32
+      },
+      {
+        "text": "两壶",
+        "start": 16.32,
+        "end": 16.54
+      },
+      {
+        "text": "开水",
+        "start": 16.54,
+        "end": 16.86
+      },
+      {
+        "text": "回去",
+        "start": 16.86,
+        "end": 17.26
+      },
+      {
+        "text": "的，",
+        "start": 17.26,
+        "end": 17.7
+      },
+      {
+        "text": "到了",
+        "start": 17.86,
+        "end": 18.02
+      },
+      {
+        "text": "没？……",
+        "start": 18.02,
+        "end": 18.48
+      },
+      {
+        "text": "这",
+        "start": 20.86,
+        "end": 21.18
+      },
+      {
+        "text": "天",
+        "start": 21.18,
+        "end": 21.5
+      },
+      {
+        "text": "儿",
+        "start": 21.5,
+        "end": 21.7
+      },
+      {
+        "text": "零下",
+        "start": 21.7,
+        "end": 21.88
+      },
+      {
+        "text": "二十",
+        "start": 21.88,
+        "end": 22.2
+      },
+      {
+        "text": "多度，",
+        "start": 22.2,
+        "end": 22.5
+      },
+      {
+        "text": "你",
+        "start": 22.82,
+        "end": 22.92
+      },
+      {
+        "text": "可",
+        "start": 22.92,
+        "end": 23.02
+      },
+      {
+        "text": "给",
+        "start": 23.02,
+        "end": 23.12
+      },
+      {
+        "text": "她",
+        "start": 23.12,
+        "end": 23.24
+      },
+      {
+        "text": "开",
+        "start": 23.24,
+        "end": 23.38
+      },
+      {
+        "text": "开门",
+        "start": 23.38,
+        "end": 23.68
+      },
+      {
+        "text": "啊。……",
+        "start": 23.68,
+        "end": 24.14
+      },
+      {
+        "text": "喂？",
+        "start": 24.9,
+        "end": 25.12
+      },
+      {
+        "text": "大姐？",
+        "start": 26.0,
+        "end": 26.26
+      }
+    ],
+    "timingSource": "Gemini provider alignment (word level; zero-length words spread evenly)"
+  },
+  "D01": {
+    "durationSec": 4.58,
+    "words": [
+      {
+        "text": "三",
+        "start": 0.05,
+        "end": 0.397
+      },
+      {
+        "text": "〇",
+        "start": 0.397,
+        "end": 0.745
+      },
+      {
+        "text": "二！",
+        "start": 0.745,
+        "end": 1.093
+      },
+      {
+        "text": "人",
+        "start": 1.093,
+        "end": 1.44
+      },
+      {
+        "text": "呢？！",
+        "start": 1.44,
+        "end": 2.38
+      },
+      {
+        "text": "记",
+        "start": 2.38,
+        "end": 2.4
+      },
+      {
+        "text": "上——",
+        "start": 2.4,
+        "end": 2.8
+      },
+      {
+        "text": "夜",
+        "start": 2.96,
+        "end": 3.14
+      },
+      {
+        "text": "不",
+        "start": 3.14,
+        "end": 3.36
+      },
+      {
+        "text": "归",
+        "start": 3.36,
+        "end": 3.52
+      },
+      {
+        "text": "宿！",
+        "start": 3.52,
+        "end": 3.62
+      },
+      {
+        "text": "锁门！",
+        "start": 4.36,
+        "end": 4.46
+      }
+    ],
+    "timingSource": "Gemini provider alignment (word level; zero-length words spread evenly)"
+  },
+  "V02": {
+    "durationSec": 1.94,
+    "words": [
+      {
+        "text": "三〇二，",
+        "start": 0.09,
+        "end": 0.96
+      },
+      {
+        "text": "点名。",
+        "start": 1.46,
+        "end": 1.88
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "V03": {
+    "durationSec": 1.19,
+    "words": [
+      {
+        "text": "李佳怡。",
+        "start": 0.05,
+        "end": 1.06
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "V04": {
+    "durationSec": 1.61,
+    "words": [
+      {
+        "text": "王小雨。",
+        "start": 0.1,
+        "end": 1.48
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "V05": {
+    "durationSec": 1.18,
+    "words": [
+      {
+        "text": "孙婷。",
+        "start": 0.06,
+        "end": 0.97
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "V06": {
+    "durationSec": 1.51,
+    "words": [
+      {
+        "text": "周宁。",
+        "start": 0.05,
+        "end": 1.19
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "V07": {
+    "durationSec": 0.93,
+    "words": [
+      {
+        "text": "马晓蕾。",
+        "start": 0.05,
+        "end": 0.83
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "V09": {
+    "durationSec": 0.82,
+    "words": [
+      {
+        "text": "……周宁？",
+        "start": 0.06,
+        "end": 0.75
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "V10": {
+    "durationSec": 17.05,
+    "words": [
+      {
+        "text": "……又一年了。",
+        "start": 0.11,
+        "end": 0.23
+      },
+      {
+        "text": "那张纸，",
+        "start": 1.32,
+        "end": 2.35
+      },
+      {
+        "text": "我要是扔进炉子里，",
+        "start": 3.75,
+        "end": 6.7
+      },
+      {
+        "text": "也就啥都没了。",
+        "start": 7.04,
+        "end": 8.28
+      },
+      {
+        "text": "我没扔。",
+        "start": 9.29,
+        "end": 9.8
+      },
+      {
+        "text": "我留着呢，",
+        "start": 10.44,
+        "end": 11.19
+      },
+      {
+        "text": "静静。……",
+        "start": 11.9,
+        "end": 12.31
+      },
+      {
+        "text": "留着有啥用。",
+        "start": 14.08,
+        "end": 15.1
+      },
+      {
+        "text": "〔咳嗽〕",
+        "start": 16.63,
+        "end": 16.98,
+        "event": true
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "V15": {
+    "durationSec": 7.43,
+    "words": [
+      {
+        "text": "……写上了？……",
+        "start": 0.05,
+        "end": 1.37
+      },
+      {
+        "text": "许静。……",
+        "start": 2.92,
+        "end": 3.54
+      },
+      {
+        "text": "回去吧，",
+        "start": 5.31,
+        "end": 6.04
+      },
+      {
+        "text": "要点名了。",
+        "start": 6.4,
+        "end": 7.29
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "V16": {
+    "durationSec": 3.93,
+    "words": [
+      {
+        "text": "起床了。",
+        "start": 0.06,
+        "end": 1.15
+      },
+      {
+        "text": "各宿舍点名。",
+        "start": 1.39,
+        "end": 2.57
+      },
+      {
+        "text": "三〇二。",
+        "start": 3.28,
+        "end": 3.86
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "V17": {
+    "durationSec": 6.43,
+    "words": [
+      {
+        "text": "〔呼吸〕",
+        "start": 0.06,
+        "end": 0.29,
+        "event": true
+      },
+      {
+        "text": "……六号床。",
+        "start": 1.89,
+        "end": 3.01
+      },
+      {
+        "text": "〔呼吸〕",
+        "start": 4.33,
+        "end": 4.67,
+        "event": true
+      },
+      {
+        "text": "……许静。",
+        "start": 5.55,
+        "end": 6.35
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "V19": {
+    "durationSec": 5.29,
+    "words": [
+      {
+        "text": "……三〇二，",
+        "start": 0.07,
+        "end": 0.35
+      },
+      {
+        "text": "应到六人，",
+        "start": 1.6,
+        "end": 2.61
+      },
+      {
+        "text": "实到六人。",
+        "start": 3.26,
+        "end": 5.2
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "V20": {
+    "durationSec": 3.35,
+    "words": [
+      {
+        "text": "……我开不了。",
+        "start": 0.06,
+        "end": 1.85
+      },
+      {
+        "text": "你开吧。",
+        "start": 2.61,
+        "end": 3.28
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "V21": {
+    "durationSec": 2.9,
+    "words": [
+      {
+        "text": "四号床……",
+        "start": 0.08,
+        "end": 1.56
+      },
+      {
+        "text": "空床。",
+        "start": 1.99,
+        "end": 2.84
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "V22": {
+    "durationSec": 3.87,
+    "words": [
+      {
+        "text": "三〇二，",
+        "start": 0.05,
+        "end": 0.98
+      },
+      {
+        "text": "应到四人，",
+        "start": 1.23,
+        "end": 2.53
+      },
+      {
+        "text": "实到四人。",
+        "start": 2.7,
+        "end": 3.81
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "V23": {
+    "durationSec": 3.93,
+    "words": [
+      {
+        "text": "三〇二，",
+        "start": 0.05,
+        "end": 0.94
+      },
+      {
+        "text": "应到五人，",
+        "start": 1.32,
+        "end": 2.5
+      },
+      {
+        "text": "实到五人。",
+        "start": 2.79,
+        "end": 3.86
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "V24": {
+    "durationSec": 5.22,
+    "words": [
+      {
+        "text": "三〇二，",
+        "start": 0.08,
+        "end": 1.02
+      },
+      {
+        "text": "应到五人，",
+        "start": 1.89,
+        "end": 3.11
+      },
+      {
+        "text": "实到……",
+        "start": 3.45,
+        "end": 4.94
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "Y01": {
+    "durationSec": 3.53,
+    "words": [
+      {
+        "text": "查",
+        "start": 0.0,
+        "end": 0.3
+      },
+      {
+        "text": "寝。",
+        "start": 0.3,
+        "end": 0.767
+      },
+      {
+        "text": "三",
+        "start": 0.767,
+        "end": 1.0
+      },
+      {
+        "text": "〇",
+        "start": 1.0,
+        "end": 1.233
+      },
+      {
+        "text": "二，",
+        "start": 1.233,
+        "end": 1.7
+      },
+      {
+        "text": "开门。",
+        "start": 1.7,
+        "end": 2.4
+      },
+      {
+        "text": "杜",
+        "start": 2.4,
+        "end": 2.78
+      },
+      {
+        "text": "主任",
+        "start": 2.78,
+        "end": 3.0
+      },
+      {
+        "text": "让",
+        "start": 3.0,
+        "end": 3.18
+      },
+      {
+        "text": "查",
+        "start": 3.18,
+        "end": 3.34
+      },
+      {
+        "text": "的。",
+        "start": 3.34,
+        "end": 3.53
+      }
+    ],
+    "timingSource": "Gemini provider alignment (word level; zero-length words spread evenly)"
+  },
+  "Y03": {
+    "durationSec": 1.42,
+    "words": [
+      {
+        "text": "三〇二，",
+        "start": 0.06,
+        "end": 0.61
+      },
+      {
+        "text": "缺一人。",
+        "start": 0.89,
+        "end": 1.36
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "Y04": {
+    "durationSec": 0.64,
+    "words": [
+      {
+        "text": "……到了。",
+        "start": 0.07,
+        "end": 0.57
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "E02": {
+    "durationSec": 6.41,
+    "words": [
+      {
+        "text": "回去",
+        "start": 0.0,
+        "end": 0.53
+      },
+      {
+        "text": "睡觉！",
+        "start": 0.53,
+        "end": 1.25
+      },
+      {
+        "text": "再",
+        "start": 1.45,
+        "end": 1.65
+      },
+      {
+        "text": "闹",
+        "start": 1.65,
+        "end": 1.87
+      },
+      {
+        "text": "扣分！",
+        "start": 1.87,
+        "end": 2.27
+      },
+      {
+        "text": "谁",
+        "start": 2.71,
+        "end": 3.11
+      },
+      {
+        "text": "叫",
+        "start": 3.11,
+        "end": 3.31
+      },
+      {
+        "text": "你们",
+        "start": 3.31,
+        "end": 3.45
+      },
+      {
+        "text": "都",
+        "start": 3.45,
+        "end": 3.65
+      },
+      {
+        "text": "别",
+        "start": 3.65,
+        "end": 3.77
+      },
+      {
+        "text": "答应，",
+        "start": 3.77,
+        "end": 4.41
+      },
+      {
+        "text": "答应",
+        "start": 4.41,
+        "end": 4.91
+      },
+      {
+        "text": "了",
+        "start": 4.91,
+        "end": 5.11
+      },
+      {
+        "text": "就是",
+        "start": 5.11,
+        "end": 5.35
+      },
+      {
+        "text": "串通",
+        "start": 5.35,
+        "end": 5.67
+      },
+      {
+        "text": "夜",
+        "start": 5.67,
+        "end": 5.89
+      },
+      {
+        "text": "不",
+        "start": 5.89,
+        "end": 6.09
+      },
+      {
+        "text": "归",
+        "start": 6.09,
+        "end": 6.19
+      },
+      {
+        "text": "宿！",
+        "start": 6.19,
+        "end": 6.31
+      }
+    ],
+    "timingSource": "Gemini provider alignment (word level; zero-length words spread evenly)"
+  },
+  "C01": {
+    "durationSec": 2.41,
+    "words": [
+      {
+        "text": "三〇二，",
+        "start": 0.07,
+        "end": 1.13
+      },
+      {
+        "text": "周宁。",
+        "start": 1.61,
+        "end": 2.35
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "C02": {
+    "durationSec": 1.06,
+    "words": [
+      {
+        "text": "周宁。",
+        "start": 0.05,
+        "end": 0.99
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "C03": {
+    "durationSec": 2.87,
+    "words": [
+      {
+        "text": "周宁，",
+        "start": 0.05,
+        "end": 0.74
+      },
+      {
+        "text": "到我这儿来一趟。",
+        "start": 1.09,
+        "end": 2.81
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "C04": {
+    "durationSec": 2.68,
+    "words": [
+      {
+        "text": "周宁，",
+        "start": 0.06,
+        "end": 0.76
+      },
+      {
+        "text": "你在哪个屋？",
+        "start": 1.14,
+        "end": 2.6
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "C05": {
+    "durationSec": 2.21,
+    "words": [
+      {
+        "text": "周宁，",
+        "start": 0.05,
+        "end": 0.89
+      },
+      {
+        "text": "答到。",
+        "start": 1.49,
+        "end": 2.13
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "M01": {
+    "durationSec": 3.86,
+    "words": [
+      {
+        "text": "静静……",
+        "start": 0.0,
+        "end": 0.41
+      },
+      {
+        "text": "妈",
+        "start": 1.35,
+        "end": 1.39
+      },
+      {
+        "text": "来",
+        "start": 1.39,
+        "end": 1.517
+      },
+      {
+        "text": "了。",
+        "start": 1.517,
+        "end": 1.77
+      },
+      {
+        "text": "快，",
+        "start": 2.47,
+        "end": 2.69
+      },
+      {
+        "text": "穿上。",
+        "start": 3.13,
+        "end": 3.51
+      }
+    ],
+    "timingSource": "Gemini provider alignment (word level; zero-length words spread evenly)"
+  },
+  "E01": {
+    "durationSec": 2.02,
+    "words": [
+      {
+        "text": "阿姨！",
+        "start": 0.06,
+        "end": 0.537
+      },
+      {
+        "text": "许静在外面！",
+        "start": 0.537,
+        "end": 1.73
+      }
+    ],
+    "timingSource": "estimated from speech segments (phrase level)"
+  },
+  "X01": {
+    "durationSec": 2.26,
+    "words": [
+      {
+        "text": "到。",
+        "start": 1.3,
+        "end": 1.66
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level)"
+  },
+  "X03": {
+    "durationSec": 2.09,
+    "words": [
+      {
+        "text": "三",
+        "start": 0.59,
+        "end": 0.75
+      },
+      {
+        "text": "〇",
+        "start": 0.75,
+        "end": 0.99
+      },
+      {
+        "text": "二",
+        "start": 0.99,
+        "end": 1.15
+      },
+      {
+        "text": "的？",
+        "start": 1.15,
+        "end": 1.43
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level)"
+  },
+  "X04": {
+    "durationSec": 1.76,
+    "words": [
+      {
+        "text": "我",
+        "start": 0.61,
+        "end": 0.85
+      },
+      {
+        "text": "叫",
+        "start": 0.85,
+        "end": 1.17
+      },
+      {
+        "text": "许",
+        "start": 1.17,
+        "end": 1.41
+      },
+      {
+        "text": "静。",
+        "start": 1.41,
+        "end": 1.57
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level)"
+  },
+  "X06": {
+    "durationSec": 1.2,
+    "words": [
+      {
+        "text": "门锁",
+        "start": 0.13,
+        "end": 0.725
+      },
+      {
+        "text": "了。",
+        "start": 0.725,
+        "end": 0.98
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level, linearly re-anchored to the detected speech span)"
+  },
+  "X08": {
+    "durationSec": 6.09,
+    "words": [
+      {
+        "text": "阿姨……",
+        "start": 1.68,
+        "end": 2.412
+      },
+      {
+        "text": "查",
+        "start": 2.412,
+        "end": 2.656
+      },
+      {
+        "text": "寝",
+        "start": 2.656,
+        "end": 2.819
+      },
+      {
+        "text": "了",
+        "start": 2.819,
+        "end": 2.982
+      },
+      {
+        "text": "吗？",
+        "start": 2.982,
+        "end": 3.632
+      },
+      {
+        "text": "我在",
+        "start": 3.632,
+        "end": 3.958
+      },
+      {
+        "text": "这儿",
+        "start": 3.958,
+        "end": 4.283
+      },
+      {
+        "text": "呢。",
+        "start": 4.283,
+        "end": 4.934
+      },
+      {
+        "text": "您",
+        "start": 4.934,
+        "end": 5.097
+      },
+      {
+        "text": "给",
+        "start": 5.097,
+        "end": 5.259
+      },
+      {
+        "text": "我",
+        "start": 5.259,
+        "end": 5.422
+      },
+      {
+        "text": "记",
+        "start": 5.422,
+        "end": 5.666
+      },
+      {
+        "text": "上。",
+        "start": 5.666,
+        "end": 5.91
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level, linearly re-anchored to the detected speech span)"
+  },
+  "X10": {
+    "durationSec": 0.87,
+    "words": [
+      {
+        "text": "嗯。",
+        "start": 0.05,
+        "end": 0.3
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level, linearly re-anchored to the detected speech span)"
+  },
+  "X11": {
+    "durationSec": 2.18,
+    "words": [
+      {
+        "text": "我",
+        "start": 0.05,
+        "end": 0.228
+      },
+      {
+        "text": "记得",
+        "start": 0.228,
+        "end": 0.583
+      },
+      {
+        "text": "你。",
+        "start": 0.583,
+        "end": 1.497
+      },
+      {
+        "text": "周",
+        "start": 1.497,
+        "end": 1.725
+      },
+      {
+        "text": "宁。",
+        "start": 1.725,
+        "end": 2.03
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level, linearly re-anchored to the detected speech span)"
+  },
+  "X12": {
+    "durationSec": 8.81,
+    "words": [
+      {
+        "text": "我",
+        "start": 0.86,
+        "end": 1.096
+      },
+      {
+        "text": "叫",
+        "start": 1.096,
+        "end": 1.412
+      },
+      {
+        "text": "许",
+        "start": 1.412,
+        "end": 1.569
+      },
+      {
+        "text": "静。",
+        "start": 1.569,
+        "end": 2.436
+      },
+      {
+        "text": "言",
+        "start": 2.436,
+        "end": 2.672
+      },
+      {
+        "text": "午",
+        "start": 2.672,
+        "end": 2.908
+      },
+      {
+        "text": "许，",
+        "start": 2.908,
+        "end": 3.46
+      },
+      {
+        "text": "不是",
+        "start": 3.46,
+        "end": 3.854
+      },
+      {
+        "text": "双",
+        "start": 3.854,
+        "end": 4.09
+      },
+      {
+        "text": "人",
+        "start": 4.09,
+        "end": 4.248
+      },
+      {
+        "text": "徐。",
+        "start": 4.248,
+        "end": 5.193
+      },
+      {
+        "text": "小学",
+        "start": 5.193,
+        "end": 5.508
+      },
+      {
+        "text": "老师",
+        "start": 5.508,
+        "end": 5.902
+      },
+      {
+        "text": "总",
+        "start": 5.902,
+        "end": 6.139
+      },
+      {
+        "text": "写错，",
+        "start": 6.139,
+        "end": 6.927
+      },
+      {
+        "text": "我",
+        "start": 6.927,
+        "end": 7.242
+      },
+      {
+        "text": "就",
+        "start": 7.242,
+        "end": 7.557
+      },
+      {
+        "text": "一回",
+        "start": 7.557,
+        "end": 7.872
+      },
+      {
+        "text": "一回",
+        "start": 7.872,
+        "end": 8.187
+      },
+      {
+        "text": "地",
+        "start": 8.187,
+        "end": 8.424
+      },
+      {
+        "text": "改……",
+        "start": 8.424,
+        "end": 8.66
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level, linearly re-anchored to the detected speech span)"
+  },
+  "ZN01": {
+    "durationSec": 0.96,
+    "words": [
+      {
+        "text": "到。",
+        "start": 0.05,
+        "end": 0.42
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level, linearly re-anchored to the detected speech span)"
+  },
+  "R02": {
+    "durationSec": 1.39,
+    "words": [
+      {
+        "text": "到。",
+        "start": 0.95,
+        "end": 1.27
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level)"
+  },
+  "R04": {
+    "durationSec": 0.55,
+    "words": [
+      {
+        "text": "到。",
+        "start": 0.05,
+        "end": 0.32
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level, linearly re-anchored to the detected speech span)"
+  },
+  "R05": {
+    "durationSec": 3.8,
+    "words": [
+      {
+        "text": "你们",
+        "start": 0.03,
+        "end": 0.27
+      },
+      {
+        "text": "知道",
+        "start": 0.27,
+        "end": 0.51
+      },
+      {
+        "text": "不，",
+        "start": 0.51,
+        "end": 1.07
+      },
+      {
+        "text": "七",
+        "start": 1.07,
+        "end": 1.23
+      },
+      {
+        "text": "号",
+        "start": 1.23,
+        "end": 1.43
+      },
+      {
+        "text": "楼",
+        "start": 1.43,
+        "end": 1.63
+      },
+      {
+        "text": "开",
+        "start": 1.63,
+        "end": 1.79
+      },
+      {
+        "text": "春",
+        "start": 1.79,
+        "end": 1.95
+      },
+      {
+        "text": "就",
+        "start": 1.95,
+        "end": 2.19
+      },
+      {
+        "text": "拆",
+        "start": 2.19,
+        "end": 2.27
+      },
+      {
+        "text": "了，",
+        "start": 2.27,
+        "end": 2.83
+      },
+      {
+        "text": "听说",
+        "start": 2.83,
+        "end": 3.15
+      },
+      {
+        "text": "四楼",
+        "start": 3.15,
+        "end": 3.39
+      },
+      {
+        "text": "以前……",
+        "start": 3.39,
+        "end": 3.79
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level)"
+  },
+  "R06": {
+    "durationSec": 1.6,
+    "words": [
+      {
+        "text": "又",
+        "start": 0.03,
+        "end": 0.569
+      },
+      {
+        "text": "来",
+        "start": 0.569,
+        "end": 0.906
+      },
+      {
+        "text": "了。",
+        "start": 0.906,
+        "end": 1.31
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level, linearly re-anchored to the detected speech span)"
+  },
+  "R09": {
+    "durationSec": 2.56,
+    "words": [
+      {
+        "text": "要",
+        "start": 0.04,
+        "end": 0.536
+      },
+      {
+        "text": "死",
+        "start": 0.536,
+        "end": 0.933
+      },
+      {
+        "text": "啊……",
+        "start": 0.933,
+        "end": 1.726
+      },
+      {
+        "text": "干",
+        "start": 1.726,
+        "end": 2.023
+      },
+      {
+        "text": "嘛？",
+        "start": 2.023,
+        "end": 2.42
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level, linearly re-anchored to the detected speech span)"
+  },
+  "R10": {
+    "durationSec": 2.3,
+    "words": [
+      {
+        "text": "周",
+        "start": 0.05,
+        "end": 0.385
+      },
+      {
+        "text": "宁……",
+        "start": 0.385,
+        "end": 1.056
+      },
+      {
+        "text": "陪",
+        "start": 1.056,
+        "end": 1.224
+      },
+      {
+        "text": "我去",
+        "start": 1.224,
+        "end": 1.475
+      },
+      {
+        "text": "趟",
+        "start": 1.475,
+        "end": 1.643
+      },
+      {
+        "text": "厕所",
+        "start": 1.643,
+        "end": 1.978
+      },
+      {
+        "text": "呗……",
+        "start": 1.978,
+        "end": 2.23
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level, linearly re-anchored to the detected speech span)"
+  },
+  "R11": {
+    "durationSec": 4.25,
+    "words": [
+      {
+        "text": "宁",
+        "start": 0.12,
+        "end": 0.2
+      },
+      {
+        "text": "宁……",
+        "start": 0.2,
+        "end": 0.92
+      },
+      {
+        "text": "你",
+        "start": 0.92,
+        "end": 1.16
+      },
+      {
+        "text": "醒着",
+        "start": 1.16,
+        "end": 1.48
+      },
+      {
+        "text": "没……",
+        "start": 1.48,
+        "end": 2.04
+      },
+      {
+        "text": "我",
+        "start": 2.04,
+        "end": 2.28
+      },
+      {
+        "text": "真",
+        "start": 2.28,
+        "end": 2.36
+      },
+      {
+        "text": "憋不住",
+        "start": 2.36,
+        "end": 2.76
+      },
+      {
+        "text": "了，",
+        "start": 2.76,
+        "end": 3.24
+      },
+      {
+        "text": "陪",
+        "start": 3.24,
+        "end": 3.32
+      },
+      {
+        "text": "我去",
+        "start": 3.32,
+        "end": 3.56
+      },
+      {
+        "text": "趟",
+        "start": 3.56,
+        "end": 3.72
+      },
+      {
+        "text": "厕所",
+        "start": 3.72,
+        "end": 4.04
+      },
+      {
+        "text": "呗。",
+        "start": 4.04,
+        "end": 4.2
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level)"
+  },
+  "R12": {
+    "durationSec": 13.42,
+    "words": [
+      {
+        "text": "我",
+        "start": 0.05,
+        "end": 0.287
+      },
+      {
+        "text": "表姐",
+        "start": 0.287,
+        "end": 0.681
+      },
+      {
+        "text": "说，",
+        "start": 0.681,
+        "end": 1.233
+      },
+      {
+        "text": "那个",
+        "start": 1.233,
+        "end": 1.47
+      },
+      {
+        "text": "女生",
+        "start": 1.47,
+        "end": 2.022
+      },
+      {
+        "text": "姓",
+        "start": 2.022,
+        "end": 2.258
+      },
+      {
+        "text": "徐，",
+        "start": 2.258,
+        "end": 2.968
+      },
+      {
+        "text": "双",
+        "start": 2.968,
+        "end": 3.283
+      },
+      {
+        "text": "人",
+        "start": 3.283,
+        "end": 3.441
+      },
+      {
+        "text": "徐……",
+        "start": 3.441,
+        "end": 4.151
+      },
+      {
+        "text": "冻死",
+        "start": 4.151,
+        "end": 4.466
+      },
+      {
+        "text": "在",
+        "start": 4.466,
+        "end": 4.624
+      },
+      {
+        "text": "楼",
+        "start": 4.624,
+        "end": 4.782
+      },
+      {
+        "text": "门口",
+        "start": 4.782,
+        "end": 5.097
+      },
+      {
+        "text": "的。",
+        "start": 5.097,
+        "end": 6.044
+      },
+      {
+        "text": "学校",
+        "start": 6.044,
+        "end": 6.438
+      },
+      {
+        "text": "说",
+        "start": 6.438,
+        "end": 6.674
+      },
+      {
+        "text": "她",
+        "start": 6.674,
+        "end": 6.832
+      },
+      {
+        "text": "跟",
+        "start": 6.832,
+        "end": 6.99
+      },
+      {
+        "text": "社会",
+        "start": 6.99,
+        "end": 7.226
+      },
+      {
+        "text": "上",
+        "start": 7.226,
+        "end": 7.305
+      },
+      {
+        "text": "的",
+        "start": 7.305,
+        "end": 7.542
+      },
+      {
+        "text": "人",
+        "start": 7.542,
+        "end": 7.779
+      },
+      {
+        "text": "跑",
+        "start": 7.779,
+        "end": 7.897
+      },
+      {
+        "text": "了，",
+        "start": 7.897,
+        "end": 8.488
+      },
+      {
+        "text": "谁",
+        "start": 8.488,
+        "end": 8.673
+      },
+      {
+        "text": "知道",
+        "start": 8.673,
+        "end": 9.04
+      },
+      {
+        "text": "呢。",
+        "start": 9.04,
+        "end": 9.908
+      },
+      {
+        "text": "表姐",
+        "start": 9.908,
+        "end": 10.302
+      },
+      {
+        "text": "还说，",
+        "start": 10.302,
+        "end": 11.091
+      },
+      {
+        "text": "韩",
+        "start": 11.091,
+        "end": 11.248
+      },
+      {
+        "text": "姨",
+        "start": 11.248,
+        "end": 11.406
+      },
+      {
+        "text": "每年",
+        "start": 11.406,
+        "end": 11.722
+      },
+      {
+        "text": "这",
+        "start": 11.722,
+        "end": 11.879
+      },
+      {
+        "text": "天",
+        "start": 11.879,
+        "end": 12.116
+      },
+      {
+        "text": "半夜",
+        "start": 12.116,
+        "end": 12.431
+      },
+      {
+        "text": "都",
+        "start": 12.431,
+        "end": 12.668
+      },
+      {
+        "text": "上",
+        "start": 12.668,
+        "end": 12.905
+      },
+      {
+        "text": "四楼。",
+        "start": 12.905,
+        "end": 13.22
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level, linearly re-anchored to the detected speech span)"
+  },
+  "R13": {
+    "durationSec": 2.57,
+    "words": [
+      {
+        "text": "查",
+        "start": 0.31,
+        "end": 0.591
+      },
+      {
+        "text": "寝？",
+        "start": 0.591,
+        "end": 1.395
+      },
+      {
+        "text": "开门",
+        "start": 1.395,
+        "end": 2.038
+      },
+      {
+        "text": "啊……",
+        "start": 2.038,
+        "end": 2.36
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level, linearly re-anchored to the detected speech span)"
+  },
+  "R15": {
+    "durationSec": 3.78,
+    "words": [
+      {
+        "text": "主任",
+        "start": 0.05,
+        "end": 0.59
+      },
+      {
+        "text": "说",
+        "start": 0.59,
+        "end": 0.783
+      },
+      {
+        "text": "了……",
+        "start": 0.783,
+        "end": 1.592
+      },
+      {
+        "text": "谁",
+        "start": 1.592,
+        "end": 1.824
+      },
+      {
+        "text": "开门……",
+        "start": 1.824,
+        "end": 2.672
+      },
+      {
+        "text": "一样",
+        "start": 2.672,
+        "end": 3.057
+      },
+      {
+        "text": "处分……",
+        "start": 3.057,
+        "end": 3.52
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level, linearly re-anchored to the detected speech span)"
+  },
+  "R18": {
+    "durationSec": 2.31,
+    "words": [
+      {
+        "text": "老",
+        "start": 0.05,
+        "end": 0.426
+      },
+      {
+        "text": "周？……",
+        "start": 0.426,
+        "end": 1.555
+      },
+      {
+        "text": "是",
+        "start": 1.555,
+        "end": 1.744
+      },
+      {
+        "text": "你",
+        "start": 1.744,
+        "end": 1.932
+      },
+      {
+        "text": "吗？",
+        "start": 1.932,
+        "end": 2.12
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level, linearly re-anchored to the detected speech span)"
+  },
+  "R19": {
+    "durationSec": 2.53,
+    "words": [
+      {
+        "text": "老",
+        "start": 0.15,
+        "end": 0.31
+      },
+      {
+        "text": "周！",
+        "start": 0.31,
+        "end": 0.79
+      },
+      {
+        "text": "别",
+        "start": 0.79,
+        "end": 0.95
+      },
+      {
+        "text": "答应！",
+        "start": 0.95,
+        "end": 1.59
+      },
+      {
+        "text": "那",
+        "start": 1.59,
+        "end": 1.75
+      },
+      {
+        "text": "不是",
+        "start": 1.75,
+        "end": 2.15
+      },
+      {
+        "text": "韩",
+        "start": 2.15,
+        "end": 2.31
+      },
+      {
+        "text": "姨！",
+        "start": 2.31,
+        "end": 2.47
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level)"
+  },
+  "R21": {
+    "durationSec": 2.22,
+    "words": [
+      {
+        "text": "六号",
+        "start": 0.05,
+        "end": 0.755
+      },
+      {
+        "text": "床，",
+        "start": 0.755,
+        "end": 1.303
+      },
+      {
+        "text": "回来",
+        "start": 1.303,
+        "end": 1.617
+      },
+      {
+        "text": "了？",
+        "start": 1.617,
+        "end": 1.93
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level, linearly re-anchored to the detected speech span)"
+  },
+  "R22": {
+    "durationSec": 1.75,
+    "words": [
+      {
+        "text": "宁",
+        "start": 0.15,
+        "end": 0.31
+      },
+      {
+        "text": "宁！",
+        "start": 0.31,
+        "end": 0.95
+      },
+      {
+        "text": "答",
+        "start": 0.95,
+        "end": 1.19
+      },
+      {
+        "text": "到",
+        "start": 1.19,
+        "end": 1.43
+      },
+      {
+        "text": "啊！",
+        "start": 1.43,
+        "end": 1.59
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level)"
+  },
+  "R23": {
+    "durationSec": 2.38,
+    "words": [
+      {
+        "text": "六号",
+        "start": 0.05,
+        "end": 0.448
+      },
+      {
+        "text": "床",
+        "start": 0.448,
+        "end": 0.528
+      },
+      {
+        "text": "那边，",
+        "start": 0.528,
+        "end": 1.483
+      },
+      {
+        "text": "不冷",
+        "start": 1.483,
+        "end": 1.881
+      },
+      {
+        "text": "了。",
+        "start": 1.881,
+        "end": 2.04
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level, linearly re-anchored to the detected speech span)"
+  },
+  "R25": {
+    "durationSec": 1.92,
+    "words": [
+      {
+        "text": "咱",
+        "start": 0.11,
+        "end": 0.35
+      },
+      {
+        "text": "屋",
+        "start": 0.35,
+        "end": 0.67
+      },
+      {
+        "text": "一直",
+        "start": 0.67,
+        "end": 1.07
+      },
+      {
+        "text": "四",
+        "start": 1.07,
+        "end": 1.31
+      },
+      {
+        "text": "个人",
+        "start": 1.31,
+        "end": 1.63
+      },
+      {
+        "text": "啊。",
+        "start": 1.63,
+        "end": 1.83
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level)"
+  },
+  "A01": {
+    "durationSec": 6.99,
+    "words": [
+      {
+        "text": "今天",
+        "start": 0.1,
+        "end": 0.5
+      },
+      {
+        "text": "夜间",
+        "start": 0.5,
+        "end": 0.9
+      },
+      {
+        "text": "到",
+        "start": 0.9,
+        "end": 1.14
+      },
+      {
+        "text": "明天",
+        "start": 1.14,
+        "end": 1.54
+      },
+      {
+        "text": "白天，",
+        "start": 1.54,
+        "end": 2.34
+      },
+      {
+        "text": "晴，",
+        "start": 2.34,
+        "end": 2.9
+      },
+      {
+        "text": "后",
+        "start": 2.9,
+        "end": 3.14
+      },
+      {
+        "text": "半夜",
+        "start": 3.14,
+        "end": 3.54
+      },
+      {
+        "text": "风力",
+        "start": 3.54,
+        "end": 3.94
+      },
+      {
+        "text": "减弱，",
+        "start": 3.94,
+        "end": 4.5
+      },
+      {
+        "text": "无",
+        "start": 4.5,
+        "end": 4.66
+      },
+      {
+        "text": "风，",
+        "start": 4.66,
+        "end": 5.22
+      },
+      {
+        "text": "最低气温",
+        "start": 5.22,
+        "end": 6.02
+      },
+      {
+        "text": "零下",
+        "start": 6.02,
+        "end": 6.42
+      },
+      {
+        "text": "二十",
+        "start": 6.42,
+        "end": 6.66
+      },
+      {
+        "text": "二度……",
+        "start": 6.66,
+        "end": 6.98
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level)"
+  },
+  "A02": {
+    "durationSec": 6.06,
+    "words": [
+      {
+        "text": "本",
+        "start": 0.1,
+        "end": 0.34
+      },
+      {
+        "text": "台",
+        "start": 0.34,
+        "end": 0.5
+      },
+      {
+        "text": "今天",
+        "start": 0.5,
+        "end": 0.767
+      },
+      {
+        "text": "的",
+        "start": 0.767,
+        "end": 0.9
+      },
+      {
+        "text": "节目",
+        "start": 0.9,
+        "end": 1.46
+      },
+      {
+        "text": "全部",
+        "start": 1.46,
+        "end": 1.78
+      },
+      {
+        "text": "播送",
+        "start": 1.78,
+        "end": 2.18
+      },
+      {
+        "text": "完毕，",
+        "start": 2.18,
+        "end": 2.82
+      },
+      {
+        "text": "感谢",
+        "start": 2.82,
+        "end": 3.14
+      },
+      {
+        "text": "您",
+        "start": 3.14,
+        "end": 3.26
+      },
+      {
+        "text": "的",
+        "start": 3.26,
+        "end": 3.38
+      },
+      {
+        "text": "收听，",
+        "start": 3.38,
+        "end": 4.18
+      },
+      {
+        "text": "明天",
+        "start": 4.18,
+        "end": 4.5
+      },
+      {
+        "text": "早上",
+        "start": 4.5,
+        "end": 4.9
+      },
+      {
+        "text": "五",
+        "start": 4.9,
+        "end": 5.06
+      },
+      {
+        "text": "点",
+        "start": 5.06,
+        "end": 5.3
+      },
+      {
+        "text": "三",
+        "start": 5.3,
+        "end": 5.46
+      },
+      {
+        "text": "十分",
+        "start": 5.46,
+        "end": 5.7
+      },
+      {
+        "text": "再见。",
+        "start": 5.7,
+        "end": 6.06
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level)"
+  },
+  "R14": {
+    "durationSec": 3.18,
+    "words": [
+      {
+        "text": "是",
+        "start": 0.05,
+        "end": 0.463
+      },
+      {
+        "text": "许",
+        "start": 0.463,
+        "end": 0.794
+      },
+      {
+        "text": "静，",
+        "start": 0.794,
+        "end": 1.372
+      },
+      {
+        "text": "在",
+        "start": 1.372,
+        "end": 1.703
+      },
+      {
+        "text": "楼下",
+        "start": 1.703,
+        "end": 2.281
+      },
+      {
+        "text": "喊",
+        "start": 2.281,
+        "end": 2.529
+      },
+      {
+        "text": "呢……",
+        "start": 2.529,
+        "end": 2.86
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level, linearly re-anchored to the detected speech span)"
+  },
+  "R16": {
+    "durationSec": 1.99,
+    "words": [
+      {
+        "text": "她",
+        "start": 0.06,
+        "end": 0.24
+      },
+      {
+        "text": "会",
+        "start": 0.24,
+        "end": 0.54
+      },
+      {
+        "text": "冻",
+        "start": 0.54,
+        "end": 0.78
+      },
+      {
+        "text": "坏",
+        "start": 0.78,
+        "end": 0.96
+      },
+      {
+        "text": "的……",
+        "start": 0.96,
+        "end": 1.12
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level, linearly re-anchored to the detected speech span)"
+  },
+  "R20": {
+    "durationSec": 3.45,
+    "words": [
+      {
+        "text": "静静，",
+        "start": 0.05,
+        "end": 0.858
+      },
+      {
+        "text": "你",
+        "start": 0.858,
+        "end": 1.019
+      },
+      {
+        "text": "冷不冷……",
+        "start": 1.019,
+        "end": 2.15
+      },
+      {
+        "text": "把",
+        "start": 2.15,
+        "end": 2.311
+      },
+      {
+        "text": "我",
+        "start": 2.311,
+        "end": 2.472
+      },
+      {
+        "text": "被子",
+        "start": 2.472,
+        "end": 2.876
+      },
+      {
+        "text": "拿去……",
+        "start": 2.876,
+        "end": 3.28
+      }
+    ],
+    "timingSource": "ElevenLabs alignment (word level, linearly re-anchored to the detected speech span)"
+  }
+}

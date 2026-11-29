@@ -1,0 +1,2202 @@
+{
+  "AMB_ROOM_NIGHT": {
+    "file": "assets/src/assets/audio/amb_room_night.wav",
+    "creation": "1loYK6nr4r",
+    "webUrl": "https://www.magnific.com/app/creation/1loYK6nr4r",
+    "model": "elevenlabs-sfx-generation, 30 s loop",
+    "credits": 300,
+    "prompt": "Room tone of a small concrete dormitory room on a winter night, recorded at a healthy level: a low steady building hum, still air, a cast-iron radiator hissing softly, curtained iron bunk beds deadening the space. Constant and even, no voices, no footsteps, no distinct events. Seamless loop.",
+    "durationSec": 29.0,
+    "notes": "take 2 of 2 (t1: s7hVrnAl8e, t2: 1loYK6nr4r); seamless loop: equal-power crossfade of the last 1 s into the head (30.00 s -> 29.00 s), then rotated by 9.80 s so the file boundary sits on a steady, typical stretch; gain +25.3 dB (source level -55.3 LUFS, below the -35 window; sample peak capped at -1 dBFS); t1 used the AUDIOLIST prompt and came out at -67 LUFS; t2 (revised prompt, recorded here) chosen; raw checks: I -30.0 LUFS, TP -11.7 dBTP, peak -11.75 dBFS",
+    "takes": [
+      "assets/src/assets/audio/takes/amb_room_night_t1.mp3",
+      "assets/src/assets/audio/takes/amb_room_night_t2.mp3"
+    ]
+  },
+  "AMB_OFFICE": {
+    "file": "assets/src/assets/audio/amb_office.wav",
+    "creation": "MBPxTOqDCm",
+    "webUrl": "https://www.magnific.com/app/creation/MBPxTOqDCm",
+    "model": "elevenlabs-sfx-generation, 30 s loop",
+    "credits": 300,
+    "prompt": "Small cluttered caretaker's office at night, recorded at a healthy level: close room tone, a radiator ticking softly now and then, a steady electrical hum, a padded army coat and stacks of paper deadening the room. Constant and even, no voices, no radio. Seamless loop.",
+    "durationSec": 29.0,
+    "notes": "take 2 of 2 (t1: w4EdS9r7EI, t2: MBPxTOqDCm); seamless loop: equal-power crossfade of the last 1 s into the head (30.00 s -> 29.00 s), then rotated by 17.80 s so the file boundary sits on a steady, typical stretch; gain +30.6 dB (source level -60.6 LUFS, below the -35 window; sample peak capped at -1 dBFS); t1 used the AUDIOLIST prompt and came out at -70 LUFS; t2 (revised prompt, recorded here) chosen; raw checks: I -30.0 LUFS, TP -19.8 dBTP, peak -19.75 dBFS",
+    "takes": [
+      "assets/src/assets/audio/takes/amb_office_t1.mp3",
+      "assets/src/assets/audio/takes/amb_office_t2.mp3"
+    ]
+  },
+  "AMB_TUBE_HUM": {
+    "file": "assets/src/assets/audio/amb_tube_hum.wav",
+    "creation": "1loYbTIr4r",
+    "webUrl": "https://www.magnific.com/app/creation/1loYbTIr4r",
+    "model": "elevenlabs-sfx-generation, 30 s loop",
+    "credits": 300,
+    "prompt": "Old fluorescent tube lights with magnetic ballasts under a tiled ceiling: steady 50 Hz mains hum and thin electrical buzz with tiny irregular crackles, constant. No other sounds. Seamless loop.",
+    "durationSec": 28.6,
+    "notes": "take 1 of 2 (t1: 1loYbTIr4r, t2: WDw5YJZcXe); mono from the left channel only (a 0.5L+0.5R fold lost -4.1 dB to phase cancellation); excised 10.27-10.64 s of the take (dropout) with a 30 ms splice; seamless loop: equal-power crossfade of the last 1 s into the head (29.60 s -> 28.60 s), then rotated by 23.50 s so the file boundary sits on a steady, typical stretch; t2 (prompt 'steady unbroken... never cutting out') had a 1.0 s dropout and large level swings; t1 chosen and its single 0.34 s dropout cut out; raw checks: I -19.6 LUFS, TP -3.6 dBTP, peak -4.45 dBFS",
+    "takes": [
+      "assets/src/assets/audio/takes/amb_tube_hum_t1.mp3",
+      "assets/src/assets/audio/takes/amb_tube_hum_t2.mp3"
+    ]
+  },
+  "AMB_ROOM_DAWN": {
+    "file": "assets/src/assets/audio/amb_room_dawn.wav",
+    "creation": "huzy8SDvqL",
+    "webUrl": "https://www.magnific.com/app/creation/huzy8SDvqL",
+    "model": "elevenlabs-sfx-generation, 30 s loop",
+    "credits": 150,
+    "prompt": "Winter dawn inside a small concrete dormitory room: quiet room tone with a faint fluorescent ballast hum, sparrows chirping outside behind closed window glass, a distant boiler rumbling low. Calm, no voices, no distinct events. Seamless loop.",
+    "durationSec": 29.0,
+    "notes": "seamless loop: equal-power crossfade of the last 1 s into the head (30.00 s -> 29.00 s), then rotated by 9.80 s so the file boundary sits on a steady, typical stretch; gain +15.6 dB (source level -45.6 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -30.0 LUFS, TP -17.0 dBTP, peak -17.04 dBFS"
+  },
+  "AMB_CORRIDOR_AIR": {
+    "file": "assets/src/assets/audio/amb_corridor_air.wav",
+    "creation": "w4EdlIW7EI",
+    "webUrl": "https://www.magnific.com/app/creation/w4EdlIW7EI",
+    "model": "elevenlabs-sfx-generation, 30 s loop",
+    "credits": 150,
+    "prompt": "Empty long school dormitory corridor with tiled walls and a terrazzo floor on a winter night: hollow low air tone, a faint cold draft, a distant building hum, nothing moving. No footsteps, no voices. Seamless loop.",
+    "durationSec": 29.0,
+    "notes": "seamless loop: equal-power crossfade of the last 1 s into the head (30.00 s -> 29.00 s), then rotated by 26.85 s so the file boundary sits on a steady, typical stretch; raw checks: I -35.0 LUFS, TP -18.1 dBTP, peak -18.1 dBFS"
+  },
+  "AMB_WASH_DRIP": {
+    "file": "assets/src/assets/audio/amb_wash_drip.wav",
+    "creation": "6AkvPjGiJO",
+    "webUrl": "https://www.magnific.com/app/creation/6AkvPjGiJO",
+    "model": "elevenlabs-sfx-generation, 30 s loop",
+    "credits": 150,
+    "prompt": "Communal wash room with a long tiled concrete trough and a row of old brass taps: slow irregular drips into the trough, a faint trickle in the drain, cold tiled room tone. No running water, no voices. Seamless loop.",
+    "durationSec": 29.0,
+    "notes": "seamless loop: equal-power crossfade of the last 1 s into the head (30.00 s -> 29.00 s), then rotated by 5.80 s so the file boundary sits on a steady, typical stretch; gain +13.6 dB (source level -43.6 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -30.0 LUFS, TP -8.4 dBTP, peak -8.78 dBFS"
+  },
+  "AMB_WC_CISTERN": {
+    "file": "assets/src/assets/audio/amb_wc_cistern.wav",
+    "creation": "s7hVrCvl8e",
+    "webUrl": "https://www.magnific.com/app/creation/s7hVrCvl8e",
+    "model": "elevenlabs-sfx-generation, 30 s loop",
+    "credits": 150,
+    "prompt": "An old high-level toilet cistern behind a tiled concrete wall, slowly hissing as it refills, a faint water trickle in the pipes, muffled and steady. Seamless loop.",
+    "durationSec": 29.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.8 dB vs the louder channel); seamless loop: equal-power crossfade of the last 1 s into the head (30.00 s -> 29.00 s), then rotated by 11.00 s so the file boundary sits on a steady, typical stretch; gain +12.4 dB (source level -42.4 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -30.0 LUFS, TP -13.6 dBTP, peak -14.35 dBFS"
+  },
+  "AMB_STAIR_DRAFT": {
+    "file": "assets/src/assets/audio/amb_stair_draft.wav",
+    "creation": "aFY4t8tfSh",
+    "webUrl": "https://www.magnific.com/app/creation/aFY4t8tfSh",
+    "model": "elevenlabs-sfx-generation, 30 s loop",
+    "credits": 150,
+    "prompt": "Concrete stairwell of an old dormitory at night: a cold draft whistling faintly through a gap in a steel window frame, low hollow air, a distant building hum far below. No footsteps. Seamless loop.",
+    "durationSec": 29.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); seamless loop: equal-power crossfade of the last 1 s into the head (30.00 s -> 29.00 s), then rotated by 14.55 s so the file boundary sits on a steady, typical stretch; gain +28.2 dB (source level -58.2 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -30.0 LUFS, TP -11.4 dBTP, peak -11.37 dBFS"
+  },
+  "AMB_HALL_DOORGAP": {
+    "file": "assets/src/assets/audio/amb_hall_doorgap.wav",
+    "creation": "xSIcK50jfW",
+    "webUrl": "https://www.magnific.com/app/creation/xSIcK50jfW",
+    "model": "elevenlabs-sfx-generation, 30 s loop",
+    "credits": 150,
+    "prompt": "Ground-floor entrance hall of a dormitory at night in still air: the low hum of a porch lamp heard through glass doors and thin cold air hissing through the rubber door seals, quiet tiled hall tone. No wind gusts, no voices. Seamless loop.",
+    "durationSec": 29.0,
+    "notes": "seamless loop: equal-power crossfade of the last 1 s into the head (30.00 s -> 29.00 s), then rotated by 18.45 s so the file boundary sits on a steady, typical stretch; gain +19.4 dB (source level -49.4 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -30.0 LUFS, TP -6.5 dBTP, peak -6.48 dBFS"
+  },
+  "AMB_RADIO_COUNTY": {
+    "file": "assets/src/assets/audio/amb_radio_county.wav",
+    "creation": "yiH8JRzPW9",
+    "webUrl": "https://www.magnific.com/app/creation/yiH8JRzPW9",
+    "model": "elevenlabs-sfx-generation, 30 s loop",
+    "credits": 150,
+    "prompt": "A cheap red transistor radio on a desk tuned to a weak AM county station: a low indistinct murmur of a Mandarin talk programme, words unintelligible, faint static and slowly drifting interference. Seamless loop.",
+    "durationSec": 29.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); seamless loop: equal-power crossfade of the last 1 s into the head (30.00 s -> 29.00 s), then rotated by 26.35 s so the file boundary sits on a steady, typical stretch; raw checks: I -18.9 LUFS, TP -4.9 dBTP, peak -4.88 dBFS"
+  },
+  "AMB_BOILER": {
+    "file": "assets/src/assets/audio/amb_boiler.wav",
+    "creation": "huzytLWvqL",
+    "webUrl": "https://www.magnific.com/app/creation/huzytLWvqL",
+    "model": "elevenlabs-sfx-generation, 30 s loop",
+    "credits": 150,
+    "prompt": "Coal-fired boiler room heard through a heavy iron door: a deep steady burner roar, low rumble, occasional soft metallic ticking of hot pipes, muffled by the door. Seamless loop.",
+    "durationSec": 29.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.9 dB vs the louder channel); seamless loop: equal-power crossfade of the last 1 s into the head (30.00 s -> 29.00 s), then rotated by 2.75 s so the file boundary sits on a steady, typical stretch; raw checks: I -26.6 LUFS, TP -12.0 dBTP, peak -11.98 dBFS"
+  },
+  "AMB_BASEMENT": {
+    "file": "assets/src/assets/audio/amb_basement.wav",
+    "creation": "1loYKXIr4r",
+    "webUrl": "https://www.magnific.com/app/creation/1loYKXIr4r",
+    "model": "elevenlabs-sfx-generation, 30 s loop",
+    "credits": 150,
+    "prompt": "Damp concrete basement storeroom full of stacked iron bunks: dull close air, a muffled low hum from pipes overhead, very still and heavy. No drips, no voices. Seamless loop.",
+    "durationSec": 29.0,
+    "notes": "seamless loop: equal-power crossfade of the last 1 s into the head (30.00 s -> 29.00 s), then rotated by 27.60 s so the file boundary sits on a steady, typical stretch; gain +15.6 dB (source level -45.6 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -30.0 LUFS, TP -9.8 dBTP, peak -9.82 dBFS"
+  },
+  "AMB_DEAD_AIR": {
+    "file": "assets/src/assets/audio/amb_dead_air.wav",
+    "creation": "cp7KWe50eP",
+    "webUrl": "https://www.magnific.com/app/creation/cp7KWe50eP",
+    "model": "elevenlabs-sfx-generation, 30 s loop",
+    "credits": 150,
+    "prompt": "A sealed, abandoned floor of a building in deep winter: almost total silence, an extremely low cold air tone with the faintest hiss, no hum, no machines, nothing moving. Dead stillness. Seamless loop.",
+    "durationSec": 29.0,
+    "notes": "seamless loop: equal-power crossfade of the last 1 s into the head (30.00 s -> 29.00 s), then rotated by 15.85 s so the file boundary sits on a steady, typical stretch; gain +24.1 dB (source level -54.1 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -30.0 LUFS, TP -10.9 dBTP, peak -10.85 dBFS"
+  },
+  "AMB_WIND_STRONG": {
+    "file": "assets/src/assets/audio/amb_wind_strong.wav",
+    "creation": "MBPxVoZDCm",
+    "webUrl": "https://www.magnific.com/app/creation/MBPxVoZDCm",
+    "model": "elevenlabs-sfx-generation, 30 s loop",
+    "credits": 150,
+    "prompt": "Strong winter night wind outside a dormitory window: steady blowing with rising and falling gusts, whistling past window frames and bare poplar branches, fine dry snow ticking on glass. Seamless loop.",
+    "durationSec": 29.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -2.4 dB vs the louder channel); seamless loop: equal-power crossfade of the last 1 s into the head (30.00 s -> 29.00 s), then rotated by 14.10 s so the file boundary sits on a steady, typical stretch; gain +5.1 dB (source level -35.1 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -30.0 LUFS, TP -8.8 dBTP, peak -8.83 dBFS"
+  },
+  "AMB_WIND_WEAK": {
+    "file": "assets/src/assets/audio/amb_wind_weak.wav",
+    "creation": "mEGOtWAhJQ",
+    "webUrl": "https://www.magnific.com/app/creation/mEGOtWAhJQ",
+    "model": "elevenlabs-sfx-generation, 30 s loop",
+    "credits": 150,
+    "prompt": "Light winter night breeze outside a building: a soft low steady wind with an occasional gentle gust through bare branches, calmer and thinner than a storm. Seamless loop.",
+    "durationSec": 29.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.6 dB vs the louder channel); seamless loop: equal-power crossfade of the last 1 s into the head (30.00 s -> 29.00 s), then rotated by 4.40 s so the file boundary sits on a steady, typical stretch; gain +12.2 dB (source level -42.2 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -30.0 LUFS, TP -1.9 dBTP, peak -1.92 dBFS"
+  },
+  "AMB_SNOW_STILL": {
+    "file": "assets/src/assets/audio/amb_snow_still.wav",
+    "creation": "YMUbYcEWeC",
+    "webUrl": "https://www.magnific.com/app/creation/YMUbYcEWeC",
+    "model": "elevenlabs-sfx-generation, 30 s loop",
+    "credits": 150,
+    "prompt": "Windless snowy winter night above a small northern Chinese county town: deep quiet, snow falling straight with a faint soft hush, a very distant low town hum, no wind at all. Seamless loop.",
+    "durationSec": 29.0,
+    "notes": "seamless loop: equal-power crossfade of the last 1 s into the head (30.00 s -> 29.00 s), then rotated by 21.60 s so the file boundary sits on a steady, typical stretch; raw checks: I -33.7 LUFS, TP -19.9 dBTP, peak -19.92 dBFS"
+  },
+  "AMB_DOGS_DISTANT": {
+    "file": "assets/src/assets/audio/amb_dogs_distant.wav",
+    "creation": "s7hVsg1l8e",
+    "webUrl": "https://www.magnific.com/app/creation/s7hVsg1l8e",
+    "model": "elevenlabs-sfx-generation, 30 s loop",
+    "credits": 150,
+    "prompt": "Village dogs barking now and then very far away across snowy fields on a cold, windless night, faint and spread out, long quiet gaps between barks. Seamless loop.",
+    "durationSec": 29.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.7 dB vs the louder channel); seamless loop: equal-power crossfade of the last 1 s into the head (30.00 s -> 29.00 s), then rotated by 10.80 s so the file boundary sits on a steady, typical stretch; gain +8.9 dB (source level -38.9 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -30.0 LUFS, TP -10.9 dBTP, peak -10.87 dBFS"
+  },
+  "AMB_DAWN_OUT": {
+    "file": "assets/src/assets/audio/amb_dawn_out.wav",
+    "creation": "xSI0YOQjfW",
+    "webUrl": "https://www.magnific.com/app/creation/xSI0YOQjfW",
+    "model": "elevenlabs-sfx-generation, 30 s loop",
+    "credits": 150,
+    "prompt": "Winter dawn outdoors at a school: sparrows chirping in bare trees, very cold still air, the low rumble of a distant boiler chimney, faint far-off traffic. No voices. Seamless loop.",
+    "durationSec": 29.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -1.5 dB vs the louder channel); seamless loop: equal-power crossfade of the last 1 s into the head (30.00 s -> 29.00 s), then rotated by 10.70 s so the file boundary sits on a steady, typical stretch; raw checks: I -26.9 LUFS, TP -5.5 dBTP, peak -5.6 dBFS"
+  },
+  "AMB_LAUNDRY": {
+    "file": "assets/src/assets/audio/amb_laundry.wav",
+    "creation": "ksBYG7A16B",
+    "webUrl": "https://www.magnific.com/app/creation/ksBYG7A16B",
+    "model": "elevenlabs-sfx-generation, 30 s loop",
+    "credits": 150,
+    "prompt": "Small tiled laundry room at night: the steady low hum of an old twin-tub washing machine on standby, slow water drips into an enamel basin, cold room tone. Seamless loop.",
+    "durationSec": 29.0,
+    "notes": "seamless loop: equal-power crossfade of the last 1 s into the head (30.00 s -> 29.00 s), then rotated by 5.80 s so the file boundary sits on a steady, typical stretch; raw checks: I -28.0 LUFS, TP -15.9 dBTP, peak -15.9 dBFS"
+  },
+  "AMB_TAPE_HISS": {
+    "file": "assets/src/assets/audio/amb_tape_hiss.wav",
+    "creation": "u5T3N94QLD",
+    "webUrl": "https://www.magnific.com/app/creation/u5T3N94QLD",
+    "model": "elevenlabs-sfx-generation, 30 s loop",
+    "credits": 150,
+    "prompt": "Faint hiss of an old cassette tape playing silence: soft steady tape noise with slight wow and flutter, no music, no voices, no clicks. Seamless loop.",
+    "durationSec": 26.17,
+    "notes": "excised 17.9-20.7 s of the take (dropout) with a 30 ms splice; seamless loop: equal-power crossfade of the last 1 s into the head (27.17 s -> 26.17 s), then rotated by 17.25 s so the file boundary sits on a steady, typical stretch; gain +35.6 dB (source level -65.6 LUFS, below the -35 window; sample peak capped at -1 dBFS); a cluster of clicks/bumps (up to 22 dB over the hiss) at 18.0-20.6 s cut out; very low source level (-72 dBFS hiss) lifted about 40 dB: listen for MP3 artefacts; raw checks: I -30.0 LUFS, TP -9.6 dBTP, peak -9.7 dBFS"
+  },
+  "GS_TALLY_DOUBLE": {
+    "file": "assets/src/assets/audio/gs_tally_double.wav",
+    "creation": "Cqc64PfEEy",
+    "webUrl": "https://www.magnific.com/app/creation/Cqc64PfEEy",
+    "model": "elevenlabs-sfx-generation, 5 s",
+    "credits": 25,
+    "prompt": "Two quick firm clicks of a handheld metal tally counter in rapid succession, crisp mechanical clacks, close-miked, dry, no reverb.",
+    "durationSec": 0.228,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.1 dB vs the louder channel); excerpt 0.66-0.915 s of the take; trimmed to 0.027-0.255 s of the take; the take is a long run of tally clicks (about 20 between 0.6 and 4.7 s), not a pair; the cleanest pair (clicks 140 ms apart at 0.70 and 0.84 s) cut out as the sound; raw checks: I -36.1 LUFS, TP -7.5 dBTP, peak -7.47 dBFS"
+  },
+  "GS_CHAIN_DRAW": {
+    "file": "assets/src/assets/audio/gs_chain_draw.wav",
+    "creation": "xSI0YXtjfW",
+    "webUrl": "https://www.magnific.com/app/creation/xSI0YXtjfW",
+    "model": "elevenlabs-sfx-generation, 5 s",
+    "credits": 25,
+    "prompt": "A heavy steel chain slowly pulled out through two metal door push-handles, links hissing and scraping, then dropping and clattering onto a tiled floor, close-miked, dry.",
+    "durationSec": 4.628,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.3 dB vs the louder channel); trimmed to 0.002-4.630 s of the take; raw checks: I -22.0 LUFS, TP -0.9 dBTP, peak -0.97 dBFS; take decodes to -0.2 dBFS; longest run of samples at or above 0.999 full scale: 0; smooth peak histogram, no flat tops: float overshoot of an unclipped waveform, so the float gain-down keeps it intact"
+  },
+  "GS_FROST_CREEP": {
+    "file": "assets/src/assets/audio/gs_frost_creep.wav",
+    "creation": "79uBd0HJAL",
+    "webUrl": "https://www.magnific.com/app/creation/79uBd0HJAL",
+    "model": "elevenlabs-sfx-generation, 5 s",
+    "credits": 25,
+    "prompt": "Frost crystallising across a cold tiled floor: very fine crackling and tiny ice ticks spreading slowly, delicate and close, dry, no reverb.",
+    "durationSec": 5.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.000-5.000 s of the take; raw checks: I -34.5 LUFS, TP -6.5 dBTP, peak -7.63 dBFS"
+  },
+  "GS_SHIVER_SYNC": {
+    "file": "assets/src/assets/audio/gs_shiver_sync.wav",
+    "creation": "UPCdfD1wny",
+    "webUrl": "https://www.magnific.com/app/creation/UPCdfD1wny",
+    "model": "elevenlabs-sfx-generation, 5 s",
+    "credits": 50,
+    "prompt": "A cold girl shivering with faint chattering teeth suddenly holds her breath for two seconds of near silence, then lets it out in one long trembling exhale, then holds it again, close-miked, dry, no reverb.",
+    "durationSec": 4.878,
+    "notes": "take 2 of 2 (t1: N2KvmX26D9, t2: UPCdfD1wny); folded to mono (0.5L+0.5R; fold -0.1 dB vs the louder channel); trimmed to 0.000-4.878 s of the take; gain +27.0 dB (source level -53.0 LUFS, below the -35 window; sample peak capped at -1 dBFS); t1 (AUDIOLIST prompt) was steady chattering with no breath-hold (level never dipped below -32 dB): replaced. t2 (re-roll, prompt recorded here) has the phrasing: shiver 0.2-0.9 s, hold (about -80 dB) at 1.0-1.2 s, trembling exhale 1.3-2.4 s, holds at 2.5 and 3.0-3.2 s, shiver again 3.3-4.5 s; it came back quiet (-50 LUFS, floor -86 dB), so it is lifted about 24 dB; raw checks: I -26.0 LUFS, TP -5.3 dBTP, peak -5.84 dBFS",
+    "takes": [
+      "assets/src/assets/audio/takes/gs_shiver_sync_t1.mp3",
+      "assets/src/assets/audio/takes/gs_shiver_sync_t2.mp3"
+    ]
+  },
+  "GS_INK_FADE": {
+    "file": "assets/src/assets/audio/gs_ink_fade.wav",
+    "creation": "SyfeDtDUb8",
+    "webUrl": "https://www.magnific.com/app/creation/SyfeDtDUb8",
+    "model": "elevenlabs-sfx-generation, 5 s",
+    "credits": 25,
+    "prompt": "A soft hiss of ink soaking into damp paper and fading away, a faint wet sizzle dying into silence, close-miked, dry.",
+    "durationSec": 5.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.1 dB vs the louder channel); trimmed to 0.000-5.000 s of the take; gain +10.8 dB (source level -36.8 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -26.0 LUFS, TP -10.3 dBTP, peak -11.4 dBFS"
+  },
+  "GS_KNOCK_CHECK": {
+    "file": "assets/src/assets/audio/gs_knock_check.wav",
+    "creation": "4RbmIuG9Aa",
+    "webUrl": "https://www.magnific.com/app/creation/4RbmIuG9Aa",
+    "model": "elevenlabs-sfx-generation, 5 s",
+    "credits": 50,
+    "prompt": "Exactly three even, moderate knuckle knocks on a painted wooden dormitory door, about half a second apart, evenly spaced and matter-of-fact, then silence. Completely dry and dead, no echo, no reverb, no rattle.",
+    "durationSec": 1.186,
+    "notes": "take 2 of 2 (t1: lJvDTIcgv9, t2: 4RbmIuG9Aa); folded to mono (0.5L+0.5R; fold -0.3 dB vs the louder channel); excerpt 3.535-5 s of the take; trimmed to 0.000-1.186 s of the take; gain -0.6 dB (peak headroom; sample peak capped at -1 dBFS); t1 (AUDIOLIST prompt) gave rapid rattling knock bursts (4+2+n); t2 (re-roll, prompt recorded here) gave groups of 2, 4 and 4 knocks; the last three knocks of the final group (0.24 and 0.26 s apart) cut out as the sound; each knock decays about 35 dB within 0.2 s (dry); raw checks: I -24.7 LUFS, TP -1.0 dBTP, peak -1.0 dBFS",
+    "takes": [
+      "assets/src/assets/audio/takes/gs_knock_check_t1.mp3",
+      "assets/src/assets/audio/takes/gs_knock_check_t2.mp3"
+    ]
+  },
+  "GS_DRONE_LOW": {
+    "file": "assets/src/assets/audio/gs_drone_low.wav",
+    "creation": "Do4Lxi3pcl",
+    "webUrl": "https://www.magnific.com/app/creation/Do4Lxi3pcl",
+    "model": "elevenlabs-sfx-generation, 5 s loop",
+    "credits": 25,
+    "prompt": "A deep sub-bass tension drone: a slow pulsing low rumble around 40 Hz with faint harmonic grit, steady, no melody, no hits. Seamless loop.",
+    "durationSec": 4.5,
+    "notes": "seamless loop: equal-power crossfade of the last 0.5 s into the head (5.00 s -> 4.50 s), then rotated by 2.50 s so the file boundary sits on a steady, typical stretch; gain -1.7 dB (peak headroom; sample peak capped at -1 dBFS); raw checks: I -10.2 LUFS, TP -1.0 dBTP, peak -1.0 dBFS"
+  },
+  "GS_DRONE_HIGH": {
+    "file": "assets/src/assets/audio/gs_drone_high.wav",
+    "creation": "LwmVT3oswO",
+    "webUrl": "https://www.magnific.com/app/creation/LwmVT3oswO",
+    "model": "elevenlabs-sfx-generation, 5 s loop",
+    "credits": 50,
+    "prompt": "A high thin cold-air tension tone: a faint, very high glassy whistle with breathy air noise, like freezing wind through a hairline crack in a window, constant and unbroken at an even level, no swells, no gaps, no melody, no hits. Seamless loop.",
+    "durationSec": 4.5,
+    "notes": "take 2 of 2 (t1: 3zrCaloREY, t2: LwmVT3oswO); levelled (slow RMS leveller, 250 ms smoothing, at most +/-12 dB) so the drone stays steady; seamless loop: equal-power crossfade of the last 0.5 s into the head (5.00 s -> 4.50 s), then rotated by 0.40 s so the file boundary sits on a steady, typical stretch; t1 (AUDIOLIST prompt) was a 540 Hz whistle with an 18 dB dip; t2 (re-roll, prompt recorded here) is airy, centred near 10 kHz, but swung 26 dB, so it was levelled; raw checks: I -26.7 LUFS, TP -13.5 dBTP, peak -13.69 dBFS",
+    "takes": [
+      "assets/src/assets/audio/takes/gs_drone_high_t1.mp3",
+      "assets/src/assets/audio/takes/gs_drone_high_t2.mp3"
+    ]
+  },
+  "GS_FLARE_STINGER": {
+    "file": "assets/src/assets/audio/gs_flare_stinger.wav",
+    "creation": "VXyxOyuMMU",
+    "webUrl": "https://www.magnific.com/app/creation/VXyxOyuMMU",
+    "model": "elevenlabs-sfx-generation, 5 s",
+    "credits": 50,
+    "prompt": "A single jump-scare stinger: a sudden bright rising whoosh lasting about one second, like a flashlight flaring into the eyes, that ends in one hard low impact hit, then silence. Dry, no reverb, no other events.",
+    "durationSec": 3.3,
+    "notes": "take 2 of 2 (t1: aFY9Pm9fSh, t2: VXyxOyuMMU); folded to mono (0.5L+0.5R; fold -0.3 dB vs the louder channel); trimmed to 0.000-3.782 s of the take; gain -0.8 dB (peak headroom; sample peak capped at -1 dBFS); take decodes to +0.1 dBFS; longest run of samples at or above 0.999 full scale: 1; smooth peak histogram, no flat tops: float overshoot of an unclipped waveform, so the float gain-down keeps it intact; t1 (AUDIOLIST prompt) held three separate hits and no whoosh: replaced. t2 (re-roll, prompt recorded here): one event, a rise from -42 to -7 dB over 1.1 s into the hit, decaying to silence by 3.2 s; raw checks: I -18.7 LUFS, TP -1.0 dBTP, peak -1.0 dBFS; tail trimmed from 3.782 s to 3.3 s (last 10 ms frame within 50 dB of the loudest, plus 80 ms, 30 ms fade)",
+    "takes": [
+      "assets/src/assets/audio/takes/gs_flare_stinger_t1.mp3",
+      "assets/src/assets/audio/takes/gs_flare_stinger_t2.mp3"
+    ]
+  },
+  "GS_WIND_DIES": {
+    "file": "assets/src/assets/audio/gs_wind_dies.wav",
+    "creation": "0eJ1KYNTfW",
+    "webUrl": "https://www.magnific.com/app/creation/0eJ1KYNTfW",
+    "model": "elevenlabs-sfx-generation, 5 s",
+    "credits": 25,
+    "prompt": "The last winter wind gust exhaling slowly outside a window and dying away into complete dead calm.",
+    "durationSec": 4.707,
+    "notes": "mono from the left channel only (a 0.5L+0.5R fold lost -2.1 dB to phase cancellation); trimmed to 0.151-4.858 s of the take; gain -0.5 dB (peak headroom; sample peak capped at -1 dBFS); the right channel of the take has one 8-sample flat-topped run at 2.274 s (hard clip); the left channel has nothing above -0.3 dBFS, so the mono file is the left channel only; raw checks: I -15.1 LUFS, TP -1.0 dBTP, peak -1.0 dBFS; take decodes to +0.3 dBFS; longest run of samples at or above 0.999 full scale: 8; a pile-up of samples just under full scale suggests limiting or clipping in the source; that flat run is in the right channel only; the delivered mono file is the left channel, which has no sample above -0.3 dBFS"
+  },
+  "GS_GLASS_FINGER": {
+    "file": "assets/src/assets/audio/gs_glass_finger.wav",
+    "creation": "lJvDM2Ugv9",
+    "webUrl": "https://www.magnific.com/app/creation/lJvDM2Ugv9",
+    "model": "elevenlabs-sfx-generation, 5 s",
+    "credits": 25,
+    "prompt": "A fingertip slowly squeaking across a fogged wet mirror, writing a few short strokes, close-miked, dry.",
+    "durationSec": 4.993,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.007-5.000 s of the take; gain +20.0 dB (source level -46.0 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -26.0 LUFS, TP -3.9 dBTP, peak -3.92 dBFS"
+  },
+  "GS_NET_SIGH": {
+    "file": "assets/src/assets/audio/gs_net_sigh.wav",
+    "creation": "lJvDD7qgv9",
+    "webUrl": "https://www.magnific.com/app/creation/lJvDD7qgv9",
+    "model": "elevenlabs-sfx-generation, 5 s",
+    "credits": 25,
+    "prompt": "An old cotton mosquito net settling slowly, a soft fabric sigh as if something breathed out, close-miked, dry.",
+    "durationSec": 5.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.1 dB vs the louder channel); trimmed to 0.000-5.000 s of the take; gain +9.5 dB (source level -35.5 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -26.0 LUFS, TP -12.2 dBTP, peak -12.54 dBFS"
+  },
+  "GS_LOOP_PRESSURE": {
+    "file": "assets/src/assets/audio/gs_loop_pressure.wav",
+    "creation": "8aZ77awIrU",
+    "webUrl": "https://www.magnific.com/app/creation/8aZ77awIrU",
+    "model": "elevenlabs-sfx-generation, 5 s loop",
+    "credits": 25,
+    "prompt": "An ear-pressure tone: a low muffled hum that slowly swells like ears blocking under pressure, no melody. Seamless loop.",
+    "durationSec": 4.5,
+    "notes": "seamless loop: equal-power crossfade of the last 0.5 s into the head (5.00 s -> 4.50 s), then rotated by 0.75 s so the file boundary sits on a steady, typical stretch; raw checks: I -19.4 LUFS, TP -10.0 dBTP, peak -9.96 dBFS"
+  },
+  "GS_TALLY_CLICK": {
+    "file": "assets/src/assets/audio/gs_tally_click.wav",
+    "creation": "iG1ffV53uK",
+    "webUrl": "https://www.magnific.com/app/creation/iG1ffV53uK",
+    "model": "elevenlabs-sfx-generation, 5 s",
+    "credits": 50,
+    "prompt": "A single firm click of a handheld metal tally counter, a crisp mechanical clack, close-miked, dry, no reverb, then silence.",
+    "durationSec": 0.381,
+    "notes": "take 2 of 2 (t1: P3qttY842C, t2: iG1ffV53uK); folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); excerpt 1.86-2.4 s of the take; trimmed to 0.034-0.414 s of the take; gain -0.4 dB (peak headroom; sample peak capped at -1 dBFS); both takes repeat the click: t1 has one quiet isolated click (-33 dB) then a run of ~25 clicks; t2 has three firm press-and-release clacks (two transients 60 ms apart, -16 dB) with 1.9 s of silence between; t2's second clack (clean lead-in about 30 dB below the hit, no near-full-scale samples) cut out; raw checks: I -25.8 LUFS, TP -1.0 dBTP, peak -1.0 dBFS",
+    "takes": [
+      "assets/src/assets/audio/takes/gs_tally_click_t1.mp3",
+      "assets/src/assets/audio/takes/gs_tally_click_t2.mp3"
+    ]
+  },
+  "GS_KNOCK_XU_GLASS": {
+    "file": "assets/src/assets/audio/gs_knock_xu_glass.wav",
+    "creation": "Bh3UUgFoQR",
+    "webUrl": "https://www.magnific.com/app/creation/Bh3UUgFoQR",
+    "model": "elevenlabs-sfx-generation, 5 s",
+    "credits": 50,
+    "prompt": "Knuckles knocking on a thick frosted glass door from outside: one knock, a short pause, then two quick knocks, soft but clear, close-miked, dry, no reverb.",
+    "durationSec": 0.907,
+    "notes": "take 2 of 2 (t1: gOappMySXO, t2: Bh3UUgFoQR); folded to mono (0.5L+0.5R; fold -0.3 dB vs the louder channel); spliced from take segments 3.355-3.6 s, 1.5-1.8 s, 3.615-3.76 s, 3.875-4.13 s (8 ms crossfades); trimmed to 0.014-0.921 s of the take; gain -0.6 dB (peak headroom; sample peak capped at -1 dBFS); neither take had the 咚、咚咚 rhythm (t1: 5 then 3 even knocks 240-280 ms apart; t2: 5 then 6 even knocks about 245 ms apart, louder, lower noise floor). Built from t2's own knocks: knock at 3.38 s, 0.3 s of the take's quiet floor, then the knocks at 3.64 and 3.90 s with the decay between them shortened. Result onsets 0.02, 0.535, 0.685 s: one knock, 0.52 s pause, two knocks 0.15 s apart; raw checks: I -24.4 LUFS, TP -1.0 dBTP, peak -1.0 dBFS",
+    "takes": [
+      "assets/src/assets/audio/takes/gs_knock_xu_glass_t1.mp3",
+      "assets/src/assets/audio/takes/gs_knock_xu_glass_t2.mp3"
+    ]
+  },
+  "GS_KNOCK_XU_WOOD": {
+    "file": "assets/src/assets/audio/gs_knock_xu_wood.wav",
+    "creation": "xSI00EQjfW",
+    "webUrl": "https://www.magnific.com/app/creation/xSI00EQjfW",
+    "model": "elevenlabs-sfx-generation, 5 s",
+    "credits": 50,
+    "prompt": "Knocking from inside a closed wooden desk drawer: one knock, a short pause, then two quick knocks, hollow small wooden thuds, close-miked, dry, no reverb.",
+    "durationSec": 1.003,
+    "notes": "take 1 of 2 (t1: xSI00EQjfW, t2: dt6ggzMXSL); folded to mono (0.5L+0.5R; fold -0.1 dB vs the louder channel); spliced from take segments 2.975-3.3 s, 1.2-1.45 s, 3.325-3.5 s, 3.675-4.3 s (8 ms crossfades); trimmed to 0.013-1.016 s of the take; neither take had the 咚、咚咚 rhythm (t1: one knock, 2.8 s gap, then three even knocks 0.35 s apart, clean decays, floor -82 dB; t2: overlapping knocks then three even knocks 0.15 s apart). Built from t1's own knocks: knock at 3.00 s, 0.25 s of the take's floor, then the knocks at 3.35 and 3.70 s with the floor between them shortened: one knock, about 0.57 s pause, two knocks about 0.18 s apart; raw checks: I -28.1 LUFS, TP -4.4 dBTP, peak -4.41 dBFS",
+    "takes": [
+      "assets/src/assets/audio/takes/gs_knock_xu_wood_t1.mp3",
+      "assets/src/assets/audio/takes/gs_knock_xu_wood_t2.mp3"
+    ]
+  },
+  "GS_PALM_SLAM": {
+    "file": "assets/src/assets/audio/gs_palm_slam.wav",
+    "creation": "rg8c0cXxtc",
+    "webUrl": "https://www.magnific.com/app/creation/rg8c0cXxtc",
+    "model": "elevenlabs-sfx-generation, 5 s",
+    "credits": 50,
+    "prompt": "Two open palms slamming hard against a chained glass door from outside, a loud flat smack on glass, the doors jolting and a heavy steel chain jumping and clanking, close-miked, dry.",
+    "durationSec": 2.114,
+    "notes": "take 2 of 2 (t1: xSI0T0TjfW, t2: rg8c0cXxtc); folded to mono (0.5L+0.5R; fold -1.3 dB vs the louder channel); excerpt 2.72-4.9 s of the take; trimmed to 0.061-2.174 s of the take; gain -1.4 dB (peak headroom; sample peak capped at -1 dBFS); both takes decode above 0 dBFS (t1 +1.3 dB with a pile-up of samples at 0.90-0.95 full scale, a limiter/clip signature, and its first slam starts at sample 0; t2 +1.9 dB with a smooth peak histogram, no flat tops). Chose t2's second slam (clean onset from -73 dB, chain and door rattle to 4 s); its float peak is +0.7 dBFS, unclipped in the float decode, so a float gain of -1.7 dB brings it to -1 dBFS without limiting; raw checks: I -17.7 LUFS, TP -1.0 dBTP, peak -1.0 dBFS",
+    "takes": [
+      "assets/src/assets/audio/takes/gs_palm_slam_t1.mp3",
+      "assets/src/assets/audio/takes/gs_palm_slam_t2.mp3"
+    ]
+  },
+  "GS_SHIVER_BREATH": {
+    "file": "assets/src/assets/audio/gs_shiver_breath.wav",
+    "creation": "xSI0TXPjfW",
+    "webUrl": "https://www.magnific.com/app/creation/xSI0TXPjfW",
+    "model": "elevenlabs-sfx-generation, 5 s loop",
+    "credits": 50,
+    "prompt": "A cold girl shivering under a thin cotton net: shallow trembling breaths with faint teeth chattering, quiet, close-miked, dry, no reverb. Seamless loop.",
+    "durationSec": 4.5,
+    "notes": "take 2 of 2 (t1: 4RbmhQ29Aa, t2: xSI0TXPjfW); folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); seamless loop: equal-power crossfade of the last 0.5 s into the head (5.00 s -> 4.50 s), then rotated by 0.90 s so the file boundary sits on a steady, typical stretch; t2 chosen: 9 dB louder than t1 (-24.6 vs -33.3 LUFS) with a better signal-to-floor ratio (about 31 vs 27 dB), lower LRA (1.1 vs 2.1); both are steady breath-and-chatter loops centred at 1-2 kHz. Pool: both takes processed as seamless loops, takes/gs_shiver_breath_01.wav (t2, same as the main file) and takes/gs_shiver_breath_02.wav (t1); raw checks: I -27.4 LUFS, TP -5.3 dBTP, peak -5.47 dBFS",
+    "takes": [
+      "assets/src/assets/audio/takes/gs_shiver_breath_t1.mp3",
+      "assets/src/assets/audio/takes/gs_shiver_breath_t2.mp3"
+    ],
+    "pool": [
+      {
+        "file": "assets/src/assets/audio/takes/gs_shiver_breath_01.wav",
+        "creation": "xSI0TXPjfW",
+        "durationSec": 4.5
+      },
+      {
+        "file": "assets/src/assets/audio/takes/gs_shiver_breath_02.wav",
+        "creation": "4RbmhQ29Aa",
+        "durationSec": 4.5
+      }
+    ]
+  },
+  "EL_SCHOOL_BELL": {
+    "file": "assets/src/assets/audio/el_school_bell.wav",
+    "creation": "huzP9jbvqL",
+    "webUrl": "https://www.magnific.com/app/creation/huzP9jbvqL",
+    "model": "elevenlabs-sfx-generation, 10 s",
+    "credits": 100,
+    "prompt": "An old electric school bell with a steel clapper ringing continuously for eight seconds, harsh and loud, then stopping, close-miked, dry, no reverb.",
+    "durationSec": 8.99,
+    "notes": "take 1 of 2 (t1: huzP9jbvqL, t2: LwmVDRAswO); folded to mono (0.5L+0.5R; fold -0.1 dB vs the louder channel); trimmed to 0.000-10.000 s of the take; t1 chosen: rings 7.4 s at a steady level (t2 only 6.4 s), peak -1.2 dBFS in the take, no clipping in either; both start ringing at the first sample (a bell already ringing, which suits a bell switched on); raw checks: I -11.2 LUFS, TP -3.3 dBTP, peak -3.6 dBFS; tail trimmed from 10.0 s to 8.99 s (last 10 ms frame within 50 dB of the loudest, plus 80 ms, 30 ms fade)",
+    "takes": [
+      "assets/src/assets/audio/takes/el_school_bell_t1.mp3",
+      "assets/src/assets/audio/takes/el_school_bell_t2.mp3"
+    ]
+  },
+  "GS_PA_CHIME": {
+    "file": "assets/src/assets/audio/gs_pa_chime.wav",
+    "creation": "bxeGnA95Y2",
+    "webUrl": "https://www.magnific.com/app/creation/bxeGnA95Y2",
+    "model": "elevenlabs-sfx-generation, 5 s",
+    "credits": 100,
+    "prompt": "A school public-address chime of exactly two notes: first a clear high electronic bell tone, ding, then half a second later a lower bell tone, dong, a major third below, each note ringing and fading, then silence. Clean, dry, no reverb, no other notes.",
+    "durationSec": 4.53,
+    "sources": [
+      {
+        "creation": "bxeGnA95Y2",
+        "role": "ding (E5, 660 Hz)",
+        "offsetSec": 0.0
+      },
+      {
+        "creation": "1loW0Ysr4r",
+        "role": "dong (C5, 525 Hz)",
+        "offsetSec": 0.65,
+        "gainDb": -2.5
+      }
+    ],
+    "takes": [
+      "assets/src/assets/audio/takes/gs_pa_chime_t1.mp3",
+      "assets/src/assets/audio/takes/gs_pa_chime_t2.mp3",
+      "assets/src/assets/audio/takes/gs_pa_chime_t3.mp3",
+      "assets/src/assets/audio/takes/gs_pa_chime_t4.mp3"
+    ],
+    "notes": "four takes in two calls (t1 s7hMpPOl8e, t2 5jdzYgJKxe with the AUDIOLIST prompt; t3 1loW0Ysr4r, t4 bxeGnA95Y2 with the re-roll prompt recorded here). t1 was a C5+E5 dyad rising to G5 and t2 a descending five-note arpeggio, so neither was a two-tone ding-dong. t3 and t4 each came back as one clean bell note: t4 E5 (660 Hz), t3 C5 (525 Hz), a descending major third. Built by mixing them: the E5 ding at 0 s and the C5 dong at 0.65 s (level-matched, -2.5 dB), both left to ring out; folded to mono, head trimmed, peak -1 dBFS; raw checks: I -12.5 LUFS, TP -1.0 dBTP; tail trimmed from 5.65 s to 4.53 s (last 10 ms frame within 50 dB of the loudest, plus 80 ms, 30 ms fade)"
+  },
+  "OS_PIPE_KNOCK": {
+    "file": "assets/src/assets/audio/os_pipe_knock.wav",
+    "creation": "JNQoIgZOq4",
+    "webUrl": "https://www.magnific.com/app/creation/JNQoIgZOq4",
+    "model": "elevenlabs-sfx-generation, 6 s",
+    "credits": 30,
+    "prompt": "Three dull metallic knocks inside a cast-iron radiator pipe as hot water surges, thermal-expansion clanks with gaps between them, close-miked, dry, no reverb.",
+    "durationSec": 5.893,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.107-6.000 s of the take; raw checks: I -26.6 LUFS, TP -6.1 dBTP, peak -6.13 dBFS"
+  },
+  "OS_RADIATOR_TICK": {
+    "file": "assets/src/assets/audio/os_radiator_tick.wav",
+    "creation": "WDwK1ALcXe",
+    "webUrl": "https://www.magnific.com/app/creation/WDwK1ALcXe",
+    "model": "elevenlabs-sfx-generation, 4 s",
+    "credits": 20,
+    "prompt": "Small irregular ticks and light metallic pings of a cast-iron radiator cooling, close-miked, dry, no reverb.",
+    "durationSec": 4.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.1 dB vs the louder channel); trimmed to 0.000-4.000 s of the take; gain -0.5 dB (peak headroom; sample peak capped at -1 dBFS); raw checks: I -21.6 LUFS, TP -1.0 dBTP, peak -1.0 dBFS"
+  },
+  "OS_SETTLE_CREAK": {
+    "file": "assets/src/assets/audio/os_settle_creak.wav",
+    "creation": "N2KvCRr6D9",
+    "webUrl": "https://www.magnific.com/app/creation/N2KvCRr6D9",
+    "model": "elevenlabs-sfx-generation, 5 s",
+    "credits": 25,
+    "prompt": "An old brick-and-concrete building settling in deep cold: one low structural creak, then a faint dry crack in a plaster wall, close-miked, dry, no reverb.",
+    "durationSec": 4.423,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.043-4.465 s of the take; raw checks: I -30.9 LUFS, TP -2.2 dBTP, peak -2.95 dBFS"
+  },
+  "OS_TUBE_FLICKER": {
+    "file": "assets/src/assets/audio/os_tube_flicker.wav",
+    "creation": "dt6gwIaXSL",
+    "webUrl": "https://www.magnific.com/app/creation/dt6gwIaXSL",
+    "model": "elevenlabs-sfx-generation, 4 s",
+    "credits": 20,
+    "prompt": "A failing fluorescent tube flickering: rapid buzzing stutters and ballast clicks settling into a thin buzz, close-miked, dry, no reverb.",
+    "durationSec": 4.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.5 dB vs the louder channel); trimmed to 0.000-4.000 s of the take; raw checks: I -26.5 LUFS, TP -7.4 dBTP, peak -7.45 dBFS"
+  },
+  "OS_TUBE_CLUNK_ON": {
+    "file": "assets/src/assets/audio/os_tube_clunk_on.wav",
+    "creation": "8aZ7yHyIrU",
+    "webUrl": "https://www.magnific.com/app/creation/8aZ7yHyIrU",
+    "model": "elevenlabs-sfx-generation, 3 s",
+    "credits": 15,
+    "prompt": "An old fluorescent ceiling light switching on: starter click, two stuttering flickers with a ballast thunk, then a steady hum, close-miked, dry, no reverb.",
+    "durationSec": 3.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.000-3.000 s of the take; gain -0.2 dB (peak headroom; sample peak capped at -1 dBFS); raw checks: I -24.7 LUFS, TP -0.6 dBTP, peak -1.0 dBFS; take decodes to -0.2 dBFS; longest run of samples at or above 0.999 full scale: 0; smooth peak histogram, no flat tops: float overshoot of an unclipped waveform, so the float gain-down keeps it intact"
+  },
+  "OS_BREAKER_CLUNK": {
+    "file": "assets/src/assets/audio/os_breaker_clunk.wav",
+    "creation": "O6F8mzAynm",
+    "webUrl": "https://www.magnific.com/app/creation/O6F8mzAynm",
+    "model": "elevenlabs-sfx-generation, 2 s",
+    "credits": 10,
+    "prompt": "A heavy old electrical circuit breaker thrown off: one loud mechanical clunk and the fluorescent hum cutting dead, close-miked, dry, no reverb.",
+    "durationSec": 2.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -2.9 dB vs the louder channel); trimmed to 0.000-2.000 s of the take; gain -0.6 dB (peak headroom; sample peak capped at -1 dBFS); raw checks: I -16.4 LUFS, TP -0.9 dBTP, peak -1.0 dBFS; take decodes to +0.3 dBFS; longest run of samples at or above 0.999 full scale: 1; smooth peak histogram, no flat tops: float overshoot of an unclipped waveform, so the float gain-down keeps it intact"
+  },
+  "OS_WATER_HAMMER": {
+    "file": "assets/src/assets/audio/os_water_hammer.wav",
+    "creation": "rg8cV2cxtc",
+    "webUrl": "https://www.magnific.com/app/creation/rg8cV2cxtc",
+    "model": "elevenlabs-sfx-generation, 3 s",
+    "credits": 15,
+    "prompt": "Water hammer in old galvanised steel plumbing: a sharp metallic bang and a shudder running along a pipe inside a tiled wall, close-miked, dry, no reverb.",
+    "durationSec": 3.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.000-3.000 s of the take; raw checks: I -13.3 LUFS, TP -3.0 dBTP, peak -3.09 dBFS"
+  },
+  "OS_DRIP_SINGLE": {
+    "file": "assets/src/assets/audio/os_drip_single.wav",
+    "creation": "vQn46UVa47",
+    "webUrl": "https://www.magnific.com/app/creation/vQn46UVa47",
+    "model": "elevenlabs-sfx-generation, 4 s",
+    "credits": 20,
+    "prompt": "Separate single water drops falling from a brass tap into a shallow puddle in a concrete trough, four drips with gaps, close-miked, dry, no reverb.",
+    "durationSec": 3.642,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.1 dB vs the louder channel); trimmed to 0.278-3.920 s of the take; raw checks: I -34.4 LUFS, TP -5.0 dBTP, peak -4.96 dBFS"
+  },
+  "OS_WINDOW_RATTLE": {
+    "file": "assets/src/assets/audio/os_window_rattle.wav",
+    "creation": "9Z5hfCcNYZ",
+    "webUrl": "https://www.magnific.com/app/creation/9Z5hfCcNYZ",
+    "model": "elevenlabs-sfx-generation, 4 s",
+    "credits": 20,
+    "prompt": "A loose pane rattling in an old steel window frame as a gust presses on it, heard from inside the room, no wind noise, close-miked, dry, no reverb.",
+    "durationSec": 4.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.000-4.000 s of the take; raw checks: I -33.0 LUFS, TP -8.9 dBTP, peak -8.96 dBFS"
+  },
+  "OS_WIND_GUST": {
+    "file": "assets/src/assets/audio/os_wind_gust.wav",
+    "creation": "TdOrLsyVNR",
+    "webUrl": "https://www.magnific.com/app/creation/TdOrLsyVNR",
+    "model": "elevenlabs-sfx-generation, 6 s",
+    "credits": 30,
+    "prompt": "One strong winter wind gust rising and falling outside, whistling past the corner of a building and through bare branches, no rain.",
+    "durationSec": 5.677,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.7 dB vs the louder channel); trimmed to 0.083-5.760 s of the take; gain -0.5 dB (peak headroom; sample peak capped at -1 dBFS); raw checks: I -14.0 LUFS, TP -1.0 dBTP, peak -1.0 dBFS; take decodes to +0.1 dBFS; longest run of samples at or above 0.999 full scale: 1; smooth peak histogram, no flat tops: float overshoot of an unclipped waveform, so the float gain-down keeps it intact"
+  },
+  "OS_DOG_BARK_FAR": {
+    "file": "assets/src/assets/audio/os_dog_bark_far.wav",
+    "creation": "8aZ7yGmIrU",
+    "webUrl": "https://www.magnific.com/app/creation/8aZ7yGmIrU",
+    "model": "elevenlabs-sfx-generation, 5 s",
+    "credits": 25,
+    "prompt": "A single village dog barking three times far away across a snowy field at night, distant and faint, no echo tail.",
+    "durationSec": 4.993,
+    "notes": "folded to mono (0.5L+0.5R; fold -1.0 dB vs the louder channel); trimmed to 0.007-5.000 s of the take; raw checks: I -25.7 LUFS, TP -6.6 dBTP, peak -6.55 dBFS"
+  },
+  "OS_BASKETBALL": {
+    "file": "assets/src/assets/audio/os_basketball.wav",
+    "creation": "cp7kxyx0eP",
+    "webUrl": "https://www.magnific.com/app/creation/cp7kxyx0eP",
+    "model": "elevenlabs-sfx-generation, 8 s",
+    "credits": 40,
+    "prompt": "A basketball bouncing slowly on a frozen outdoor concrete court, five bounces getting lower, then rolling to a stop, heard from a distance, no echo tail.",
+    "durationSec": 7.758,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.7 dB vs the louder channel); trimmed to 0.000-7.758 s of the take; gain +10.1 dB (source level -37.8 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -27.7 LUFS, TP -1.0 dBTP, peak -1.0 dBFS"
+  },
+  "OS_DOOR_FAR": {
+    "file": "assets/src/assets/audio/os_door_far.wav",
+    "creation": "Do4Lgn2pcl",
+    "webUrl": "https://www.magnific.com/app/creation/Do4Lgn2pcl",
+    "model": "elevenlabs-sfx-generation, 4 s",
+    "credits": 20,
+    "prompt": "A wooden dormitory door slowly easing shut by itself with a soft latch click, heard from down a corridor, short natural decay, no long reverb.",
+    "durationSec": 3.649,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.289-3.938 s of the take; gain +13.6 dB (source level -39.6 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -26.2 LUFS, TP -1.4 dBTP, peak -1.38 dBFS"
+  },
+  "OS_SNOW_SLIDE": {
+    "file": "assets/src/assets/audio/os_snow_slide.wav",
+    "creation": "rg8cVH3xtc",
+    "webUrl": "https://www.magnific.com/app/creation/rg8cVH3xtc",
+    "model": "elevenlabs-sfx-generation, 3 s",
+    "credits": 15,
+    "prompt": "A clump of snow sliding off a concrete window sill and landing softly on snow below, a soft whump, close, outdoor, no reverb.",
+    "durationSec": 3.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -1.7 dB vs the louder channel); trimmed to 0.000-3.000 s of the take; raw checks: I -22.3 LUFS, TP -8.5 dBTP, peak -8.55 dBFS"
+  },
+  "FS_SLIPPER_TILE": {
+    "file": "assets/src/assets/audio/fs_slipper_tile.wav",
+    "creation": "gOapBUmSXO",
+    "webUrl": "https://www.magnific.com/app/creation/gOapBUmSXO",
+    "model": "elevenlabs-sfx-generation, 8 s",
+    "credits": 40,
+    "prompt": "Footsteps of a teenage girl in soft plastic slippers walking slowly on glazed ceramic floor tiles, eight separate steps with a light slap and scuff, close-miked, dry, no reverb.",
+    "durationSec": 8.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.1 dB vs the louder channel); trimmed to 0.000-8.000 s of the take; gain +8.9 dB (source level -42.2 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -33.2 LUFS, TP -1.0 dBTP, peak -1.0 dBFS"
+  },
+  "FS_STAIRS_UP": {
+    "file": "assets/src/assets/audio/fs_stairs_up.wav",
+    "creation": "XmiSJ8oBfo",
+    "webUrl": "https://www.magnific.com/app/creation/XmiSJ8oBfo",
+    "model": "elevenlabs-sfx-generation, 8 s",
+    "credits": 40,
+    "prompt": "A girl in plastic slippers walking up concrete stairs with terrazzo treads, steady steps and a slight scuff on each tread, close-miked, dry, no reverb.",
+    "durationSec": 8.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.1 dB vs the louder channel); trimmed to 0.000-8.000 s of the take; gain +12.7 dB (source level -41.8 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -29.1 LUFS, TP -1.0 dBTP, peak -1.0 dBFS"
+  },
+  "FS_STAIRS_DOWN": {
+    "file": "assets/src/assets/audio/fs_stairs_down.wav",
+    "creation": "Do4LSmBpcl",
+    "webUrl": "https://www.magnific.com/app/creation/Do4LSmBpcl",
+    "model": "elevenlabs-sfx-generation, 8 s",
+    "credits": 40,
+    "prompt": "A girl in plastic slippers walking down concrete stairs with terrazzo treads, a slightly heavier landing on each tread, close-miked, dry, no reverb.",
+    "durationSec": 8.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.000-8.000 s of the take; gain +15.2 dB (source level -42.6 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -27.4 LUFS, TP -1.0 dBTP, peak -1.0 dBFS; steps every ~0.5 s (16 steps) with soft scuffing between them about 15 dB under the steps and no true silence: slice by onset, not by silencedetect"
+  },
+  "FS_WET_TILE": {
+    "file": "assets/src/assets/audio/fs_wet_tile.wav",
+    "creation": "jUtTpOTLD0",
+    "webUrl": "https://www.magnific.com/app/creation/jUtTpOTLD0",
+    "model": "elevenlabs-sfx-generation, 6 s",
+    "credits": 30,
+    "prompt": "Slow footsteps in plastic slippers on wet ceramic tiles, a small squelch and slap with each step, water on the floor, close-miked, dry, no reverb.",
+    "durationSec": 5.521,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.6 dB vs the louder channel); trimmed to 0.234-5.755 s of the take; raw checks: I -31.2 LUFS, TP -3.3 dBTP, peak -3.32 dBFS"
+  },
+  "FS_SNOW_CRUNCH": {
+    "file": "assets/src/assets/audio/fs_snow_crunch.wav",
+    "creation": "u5T3AUrQLD",
+    "webUrl": "https://www.magnific.com/app/creation/u5T3AUrQLD",
+    "model": "elevenlabs-sfx-generation, 6 s",
+    "credits": 30,
+    "prompt": "Slow footsteps on fresh dry snow, a soft deep crunch with each step, very cold still air, close, outdoor, no reverb.",
+    "durationSec": 6.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.000-6.000 s of the take; raw checks: I -30.6 LUFS, TP -8.6 dBTP, peak -8.58 dBFS"
+  },
+  "FS_COTTON_SHUFFLE": {
+    "file": "assets/src/assets/audio/fs_cotton_shuffle.wav",
+    "creation": "jUtTp3TLD0",
+    "webUrl": "https://www.magnific.com/app/creation/jUtTp3TLD0",
+    "model": "elevenlabs-sfx-generation, 8 s",
+    "credits": 40,
+    "prompt": "A woman in her fifties in soft cotton-soled cloth shoes shuffling with a slight limp on a concrete floor, a quiet uneven scrape-and-pat rhythm, close-miked, dry, no reverb.",
+    "durationSec": 7.981,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.019-8.000 s of the take; gain +11.5 dB (source level -43.3 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -31.8 LUFS, TP -1.0 dBTP, peak -1.0 dBFS"
+  },
+  "FS_LEATHER_SHOES": {
+    "file": "assets/src/assets/audio/fs_leather_shoes.wav",
+    "creation": "ksBYTGG16B",
+    "webUrl": "https://www.magnific.com/app/creation/ksBYTGG16B",
+    "model": "elevenlabs-sfx-generation, 8 s",
+    "credits": 40,
+    "prompt": "A man's hard leather-soled shoes striding firmly along a bare painted cement floor in a plaster-walled corridor, sharp heel strikes, completely dry and dead, no echo, no reverb at all.",
+    "durationSec": 8.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.1 dB vs the louder channel); trimmed to 0.000-8.000 s of the take; gain +15.2 dB (source level -48.0 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -32.8 LUFS, TP -1.0 dBTP, peak -1.0 dBFS"
+  },
+  "FS_GIRLS_RUN": {
+    "file": "assets/src/assets/audio/fs_girls_run.wav",
+    "creation": "1loWVzbr4r",
+    "webUrl": "https://www.magnific.com/app/creation/1loWVzbr4r",
+    "model": "elevenlabs-sfx-generation, 5 s",
+    "credits": 25,
+    "prompt": "A teenage girl running fast in cloth shoes on a bare cement floor between plaster walls, quick slapping steps, completely dry and dead, no echo, no reverb at all.",
+    "durationSec": 4.743,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.1 dB vs the louder channel); trimmed to 0.114-4.857 s of the take; gain +4.7 dB (source level -41.5 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -36.8 LUFS, TP -1.0 dBTP, peak -1.0 dBFS; warnings: loudness -36.8 outside -35..-10"
+  },
+  "FS_1999_SLIPPERS": {
+    "file": "assets/src/assets/audio/fs_1999_slippers.wav",
+    "creation": "gOapBmrSXO",
+    "webUrl": "https://www.magnific.com/app/creation/gOapBmrSXO",
+    "model": "elevenlabs-sfx-generation, 8 s",
+    "credits": 40,
+    "prompt": "Two teenage girls in plastic slippers walking slowly side by side on a bare painted cement floor in a plaster-walled corridor, soft overlapping steps, completely dry and dead, no echo, no reverb at all.",
+    "durationSec": 8.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.000-8.000 s of the take; raw checks: I -31.0 LUFS, TP -5.1 dBTP, peak -5.11 dBFS"
+  },
+  "FS_1999_COTTON": {
+    "file": "assets/src/assets/audio/fs_1999_cotton.wav",
+    "creation": "rg8conzxtc",
+    "webUrl": "https://www.magnific.com/app/creation/rg8conzxtc",
+    "model": "elevenlabs-sfx-generation, 8 s",
+    "credits": 120,
+    "prompt": "Brisk footsteps of a woman in soft cotton-soled cloth shoes on a bare painted cement floor, quick soft pats, recorded close and clear at a healthy level, completely dry, no echo, no reverb.",
+    "durationSec": 7.97,
+    "notes": "take 3 of 3 (t1: N2KvEbD6D9, t2: ovRwiYD829, t3: rg8conzxtc); folded to mono (0.5L+0.5R; fold -0.1 dB vs the louder channel); trimmed to 0.000-7.970 s of the take; gain +13.3 dB (source level -45.1 LUFS, below the -35 window; sample peak capped at -1 dBFS); t1 (AUDIOLIST prompt) and t2 (same with 'clearly audible') came back almost silent (peaks -38.6 and -42.6 dBFS, about -68 LUFS): rejected. t3 (re-roll, prompt recorded here): steps every ~0.7 s about 30 dB over a -70 dB floor; raw checks: I -31.8 LUFS, TP -1.0 dBTP, peak -1.0 dBFS",
+    "takes": [
+      "assets/src/assets/audio/takes/fs_1999_cotton_t1.mp3",
+      "assets/src/assets/audio/takes/fs_1999_cotton_t2.mp3",
+      "assets/src/assets/audio/takes/fs_1999_cotton_t3.mp3"
+    ]
+  },
+  "FS_SLIPPERS_PASS": {
+    "file": "assets/src/assets/audio/fs_slippers_pass.wav",
+    "creation": "ovRwycI829",
+    "webUrl": "https://www.magnific.com/app/creation/ovRwycI829",
+    "model": "elevenlabs-sfx-generation, 6 s",
+    "credits": 30,
+    "prompt": "A girl in plastic slippers shuffling past at walking pace, six soft scuffing steps going by, close-miked, dry, no reverb.",
+    "durationSec": 5.998,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.002-6.000 s of the take; gain +21.2 dB (source level -47.2 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -26.0 LUFS, TP -3.9 dBTP, peak -4.06 dBFS"
+  },
+  "FS_BUNK_LADDER": {
+    "file": "assets/src/assets/audio/fs_bunk_ladder.wav",
+    "creation": "Syfeo5vUb8",
+    "webUrl": "https://www.magnific.com/app/creation/Syfeo5vUb8",
+    "model": "elevenlabs-sfx-generation, 4 s",
+    "credits": 20,
+    "prompt": "Climbing the short iron ladder of a metal bunk bed in socks, three creaking metal rungs and a groan of the frame, close-miked, dry, no reverb.",
+    "durationSec": 4.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.000-4.000 s of the take; raw checks: I -22.9 LUFS, TP -4.5 dBTP, peak -4.48 dBFS"
+  },
+  "FS_DUST_STEP": {
+    "file": "assets/src/assets/audio/fs_dust_step.wav",
+    "creation": "gOapBgISXO",
+    "webUrl": "https://www.magnific.com/app/creation/gOapBgISXO",
+    "model": "elevenlabs-sfx-generation, 8 s",
+    "credits": 40,
+    "prompt": "Slow cautious footsteps in plastic slippers on a dusty, gritty concrete floor, sand and grit crunching softly under each step, close-miked, dry, no reverb.",
+    "durationSec": 8.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.000-8.000 s of the take; gain +14.5 dB (source level -40.5 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -26.0 LUFS, TP -3.2 dBTP, peak -3.47 dBFS"
+  },
+  "MV_BED_CREAK": {
+    "file": "assets/src/assets/audio/mv_bed_creak.wav",
+    "creation": "ksBYVrg16B",
+    "webUrl": "https://www.magnific.com/app/creation/ksBYVrg16B",
+    "model": "elevenlabs-sfx-generation, 4 s",
+    "credits": 20,
+    "prompt": "An iron bunk bed creaking as someone turns over on a thin mattress, metal joints groaning and wooden slats flexing, close-miked, dry, no reverb.",
+    "durationSec": 4.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.000-4.000 s of the take; raw checks: I -34.5 LUFS, TP -16.5 dBTP, peak -16.52 dBFS"
+  },
+  "V08": {
+    "file": "assets/src/assets/audio/vo/v08.wav",
+    "creation": "lJvDc3wgv9",
+    "webUrl": "https://www.magnific.com/app/creation/lJvDc3wgv9",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 6,
+    "text": "<sigh> ……三零二，应到五人，实到五人。睡觉。",
+    "durationSec": 7.12,
+    "notes": "2019 韩 aging chain applied. Opens with the long tired sigh. Chosen v08_t1.wav of takes [v08_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -23.9 LUFS, true peak -9.3 dBTP. 1 provider-clipped samples repaired by cubic interpolation before processing. systemInstruction: Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, begins with a long tired hum, tired, refusing, final"
+  },
+  "X09": {
+    "file": "assets/src/assets/audio/vo/x09.wav",
+    "creation": "eINlg74dqL",
+    "webUrl": "https://www.magnific.com/app/creation/eINlg74dqL",
+    "model": "eleven_v4",
+    "voice": "Qingyu Chen (934), stability 0.5",
+    "credits": 24,
+    "text": "[soft, clear voice] 到。",
+    "durationSec": 0.7,
+    "notes": "4 takes, all single clean 到 with a falling 4th tone (F0 ~230→165 Hz). t3 chosen: cleanest onset (noise before onset −73 dB), longest unhurried word (~0.38 s to −50 dB, ~0.58 s to −55 dB). Finalist for a human pick: x09_t1. Chosen x09_t3.mp3 of takes [x09_t1, x09_t2, x09_t3, x09_t4]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -31.3 LUFS, true peak -12.8 dBTP."
+  },
+  "MV_CLOTH_TURN": {
+    "file": "assets/src/assets/audio/mv_cloth_turn.wav",
+    "creation": "jUtTeJZLD0",
+    "webUrl": "https://www.magnific.com/app/creation/jUtTeJZLD0",
+    "model": "elevenlabs-sfx-generation, 2 s",
+    "credits": 10,
+    "prompt": "A quick rustle of a padded winter jacket over a fleece as a person turns around, a short whoosh of fabric, close-miked, dry, no reverb.",
+    "durationSec": 2.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.2 dB vs the louder channel); trimmed to 0.000-2.000 s of the take; gain -0.8 dB (peak headroom; sample peak capped at -1 dBFS); raw checks: I -19.7 LUFS, TP -1.0 dBTP, peak -1.0 dBFS; take decodes to -0.1 dBFS; longest run of samples at or above 0.999 full scale: 0; smooth peak histogram, no flat tops: float overshoot of an unclipped waveform, so the float gain-down keeps it intact"
+  },
+  "Y02": {
+    "file": "assets/src/assets/audio/vo/y02.wav",
+    "creation": "gOapMRtSXO",
+    "webUrl": "https://www.magnific.com/app/creation/gOapMRtSXO",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 16,
+    "text": "一、二、三、四、五……六号，许静——<short pause> 缺。",
+    "durationSec": 8.2,
+    "notes": "1999 韩: presence lift only. The pause before 缺 widened to 1.2 s for OB_PEN_WRITE (the build lays the pen stroke into it). Chosen y02_t1.wav of takes [y02_t1, y02_t2]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -16.4 LUFS, true peak -0.9 dBTP. 152 provider-clipped samples repaired by cubic interpolation before processing. systemInstruction: Woman aged 34, northern mainland Mandarin, clipped county accent, crisp, brisk, firm dormitory supervisor, close dry microphone, counting heads by rote, flat, a hesitation before the sixth name, then curt"
+  },
+  "V13": {
+    "file": "assets/src/assets/audio/vo/v13.wav",
+    "creation": "mEGywZQhJQ",
+    "webUrl": "https://www.magnific.com/app/creation/mEGywZQhJQ",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 18,
+    "text": "……谁在那儿？ || ……三零二的。那天黑夜，是我让她出去的，我说给她留门。主任来了，我说不知道。她敲门，我听见了。我寻思等主任走远了，十二点就给她开……后来就没敢。……二十年了。",
+    "durationSec": 31.93,
+    "notes": "2019 韩 aging chain applied. Part a and part b generated as two calls (own systemInstruction each) and joined here with 2.0 s of silence; cue ranges in \"cues\" (seconds). Part b systemInstruction: Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, confessing, ashamed, slow, voice breaking. Chosen v13a_t1.wav of takes [v13a_t1, v13b_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -25.4 LUFS, true peak -8.5 dBTP. 2 provider-clipped samples repaired by cubic interpolation before processing. systemInstruction: Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, startled, wary, calling out quietly from behind a curtain",
+    "creationPartB": "O6F8dkLynm",
+    "cues": {
+      "a": [
+        0.0,
+        1.79
+      ],
+      "b": [
+        3.79,
+        31.93
+      ]
+    }
+  },
+  "VX01": {
+    "file": "assets/src/assets/audio/vo/vx01.wav",
+    "creation": "u5T3RXMQLD",
+    "webUrl": "https://www.magnific.com/app/creation/u5T3RXMQLD",
+    "model": "eleven_v4",
+    "voice": "Haoran Chen (1358), stability 0.7",
+    "credits": 30,
+    "text": "[steady, flat monotone count] 一、二、三、四、五。五。五。",
+    "durationSec": 6.18,
+    "notes": "Takes t1/t2 (AUDIOLIST text \"[crisp, rhythmic count] 一、二、三、四、五……五……五……\") each speak four 五 with rising pitch. t3 uses \"[steady, flat monotone count] 一、二、三、四、五。五。五。\": even 一–四, then 五 with flat falling pitch and growing gaps, but six 五; the file is cut after the third 五 to match the script. Word timings are per-number speech segments for the beat retime. Chosen vx01_t3.mp3 of takes [vx01_t1, vx01_t2, vx01_t3]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -20.2 LUFS, true peak -1.6 dBTP."
+  },
+  "MV_DUVET_RUSTLE": {
+    "file": "assets/src/assets/audio/mv_duvet_rustle.wav",
+    "creation": "fHWNZ5dCDY",
+    "webUrl": "https://www.magnific.com/app/creation/fHWNZ5dCDY",
+    "model": "elevenlabs-sfx-generation, 4 s",
+    "credits": 20,
+    "prompt": "A heavy cotton quilt rustling as someone shifts restlessly in bed, soft fabric movement, close-miked, dry, no reverb.",
+    "durationSec": 3.964,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.1 dB vs the louder channel); trimmed to 0.007-3.970 s of the take; gain +20.4 dB (source level -46.4 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -26.0 LUFS, TP -1.4 dBTP, peak -1.43 dBFS"
+  },
+  "R03": {
+    "file": "assets/src/assets/audio/vo/r03.wav",
+    "creation": "bxeAFyX5Y2",
+    "webUrl": "https://www.magnific.com/app/creation/bxeAFyX5Y2",
+    "model": "eleven_v4",
+    "voice": "Jiayi Zhang (1387), stability 0.5",
+    "credits": 12,
+    "text": "[bored, flat] 到。",
+    "durationSec": 0.68,
+    "notes": "All three takes open with ~0.9 s of an extra bored vocal sound produced by the [bored, flat] tag before 到; it was cut off (source before 1.2 s removed), keeping only 到. Chosen r03_t1.mp3 of takes [r03_t1, r03_t2, r03_t3]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -24.1 LUFS, true peak -5.7 dBTP."
+  },
+  "X02": {
+    "file": "assets/src/assets/audio/vo/x02.wav",
+    "creation": "N2KvvDN6D9",
+    "webUrl": "https://www.magnific.com/app/creation/N2KvvDN6D9",
+    "model": "elevenlabs speech-to-speech",
+    "voice": "Qingyu Chen (934) via voice change from Yuhan Zhang (964)",
+    "credits": 12,
+    "text": "[hoarse] 到。",
+    "durationSec": 1.52,
+    "notes": "TTS in 周宁's voice (Yuhan Zhang 964, \"[hoarse] 到。\", creation ksBnk7I16B, 4 credits) re-spoken with audio_voice_change into Qingyu Chen 934 at similarityBoost 0.5 (8 credits), so it sits between the two voices. Chosen x02_t1.mp3 of takes [x02_src_t1, x02_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -32.5 LUFS, true peak -16.7 dBTP."
+  },
+  "R17": {
+    "file": "assets/src/assets/audio/vo/r17.wav",
+    "creation": "lJvMLb2gv9",
+    "webUrl": "https://www.magnific.com/app/creation/lJvMLb2gv9",
+    "model": "eleven_v4",
+    "voice": "Liu Zihan (787), stability 0.4",
+    "credits": 8,
+    "text": "[sleep-talking, mumbling] 高考前背个处分，你就完了……",
+    "durationSec": 3.47,
+    "notes": "Chosen r17_t1.mp3 of takes [r17_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -31.8 LUFS, true peak -14.0 dBTP."
+  },
+  "DR_DORM_OPEN": {
+    "file": "assets/src/assets/audio/dr_dorm_open.wav",
+    "creation": "9Z5hEMONYZ",
+    "webUrl": "https://www.magnific.com/app/creation/9Z5hEMONYZ",
+    "model": "elevenlabs-sfx-generation, 3 s",
+    "credits": 15,
+    "prompt": "A painted wooden dormitory door with a steel lever handle opening: latch clack and a dry hinge creak, close-miked, dry, no reverb.",
+    "durationSec": 3.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.000-3.000 s of the take; raw checks: I -28.9 LUFS, TP -6.9 dBTP, peak -6.92 dBFS"
+  },
+  "DR_DORM_CLOSE": {
+    "file": "assets/src/assets/audio/dr_dorm_close.wav",
+    "creation": "5jdz04NKxe",
+    "webUrl": "https://www.magnific.com/app/creation/5jdz04NKxe",
+    "model": "elevenlabs-sfx-generation, 3 s",
+    "credits": 15,
+    "prompt": "A painted wooden dormitory door pulled shut: a soft swing and a firm latch click, close-miked, dry, no reverb.",
+    "durationSec": 2.97,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.000-2.970 s of the take; raw checks: I -26.3 LUFS, TP -2.2 dBTP, peak -2.47 dBFS"
+  },
+  "DR_HANDLE_TURN": {
+    "file": "assets/src/assets/audio/dr_handle_turn.wav",
+    "creation": "mEGy67ThJQ",
+    "webUrl": "https://www.magnific.com/app/creation/mEGy67ThJQ",
+    "model": "elevenlabs-sfx-generation, 2 s",
+    "credits": 10,
+    "prompt": "A steel lever door handle slowly pressed down halfway and released, the latch rattling inside a wooden door, close-miked, dry, no reverb.",
+    "durationSec": 2.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.9 dB vs the louder channel); trimmed to 0.000-2.000 s of the take; raw checks: I -34.7 LUFS, TP -11.2 dBTP, peak -11.17 dBFS"
+  },
+  "DR_LOCKER": {
+    "file": "assets/src/assets/audio/dr_locker.wav",
+    "creation": "huzPiOjvqL",
+    "webUrl": "https://www.magnific.com/app/creation/huzPiOjvqL",
+    "model": "elevenlabs-sfx-generation, 3 s",
+    "credits": 15,
+    "prompt": "A thin sheet-steel locker door opening: a rattling metal panel and a small hinge squeak, close-miked, dry, no reverb.",
+    "durationSec": 2.22,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.1 dB vs the louder channel); trimmed to 0.000-3.000 s of the take; gain -0.6 dB (peak headroom; sample peak capped at -1 dBFS); raw checks: I -17.1 LUFS, TP -0.6 dBTP, peak -1.0 dBFS; tail trimmed from 3.0 s to 2.22 s (last 10 ms frame within 50 dB of the loudest, plus 80 ms, 30 ms fade); take decodes to +0.4 dBFS; longest run of samples at or above 0.999 full scale: 1; smooth peak histogram, no flat tops: float overshoot of an unclipped waveform, so the float gain-down keeps it intact"
+  },
+  "R01": {
+    "file": "assets/src/assets/audio/vo/r01.wav",
+    "creation": "SyfpLcuUb8",
+    "webUrl": "https://www.magnific.com/app/creation/SyfpLcuUb8",
+    "model": "eleven_v4",
+    "voice": "Jiayi Liang (1218), stability 0.5",
+    "credits": 6,
+    "text": "[crisp] 到。",
+    "durationSec": 0.41,
+    "notes": "3 takes, all a crisp ~0.25–0.3 s 到 (the voice's natural crisp delivery); t1 has the cleanest onset. Chosen r01_t1.mp3 of takes [r01_t1, r01_t2, r01_t3]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -26.1 LUFS, true peak -11.2 dBTP."
+  },
+  "X05": {
+    "file": "assets/src/assets/audio/vo/x05.wav",
+    "creation": "Cqc66NfEEy",
+    "webUrl": "https://www.magnific.com/app/creation/Cqc66NfEEy",
+    "model": "eleven_v4",
+    "voice": "Qingyu Chen (934), stability 0.4",
+    "credits": 8,
+    "text": "[hoarse] [trusting] 我去给晓燕拿药了。阿姨说给我留门的。",
+    "durationSec": 4.97,
+    "notes": "Two cold breaths before the line kept (performance). Chosen x05_t1.mp3 of takes [x05_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -25.6 LUFS, true peak -7.3 dBTP."
+  },
+  "DR_DRAWER_WOOD": {
+    "file": "assets/src/assets/audio/dr_drawer_wood.wav",
+    "creation": "Bh3UyPboQR",
+    "webUrl": "https://www.magnific.com/app/creation/Bh3UyPboQR",
+    "model": "elevenlabs-sfx-generation, 3 s",
+    "credits": 15,
+    "prompt": "An old wooden desk drawer dragged open, sticky wood-on-wood scrape, a few things shifting inside, close-miked, dry, no reverb.",
+    "durationSec": 2.772,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.7 dB vs the louder channel); trimmed to 0.228-3.000 s of the take; raw checks: I -35.5 LUFS, TP -11.7 dBTP, peak -11.68 dBFS"
+  },
+  "DR_GATE_IRON": {
+    "file": "assets/src/assets/audio/dr_gate_iron.wav",
+    "creation": "ksBYVMB16B",
+    "webUrl": "https://www.magnific.com/app/creation/ksBYVMB16B",
+    "model": "elevenlabs-sfx-generation, 4 s",
+    "credits": 20,
+    "prompt": "A heavy iron-bar stairwell gate swinging on rusty hinges, a long metallic groan ending in a clank, close-miked, dry, no reverb.",
+    "durationSec": 2.82,
+    "notes": "folded to mono (0.5L+0.5R; fold -2.2 dB vs the louder channel); trimmed to 0.098-3.193 s of the take; gain -0.3 dB (peak headroom; sample peak capped at -1 dBFS); raw checks: I -19.8 LUFS, TP -0.5 dBTP, peak -1.0 dBFS; tail trimmed from 3.094 s to 2.82 s (last 10 ms frame within 50 dB of the loudest, plus 80 ms, 30 ms fade); take decodes to -0.1 dBFS; longest run of samples at or above 0.999 full scale: 0; smooth peak histogram, no flat tops: float overshoot of an unclipped waveform, so the float gain-down keeps it intact"
+  },
+  "DR_CHAIN_RATTLE": {
+    "file": "assets/src/assets/audio/dr_chain_rattle.wav",
+    "creation": "3zrCHLTREY",
+    "webUrl": "https://www.magnific.com/app/creation/3zrCHLTREY",
+    "model": "elevenlabs-sfx-generation, 4 s",
+    "credits": 20,
+    "prompt": "A heavy steel chain rattling and clinking against iron bars, links shaking and settling, close-miked, dry, no reverb.",
+    "durationSec": 3.933,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.3 dB vs the louder channel); trimmed to 0.000-3.933 s of the take; raw checks: I -20.1 LUFS, TP -6.1 dBTP, peak -7.03 dBFS"
+  },
+  "DR_PADLOCK": {
+    "file": "assets/src/assets/audio/dr_padlock.wav",
+    "creation": "XmiSOZ3Bfo",
+    "webUrl": "https://www.magnific.com/app/creation/XmiSOZ3Bfo",
+    "model": "elevenlabs-sfx-generation, 2 s",
+    "credits": 10,
+    "prompt": "A brass padlock unlocked and its shackle snapped open, a small heavy metallic clack, close-miked, dry, no reverb.",
+    "durationSec": 1.56,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.2 dB vs the louder channel); trimmed to 0.000-1.826 s of the take; gain -0.5 dB (peak headroom; sample peak capped at -1 dBFS); raw checks: I -29.9 LUFS, TP -0.8 dBTP, peak -1.0 dBFS; tail trimmed from 1.826 s to 1.56 s (last 10 ms frame within 50 dB of the loudest, plus 80 ms, 30 ms fade)"
+  },
+  "V01": {
+    "file": "assets/src/assets/audio/vo/v01.wav",
+    "creation": "If2JgoHtvE",
+    "webUrl": "https://www.magnific.com/app/creation/If2JgoHtvE",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 18,
+    "text": "喂，喂。都上床啊，马上熄灯。三零二，准备点名。",
+    "durationSec": 5.84,
+    "notes": "2019 韩 aging chain applied (rubberband −1 semitone formant-preserved, EQ, light compression, soft saturation; AUDIOLIST §3.3). （电流声） is not in the file: the build lays EL_PA_CRACKLE at the head. Takes t1/t2 rejected for provider clipping; t3 direction adds \"moderate even speaking volume, never loud\". Chosen v01_t3.wav of takes [v01_t1, v01_t2, v01_t3]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -23.7 LUFS, true peak -9.9 dBTP. 10 provider-clipped samples repaired by cubic interpolation before processing. systemInstruction: Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, routine, bored, into a desk microphone, moderate even speaking volume, never loud"
+  },
+  "P01": {
+    "file": "assets/src/assets/audio/vo/p01.wav",
+    "creation": "Do4Lj33pcl",
+    "webUrl": "https://www.magnific.com/app/creation/Do4Lj33pcl",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Algenib (696)",
+    "credits": 22,
+    "text": "喂？七号楼不？我家属院老庞。今儿黑夜三零二有个女娃，叫许静，来给同学拿退烧药，我不在家，叫她等了老半天。药我搁信封里了，一次一片。她提了两壶开水回去的，到了没？……这天儿零下二十多度，你可给她开开门啊。……喂？大姐？",
+    "durationSec": 26.4,
+    "notes": "Dry; phone filter and tape hiss at runtime. Chosen p01_t1.wav of takes [p01_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -18.1 LUFS, true peak -0.8 dBTP. 55 provider-clipped samples repaired by cubic interpolation before processing. systemInstruction: Man in his fifties, rural northern Mandarin with a countryside Hebei accent, gravelly, kind, worried, speaking into an old telephone, a little loud as if the line is bad, close dry microphone"
+  },
+  "DR_KEYS_JINGLE": {
+    "file": "assets/src/assets/audio/dr_keys_jingle.wav",
+    "creation": "P3qtflP42C",
+    "webUrl": "https://www.magnific.com/app/creation/P3qtflP42C",
+    "model": "elevenlabs-sfx-generation, 3 s",
+    "credits": 15,
+    "prompt": "A large ring of old iron and brass keys jingling at the hip of someone walking, close-miked, dry, no reverb.",
+    "durationSec": 2.966,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.034-3.000 s of the take; raw checks: I -29.1 LUFS, TP -9.8 dBTP, peak -11.31 dBFS"
+  },
+  "DR_KEY_LOCK": {
+    "file": "assets/src/assets/audio/dr_key_lock.wav",
+    "creation": "xSI0pHzjfW",
+    "webUrl": "https://www.magnific.com/app/creation/xSI0pHzjfW",
+    "model": "elevenlabs-sfx-generation, 2 s",
+    "credits": 10,
+    "prompt": "A key pushed into an old padlock and turned, two stiff mechanical clicks, close-miked, dry, no reverb.",
+    "durationSec": 1.978,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.022-2.000 s of the take; gain -2.5 dB (peak headroom; sample peak capped at -1 dBFS); raw checks: I -29.0 LUFS, TP -0.9 dBTP, peak -1.0 dBFS; take decodes to +0.9 dBFS; longest run of samples at or above 0.999 full scale: 1; smooth peak histogram, no flat tops: float overshoot of an unclipped waveform, so the float gain-down keeps it intact"
+  },
+  "DR_STEEL_DOOR": {
+    "file": "assets/src/assets/audio/dr_steel_door.wav",
+    "creation": "fHWNZfWCDY",
+    "webUrl": "https://www.magnific.com/app/creation/fHWNZfWCDY",
+    "model": "elevenlabs-sfx-generation, 4 s",
+    "credits": 20,
+    "prompt": "A heavy steel roof-access door shoved open, a scraping threshold, a metallic boom and creak, close-miked, dry, no reverb.",
+    "durationSec": 2.77,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.000-3.726 s of the take; gain -1.0 dB (peak headroom; sample peak capped at -1 dBFS); raw checks: I -15.7 LUFS, TP -1.0 dBTP, peak -1.0 dBFS; tail trimmed from 3.726 s to 2.77 s (last 10 ms frame within 50 dB of the loudest, plus 80 ms, 30 ms fade); take decodes to -0.0 dBFS; longest run of samples at or above 0.999 full scale: 0; smooth peak histogram, no flat tops: float overshoot of an unclipped waveform, so the float gain-down keeps it intact"
+  },
+  "DR_SLIDING_DOOR": {
+    "file": "assets/src/assets/audio/dr_sliding_door.wav",
+    "creation": "xSI0pxkjfW",
+    "webUrl": "https://www.magnific.com/app/creation/xSI0pxkjfW",
+    "model": "elevenlabs-sfx-generation, 3 s",
+    "credits": 15,
+    "prompt": "An aluminium-framed glass balcony door sliding open on a gritty track, the glass rattling in its frame, close-miked, dry, no reverb.",
+    "durationSec": 2.974,
+    "notes": "folded to mono (0.5L+0.5R; fold -1.5 dB vs the louder channel); trimmed to 0.026-3.000 s of the take; raw checks: I -26.1 LUFS, TP -10.4 dBTP, peak -10.46 dBFS"
+  },
+  "D01": {
+    "file": "assets/src/assets/audio/vo/d01.wav",
+    "creation": "lJvDMBGgv9",
+    "webUrl": "https://www.magnific.com/app/creation/lJvDMBGgv9",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Alnilam (698)",
+    "credits": 8,
+    "text": "三零二！人呢？！记上——夜不归宿！锁门！",
+    "durationSec": 4.58,
+    "notes": "t1 clipped heavily; t2 chosen. Chosen d01_t2.wav of takes [d01_t1, d01_t2]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -15.1 LUFS, true peak -1.0 dBTP. 51 provider-clipped samples repaired by cubic interpolation before processing. systemInstruction: Man in his forties, northern mainland Mandarin, hard, loud, barking, authoritarian school official, furious, close dry microphone"
+  },
+  "DR_SERVICE_WINDOW": {
+    "file": "assets/src/assets/audio/dr_service_window.wav",
+    "creation": "1loWDy8r4r",
+    "webUrl": "https://www.magnific.com/app/creation/1loWDy8r4r",
+    "model": "elevenlabs-sfx-generation, 3 s",
+    "credits": 15,
+    "prompt": "A small glass service window sliding sideways in a wooden frame, a glass rattle and a wooden squeak, close-miked, dry, no reverb.",
+    "durationSec": 2.966,
+    "notes": "folded to mono (0.5L+0.5R; fold -2.6 dB vs the louder channel); trimmed to 0.000-2.966 s of the take; raw checks: I -26.5 LUFS, TP -1.1 dBTP, peak -1.14 dBFS; take decodes to -0.0 dBFS; longest run of samples at or above 0.999 full scale: 0; smooth peak histogram, no flat tops: float overshoot of an unclipped waveform, so the float gain-down keeps it intact"
+  },
+  "DR_CURTAIN_RINGS": {
+    "file": "assets/src/assets/audio/dr_curtain_rings.wav",
+    "creation": "eINlJuudqL",
+    "webUrl": "https://www.magnific.com/app/creation/eINlJuudqL",
+    "model": "elevenlabs-sfx-generation, 3 s",
+    "credits": 15,
+    "prompt": "Metal curtain rings sliding along a steel rod, a quick scraping run of rings as a bed curtain is drawn, close-miked, dry, no reverb.",
+    "durationSec": 2.39,
+    "notes": "folded to mono (0.5L+0.5R; fold -1.8 dB vs the louder channel); trimmed to 0.000-3.000 s of the take; gain -1.6 dB (peak headroom; sample peak capped at -1 dBFS); raw checks: I -12.9 LUFS, TP -0.7 dBTP, peak -1.0 dBFS; the take decodes up to +2.1 dBFS (I -6.7 LUFS) with a smooth peak histogram and no flat tops (longest run of near-full-scale samples 3, values varying above 1.0): float overshoot, not clipping, so the float gain-down keeps the waveform intact; two separate curtain draws (0-0.6 s, 1.5-2.3 s); tail trimmed from 3.0 s to 2.39 s (last 10 ms frame within 50 dB of the loudest, plus 80 ms, 30 ms fade)"
+  },
+  "DR_IRON_DOOR_FAR": {
+    "file": "assets/src/assets/audio/dr_iron_door_far.wav",
+    "creation": "ksBYMcD16B",
+    "webUrl": "https://www.magnific.com/app/creation/ksBYMcD16B",
+    "model": "elevenlabs-sfx-generation, 5 s",
+    "credits": 25,
+    "prompt": "A heavy iron door slamming shut far away inside a concrete building, a deep distant boom, short natural decay.",
+    "durationSec": 3.86,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.6 dB vs the louder channel); trimmed to 0.000-4.277 s of the take; gain -0.2 dB (peak headroom; sample peak capped at -1 dBFS); take decodes to -0.3 dBFS; longest run of samples at or above 0.999 full scale: 0; a pile-up of samples just under full scale suggests limiting or clipping in the source; raw checks: I -21.5 LUFS, TP -1.0 dBTP, peak -1.0 dBFS; tail trimmed from 4.277 s to 3.86 s (last 10 ms frame within 50 dB of the loudest, plus 80 ms, 30 ms fade)"
+  },
+  "V02": {
+    "file": "assets/src/assets/audio/vo/v02.wav",
+    "creation": "Eb0iPc4uuO",
+    "webUrl": "https://www.magnific.com/app/creation/Eb0iPc4uuO",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 2,
+    "text": "三零二，点名。",
+    "durationSec": 1.94,
+    "notes": "2019 韩 aging chain applied. Chosen v02_t1.wav of takes [v02_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -22.9 LUFS, true peak -9.3 dBTP. systemInstruction: Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, formal, flat, official"
+  },
+  "DR_GLASS_DOOR_RATTLE": {
+    "file": "assets/src/assets/audio/dr_glass_door_rattle.wav",
+    "creation": "Eb0iGZ5uuO",
+    "webUrl": "https://www.magnific.com/app/creation/Eb0iGZ5uuO",
+    "model": "elevenlabs-sfx-generation, 4 s",
+    "credits": 20,
+    "prompt": "Aluminium-framed glass double doors chained shut, shaken from outside so the glass rattles and the chain clanks against the push handles, close-miked, dry, no reverb.",
+    "durationSec": 3.48,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.000-3.858 s of the take; raw checks: I -27.8 LUFS, TP -5.3 dBTP, peak -5.26 dBFS; tail trimmed from 3.858 s to 3.48 s (last 10 ms frame within 50 dB of the loudest, plus 80 ms, 30 ms fade)"
+  },
+  "V03": {
+    "file": "assets/src/assets/audio/vo/v03.wav",
+    "creation": "WDwKFnycXe",
+    "webUrl": "https://www.magnific.com/app/creation/WDwKFnycXe",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 2,
+    "text": "李佳怡。",
+    "durationSec": 1.19,
+    "notes": "2019 韩 aging chain applied. Chosen v03_t1.wav of takes [v03_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -21.6 LUFS, true peak -9.6 dBTP. systemInstruction: Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, reading a name off a list, flat, falling pitch"
+  },
+  "V04": {
+    "file": "assets/src/assets/audio/vo/v04.wav",
+    "creation": "TdOr5m1VNR",
+    "webUrl": "https://www.magnific.com/app/creation/TdOr5m1VNR",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 2,
+    "text": "王小雨。",
+    "durationSec": 1.61,
+    "notes": "2019 韩 aging chain applied. Chosen v04_t1.wav of takes [v04_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -22.2 LUFS, true peak -9.4 dBTP. systemInstruction: Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, reading a name off a list, flat, falling pitch"
+  },
+  "V05": {
+    "file": "assets/src/assets/audio/vo/v05.wav",
+    "creation": "Eb0i4jauuO",
+    "webUrl": "https://www.magnific.com/app/creation/Eb0i4jauuO",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 2,
+    "text": "孙婷。",
+    "durationSec": 1.18,
+    "notes": "2019 韩 aging chain applied. Chosen v05_t1.wav of takes [v05_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -22.0 LUFS, true peak -9.9 dBTP. systemInstruction: Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, reading a name off a list, flat, falling pitch"
+  },
+  "V06": {
+    "file": "assets/src/assets/audio/vo/v06.wav",
+    "creation": "YMU5FfmWeC",
+    "webUrl": "https://www.magnific.com/app/creation/YMU5FfmWeC",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 2,
+    "text": "周宁。",
+    "durationSec": 1.51,
+    "notes": "2019 韩 aging chain applied. Chosen v06_t1.wav of takes [v06_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -22.0 LUFS, true peak -10.3 dBTP. systemInstruction: Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, reading a name off a list, flat, falling pitch"
+  },
+  "V07": {
+    "file": "assets/src/assets/audio/vo/v07.wav",
+    "creation": "jUtTY2ILD0",
+    "webUrl": "https://www.magnific.com/app/creation/jUtTY2ILD0",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 2,
+    "text": "马晓蕾。",
+    "durationSec": 0.93,
+    "notes": "2019 韩 aging chain applied. Chosen v07_t1.wav of takes [v07_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -22.7 LUFS, true peak -8.8 dBTP. 13 provider-clipped samples repaired by cubic interpolation before processing. systemInstruction: Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, reading a name off a list, flat, falling pitch"
+  },
+  "V09": {
+    "file": "assets/src/assets/audio/vo/v09.wav",
+    "creation": "MBPjkx6DCm",
+    "webUrl": "https://www.magnific.com/app/creation/MBPjkx6DCm",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 4,
+    "text": "……周宁？",
+    "durationSec": 0.82,
+    "notes": "2019 韩 aging chain applied. Alternate take v09_t2 kept in takes/ for alternating repeats. Chosen v09_t1.wav of takes [v09_t1, v09_t2]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -21.0 LUFS, true peak -9.9 dBTP. systemInstruction: Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, questioning, waiting, a little impatient"
+  },
+  "V10": {
+    "file": "assets/src/assets/audio/vo/v10.wav",
+    "creation": "nVSbQLlYQD",
+    "webUrl": "https://www.magnific.com/app/creation/nVSbQLlYQD",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 12,
+    "text": "……又一年了。那张纸，我要是扔进炉子里，也就啥都没了。我没扔。我留着呢，静静。……留着有啥用。<cough>",
+    "durationSec": 17.05,
+    "notes": "2019 韩 aging chain applied. Ends with the cough event. Chosen v10_t1.wav of takes [v10_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -24.2 LUFS, true peak -8.9 dBTP. 7 provider-clipped samples repaired by cubic interpolation before processing. systemInstruction: Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, talking to herself, quiet, bitter, grieving, muttering"
+  },
+  "V15": {
+    "file": "assets/src/assets/audio/vo/v15.wav",
+    "creation": "jUtTYEwLD0",
+    "webUrl": "https://www.magnific.com/app/creation/jUtTYEwLD0",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 6,
+    "text": "……写上了？……许静。……回去吧，要点名了。",
+    "durationSec": 7.43,
+    "notes": "2019 韩 aging chain applied. Chosen v15_t1.wav of takes [v15_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -24.8 LUFS, true peak -10.4 dBTP. systemInstruction: Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, stunned, very quiet, then gentle and tired"
+  },
+  "V16": {
+    "file": "assets/src/assets/audio/vo/v16.wav",
+    "creation": "xSI0nxSjfW",
+    "webUrl": "https://www.magnific.com/app/creation/xSI0nxSjfW",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 4,
+    "text": "起床了。各宿舍点名。三零二。",
+    "durationSec": 3.93,
+    "notes": "2019 韩 aging chain applied. Chosen v16_t1.wav of takes [v16_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -23.4 LUFS, true peak -9.9 dBTP. 17 provider-clipped samples repaired by cubic interpolation before processing. systemInstruction: Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, morning routine announcement, flat, tired"
+  },
+  "V17": {
+    "file": "assets/src/assets/audio/vo/v17.wav",
+    "creation": "4Rbmo4u9Aa",
+    "webUrl": "https://www.magnific.com/app/creation/4Rbmo4u9Aa",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 12,
+    "text": "<breath> ……六号床。<breath> ……许静。",
+    "durationSec": 6.43,
+    "notes": "2019 韩 aging chain applied. Breath before 六号床 is in the take; the build still extends the pre-roll to ~8 s. Alternate v17_t2 in takes/. Chosen v17_t1.wav of takes [v17_t1, v17_t2]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -25.4 LUFS, true peak -9.9 dBTP. 1 provider-clipped samples repaired by cubic interpolation before processing. systemInstruction: Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, audible unsteady breathing before speaking, very quiet, trembling, saying a name she has not said in twenty years"
+  },
+  "V19": {
+    "file": "assets/src/assets/audio/vo/v19.wav",
+    "creation": "dt6gLErXSL",
+    "webUrl": "https://www.magnific.com/app/creation/dt6gLErXSL",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 8,
+    "text": "……三零二，应到六人，实到六人。",
+    "durationSec": 5.29,
+    "notes": "2019 韩 aging chain applied. Alternate v19_t2 in takes/. Chosen v19_t1.wav of takes [v19_t1, v19_t2]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -23.6 LUFS, true peak -9.4 dBTP. systemInstruction: Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, voice cracking and breaking on the last word, holding back tears"
+  },
+  "V20": {
+    "file": "assets/src/assets/audio/vo/v20.wav",
+    "creation": "fHWNPPjCDY",
+    "webUrl": "https://www.magnific.com/app/creation/fHWNPPjCDY",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 8,
+    "text": "……我开不了。你开吧。",
+    "durationSec": 3.35,
+    "notes": "2019 韩 aging chain applied (also on this unfiltered line, so she is the same voice). Alternate v20_t2 in takes/. Chosen v20_t1.wav of takes [v20_t1, v20_t2]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -25.3 LUFS, true peak -8.4 dBTP. systemInstruction: Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, close, exhausted, ashamed, very quiet, simple"
+  },
+  "V21": {
+    "file": "assets/src/assets/audio/vo/v21.wav",
+    "creation": "rg8cndwxtc",
+    "webUrl": "https://www.magnific.com/app/creation/rg8cndwxtc",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 2,
+    "text": "四号床……空床。",
+    "durationSec": 2.9,
+    "notes": "2019 韩 aging chain applied. Chosen v21_t1.wav of takes [v21_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -22.8 LUFS, true peak -9.4 dBTP. 10 provider-clipped samples repaired by cubic interpolation before processing. systemInstruction: Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, puzzled, then certain, flat"
+  },
+  "V22": {
+    "file": "assets/src/assets/audio/vo/v22.wav",
+    "creation": "p89sx2Hehw",
+    "webUrl": "https://www.magnific.com/app/creation/p89sx2Hehw",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 4,
+    "text": "三零二，应到四人，实到四人。",
+    "durationSec": 3.87,
+    "notes": "2019 韩 aging chain applied. Chosen v22_t1.wav of takes [v22_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -22.9 LUFS, true peak -9.0 dBTP. 24 provider-clipped samples repaired by cubic interpolation before processing. systemInstruction: Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, routine, flat, untroubled"
+  },
+  "V23": {
+    "file": "assets/src/assets/audio/vo/v23.wav",
+    "creation": "SyfeMquUb8",
+    "webUrl": "https://www.magnific.com/app/creation/SyfeMquUb8",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 8,
+    "text": "三零二，应到五人，实到五人。",
+    "durationSec": 3.93,
+    "notes": "2019 韩 aging chain applied. t2 (volume direction added) clipped worse and was rejected. Chosen v23_t1.wav of takes [v23_t1, v23_t2]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -23.5 LUFS, true peak -8.9 dBTP. 29 provider-clipped samples repaired by cubic interpolation before processing. systemInstruction: Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, routine, flat"
+  },
+  "V24": {
+    "file": "assets/src/assets/audio/vo/v24.wav",
+    "creation": "bxeG2jk5Y2",
+    "webUrl": "https://www.magnific.com/app/creation/bxeG2jk5Y2",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 4,
+    "text": "三零二，应到五人，实到……",
+    "durationSec": 5.22,
+    "notes": "2019 韩 aging chain applied. Chosen v24_t1.wav of takes [v24_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -23.9 LUFS, true peak -9.2 dBTP. systemInstruction: Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, tired, trailing off unfinished, voice fading"
+  },
+  "Y01": {
+    "file": "assets/src/assets/audio/vo/y01.wav",
+    "creation": "s7hMTJXl8e",
+    "webUrl": "https://www.magnific.com/app/creation/s7hMTJXl8e",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 8,
+    "text": "查寝。三零二，开门。杜主任让查的。",
+    "durationSec": 3.53,
+    "notes": "1999 韩: presence lift only, no pitch change (AUDIOLIST §3.3). Chosen y01_t1.wav of takes [y01_t1, y01_t2]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -15.9 LUFS, true peak -1.0 dBTP. 53 provider-clipped samples repaired by cubic interpolation before processing. systemInstruction: Woman aged 34, northern mainland Mandarin, clipped county accent, crisp, brisk, firm dormitory supervisor, close dry microphone, outside a door, businesslike, cold, a little defensive"
+  },
+  "Y03": {
+    "file": "assets/src/assets/audio/vo/y03.wav",
+    "creation": "lJvDVWYgv9",
+    "webUrl": "https://www.magnific.com/app/creation/lJvDVWYgv9",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 2,
+    "text": "三零二，缺一人。",
+    "durationSec": 1.42,
+    "notes": "1999 韩: presence lift only. Chosen y03_t1.wav of takes [y03_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -16.0 LUFS, true peak -1.0 dBTP. 82 provider-clipped samples repaired by cubic interpolation before processing. systemInstruction: Woman aged 34, northern mainland Mandarin, clipped county accent, crisp, brisk, firm dormitory supervisor, close dry microphone, curt, recording an absence, moderate even speaking volume, never loud"
+  },
+  "Y04": {
+    "file": "assets/src/assets/audio/vo/y04.wav",
+    "creation": "jUtTcpFLD0",
+    "webUrl": "https://www.magnific.com/app/creation/jUtTcpFLD0",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 2,
+    "text": "……到了。",
+    "durationSec": 0.64,
+    "notes": "1999 韩: presence lift only. Chosen y04_t1.wav of takes [y04_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -16.7 LUFS, true peak -0.9 dBTP. 1 provider-clipped samples repaired by cubic interpolation before processing. systemInstruction: Woman aged 34, northern mainland Mandarin, clipped county accent, crisp, brisk, firm dormitory supervisor, close dry microphone, a quick lie into a telephone, flat, avoiding"
+  },
+  "E02": {
+    "file": "assets/src/assets/audio/vo/e02.wav",
+    "creation": "Eb0iNIGuuO",
+    "webUrl": "https://www.magnific.com/app/creation/Eb0iNIGuuO",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 8,
+    "text": "回去睡觉！再闹扣分！谁叫你们都别答应，答应了就是串通夜不归宿！",
+    "durationSec": 6.41,
+    "notes": "1999 韩: presence lift only. Chosen e02_t1.wav of takes [e02_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -16.4 LUFS, true peak -1.0 dBTP. 133 provider-clipped samples repaired by cubic interpolation before processing. systemInstruction: Woman aged 34, northern mainland Mandarin, clipped county accent, crisp, brisk, firm dormitory supervisor, close dry microphone, shouting up a stairwell, angry, frightened underneath, scolding"
+  },
+  "C01": {
+    "file": "assets/src/assets/audio/vo/c01.wav",
+    "creation": "O6F8BsSynm",
+    "webUrl": "https://www.magnific.com/app/creation/O6F8BsSynm",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 2,
+    "text": "三零二，周宁。",
+    "durationSec": 2.41,
+    "notes": "The book (young 韩, flat): presence lift only. Chosen c01_t1.wav of takes [c01_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -17.9 LUFS, true peak -0.8 dBTP. 28 provider-clipped samples repaired by cubic interpolation before processing. systemInstruction: Woman aged 34, northern mainland Mandarin, flat monotone, perfectly even pitch, no emotion, no breath sounds, mechanical, reading from a list, close dry microphone"
+  },
+  "C02": {
+    "file": "assets/src/assets/audio/vo/c02.wav",
+    "creation": "aFY94lefSh",
+    "webUrl": "https://www.magnific.com/app/creation/aFY94lefSh",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 2,
+    "text": "周宁。",
+    "durationSec": 1.06,
+    "notes": "The book (young 韩, flat): presence lift only. Chosen c02_t1.wav of takes [c02_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -13.9 LUFS, true peak -2.2 dBTP. systemInstruction: Woman aged 34, northern mainland Mandarin, flat monotone, perfectly even pitch, no emotion, no breath sounds, mechanical, reading from a list, close dry microphone"
+  },
+  "C03": {
+    "file": "assets/src/assets/audio/vo/c03.wav",
+    "creation": "u5T3i7SQLD",
+    "webUrl": "https://www.magnific.com/app/creation/u5T3i7SQLD",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 4,
+    "text": "周宁，到我这儿来一趟。",
+    "durationSec": 2.87,
+    "notes": "The book (young 韩, flat): presence lift only. Chosen c03_t1.wav of takes [c03_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -16.7 LUFS, true peak -1.0 dBTP. systemInstruction: Woman aged 34, northern mainland Mandarin, flat monotone, perfectly even pitch, no emotion, no breath sounds, mechanical, reading from a list, close dry microphone"
+  },
+  "C04": {
+    "file": "assets/src/assets/audio/vo/c04.wav",
+    "creation": "mEGyOwehJQ",
+    "webUrl": "https://www.magnific.com/app/creation/mEGyOwehJQ",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 2,
+    "text": "周宁，你在哪个屋？",
+    "durationSec": 2.68,
+    "notes": "The book (young 韩, flat): presence lift only. Chosen c04_t1.wav of takes [c04_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -16.6 LUFS, true peak -1.0 dBTP. systemInstruction: Woman aged 34, northern mainland Mandarin, flat monotone, perfectly even pitch, no emotion, no breath sounds, mechanical, reading from a list, close dry microphone"
+  },
+  "C05": {
+    "file": "assets/src/assets/audio/vo/c05.wav",
+    "creation": "lJvDMTNgv9",
+    "webUrl": "https://www.magnific.com/app/creation/lJvDMTNgv9",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Gacrux (707)",
+    "credits": 2,
+    "text": "周宁，答到。",
+    "durationSec": 2.21,
+    "notes": "The book (young 韩, flat): presence lift only. Chosen c05_t1.wav of takes [c05_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -15.9 LUFS, true peak -1.0 dBTP. 14 provider-clipped samples repaired by cubic interpolation before processing. systemInstruction: Woman aged 34, northern mainland Mandarin, flat monotone, perfectly even pitch, no emotion, no breath sounds, mechanical, reading from a list, close dry microphone"
+  },
+  "M01": {
+    "file": "assets/src/assets/audio/vo/m01.wav",
+    "creation": "nVSbqyOYQD",
+    "webUrl": "https://www.magnific.com/app/creation/nVSbqyOYQD",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Sulafat (719)",
+    "credits": 8,
+    "text": "静静……妈来了。快，穿上。",
+    "durationSec": 3.86,
+    "notes": "Phrase pauses match the punctuation; alternate m01_t2 in takes/. Chosen m01_t1.wav of takes [m01_t1, m01_t2]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -18.1 LUFS, true peak -0.3 dBTP. 4 provider-clipped samples repaired by cubic interpolation before processing. systemInstruction: Rural northern woman in her late forties, mainland Mandarin, warm, tender, out of breath from hurrying through deep snow, calling softly, close dry microphone"
+  },
+  "E01": {
+    "file": "assets/src/assets/audio/vo/e01.wav",
+    "creation": "6AkaaAPiJO",
+    "webUrl": "https://www.magnific.com/app/creation/6AkaaAPiJO",
+    "model": "sonic_boom (Gemini 3.8 TTS)",
+    "voice": "Leda (711)",
+    "credits": 2,
+    "text": "阿姨！许静在外面！",
+    "durationSec": 2.02,
+    "notes": "Chosen e01_t1.wav of takes [e01_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -13.7 LUFS, true peak -1.0 dBTP. 1 provider-clipped samples repaired by cubic interpolation before processing. systemInstruction: Girl aged 17, mainland Mandarin, running and shouting, desperate, breathless, close dry microphone"
+  },
+  "X01": {
+    "file": "assets/src/assets/audio/vo/x01.wav",
+    "creation": "JNQB7JKOq4",
+    "webUrl": "https://www.magnific.com/app/creation/JNQB7JKOq4",
+    "model": "eleven_v4",
+    "voice": "Qingyu Chen (934), stability 0.4",
+    "credits": 12,
+    "text": "[hoarse] [shivering] 到。",
+    "durationSec": 2.26,
+    "notes": "Shivering breaths before 到 kept (performance). t1 starts mid-breath at sample 0, so t2 chosen. Chosen x01_t2.mp3 of takes [x01_t1, x01_t2]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -33.4 LUFS, true peak -11.7 dBTP."
+  },
+  "X03": {
+    "file": "assets/src/assets/audio/vo/x03.wav",
+    "creation": "xSIcxPijfW",
+    "webUrl": "https://www.magnific.com/app/creation/xSIcxPijfW",
+    "model": "eleven_v4",
+    "voice": "Qingyu Chen (934), stability 0.4",
+    "credits": 6,
+    "text": "[hoarse] [pleading] ……三零二的？",
+    "durationSec": 2.09,
+    "notes": "Chosen x03_t1.mp3 of takes [x03_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -29.3 LUFS, true peak -15.1 dBTP."
+  },
+  "X04": {
+    "file": "assets/src/assets/audio/vo/x04.wav",
+    "creation": "XmiSS51Bfo",
+    "webUrl": "https://www.magnific.com/app/creation/XmiSS51Bfo",
+    "model": "eleven_v4",
+    "voice": "Qingyu Chen (934), stability 0.4",
+    "credits": 6,
+    "text": "[hoarse] [softly] ……我叫许静。",
+    "durationSec": 1.76,
+    "notes": "Chosen x04_t1.mp3 of takes [x04_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -29.1 LUFS, true peak -10.0 dBTP."
+  },
+  "X06": {
+    "file": "assets/src/assets/audio/vo/x06.wav",
+    "creation": "eINlllJdqL",
+    "webUrl": "https://www.magnific.com/app/creation/eINlllJdqL",
+    "model": "eleven_v4",
+    "voice": "Qingyu Chen (934), stability 0.4",
+    "credits": 6,
+    "text": "[hoarse] [small voice] ……门锁了。",
+    "durationSec": 1.2,
+    "notes": "Chosen x06_t1.mp3 of takes [x06_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -27.6 LUFS, true peak -10.5 dBTP."
+  },
+  "OB_THERMOS_CAP": {
+    "file": "assets/src/assets/audio/ob_thermos_cap.wav",
+    "creation": "P3qtCKl42C",
+    "webUrl": "https://www.magnific.com/app/creation/P3qtCKl42C",
+    "model": "elevenlabs-sfx-generation, 3 s",
+    "credits": 15,
+    "prompt": "Unscrewing the plastic cap and pulling the cork stopper of an old Chinese bamboo-cased hot-water thermos, a squeak and a soft pop, close-miked, dry, no reverb.",
+    "durationSec": 3.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.000-3.000 s of the take; gain +10.3 dB (source level -36.3 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -26.0 LUFS, TP -1.1 dBTP, peak -1.18 dBFS"
+  },
+  "X08": {
+    "file": "assets/src/assets/audio/vo/x08.wav",
+    "creation": "tCAOOGjmZJ",
+    "webUrl": "https://www.magnific.com/app/creation/tCAOOGjmZJ",
+    "model": "eleven_v4",
+    "voice": "Qingyu Chen (934), stability 0.4",
+    "credits": 10,
+    "text": "[hoarse] [shivering] 阿姨……查寝了吗？我在这儿呢。您给我记上。",
+    "durationSec": 6.09,
+    "notes": "Shivering breaths before 阿姨 kept (performance). Chosen x08_t1.mp3 of takes [x08_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -24.2 LUFS, true peak -7.6 dBTP."
+  },
+  "X10": {
+    "file": "assets/src/assets/audio/vo/x10.wav",
+    "creation": "yiHImZqPW9",
+    "webUrl": "https://www.magnific.com/app/creation/yiHImZqPW9",
+    "model": "eleven_v4",
+    "voice": "Qingyu Chen (934), stability 0.5",
+    "credits": 24,
+    "text": "[very small, tender voice] 嗯。",
+    "durationSec": 0.87,
+    "notes": "4 takes. t1–t3 each contain an extra small 嗯-like sound ~1 s before the aligned word (the tag region), so t4 (a single nasal 嗯, F0 ~232→208 Hz, low spectral centroid ~0.8 kHz, i.e. ǹg not ēn) chosen. Finalist for a human pick: the second 嗯 of x10_t3 (would need cutting). Chosen x10_t4.mp3 of takes [x10_t1, x10_t2, x10_t3, x10_t4]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -30.9 LUFS, true peak -19.0 dBTP."
+  },
+  "X11": {
+    "file": "assets/src/assets/audio/vo/x11.wav",
+    "creation": "UPCddunwny",
+    "webUrl": "https://www.magnific.com/app/creation/UPCddunwny",
+    "model": "eleven_v4",
+    "voice": "Qingyu Chen (934), stability 0.5",
+    "credits": 6,
+    "text": "[whispers] ……我记得你。周宁。",
+    "durationSec": 2.18,
+    "notes": "Chosen x11_t1.mp3 of takes [x11_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -26.1 LUFS, true peak -8.1 dBTP."
+  },
+  "OB_THERMOS_POUR": {
+    "file": "assets/src/assets/audio/ob_thermos_pour.wav",
+    "creation": "N2KvQxX6D9",
+    "webUrl": "https://www.magnific.com/app/creation/N2KvQxX6D9",
+    "model": "elevenlabs-sfx-generation, 5 s",
+    "credits": 25,
+    "prompt": "Pouring hot water from a thermos flask into a rubber hot-water bottle, a gurgling stream, close-miked, dry, no reverb.",
+    "durationSec": 4.996,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.004-5.000 s of the take; gain +9.2 dB (source level -35.2 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -26.0 LUFS, TP -3.0 dBTP, peak -3.79 dBFS"
+  },
+  "X12": {
+    "file": "assets/src/assets/audio/vo/x12.wav",
+    "creation": "vQn44mJa47",
+    "webUrl": "https://www.magnific.com/app/creation/vQn44mJa47",
+    "model": "eleven_v4",
+    "voice": "Qingyu Chen (934), stability 0.5",
+    "credits": 12,
+    "text": "[shy] [reading aloud] 我叫许静。言午许，不是双人徐。小学老师总写错，我就一回一回地改……",
+    "durationSec": 8.81,
+    "notes": "Chosen x12_t1.mp3 of takes [x12_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -27.3 LUFS, true peak -8.0 dBTP."
+  },
+  "ZN01": {
+    "file": "assets/src/assets/audio/vo/zn01.wav",
+    "creation": "JNQBSDAOq4",
+    "webUrl": "https://www.magnific.com/app/creation/JNQBSDAOq4",
+    "model": "eleven_v4",
+    "voice": "Yuhan Zhang (964), stability 0.5",
+    "credits": 12,
+    "text": "[quiet, steady voice] 到。",
+    "durationSec": 0.96,
+    "notes": "Alternate zn01_t2 in takes/ for alternating roll calls. Chosen zn01_t1.mp3 of takes [zn01_t1, zn01_t2]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -33.6 LUFS, true peak -16.3 dBTP."
+  },
+  "R02": {
+    "file": "assets/src/assets/audio/vo/r02.wav",
+    "creation": "SyfpLjYUb8",
+    "webUrl": "https://www.magnific.com/app/creation/SyfpLjYUb8",
+    "model": "eleven_v4",
+    "voice": "Liu Zihan (787), stability 0.4",
+    "credits": 4,
+    "text": "[sniffles] 到。",
+    "durationSec": 1.39,
+    "notes": "Sniffle before 到 kept (character). Chosen r02_t1.mp3 of takes [r02_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -27.2 LUFS, true peak -7.0 dBTP."
+  },
+  "R04": {
+    "file": "assets/src/assets/audio/vo/r04.wav",
+    "creation": "KLXzq9lkqp",
+    "webUrl": "https://www.magnific.com/app/creation/KLXzq9lkqp",
+    "model": "eleven_v4",
+    "voice": "Wei Zhang (110), stability 0.5",
+    "credits": 6,
+    "text": "[barely audible whisper] 到。",
+    "durationSec": 0.55,
+    "notes": "Chosen r04_t1.mp3 of takes [r04_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -33.5 LUFS, true peak -14.3 dBTP."
+  },
+  "R05": {
+    "file": "assets/src/assets/audio/vo/r05.wav",
+    "creation": "ovRUdO1829",
+    "webUrl": "https://www.magnific.com/app/creation/ovRUdO1829",
+    "model": "eleven_v4",
+    "voice": "Liu Zihan (787), stability 0.4",
+    "credits": 10,
+    "text": "[quick, hushed, excited] 你们知道不，七号楼开春就拆了，听说四楼以前……",
+    "durationSec": 3.8,
+    "notes": "Chosen r05_t1.mp3 of takes [r05_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -22.8 LUFS, true peak -7.4 dBTP."
+  },
+  "R06": {
+    "file": "assets/src/assets/audio/vo/r06.wav",
+    "creation": "ksBnbTg16B",
+    "webUrl": "https://www.magnific.com/app/creation/ksBnbTg16B",
+    "model": "eleven_v4",
+    "voice": "Jiayi Zhang (1387), stability 0.5",
+    "credits": 4,
+    "text": "[dry, bored] 又来了。",
+    "durationSec": 1.6,
+    "notes": "Chosen r06_t1.mp3 of takes [r06_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -23.4 LUFS, true peak -5.8 dBTP."
+  },
+  "R09": {
+    "file": "assets/src/assets/audio/vo/r09.wav",
+    "creation": "SyfpsQOUb8",
+    "webUrl": "https://www.magnific.com/app/creation/SyfpsQOUb8",
+    "model": "eleven_v4",
+    "voice": "Jiayi Zhang (1387), stability 0.5",
+    "credits": 6,
+    "text": "[groggy, annoyed] 要死啊……干嘛？",
+    "durationSec": 2.56,
+    "notes": "Chosen r09_t1.mp3 of takes [r09_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -19.3 LUFS, true peak -2.0 dBTP."
+  },
+  "R10": {
+    "file": "assets/src/assets/audio/vo/r10.wav",
+    "creation": "O6FowgXynm",
+    "webUrl": "https://www.magnific.com/app/creation/O6FowgXynm",
+    "model": "eleven_v4",
+    "voice": "Liu Zihan (787), stability 0.9",
+    "credits": 8,
+    "text": "[flat, even monotone] 周宁……陪我去趟厕所呗……",
+    "durationSec": 2.3,
+    "notes": "Chosen r10_t1.mp3 of takes [r10_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -23.3 LUFS, true peak -10.1 dBTP."
+  },
+  "R11": {
+    "file": "assets/src/assets/audio/vo/r11.wav",
+    "creation": "jUt015uLD0",
+    "webUrl": "https://www.magnific.com/app/creation/jUt015uLD0",
+    "model": "eleven_v4",
+    "voice": "Liu Zihan (787), stability 0.4",
+    "credits": 12,
+    "text": "[whispers] [urgent, embarrassed] 宁宁……你醒着没……我真憋不住了，陪我去趟厕所呗。",
+    "durationSec": 4.25,
+    "notes": "Chosen r11_t1.mp3 of takes [r11_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -24.0 LUFS, true peak -6.1 dBTP."
+  },
+  "R12": {
+    "file": "assets/src/assets/audio/vo/r12.wav",
+    "creation": "TdO1cIAVNR",
+    "webUrl": "https://www.magnific.com/app/creation/TdO1cIAVNR",
+    "model": "eleven_v4",
+    "voice": "Liu Zihan (787), stability 0.4",
+    "credits": 18,
+    "text": "[hushed, gossiping] 我表姐说，那个女生姓徐，双人徐……冻死在楼门口的。学校说她跟社会上的人跑了，谁知道呢。表姐还说，韩姨每年这天半夜都上四楼。",
+    "durationSec": 13.42,
+    "notes": "Chosen r12_t1.mp3 of takes [r12_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -26.2 LUFS, true peak -10.0 dBTP."
+  },
+  "R13": {
+    "file": "assets/src/assets/audio/vo/r13.wav",
+    "creation": "1loYKRcr4r",
+    "webUrl": "https://www.magnific.com/app/creation/1loYKRcr4r",
+    "model": "eleven_v4",
+    "voice": "Jiayi Liang (1218), stability 0.5",
+    "credits": 8,
+    "text": "[half asleep, mumbling] ……查寝？开门啊……",
+    "durationSec": 2.57,
+    "notes": "Take was very quiet (−42 LUFS); +18 dB gain applied (noise floor stays below −60 dBFS). Chosen r13_t1.mp3 of takes [r13_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -23.9 LUFS, true peak -10.1 dBTP."
+  },
+  "R15": {
+    "file": "assets/src/assets/audio/vo/r15.wav",
+    "creation": "ksBn5c716B",
+    "webUrl": "https://www.magnific.com/app/creation/ksBn5c716B",
+    "model": "eleven_v4",
+    "voice": "Jiayi Liang (1218), stability 0.5",
+    "credits": 10,
+    "text": "[sleep-talking, mumbling] 主任说了……谁开门……一样处分……",
+    "durationSec": 3.78,
+    "notes": "Take was very quiet (−42 LUFS); +18 dB gain applied (noise floor stays below −60 dBFS). Chosen r15_t1.mp3 of takes [r15_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -23.3 LUFS, true peak -6.8 dBTP."
+  },
+  "R18": {
+    "file": "assets/src/assets/audio/vo/r18.wav",
+    "creation": "4RbtylS9Aa",
+    "webUrl": "https://www.magnific.com/app/creation/4RbtylS9Aa",
+    "model": "eleven_v4",
+    "voice": "Jiayi Zhang (1387), stability 0.5",
+    "credits": 8,
+    "text": "[whispers, uncertain] 老周？……是你吗？",
+    "durationSec": 2.31,
+    "notes": "Chosen r18_t1.mp3 of takes [r18_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -19.7 LUFS, true peak -2.3 dBTP."
+  },
+  "R19": {
+    "file": "assets/src/assets/audio/vo/r19.wav",
+    "creation": "4RbtP6i9Aa",
+    "webUrl": "https://www.magnific.com/app/creation/4RbtP6i9Aa",
+    "model": "eleven_v4",
+    "voice": "Jiayi Zhang (1387), stability 0.5",
+    "credits": 24,
+    "text": "[urgent, shouting] 老周！别答应！那不是韩姨！",
+    "durationSec": 2.53,
+    "notes": "All three takes touch 0 dBFS (shout); t1 has the fewest full-scale samples (3); repaired and given 1 dB headroom. Chosen r19_t1.mp3 of takes [r19_t1, r19_t2, r19_t3]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -13.6 LUFS, true peak -1.0 dBTP. 3 provider-clipped samples repaired by cubic interpolation before processing."
+  },
+  "R21": {
+    "file": "assets/src/assets/audio/vo/r21.wav",
+    "creation": "MBPxVhnDCm",
+    "webUrl": "https://www.magnific.com/app/creation/MBPxVhnDCm",
+    "model": "eleven_v4",
+    "voice": "Wei Zhang (110), stability 0.5",
+    "credits": 10,
+    "text": "[sleep-talking, barely audible] ……六号床，回来了？",
+    "durationSec": 2.22,
+    "notes": "Chosen r21_t1.mp3 of takes [r21_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -31.0 LUFS, true peak -18.8 dBTP."
+  },
+  "R22": {
+    "file": "assets/src/assets/audio/vo/r22.wav",
+    "creation": "fHW9ar4CDY",
+    "webUrl": "https://www.magnific.com/app/creation/fHW9ar4CDY",
+    "model": "eleven_v4",
+    "voice": "Jiayi Liang (1218), stability 0.5",
+    "credits": 12,
+    "text": "[urgent whisper] 宁宁！答到啊！",
+    "durationSec": 1.75,
+    "notes": "Alternate r22_t2 in takes/. Chosen r22_t1.mp3 of takes [r22_t1, r22_t2]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -26.8 LUFS, true peak -11.6 dBTP."
+  },
+  "R23": {
+    "file": "assets/src/assets/audio/vo/r23.wav",
+    "creation": "gOaDlV8SXO",
+    "webUrl": "https://www.magnific.com/app/creation/gOaDlV8SXO",
+    "model": "eleven_v4",
+    "voice": "Wei Zhang (110), stability 0.5",
+    "credits": 6,
+    "text": "[soft, relieved] ……六号床那边，不冷了。",
+    "durationSec": 2.38,
+    "notes": "TTS text uses 六号床; the subtitle keeps 6号床. Chosen r23_t1.mp3 of takes [r23_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -30.1 LUFS, true peak -15.0 dBTP."
+  },
+  "R25": {
+    "file": "assets/src/assets/audio/vo/r25.wav",
+    "creation": "u5TiEzuQLD",
+    "webUrl": "https://www.magnific.com/app/creation/u5TiEzuQLD",
+    "model": "eleven_v4",
+    "voice": "Jiayi Liang (1218), stability 0.5",
+    "credits": 16,
+    "text": "[puzzled, matter-of-fact] 咱屋一直四个人啊。",
+    "durationSec": 1.92,
+    "notes": "Alternate r25_t2 in takes/. Chosen r25_t1.mp3 of takes [r25_t1, r25_t2]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -31.4 LUFS, true peak -18.6 dBTP."
+  },
+  "A01": {
+    "file": "assets/src/assets/audio/vo/a01.wav",
+    "creation": "ksBYYKx16B",
+    "webUrl": "https://www.magnific.com/app/creation/ksBYYKx16B",
+    "model": "eleven_v4",
+    "voice": "Haoran Chen (1358), stability 0.7",
+    "credits": 12,
+    "text": "[calm radio announcer] ……今天夜间到明天白天，晴，后半夜风力减弱，无风，最低气温零下二十二度……",
+    "durationSec": 6.99,
+    "notes": "Chosen a01_t1.mp3 of takes [a01_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -18.8 LUFS, true peak -2.7 dBTP."
+  },
+  "A02": {
+    "file": "assets/src/assets/audio/vo/a02.wav",
+    "creation": "tCAOyuYmZJ",
+    "webUrl": "https://www.magnific.com/app/creation/tCAOyuYmZJ",
+    "model": "eleven_v4",
+    "voice": "Haoran Chen (1358), stability 0.7",
+    "credits": 14,
+    "text": "[calm radio announcer, warm] ……本台今天的节目全部播送完毕，感谢您的收听，明天早上五点三十分再见。",
+    "durationSec": 6.06,
+    "notes": "Chosen a02_t1.mp3 of takes [a02_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -18.6 LUFS, true peak -1.9 dBTP."
+  },
+  "R14": {
+    "file": "assets/src/assets/audio/vo/r14.wav",
+    "creation": "3zrCFDLREY",
+    "webUrl": "https://www.magnific.com/app/creation/3zrCFDLREY",
+    "model": "eleven_v4",
+    "voice": "Jiayi Zhang (1387), stability 0.5",
+    "credits": 16,
+    "text": "[drowsy, mumbling] ……是许静，在楼下喊呢……",
+    "durationSec": 3.18,
+    "notes": "Re-generated with \"[drowsy, mumbling]\" instead of the AUDIOLIST tag \"[sleep-talking, mumbling]\": t1 had ~0.7 s of extra sound in the tag region before 是 (risk of the tag being voiced). t2 has none. Chosen r14_t2.mp3 of takes [r14_t1, r14_t2]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -26.9 LUFS, true peak -11.4 dBTP."
+  },
+  "R16": {
+    "file": "assets/src/assets/audio/vo/r16.wav",
+    "creation": "s7hMd39l8e",
+    "webUrl": "https://www.magnific.com/app/creation/s7hMd39l8e",
+    "model": "eleven_v4",
+    "voice": "Wei Zhang (110), stability 0.5",
+    "credits": 16,
+    "text": "[drowsy, very quiet murmur] 她会冻坏的……",
+    "durationSec": 1.99,
+    "notes": "Re-generated with \"[drowsy, very quiet murmur]\" instead of \"[sleep-talking, barely audible]\": t1 had ~1.1 s of louder voiced sound before the (fragmentary) aligned words. t2 is clean; +6 dB gain (take at −35.8 LUFS). Chosen r16_t2.mp3 of takes [r16_t1, r16_t2]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -29.5 LUFS, true peak -8.8 dBTP."
+  },
+  "R20": {
+    "file": "assets/src/assets/audio/vo/r20.wav",
+    "creation": "u5T3z6UQLD",
+    "webUrl": "https://www.magnific.com/app/creation/u5T3z6UQLD",
+    "model": "eleven_v4",
+    "voice": "Wei Zhang (110), stability 0.5",
+    "credits": 24,
+    "text": "[drowsy, very quiet, worried murmur] ……静静，你冷不冷……把我被子拿去……",
+    "durationSec": 3.45,
+    "notes": "Re-generated with \"[drowsy, very quiet, worried murmur]\" instead of \"[sleep-talking, barely audible, worried]\". Both takes open with an extra voiced segment before the aligned words (it looks like a repeated 静静); it was cut off (source before 1.0 s removed). Chosen r20_t2.mp3 of takes [r20_t1, r20_t2]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -31.0 LUFS, true peak -16.8 dBTP."
+  },
+  "OB_ENAMEL_CUP": {
+    "file": "assets/src/assets/audio/ob_enamel_cup.wav",
+    "creation": "VXyxSnwMMU",
+    "webUrl": "https://www.magnific.com/app/creation/VXyxSnwMMU",
+    "model": "elevenlabs-sfx-generation, 2 s",
+    "credits": 10,
+    "prompt": "An enamel tin mug set down on a concrete ledge, a light clinking ring, close-miked, dry, no reverb.",
+    "durationSec": 0.89,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.000-2.000 s of the take; gain -0.7 dB (peak headroom; sample peak capped at -1 dBFS); raw checks: I -18.8 LUFS, TP -1.0 dBTP, peak -1.0 dBFS; tail trimmed from 2.0 s to 0.89 s (last 10 ms frame within 50 dB of the loudest, plus 80 ms, 30 ms fade)"
+  },
+  "OB_ENAMEL_BASIN": {
+    "file": "assets/src/assets/audio/ob_enamel_basin.wav",
+    "creation": "If2JNeBtvE",
+    "webUrl": "https://www.magnific.com/app/creation/If2JNeBtvE",
+    "model": "elevenlabs-sfx-generation, 4 s",
+    "credits": 20,
+    "prompt": "An enamel washbasin sliding off a top bunk and clattering onto a concrete floor, a metallic ring and wobble spinning to a stop, close-miked, dry, no reverb.",
+    "durationSec": 2.22,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.000-3.024 s of the take; gain -0.8 dB (peak headroom; sample peak capped at -1 dBFS); take decodes to +0.3 dBFS; longest run of samples at or above 0.999 full scale: 1; smooth peak histogram, no flat tops: float overshoot of an unclipped waveform, so the float gain-down keeps it intact; raw checks: I -19.0 LUFS, TP -0.8 dBTP, peak -1.0 dBFS; tail trimmed from 3.024 s to 2.22 s (last 10 ms frame within 50 dB of the loudest, plus 80 ms, 30 ms fade)"
+  },
+  "OB_HOTWATER_BOTTLE": {
+    "file": "assets/src/assets/audio/ob_hotwater_bottle.wav",
+    "creation": "nVSbj0ZYQD",
+    "webUrl": "https://www.magnific.com/app/creation/nVSbj0ZYQD",
+    "model": "elevenlabs-sfx-generation, 4 s",
+    "credits": 20,
+    "prompt": "A filled rubber hot-water bottle squeezed and slid under a cotton quilt, water sloshing and soft rubber squeaks, close-miked, dry, no reverb.",
+    "durationSec": 4.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.000-4.000 s of the take; gain +9.9 dB (source level -35.9 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -26.0 LUFS, TP -6.3 dBTP, peak -6.41 dBFS"
+  },
+  "OB_PAPER_HANDLE": {
+    "file": "assets/src/assets/audio/ob_paper_handle.wav",
+    "creation": "s7hMowYl8e",
+    "webUrl": "https://www.magnific.com/app/creation/s7hMowYl8e",
+    "model": "elevenlabs-sfx-generation, 3 s",
+    "credits": 15,
+    "prompt": "Picking up an old sheet of thin paper, a soft crinkle and flutter, close-miked, dry, no reverb.",
+    "durationSec": 2.699,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.1 dB vs the louder channel); trimmed to 0.301-3.000 s of the take; raw checks: I -40.1 LUFS, TP -9.9 dBTP, peak -9.9 dBFS"
+  },
+  "OB_PAGE_TURN": {
+    "file": "assets/src/assets/audio/ob_page_turn.wav",
+    "creation": "rg8ceypxtc",
+    "webUrl": "https://www.magnific.com/app/creation/rg8ceypxtc",
+    "model": "elevenlabs-sfx-generation, 2 s",
+    "credits": 10,
+    "prompt": "A single page of an old cloth-bound ledger turned, a crisp paper flip, close-miked, dry, no reverb.",
+    "durationSec": 1.634,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.1 dB vs the louder channel); trimmed to 0.054-1.687 s of the take; raw checks: I -36.6 LUFS, TP -10.4 dBTP, peak -10.39 dBFS"
+  },
+  "OB_PEN_WRITE": {
+    "file": "assets/src/assets/audio/ob_pen_write.wav",
+    "creation": "bxeGTUb5Y2",
+    "webUrl": "https://www.magnific.com/app/creation/bxeGTUb5Y2",
+    "model": "elevenlabs-sfx-generation, 4 s",
+    "credits": 20,
+    "prompt": "Writing with a blue ballpoint pen in a ledger, firm scratchy strokes pressed hard into the paper, close-miked, dry, no reverb.",
+    "durationSec": 4.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.000-4.000 s of the take; gain +11.4 dB (source level -37.4 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -26.0 LUFS, TP -1.5 dBTP, peak -1.58 dBFS"
+  },
+  "OB_PENCIL": {
+    "file": "assets/src/assets/audio/ob_pencil.wav",
+    "creation": "P3qtEpI42C",
+    "webUrl": "https://www.magnific.com/app/creation/P3qtEpI42C",
+    "model": "elevenlabs-sfx-generation, 3 s",
+    "credits": 15,
+    "prompt": "Writing with a pencil on paper, soft graphite scratching, close-miked, dry, no reverb.",
+    "durationSec": 3.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.000-3.000 s of the take; gain +11.6 dB (source level -37.6 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -26.0 LUFS, TP -5.9 dBTP, peak -5.86 dBFS"
+  },
+  "OB_TIN_OPEN": {
+    "file": "assets/src/assets/audio/ob_tin_open.wav",
+    "creation": "lJvDhOkgv9",
+    "webUrl": "https://www.magnific.com/app/creation/lJvDhOkgv9",
+    "model": "elevenlabs-sfx-generation, 3 s",
+    "credits": 30,
+    "prompt": "Prying the lid off an old rusty biscuit tin, a metal pop and scrape, close-miked, dry, no reverb.",
+    "durationSec": 0.83,
+    "notes": "take 2 of 2 (t1: 3zrCb8SREY, t2: lJvDhOkgv9); folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.811-2.982 s of the take; gain -1.2 dB (peak headroom; sample peak capped at -1 dBFS); take decodes to +0.3 dBFS; longest run of samples at or above 0.999 full scale: 2; a pile-up of samples just under full scale suggests limiting or clipping in the source; t1 had a 5-sample run at full scale in its pop (possible clip): replaced. t2 (same prompt): one clean metal pop around 1.0-1.3 s, longest run of near-full-scale samples 2; less scrape than t1; raw checks: I -20.0 LUFS, TP -1.0 dBTP, peak -1.0 dBFS; tail trimmed from 2.171 s to 0.83 s (last 10 ms frame within 50 dB of the loudest, plus 80 ms, 30 ms fade)",
+    "takes": [
+      "assets/src/assets/audio/takes/ob_tin_open_t1.mp3",
+      "assets/src/assets/audio/takes/ob_tin_open_t2.mp3"
+    ]
+  },
+  "OB_MUG_SET": {
+    "file": "assets/src/assets/audio/ob_mug_set.wav",
+    "creation": "gOapIeESXO",
+    "webUrl": "https://www.magnific.com/app/creation/gOapIeESXO",
+    "model": "elevenlabs-sfx-generation, 2 s",
+    "credits": 10,
+    "prompt": "An enamel mug with a skin of ice set down on a wooden desk, a dull clunk and a tiny ice crack, close-miked, dry, no reverb.",
+    "durationSec": 0.939,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.081-1.020 s of the take; gain -2.7 dB (peak headroom; sample peak capped at -1 dBFS); take decodes to +1.0 dBFS; longest run of samples at or above 0.999 full scale: 2; smooth peak histogram, no flat tops: float overshoot of an unclipped waveform, so the float gain-down keeps it intact; raw checks: I -22.2 LUFS, TP -1.0 dBTP, peak -1.0 dBFS"
+  },
+  "OB_LIGHT_SWITCH": {
+    "file": "assets/src/assets/audio/ob_light_switch.wav",
+    "creation": "lJvD8ePgv9",
+    "webUrl": "https://www.magnific.com/app/creation/lJvD8ePgv9",
+    "model": "elevenlabs-sfx-generation, 1 s",
+    "credits": 5,
+    "prompt": "An old wall rocker light switch clicked once, a sharp plastic snap, close-miked, dry, no reverb.",
+    "durationSec": 0.346,
+    "notes": "mono from the left channel only (a 0.5L+0.5R fold lost -3.3 dB to phase cancellation); trimmed to 0.345-0.692 s of the take; gain -1.6 dB (peak headroom; sample peak capped at -1 dBFS); take decodes to +0.4 dBFS; longest run of samples at or above 0.999 full scale: 2; smooth peak histogram, no flat tops: float overshoot of an unclipped waveform, so the float gain-down keeps it intact; raw checks: I -23.1 LUFS, TP -1.0 dBTP, peak -1.0 dBFS"
+  },
+  "OB_FLASHLIGHT_CLICK": {
+    "file": "assets/src/assets/audio/ob_flashlight_click.wav",
+    "creation": "lJvD8vegv9",
+    "webUrl": "https://www.magnific.com/app/creation/lJvD8vegv9",
+    "model": "elevenlabs-sfx-generation, 1 s",
+    "credits": 5,
+    "prompt": "A small torch push-button switch clicked on, a tiny firm plastic click, close-miked, dry, no reverb.",
+    "durationSec": 0.28,
+    "notes": "mono from the left channel only (a 0.5L+0.5R fold lost -3.5 dB to phase cancellation); trimmed to 0.000-1.000 s of the take; gain -1.4 dB (peak headroom; sample peak capped at -1 dBFS); raw checks: I -26.5 LUFS, TP -1.0 dBTP, peak -1.0 dBFS; tail trimmed from 1.0 s to 0.28 s (last 10 ms frame within 50 dB of the loudest, plus 80 ms, 30 ms fade)"
+  },
+  "OB_TAP_RUN": {
+    "file": "assets/src/assets/audio/ob_tap_run.wav",
+    "creation": "mEGy3GmhJQ",
+    "webUrl": "https://www.magnific.com/app/creation/mEGy3GmhJQ",
+    "model": "elevenlabs-sfx-generation, 10 s loop",
+    "credits": 50,
+    "prompt": "A brass tap running a thin steady stream of water into a concrete trough, a constant splash, close-miked, dry, no reverb. Seamless loop.",
+    "durationSec": 9.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -1.2 dB vs the louder channel); seamless loop: equal-power crossfade of the last 1 s into the head (10.00 s -> 9.00 s), then rotated by 6.50 s so the file boundary sits on a steady, typical stretch; raw checks: I -22.0 LUFS, TP -2.7 dBTP, peak -3.44 dBFS"
+  },
+  "OB_TAP_SQUEAK": {
+    "file": "assets/src/assets/audio/ob_tap_squeak.wav",
+    "creation": "N2KvFgI6D9",
+    "webUrl": "https://www.magnific.com/app/creation/N2KvFgI6D9",
+    "model": "elevenlabs-sfx-generation, 2 s",
+    "credits": 10,
+    "prompt": "An old brass tap handle turned with a rusty metallic squeak, close-miked, dry, no reverb.",
+    "durationSec": 1.937,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.1 dB vs the louder channel); trimmed to 0.022-1.958 s of the take; raw checks: I -19.6 LUFS, TP -3.6 dBTP, peak -3.56 dBFS"
+  },
+  "OB_STRAW_MAT": {
+    "file": "assets/src/assets/audio/ob_straw_mat.wav",
+    "creation": "O6F8fxbynm",
+    "webUrl": "https://www.magnific.com/app/creation/O6F8fxbynm",
+    "model": "elevenlabs-sfx-generation, 3 s",
+    "credits": 15,
+    "prompt": "A rolled straw sleeping mat touched and pressed, dry straw crackling and rustling, close-miked, dry, no reverb.",
+    "durationSec": 3.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -2.1 dB vs the louder channel); trimmed to 0.000-3.000 s of the take; gain +8.9 dB (source level -38.9 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -30.0 LUFS, TP -0.2 dBTP, peak -1.0 dBFS"
+  },
+  "OB_SUITCASE_WHEELS": {
+    "file": "assets/src/assets/audio/ob_suitcase_wheels.wav",
+    "creation": "dt6gyedXSL",
+    "webUrl": "https://www.magnific.com/app/creation/dt6gyedXSL",
+    "model": "elevenlabs-sfx-generation, 5 s",
+    "credits": 25,
+    "prompt": "A small wheeled suitcase rolled across a tiled floor, plastic wheels rumbling over the tile joints, close-miked, dry, no reverb.",
+    "durationSec": 5.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.000-5.000 s of the take; gain +19.1 dB (source level -45.6 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -26.5 LUFS, TP -1.0 dBTP, peak -1.0 dBFS"
+  },
+  "OB_NET_RUSTLE": {
+    "file": "assets/src/assets/audio/ob_net_rustle.wav",
+    "creation": "4Rbmu4o9Aa",
+    "webUrl": "https://www.magnific.com/app/creation/4Rbmu4o9Aa",
+    "model": "elevenlabs-sfx-generation, 3 s",
+    "credits": 15,
+    "prompt": "A thin old cotton mosquito net brushed and pulled aside, a soft gauzy fabric rustle, close-miked, dry, no reverb.",
+    "durationSec": 2.832,
+    "notes": "folded to mono (0.5L+0.5R; fold -1.2 dB vs the louder channel); trimmed to 0.018-2.850 s of the take; gain +15.9 dB (source level -41.9 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -30.6 LUFS, TP -14.2 dBTP, peak -14.65 dBFS"
+  },
+  "BR_SLEEP_SLOW": {
+    "file": "assets/src/assets/audio/br_sleep_slow.wav",
+    "creation": "gOapt2qSXO",
+    "webUrl": "https://www.magnific.com/app/creation/gOapt2qSXO",
+    "model": "elevenlabs-sfx-generation, 20 s loop",
+    "credits": 100,
+    "prompt": "A teenage girl asleep: slow, even breathing through the nose with a faint whistle on each exhale, steady rhythm, close-miked, dry, no reverb. Seamless loop.",
+    "durationSec": 19.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); seamless loop: equal-power crossfade of the last 1 s into the head (20.00 s -> 19.00 s), then rotated by 13.05 s so the file boundary sits on a steady, typical stretch; gain +17.8 dB (source level -47.8 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -30.1 LUFS, TP -14.5 dBTP, peak -14.73 dBFS; warnings: silence >0.5 s: [(0.67, 1.53), (3.54, 4.65), (6.41, 7.18), (9.12, 9.83), (11.49, 12.9), (15.19, 17.07)]; the 'silence' segments are the pauses between breaths (about -55 to -75 dBFS), not dropouts"
+  },
+  "BR_SLEEP_SNIFFLE": {
+    "file": "assets/src/assets/audio/br_sleep_sniffle.wav",
+    "creation": "LwmVoR6swO",
+    "webUrl": "https://www.magnific.com/app/creation/LwmVoR6swO",
+    "model": "elevenlabs-sfx-generation, 20 s loop",
+    "credits": 100,
+    "prompt": "A teenage girl with a cold asleep: quick light breaths with small sniffles through a blocked nose, close-miked, dry, no reverb. Seamless loop.",
+    "durationSec": 19.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.1 dB vs the louder channel); seamless loop: equal-power crossfade of the last 1 s into the head (20.00 s -> 19.00 s), then rotated by 8.50 s so the file boundary sits on a steady, typical stretch; raw checks: I -34.8 LUFS, TP -17.9 dBTP, peak -18.19 dBFS; warnings: silence >0.5 s: [(0.0, 1.15), (2.58, 3.27), (4.25, 5.18), (5.49, 6.12), (7.12, 8.04), (8.25, 8.91), (10.11, 10.8), (12.0, 13.17), (14.28, 15.98), (16.78, 18.05)]; seam RMS head -55.4 vs tail -52.87; the 'silence' segments are the pauses between breaths (about -55 to -75 dBFS), not dropouts"
+  },
+  "OB_PHONE_VIBRATE": {
+    "file": "assets/src/assets/audio/ob_phone_vibrate.wav",
+    "creation": "gOaptDaSXO",
+    "webUrl": "https://www.magnific.com/app/creation/gOaptDaSXO",
+    "model": "elevenlabs-sfx-generation, 2 s",
+    "credits": 20,
+    "prompt": "A smartphone vibrating on a wooden desk, two short buzzes with a pause between them, moderate level, close-miked, dry, no reverb.",
+    "durationSec": 1.845,
+    "notes": "take 2 of 2 (t1: huzPZFovqL, t2: gOaptDaSXO); folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.000-1.845 s of the take; gain -8.3 dB (source level -3.7 LUFS, above the -10 window; sample peak capped at -1 dBFS); take decodes to +0.0 dBFS; longest run of samples at or above 0.999 full scale: 2; smooth peak histogram, no flat tops: float overshoot of an unclipped waveform, so the float gain-down keeps it intact; t1 (AUDIOLIST prompt) had flat-topped runs of 14-18 samples at full scale (clipped): rejected. t2 (re-roll, prompt recorded here): two buzzes 0-0.7 s and 1.0-1.7 s, very loud (-3 dB RMS) with a plateau of samples at 0.90-0.95 full scale, which is the near-square buzz waveform; no flat tops at full scale (longest run 2); raw checks: I -13.3 LUFS, TP -8.3 dBTP, peak -8.29 dBFS",
+    "takes": [
+      "assets/src/assets/audio/takes/ob_phone_vibrate_t1.mp3",
+      "assets/src/assets/audio/takes/ob_phone_vibrate_t2.mp3"
+    ]
+  },
+  "OB_CAMERA_SHUTTER": {
+    "file": "assets/src/assets/audio/ob_camera_shutter.wav",
+    "creation": "Bh3U9UaoQR",
+    "webUrl": "https://www.magnific.com/app/creation/Bh3U9UaoQR",
+    "model": "elevenlabs-sfx-generation, 1 s",
+    "credits": 15,
+    "prompt": "A smartphone camera shutter sound, one clear soft synthetic snap, close-miked, dry, no reverb, then silence.",
+    "durationSec": 0.16,
+    "notes": "take 2 of 2 (t1: aFY9Ab6fSh, t2: Bh3U9UaoQR); folded to mono (0.5L+0.5R; fold -1.9 dB vs the louder channel); trimmed to 0.000-2.000 s of the take; t1 (AUDIOLIST prompt, 1 s) came back silent (-87 dBFS throughout): rejected. t2 (re-roll at 2 s, prompt recorded here): one snap in the first 0.1 s, then silence; raw checks: I -33.9 LUFS, TP -13.5 dBTP, peak -13.5 dBFS; tail trimmed from 2.0 s to 0.16 s (last 10 ms frame within 50 dB of the loudest, plus 80 ms, 30 ms fade)",
+    "takes": [
+      "assets/src/assets/audio/takes/ob_camera_shutter_t1.mp3",
+      "assets/src/assets/audio/takes/ob_camera_shutter_t2.mp3"
+    ]
+  },
+  "BR_SNORE_SOFT": {
+    "file": "assets/src/assets/audio/br_snore_soft.wav",
+    "creation": "eINlyN4dqL",
+    "webUrl": "https://www.magnific.com/app/creation/eINlyN4dqL",
+    "model": "elevenlabs-sfx-generation, 20 s loop",
+    "credits": 100,
+    "prompt": "A teenage girl lightly snoring with a soft rhythmic purr, gentle and steady, close-miked, dry, no reverb. Seamless loop.",
+    "durationSec": 19.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.5 dB vs the louder channel); seamless loop: equal-power crossfade of the last 1 s into the head (20.00 s -> 19.00 s), then rotated by 14.95 s so the file boundary sits on a steady, typical stretch; the 'silence' segments, if any, are pauses between breaths, not dropouts; raw checks: I -34.9 LUFS, TP -17.6 dBTP, peak -17.63 dBFS; warnings: silence >0.5 s: [(0.0, 1.17), (2.63, 4.31), (6.86, 8.54), (10.0, 12.9), (14.51, 16.74), (18.1, 19.0)]"
+  },
+  "BR_SLEEP_FAINT": {
+    "file": "assets/src/assets/audio/br_sleep_faint.wav",
+    "creation": "4RbmQ5R9Aa",
+    "webUrl": "https://www.magnific.com/app/creation/4RbmQ5R9Aa",
+    "model": "elevenlabs-sfx-generation, 20 s loop",
+    "credits": 100,
+    "prompt": "A girl asleep breathing almost silently: very faint shallow breaths with a tiny catch on each in-breath, close-miked, dry, no reverb. Seamless loop.",
+    "durationSec": 19.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.1 dB vs the louder channel); seamless loop: equal-power crossfade of the last 1 s into the head (20.00 s -> 19.00 s), then rotated by 4.00 s so the file boundary sits on a steady, typical stretch; gain +13.4 dB (source level -43.4 LUFS, below the -35 window; sample peak capped at -1 dBFS); the 'silence' segments, if any, are pauses between breaths, not dropouts; raw checks: I -30.0 LUFS, TP -11.9 dBTP, peak -11.93 dBFS; warnings: silence >0.5 s: [(0.47, 1.08), (4.71, 5.24), (6.89, 7.53), (9.56, 10.07), (11.65, 12.58)]"
+  },
+  "BR_TEETH_GRIND": {
+    "file": "assets/src/assets/audio/br_teeth_grind.wav",
+    "creation": "O6F8Clkynm",
+    "webUrl": "https://www.magnific.com/app/creation/O6F8Clkynm",
+    "model": "elevenlabs-sfx-generation, 5 s",
+    "credits": 25,
+    "prompt": "A sleeping girl grinding her teeth, short gritty scrapes of enamel, close-miked, dry, no reverb.",
+    "durationSec": 4.93,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.1 dB vs the louder channel); trimmed to 0.000-4.930 s of the take; gain +12.6 dB (source level -38.6 LUFS, below the -35 window; sample peak capped at -1 dBFS); raw checks: I -26.0 LUFS, TP -9.5 dBTP, peak -10.46 dBFS"
+  },
+  "BR_PLAYER_CALM": {
+    "file": "assets/src/assets/audio/br_player_calm.wav",
+    "creation": "8aZ76pEIrU",
+    "webUrl": "https://www.magnific.com/app/creation/8aZ76pEIrU",
+    "model": "elevenlabs-sfx-generation, 15 s loop",
+    "credits": 75,
+    "prompt": "A young woman breathing calmly and quietly through the nose close to the microphone, steady, close-miked, dry, no reverb. Seamless loop.",
+    "durationSec": 14.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); seamless loop: equal-power crossfade of the last 1 s into the head (15.00 s -> 14.00 s), then rotated by 10.10 s so the file boundary sits on a steady, typical stretch; gain +13.6 dB (source level -43.6 LUFS, below the -35 window; sample peak capped at -1 dBFS); the 'silence' segments, if any, are pauses between breaths, not dropouts; raw checks: I -30.0 LUFS, TP -11.8 dBTP, peak -11.77 dBFS; warnings: silence >0.5 s: [(0.65, 1.17), (8.14, 8.81), (12.98, 13.52)]"
+  },
+  "BR_PLAYER_TENSE": {
+    "file": "assets/src/assets/audio/br_player_tense.wav",
+    "creation": "79uBf4YJAL",
+    "webUrl": "https://www.magnific.com/app/creation/79uBf4YJAL",
+    "model": "elevenlabs-sfx-generation, 15 s loop",
+    "credits": 75,
+    "prompt": "A frightened young woman breathing fast and shallow through the mouth, trembling exhales, trying to stay silent, close-miked, dry, no reverb. Seamless loop.",
+    "durationSec": 14.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.1 dB vs the louder channel); seamless loop: equal-power crossfade of the last 1 s into the head (15.00 s -> 14.00 s), then rotated by 10.85 s so the file boundary sits on a steady, typical stretch; gain -0.9 dB (peak headroom; sample peak capped at -1 dBFS); take decodes to +0.0 dBFS; longest run of samples at or above 0.999 full scale: 1; smooth peak histogram, no flat tops: float overshoot of an unclipped waveform, so the float gain-down keeps it intact; the 'silence' segments, if any, are pauses between breaths, not dropouts; raw checks: I -19.5 LUFS, TP -1.0 dBTP, peak -1.0 dBFS"
+  },
+  "BR_HEARTBEAT": {
+    "file": "assets/src/assets/audio/br_heartbeat.wav",
+    "creation": "WDwKgMgcXe",
+    "webUrl": "https://www.magnific.com/app/creation/WDwKgMgcXe",
+    "model": "elevenlabs-sfx-generation, 10 s loop",
+    "credits": 50,
+    "prompt": "A human heartbeat heard from inside the body, a deep soft double thump at a resting pace, dry. Seamless loop.",
+    "durationSec": 9.918,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.3 dB vs the louder channel); spliced from take segments 0.55-1.55 s, 2.5-3.5 s, 5.1-6.1 s, 7.4-8.4 s, 0.55-1.55 s, 2.5-3.5 s, 5.1-6.1 s, 7.4-8.4 s, 0.55-1.55 s, 2.5-3.5 s (8 ms crossfades); built as an exact loop from take segments (segment joins are 8 ms crossfades; 10 ms tail-into-head crossfade at the loop point); gain -0.6 dB (peak headroom; sample peak capped at -1 dBFS); take decodes to -0.3 dBFS; longest run of samples at or above 0.999 full scale: 0; smooth peak histogram, no flat tops: float overshoot of an unclipped waveform, so the float gain-down keeps it intact; the take beats irregularly at about 25 bpm (lub-dub pairs 0.3 s apart, cycles 2.0-2.6 s apart). Rebuilt as an even 60 bpm resting loop: four different lub-dubs from the take (1 s windows at 0.55, 2.5, 5.1 and 7.4 s) cycled to exactly 10 beats; energy is below 250 Hz; raw checks: I -20.5 LUFS, TP -1.0 dBTP, peak -1.0 dBFS; warnings: seam RMS head -33.53 vs tail -44.04"
+  },
+  "BR_COUGH_OLD": {
+    "file": "assets/src/assets/audio/br_cough_old.wav",
+    "creation": "P3qtQYV42C",
+    "webUrl": "https://www.magnific.com/app/creation/P3qtQYV42C",
+    "model": "elevenlabs-sfx-generation, 4 s",
+    "credits": 20,
+    "prompt": "A woman in her fifties with a smoker's chest cough: two raspy hacking coughs and a rough throat clear, close-miked, dry, no reverb.",
+    "durationSec": 3.45,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.550-4.000 s of the take; raw checks: I -25.8 LUFS, TP -5.3 dBTP, peak -5.5 dBFS"
+  },
+  "BR_THROAT_CLEAR": {
+    "file": "assets/src/assets/audio/br_throat_clear.wav",
+    "creation": "xSI0B4tjfW",
+    "webUrl": "https://www.magnific.com/app/creation/xSI0B4tjfW",
+    "model": "elevenlabs-sfx-generation, 2 s",
+    "credits": 10,
+    "prompt": "A woman in her fifties clearing her throat once before speaking into a microphone, raspy, close-miked, dry, no reverb.",
+    "durationSec": 1.883,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.088-1.971 s of the take; raw checks: I -13.6 LUFS, TP -1.1 dBTP, peak -1.11 dBFS"
+  },
+  "BR_SNORE_OLD": {
+    "file": "assets/src/assets/audio/br_snore_old.wav",
+    "creation": "tCAORAFmZJ",
+    "webUrl": "https://www.magnific.com/app/creation/tCAORAFmZJ",
+    "model": "elevenlabs-sfx-generation, 20 s loop",
+    "credits": 100,
+    "prompt": "A woman in her fifties snoring in deep sleep, slow heavy rasping snores, close-miked, dry, no reverb. Seamless loop.",
+    "durationSec": 19.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -1.1 dB vs the louder channel); seamless loop: equal-power crossfade of the last 1 s into the head (20.00 s -> 19.00 s), then rotated by 11.60 s so the file boundary sits on a steady, typical stretch; the 'silence' segments, if any, are pauses between snores, not dropouts; raw checks: I -21.4 LUFS, TP -2.9 dBTP, peak -3.05 dBFS; warnings: silence >0.5 s: [(0.56, 1.51), (3.42, 4.09), (6.06, 7.12), (10.16, 11.2), (13.48, 14.36), (16.43, 17.59)]"
+  },
+  "EL_PA_CRACKLE": {
+    "file": "assets/src/assets/audio/el_pa_crackle.wav",
+    "creation": "If2J322tvE",
+    "webUrl": "https://www.magnific.com/app/creation/If2J322tvE",
+    "model": "elevenlabs-sfx-generation, 3 s",
+    "credits": 15,
+    "prompt": "A school public-address loudspeaker switching on: an electrical crackle, a pop and a low hum, no voice.",
+    "durationSec": 2.954,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.1 dB vs the louder channel); trimmed to 0.046-3.000 s of the take; gain -0.7 dB (peak headroom; sample peak capped at -1 dBFS); raw checks: I -22.9 LUFS, TP -1.0 dBTP, peak -1.0 dBFS"
+  },
+  "EL_PA_FEEDBACK": {
+    "file": "assets/src/assets/audio/el_pa_feedback.wav",
+    "creation": "cp7kSRL0eP",
+    "webUrl": "https://www.magnific.com/app/creation/cp7kSRL0eP",
+    "model": "elevenlabs-sfx-generation, 3 s",
+    "credits": 15,
+    "prompt": "A brief high microphone feedback squeal from a cheap PA amplifier, rising then cut off, no voice.",
+    "durationSec": 2.474,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.000-2.474 s of the take; gain -7.2 dB (source level -4.8 LUFS, above the -10 window; sample peak capped at -1 dBFS); take decodes to -0.2 dBFS; longest run of samples at or above 0.999 full scale: 0; smooth peak histogram, no flat tops: float overshoot of an unclipped waveform, so the float gain-down keeps it intact; raw checks: I -13.5 LUFS, TP -7.5 dBTP, peak -7.47 dBFS"
+  },
+  "EL_MIC_TAP": {
+    "file": "assets/src/assets/audio/el_mic_tap.wav",
+    "creation": "LwmV8bgswO",
+    "webUrl": "https://www.magnific.com/app/creation/LwmV8bgswO",
+    "model": "elevenlabs-sfx-generation, 2 s",
+    "credits": 10,
+    "prompt": "A finger tapping a desk microphone twice, two dull thumps through an amplifier, no voice.",
+    "durationSec": 0.51,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); excerpt 0.46-0.97 s of the take; trimmed to 0.000-0.510 s of the take; the take holds seven taps (0.05-1.5 s); the pair at 0.50 and 0.70 s cut out as the sound (two dull thumps); raw checks: I -33.8 LUFS, TP -11.7 dBTP, peak -11.71 dBFS"
+  },
+  "EL_RADIO_STATIC": {
+    "file": "assets/src/assets/audio/el_radio_static.wav",
+    "creation": "SyfehSQUb8",
+    "webUrl": "https://www.magnific.com/app/creation/SyfehSQUb8",
+    "model": "elevenlabs-sfx-generation, 15 s loop",
+    "credits": 75,
+    "prompt": "An old transistor radio between stations: steady hiss and crackling static with faint whistles, no speech, no music. Seamless loop.",
+    "durationSec": 14.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); seamless loop: equal-power crossfade of the last 1 s into the head (15.00 s -> 14.00 s), then rotated by 2.15 s so the file boundary sits on a steady, typical stretch; gain -2.4 dB (source level -9.6 LUFS, above the -10 window; sample peak capped at -1 dBFS); take decodes to +0.1 dBFS; longest run of samples at or above 0.999 full scale: 1; smooth peak histogram, no flat tops: float overshoot of an unclipped waveform, so the float gain-down keeps it intact; raw checks: I -12.0 LUFS, TP -2.3 dBTP, peak -2.42 dBFS"
+  },
+  "EL_PHONE_BELL_OLD": {
+    "file": "assets/src/assets/audio/el_phone_bell_old.wav",
+    "creation": "SyfevqDUb8",
+    "webUrl": "https://www.magnific.com/app/creation/SyfevqDUb8",
+    "model": "elevenlabs-sfx-generation, 10 s",
+    "credits": 100,
+    "prompt": "An old office desk telephone with mechanical bells: first one faint single bell tick, a pause, then a ring with the clapper rattling rapidly on two steel bells for about one and a half seconds, a long pause, then a second identical ring. Close-miked, dry, no reverb.",
+    "durationSec": 10.1,
+    "takes": [
+      "assets/src/assets/audio/takes/el_phone_bell_old_t1.mp3",
+      "assets/src/assets/audio/takes/el_phone_bell_old_t2.mp3"
+    ],
+    "notes": "take 2 of 2 (t1: w4EXfJ97EI, AUDIOLIST prompt, came back as one bell strike decaying over 3 s with no tick and no second ring: rejected; t2: SyfevqDUb8, re-roll prompt recorded here). t2 has two 1.2 s clapper rings 4.6 s apart but no tick, so the tick was made from t2: the first 60 ms of the first ring at -20 dB with a 30 ms fade, then 1.4 s of silence, then the whole t2 take. Mono fold; peak -1 dBFS max; raw checks: I -14.1 LUFS, TP -1.1 dBTP; tail trimmed from 11.46 s to 10.1 s (last 10 ms frame within 50 dB of the loudest, plus 80 ms, 30 ms fade)"
+  },
+  "EL_PHONE_PICKUP": {
+    "file": "assets/src/assets/audio/el_phone_pickup.wav",
+    "creation": "LwmVI4GswO",
+    "webUrl": "https://www.magnific.com/app/creation/LwmVI4GswO",
+    "model": "elevenlabs-sfx-generation, 2 s",
+    "credits": 10,
+    "prompt": "An old telephone handset lifted from its cradle, a plastic clack and the hook switch clicking up, close-miked, dry, no reverb.",
+    "durationSec": 1.976,
+    "notes": "folded to mono (0.5L+0.5R; fold -1.0 dB vs the louder channel); trimmed to 0.024-2.000 s of the take; gain -0.6 dB (peak headroom; sample peak capped at -1 dBFS); take decodes to +0.9 dBFS; longest run of samples at or above 0.999 full scale: 1; smooth peak histogram, no flat tops: float overshoot of an unclipped waveform, so the float gain-down keeps it intact; raw checks: I -24.7 LUFS, TP -0.6 dBTP, peak -1.0 dBFS"
+  },
+  "EL_DIAL_TONE": {
+    "file": "assets/src/assets/audio/el_dial_tone.wav",
+    "creation": "4RbmHnC9Aa",
+    "webUrl": "https://www.magnific.com/app/creation/4RbmHnC9Aa",
+    "model": "synthesised with ffmpeg (sine 450 Hz); generated take elevenlabs-sfx-generation, 6 s loop, rejected",
+    "credits": 30,
+    "prompt": "A continuous steady telephone dial tone, one pure 450 Hz tone with no breaks, as heard from a handset earpiece. Seamless loop.",
+    "durationSec": 6.0,
+    "notes": "the generated take (creation 4RbmHnC9Aa, takes/el_dial_tone_t1.mp3) is a steady tone at 403 Hz, not the mainland 450 Hz dial tone; per the AUDIOLIST open point the file is a synthesised continuous 450 Hz sine, 6 s = exactly 2700 cycles at 48 kHz, so it loops sample-accurately with no crossfade; -24 dBFS peak; mono. The engine adds the earpiece/phone filtering; raw checks: I -27.8 LUFS, TP -24.1 dBTP"
+  },
+  "EL_CRT_HUM": {
+    "file": "assets/src/assets/audio/el_crt_hum.wav",
+    "creation": "u5T3cy1QLD",
+    "webUrl": "https://www.magnific.com/app/creation/u5T3cy1QLD",
+    "model": "elevenlabs-sfx-generation, 15 s loop",
+    "credits": 75,
+    "prompt": "An old CRT security monitor running: a faint high flyback whine over a low electrical hum and light static, steady, close-miked, dry, no reverb. Seamless loop.",
+    "durationSec": 14.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); seamless loop: equal-power crossfade of the last 1 s into the head (15.00 s -> 14.00 s), then rotated by 6.25 s so the file boundary sits on a steady, typical stretch; raw checks: I -25.5 LUFS, TP -13.0 dBTP, peak -13.77 dBFS"
+  },
+  "EL_HEATER": {
+    "file": "assets/src/assets/audio/el_heater.wav",
+    "creation": "jUtT8GXLD0",
+    "webUrl": "https://www.magnific.com/app/creation/jUtT8GXLD0",
+    "model": "elevenlabs-sfx-generation, 15 s loop",
+    "credits": 75,
+    "prompt": "A small electric bowl heater running: a faint electrical buzz with small ticks of the hot element, close-miked, dry, no reverb. Seamless loop.",
+    "durationSec": 14.0,
+    "notes": "folded to mono (0.5L+0.5R; fold -0.1 dB vs the louder channel); seamless loop: equal-power crossfade of the last 1 s into the head (15.00 s -> 14.00 s), then rotated by 1.00 s so the file boundary sits on a steady, typical stretch; raw checks: I -26.0 LUFS, TP -10.5 dBTP, peak -10.52 dBFS"
+  },
+  "OUT_BOILER_START": {
+    "file": "assets/src/assets/audio/out_boiler_start.wav",
+    "creation": "s7hMmJzl8e",
+    "webUrl": "https://www.magnific.com/app/creation/s7hMmJzl8e",
+    "model": "elevenlabs-sfx-generation, 10 s",
+    "credits": 100,
+    "prompt": "A coal-fired boiler starting up at dawn, heard from upstairs through a concrete floor at a moderate level: one deep soft whoomp of ignition, then a low roar that slowly grows and settles into a steady rumble as the blower fan comes up.",
+    "durationSec": 10.0,
+    "notes": "take 2 of 2 (t1: 3zrCk53REY, t2: s7hMmJzl8e); folded to mono (0.5L+0.5R; fold -0.0 dB vs the louder channel); trimmed to 0.000-10.000 s of the take; gain -0.6 dB (peak headroom; sample peak capped at -1 dBFS); t1 (AUDIOLIST prompt) was limited/clipped (a 24-sample flat run at full scale, pile-up just under full scale, -2 dB RMS): rejected. t2 (re-roll, prompt recorded here): ignition swell to 1.5 s, a dip, then the roar 4-7 s, fading by 8 s; peak -0.3 dBFS, no samples at full scale; raw checks: I -17.4 LUFS, TP -1.0 dBTP, peak -1.0 dBFS",
+    "takes": [
+      "assets/src/assets/audio/takes/out_boiler_start_t1.mp3",
+      "assets/src/assets/audio/takes/out_boiler_start_t2.mp3"
+    ]
+  },
+  "OUT_WIND_RETURN": {
+    "file": "assets/src/assets/audio/out_wind_return.wav",
+    "creation": "huzPA2UvqL",
+    "webUrl": "https://www.magnific.com/app/creation/huzPA2UvqL",
+    "model": "elevenlabs-sfx-generation, 10 s",
+    "credits": 50,
+    "prompt": "The first wind of a winter morning rushing in through a doorway that has just opened, a cold gust carrying loose snow, building and then settling into a steady breeze.",
+    "durationSec": 10.0,
+    "notes": "mono from the right channel only (a 0.5L+0.5R fold lost -3.0 dB to phase cancellation); trimmed to 0.000-10.000 s of the take; raw checks: I -29.4 LUFS, TP -10.2 dBTP, peak -10.17 dBFS"
+  },
+  "M_EXERCISE": {
+    "file": "assets/src/assets/audio/m_exercise.mp3",
+    "creation": "ovRw3Rn829",
+    "webUrl": "https://www.magnific.com/app/creation/ovRw3Rn829",
+    "model": "google-lyria-3-pro",
+    "credits": 160,
+    "prompt": "Newly composed, original instrumental march to accompany group morning exercises in a school yard: simple, square and cheerful, with a slightly old-fashioned 1990s band-recording sound. The melody must be new: do not quote, imitate or resemble any existing piece, anthem, march, children's song or well-known melody. Bright, brisk and optimistic, strict 2/4 march at 120 BPM, B-flat major, no tempo changes, no rubato, no fade-in. Instruments: bright brass band (trumpets, trombones, tuba), an upright piano playing staccato chords on every beat and doubling the bass, snare drum and bass drum, a little glockenspiel. Form, about 90 seconds (one bar is one second): a 4-bar brass fanfare; then four 20-bar sections, each opening with 4 bars of only snare, bass drum and staccato piano chords, leaving clear room for a spoken count over the top, followed by 16 bars of full brass melody; a 2-bar ending on the tonic chord (86 bars in all). Square 8-beat phrases. A mid-range-heavy mix that still reads through a small loudspeaker. Instrumental only: no vocals, no singing, no spoken words, no counting voice, no lyrics.",
+    "durationSec": 85.002,
+    "notes": "one Lyria 3 Pro take (title 'Marching Towards Joy'), copied unchanged as MP3 (44.1 kHz stereo). Length 85.0 s, inside the 60-150 s window. Tempo measured steady at 120 BPM in every 10 s window (snare-band onset autocorrelation), so the VX01 retime holds. Hot master: decodes to +0.7 dBFS with short inter-sample overs (longest run of samples at or above 0.999 full scale: 5) under a limiter, no long flat tops; the build's loudnorm to -18 LUFS lowers it about 6.6 dB in float. The requested form (4-bar thin snare/piano gaps for the spoken count) could not be confirmed: neither loudness nor the 400-1500 Hz brass share shows regular 4 s thin sections, so the build may need to duck the music under VX01 instead. Needs a listening check for melodic resemblance to known marches; raw checks: I -11.4 LUFS, TP 0.8 dBTP, sample peak 0.74 dBFS, LRA 5.1"
+  },
+  "M_END_THEME": {
+    "file": "assets/src/assets/audio/m_end_theme.mp3",
+    "creation": "gOapadvSXO",
+    "webUrl": "https://www.magnific.com/app/creation/gOapadvSXO",
+    "model": "google-lyria-3-pro",
+    "credits": 160,
+    "prompt": "Quiet solo piano piece for a winter sunrise, about 90 seconds. One upright piano, close and intimate, soft felt touch, a little natural room air and no reverb wash. Slow and rubato around 60 BPM, sparse: a simple singable right-hand melody with a gentle pentatonic colour, over open fifths and slow broken chords. Mood: wistful and tender at first, slowly brightening into quiet hope, like the first sunlight on fresh snow. It begins from near silence, never rises above mezzo-piano, and ends on a sustained major chord left to ring out. No strings, no pads, no percussion, no vocals, no well-known melody.",
+    "durationSec": 89.574,
+    "notes": "Lyria 3 Pro (title 'The Pianist's Winter Embrace'), copied unchanged as MP3 (44.1 kHz stereo). The first call with the AUDIOLIST prompt was blocked by moderation (creation iG1f1RM3uK, failed, no file); the prompt actually used replaced 'dawn after a long winter night' and 'grief turning into relief' with 'a winter sunrise' and 'wistful and tender at first, slowly brightening into quiet hope, like the first sunlight on fresh snow' (otherwise identical: solo upright piano, 60 BPM rubato, pentatonic melody over open fifths, ends on a held major chord). Length 89.6 s. Energy sits at 120-1000 Hz (piano only, nothing above 4 kHz of note). Dynamic arc: opens at about -21 dB, grows to a climax near 56-64 s (-11 dB), and rings out to -30 dB at the end, so it rises above the requested mezzo-piano in the middle and does not start from near silence. Mastered hot behind a limiter (pile-up of samples at 0.95-0.98 full scale, 2 samples over 0 dBFS, no long flat tops); the build's loudnorm to -18 LUFS lowers it about 6.5 dB; raw checks: I -11.5 LUFS, TP 0.1 dBTP, sample peak 0.04 dBFS, LRA 9.3"
+  }
+}
