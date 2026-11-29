@@ -106,7 +106,39 @@
           "loop": null,
           "addLayers": [{"id": "snow", "kind": "snow", "wind": 0}]
         },
-        {"id": "ST_BAL_DAWN", "when": {"flag": "dawn"}, "dark": {"mode": "none"}, "fade": 3}
+        {"id": "ST_BAL_DAWN", "when": {"flag": "dawn"}, "dark": {"mode": "none"}, "fade": 3},
+        {
+          "id": "ST_BAL_PRE2300",
+          "when": {"hour": {"eq": "23:00"}},
+          "fade": 0,
+          "addPreload": [
+            "V01",
+            "V02",
+            "V03",
+            "V04",
+            "V05",
+            "V06",
+            "V07",
+            "V08",
+            "V09",
+            "R01",
+            "R02",
+            "R03",
+            "R04",
+            "ZN01",
+            "R05",
+            "R06",
+            "X01",
+            "X02",
+            "OS_BREAKER_CLUNK",
+            "GS_PA_CHIME",
+            "BR_THROAT_CLEAR",
+            "EL_PA_CRACKLE",
+            "EL_RADIO_STATIC",
+            "OB_PHONE_VIBRATE",
+            "A01"
+          ]
+        }
       ],
       "parallax": 1
     }

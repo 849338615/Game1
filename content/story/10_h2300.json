@@ -110,14 +110,14 @@
     {
       "id": "h23_warn_780",
       "on": "condition",
-      "when": {"all": [{"hour": {"eq": "23:00"}}, {"timer": "chapter", "gte": 780}, {"not": {"flag": "check_done"}}]},
+      "when": {"all": [{"hour": {"eq": "23:00"}}, {"timer": "chapter", "gte": 740}, {"not": {"flag": "check_done"}}]},
       "background": true,
       "actions": [{"do": "chat", "message": "G3_2325", "force": true}]
     },
     {
       "id": "h23_warn_810",
       "on": "condition",
-      "when": {"all": [{"hour": {"eq": "23:00"}}, {"timer": "chapter", "gte": 810}, {"not": {"flag": "check_done"}}]},
+      "when": {"all": [{"hour": {"eq": "23:00"}}, {"timer": "chapter", "gte": 765}, {"not": {"flag": "check_done"}}, {"not": {"at": "302"}}]},
       "background": true,
       "actions": [{"do": "chat", "message": "G3_2327", "force": true}]
     },
@@ -674,7 +674,7 @@
       "on": "hotspot",
       "target": "h_bed6_cases",
       "once": false,
-      "actions": [{"do": "subtitle", "text": "两个旧行李箱，一卷草席。六号床一直是放行李的，大家都这么说。", "dur": 4}]
+      "actions": [{"do": "sound", "sound": "OB_STRAW_MAT", "at": {"az": 225, "el": -15, "dist": 0.8}}, {"do": "subtitle", "text": "两个旧行李箱，一卷草席。六号床一直是放行李的，大家都这么说。", "dur": 4}]
     },
     {
       "id": "h23_r_bal_porch",

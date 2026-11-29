@@ -100,6 +100,49 @@
             }
           ],
           "addPreload": ["S_TURN_G", "GS_KNOCK_XU_WOOD"]
+        },
+        {
+          "id": "ST_4F_WEST_PRE0444",
+          "when": {"hour": {"gte": "04:44"}},
+          "fade": 0,
+          "addPreload": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "ZN01",
+            "R19",
+            "EL_PA_CRACKLE",
+            "OB_PHONE_VIBRATE",
+            "EL_SCHOOL_BELL",
+            "OS_TUBE_CLUNK_ON",
+            "OUT_BOILER_START",
+            "GS_PA_CHIME",
+            "BR_THROAT_CLEAR",
+            "EL_RADIO_STATIC",
+            "V16",
+            "V03",
+            "V04",
+            "V05",
+            "V06",
+            "V07",
+            "V09",
+            "R01",
+            "R02",
+            "R03",
+            "R04",
+            "R22",
+            "V21",
+            "V17",
+            "X09",
+            "V19",
+            "V22",
+            "V23",
+            "V24",
+            "X01_FAINT",
+            "A02"
+          ]
         }
       ],
       "preload": ["T_C_WALK_W_4F"],
@@ -169,9 +212,50 @@
         {"id": "dust", "kind": "dust"}
       ],
       "variants": [
-        {"id": "VAR_4F_EAST_AJAR", "when": {"flag": "loop4f_broken"}, "still": "assets/img/var_4f_east_ajar.webp"}
+        {"id": "VAR_4F_EAST_AJAR", "when": {"flag": "loop4f_broken"}, "still": "assets/img/var_4f_east_ajar.webp"},
+        {
+          "id": "ST_4F_EAST_PRE0444",
+          "when": {"hour": {"gte": "04:44"}},
+          "fade": 0,
+          "addPreload": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "ZN01",
+            "R19",
+            "OB_PHONE_VIBRATE",
+            "EL_SCHOOL_BELL",
+            "OUT_BOILER_START",
+            "GS_PA_CHIME",
+            "BR_THROAT_CLEAR",
+            "EL_RADIO_STATIC",
+            "V16",
+            "V03",
+            "V04",
+            "V05",
+            "V06",
+            "V07",
+            "V09",
+            "R01",
+            "R02",
+            "R03",
+            "R04",
+            "R22",
+            "V21",
+            "V17",
+            "X09",
+            "V19",
+            "V22",
+            "V23",
+            "V24",
+            "X01_FAINT",
+            "A02"
+          ]
+        }
       ],
-      "preload": ["M_EXERCISE", "VX01", "EL_PA_CRACKLE"],
+      "preload": ["M_EXERCISE", "VX01", "EL_PA_CRACKLE", "OS_TUBE_CLUNK_ON"],
       "parallax": 1
     },
     {
@@ -194,7 +278,52 @@
         }
       ],
       "layers": [{"id": "dust", "kind": "dust"}],
-      "parallax": 1
+      "parallax": 1,
+      "variants": [
+        {
+          "id": "ST_4F_DOOR_PRE0444",
+          "when": {"hour": {"gte": "04:44"}},
+          "fade": 0,
+          "addPreload": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "ZN01",
+            "R19",
+            "EL_PA_CRACKLE",
+            "OB_PHONE_VIBRATE",
+            "EL_SCHOOL_BELL",
+            "OS_TUBE_CLUNK_ON",
+            "OUT_BOILER_START",
+            "GS_PA_CHIME",
+            "BR_THROAT_CLEAR",
+            "EL_RADIO_STATIC",
+            "V16",
+            "V03",
+            "V04",
+            "V05",
+            "V06",
+            "V07",
+            "V09",
+            "R01",
+            "R02",
+            "R03",
+            "R04",
+            "R22",
+            "V21",
+            "V17",
+            "X09",
+            "V19",
+            "V22",
+            "V23",
+            "V24",
+            "X01_FAINT",
+            "A02"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -200,6 +200,7 @@
   ],
   "sequences": {
     "zn_line": [
+      {"do": "sound", "sound": "OB_PENCIL", "gain": 0.7},
       {
         "do": "if",
         "when": {

@@ -175,6 +175,20 @@
       "actions": [{"do": "set", "flag": "xu_char_known", "value": true}]
     },
     {
+      "id": "sys_page_log",
+      "on": "hotspot",
+      "target": "h_off_log",
+      "once": false,
+      "actions": [{"do": "sound", "sound": "OB_PAGE_TURN", "at": {"az": 90, "el": -25, "dist": 0.6}}]
+    },
+    {
+      "id": "sys_page_book",
+      "on": "hotspot",
+      "target": "h_book_page",
+      "once": false,
+      "actions": [{"do": "sound", "sound": "OB_PAGE_TURN", "at": {"az": 90, "el": -25, "dist": 0.6}}]
+    },
+    {
       "id": "sys_doc_dutylog",
       "on": "docClosed",
       "target": "D_DUTYLOG",
@@ -434,7 +448,7 @@
             {"loop": {"gte": 1}},
             {
               "any": [
-                {"all": [{"hour": {"eq": "23:00"}}, {"flag": "mem_2300"}, {"flag": "check_done"}]},
+                {"all": [{"hour": {"eq": "23:00"}}, {"flag": "mem_2300"}, {"flag": "rollcall_2300", "ne": ""}]},
                 {"all": [{"hour": {"eq": "00:00"}}, {"flag": "mem_0000"}]},
                 {"all": [{"hour": {"eq": "01:00"}}, {"flag": "mem_0100"}]},
                 {"all": [{"hour": {"eq": "02:00"}}, {"flag": "mem_0200"}, {"flag": "knock_done"}]}
@@ -757,7 +771,7 @@
       {
         "do": "if",
         "when": {"hour": {"eq": "23:00"}},
-        "then": [{"do": "run", "seq": "hc_0000"}],
+        "then": [{"do": "if", "when": {"not": {"flag": "check_done"}}, "then": [{"do": "run", "seq": "check_2330"}]}, {"do": "run", "seq": "hc_0000"}],
         "else": [
           {
             "do": "if",

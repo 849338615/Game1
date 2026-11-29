@@ -1130,6 +1130,7 @@
       "target": "h_desk6_mug",
       "once": false,
       "actions": [
+        {"do": "sound", "sound": "OB_MUG_SET", "at": {"az": 225, "el": -20, "dist": 0.7}},
         {
           "do": "subtitle",
           "text": "冰的。茶面上结了一层薄冰，还闻得见茉莉花茶的味儿。",

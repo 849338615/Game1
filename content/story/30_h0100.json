@@ -69,7 +69,7 @@
                   "else": [
                     {
                       "do": "if",
-                      "when": {"all": [{"loop": {"gte": 3}}, {"any": [{"at": "302"}, {"at": "c3"}, {"at": "st"}]}]},
+                      "when": {"all": [{"any": [{"loop": {"gte": 3}}, {"hour": {"eq": "03:00"}}]}, {"any": [{"at": "302"}, {"at": "c3"}, {"at": "st"}, {"at": "wash"}, {"at": "bal"}, {"at": "4f"}, {"at": "414"}]}]},
                       "then": [
                         {
                           "do": "sound",

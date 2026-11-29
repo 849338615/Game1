@@ -229,8 +229,18 @@ describe('C11 signal and the chat queue', () => {
     expect(r.game.state.chatQueue).toEqual([])
     expect(r.ui.phone.chats.map(m => m.id)).toContain('M1')
   })
-  it('the sample content never touches the signal bars', async () => {
+  it('content without signal settings never touches the signal bars', async () => {
     const { bundle } = loadContentFromDisk()
+    // the real content sets signal per location: strip it to test the "no signal configured" path
+    const strip = (o: unknown): void => {
+      if (Array.isArray(o)) { o.forEach(strip); return }
+      if (o && typeof o === 'object') {
+        delete (o as Record<string, unknown>).signal
+        delete (o as Record<string, unknown>).minSignal
+        Object.values(o as Record<string, unknown>).forEach(strip)
+      }
+    }
+    strip(bundle.locations)
     const t = setup({ content: bundle })
     await t.start()
     await t.tapFrame(0.5, 0.75)

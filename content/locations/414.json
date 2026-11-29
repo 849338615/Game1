@@ -58,7 +58,52 @@
         {"id": "window", "kind": "light", "rect": [0.38, 0.27, 0.61, 0.67], "color": "#9fb4d6", "strength": 0.3},
         {"id": "dust", "kind": "dust"}
       ],
-      "parallax": 1
+      "parallax": 1,
+      "variants": [
+        {
+          "id": "ST_414_WINDOW_PRE0444",
+          "when": {"hour": {"gte": "04:44"}},
+          "fade": 0,
+          "addPreload": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "ZN01",
+            "R19",
+            "EL_PA_CRACKLE",
+            "OB_PHONE_VIBRATE",
+            "EL_SCHOOL_BELL",
+            "OS_TUBE_CLUNK_ON",
+            "OUT_BOILER_START",
+            "GS_PA_CHIME",
+            "BR_THROAT_CLEAR",
+            "EL_RADIO_STATIC",
+            "V16",
+            "V03",
+            "V04",
+            "V05",
+            "V06",
+            "V07",
+            "V09",
+            "R01",
+            "R02",
+            "R03",
+            "R04",
+            "R22",
+            "V21",
+            "V17",
+            "X09",
+            "V19",
+            "V22",
+            "V23",
+            "V24",
+            "X01_FAINT",
+            "A02"
+          ]
+        }
+      ]
     },
     {
       "id": "V_414_RIGHT",
@@ -83,6 +128,49 @@
             ]
           },
           "still": "assets/img/var_414_right_drawer.webp"
+        },
+        {
+          "id": "ST_414_RIGHT_PRE0444",
+          "when": {"hour": {"gte": "04:44"}},
+          "fade": 0,
+          "addPreload": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "ZN01",
+            "R19",
+            "EL_PA_CRACKLE",
+            "OB_PHONE_VIBRATE",
+            "EL_SCHOOL_BELL",
+            "OS_TUBE_CLUNK_ON",
+            "OUT_BOILER_START",
+            "GS_PA_CHIME",
+            "BR_THROAT_CLEAR",
+            "EL_RADIO_STATIC",
+            "V16",
+            "V03",
+            "V04",
+            "V05",
+            "V06",
+            "V07",
+            "V09",
+            "R01",
+            "R02",
+            "R03",
+            "R04",
+            "R22",
+            "V21",
+            "V17",
+            "X09",
+            "V19",
+            "V22",
+            "V23",
+            "V24",
+            "X01_FAINT",
+            "A02"
+          ]
         }
       ],
       "parallax": 1
@@ -105,6 +193,49 @@
           "id": "VAR_414_LEFT_BASINDOWN",
           "when": {"flag": "basin_down"},
           "still": "assets/img/var_414_left_basindown.webp"
+        },
+        {
+          "id": "ST_414_LEFT_PRE0444",
+          "when": {"hour": {"gte": "04:44"}},
+          "fade": 0,
+          "addPreload": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "ZN01",
+            "R19",
+            "EL_PA_CRACKLE",
+            "OB_PHONE_VIBRATE",
+            "EL_SCHOOL_BELL",
+            "OS_TUBE_CLUNK_ON",
+            "OUT_BOILER_START",
+            "GS_PA_CHIME",
+            "BR_THROAT_CLEAR",
+            "EL_RADIO_STATIC",
+            "V16",
+            "V03",
+            "V04",
+            "V05",
+            "V06",
+            "V07",
+            "V09",
+            "R01",
+            "R02",
+            "R03",
+            "R04",
+            "R22",
+            "V21",
+            "V17",
+            "X09",
+            "V19",
+            "V22",
+            "V23",
+            "V24",
+            "X01_FAINT",
+            "A02"
+          ]
         }
       ],
       "preload": ["S_BASIN", "OB_ENAMEL_BASIN"],
@@ -145,7 +276,52 @@
         }
       ],
       "layers": [{"id": "dust", "kind": "dust"}],
-      "parallax": 1
+      "parallax": 1,
+      "variants": [
+        {
+          "id": "ST_414_DOOR_PRE0444",
+          "when": {"hour": {"gte": "04:44"}},
+          "fade": 0,
+          "addPreload": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "ZN01",
+            "R19",
+            "EL_PA_CRACKLE",
+            "OB_PHONE_VIBRATE",
+            "EL_SCHOOL_BELL",
+            "OS_TUBE_CLUNK_ON",
+            "OUT_BOILER_START",
+            "GS_PA_CHIME",
+            "BR_THROAT_CLEAR",
+            "EL_RADIO_STATIC",
+            "V16",
+            "V03",
+            "V04",
+            "V05",
+            "V06",
+            "V07",
+            "V09",
+            "R01",
+            "R02",
+            "R03",
+            "R04",
+            "R22",
+            "V21",
+            "V17",
+            "X09",
+            "V19",
+            "V22",
+            "V23",
+            "V24",
+            "X01_FAINT",
+            "A02"
+          ]
+        }
+      ]
     },
     {
       "id": "C_414_DESK6",
@@ -161,7 +337,8 @@
         {"id": "h_desk6_prints", "area": [0.35, 0.55, 0.57, 0.85]}
       ],
       "back": "V_414_RIGHT",
-      "parallax": 0.6
+      "parallax": 0.6,
+      "preload": ["OB_MUG_SET"]
     },
     {
       "id": "C_TIN",
@@ -180,7 +357,8 @@
         {"id": "h_tin_clipping", "area": [0.63, 0.57, 0.76, 0.78], "doc": "D_CLIPPING"}
       ],
       "back": "V_414_RIGHT",
-      "parallax": 0.6
+      "parallax": 0.6,
+      "preload": ["OB_PAPER_HANDLE"]
     },
     {
       "id": "C_TEXTBOX",

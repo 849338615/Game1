@@ -2510,3 +2510,42 @@ JS2 answered → hand on the glass → key → back to bed → 03:00 real invita
 ink fades twice, then the name copied; 不出声 twice → `erased` b), `40_ending3_loop` (no name → `loop` with zn1 and the
 persistent `mem_2300` / `bed6_warmed`; G3_2252_LOOP, GC_DEL_L_0000, the loose 4F chain at 00:00; a second loop
 adds zn2).
+
+---
+
+## Additions by the integrator
+
+Cross-file fixes after the four authors' pass (details and reasons in CONTENT_ISSUES "INTEGRATOR"):
+
+- **00_systems.** `bed4_choice` offers 躺下，等到下一个整点 at 23:00 on loop nights once `rollcall_2300` is resolved.
+  `skip_hour` at 23:00 runs `check_2330` when the check has not happened, then `hc_0000`. New triggers `sys_page_log`
+  and `sys_page_book` play OB_PAGE_TURN on `h_off_log` and `h_book_page`.
+- **10_h2300.** `h23_warn_780` and `h23_warn_810` keep their ids but fire at `timer chapter` ≥ 740 and ≥ 765, before
+  the 790 s cap check. `h23_warn_810` also needs `not {at: 302}`. `h23_r_bed6_cases` plays OB_STRAW_MAT.
+- **30_h0100.** In `h01_ring`, the far-below bell applies when loop ≥ 3 or hour = 03:00, at 302, c3, st, wash, bal,
+  4f and 414.
+- **50_h0300.** `h03_r_desk6_mug` plays OB_MUG_SET.
+- **90_loop.** `zn_line` starts with OB_PENCIL.
+- **Locations (preloads).** The STORY-EARLY and STORY-LATE preload requests are merged into `preload`. Preload-only
+  variants are appended last on the listed views; each has no still and `fade: 0`:
+
+  | Variant | When | Preloads |
+  |---|---|---|
+  | `ST_<VIEW>_PRE2300` | `hour = 23:00` | the roll call: V01–V09, R01–R04, ZN01, X01, X02, the PA signature, A01 |
+  | `ST_<VIEW>_PRE0000` | `hour = 00:00` | A02, GS_WIND_DIES |
+  | `ST_<VIEW>_PRE0444` | `hour ≥ 04:44` | C01–C05, R19, and the 05:30 roll call and ending lines |
+
+  `<VIEW>` is the view id without `V_`.
+- **Fonts.** The four handwriting sources in `assets/fonts-src/` carry 〇 □ ═ · → ░ 玥 borrowed from LXGW WenKai, and
+  every subset was rebuilt.
+- **Playthroughs** (tests/playthroughs), all run in real time through the hour gates:
+
+  | File | Covers |
+  |---|---|
+  | `50_ending1_direct` | ending 1, direct route |
+  | `51_ending1_thorough` | ending 1 with every optional beat, scares on |
+  | `52_ending2a_erasure` | ending 2a |
+  | `53_ending2b_silent` | ending 2b, with a book call answered and 我在 |
+  | `54_ending3_loop_ending1` | ending 3, then a loop night with the skips → ending 1 |
+  | `60`–`67_softlock_*` | the DESIGN §6.1 cases |
+  | `random-walk.test.ts` | seeded random sessions, including loop nights |

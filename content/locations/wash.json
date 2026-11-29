@@ -96,9 +96,42 @@
           "id": "ST_WR_TAPRUN",
           "when": {"flag": "tap_running"},
           "loop": {"clip": "L_WR_TAPRUN_LOOP", "region": [0.205, 0.5499, 0.435, 0.858]}
+        },
+        {
+          "id": "ST_WR_TAPS_PRE2300",
+          "when": {"hour": {"eq": "23:00"}},
+          "fade": 0,
+          "addPreload": [
+            "V01",
+            "V02",
+            "V03",
+            "V04",
+            "V05",
+            "V06",
+            "V07",
+            "V08",
+            "V09",
+            "R01",
+            "R02",
+            "R03",
+            "R04",
+            "ZN01",
+            "R05",
+            "R06",
+            "X01",
+            "X02",
+            "OS_BREAKER_CLUNK",
+            "GS_PA_CHIME",
+            "BR_THROAT_CLEAR",
+            "EL_PA_CRACKLE",
+            "EL_RADIO_STATIC",
+            "OB_PHONE_VIBRATE",
+            "A01"
+          ]
         }
       ],
-      "parallax": 1
+      "parallax": 1,
+      "preload": ["OB_TAP_SQUEAK"]
     },
     {
       "id": "V_WR_MIRROR",

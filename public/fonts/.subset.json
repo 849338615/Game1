@@ -1,37 +1,51 @@
 {
  "NotoSerifSC": {
-  "chars": "3004b388c63e4f9a",
-  "count": 235,
+  "chars": "c8170e3409ecfbf0",
+  "count": 1101,
   "source": "NotoSerifSC-VF.ttf",
-  "bytes": 42944,
+  "bytes": 196308,
   "missing": ""
  },
  "LXGWWenKai": {
-  "chars": "3004b388c63e4f9a",
-  "count": 235,
+  "chars": "c8170e3409ecfbf0",
+  "count": 1101,
   "source": "LXGWWenKai-Regular.ttf",
-  "bytes": 49416,
+  "bytes": 245208,
   "missing": ""
  },
  "ZhiMangXing": {
-  "chars": "3004b388c63e4f9a",
-  "count": 235,
+  "chars": "c8170e3409ecfbf0",
+  "count": 1101,
   "source": "ZhiMangXing-Regular.ttf",
-  "bytes": 52192,
-  "missing": "·"
+  "bytes": 316684,
+  "missing": ""
  },
  "LongCang": {
-  "chars": "3004b388c63e4f9a",
-  "count": 235,
+  "chars": "c8170e3409ecfbf0",
+  "count": 1101,
   "source": "LongCang-Regular.ttf",
-  "bytes": 63776,
-  "missing": "·"
+  "bytes": 392964,
+  "missing": ""
  },
  "MaShanZheng": {
-  "chars": "3004b388c63e4f9a",
-  "count": 235,
+  "chars": "c8170e3409ecfbf0",
+  "count": 1101,
   "source": "MaShanZheng-Regular.ttf",
-  "bytes": 69240,
-  "missing": "·"
+  "bytes": 437736,
+  "missing": ""
+ },
+ "XiaolaiSC": {
+  "chars": "c8170e3409ecfbf0",
+  "count": 1101,
+  "source": "XiaolaiSC-Regular.ttf",
+  "bytes": 211324,
+  "missing": ""
+ },
+ "LiuJianMaoCao": {
+  "chars": "c8170e3409ecfbf0",
+  "count": 1101,
+  "source": "LiuJianMaoCao-Regular.ttf",
+  "bytes": 319828,
+  "missing": ""
  }
 }

@@ -22,7 +22,8 @@
         {"id": "VAR_EXT_DAWN", "when": {"flag": "end1_ext"}, "still": "assets/img/var_ext_dawn.webp"},
         {"id": "VAR_EXT_MOTHER", "when": {"flag": "end1_mother"}, "still": "assets/img/var_ext_mother.webp", "fade": 3}
       ],
-      "parallax": 1
+      "parallax": 1,
+      "preload": ["FS_SNOW_CRUNCH", "M01", "X10", "OS_TUBE_CLUNK_ON"]
     }
   ]
 }

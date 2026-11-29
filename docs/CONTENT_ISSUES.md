@@ -161,3 +161,65 @@ whole file):** what DESIGN needs, what the content does instead, and the fix tha
    CONTENT_PLAN "Additions by STORY-LATE author" → "Preload requests" are in no view `preload`. Fix (zero cost): WORLD
    adds them.
 8. **Fonts:** the new subtitles and the 五点半 / 起床铃 card add characters; run `npm run fonts` before a build.
+
+## INTEGRATOR
+
+Fixed in content (all recorded in CONTENT_PLAN "Additions by the integrator"):
+
+1. **The second 23:30 warning never came.** `h23_warn_810` (孙婷 "老周你人呢") waited for 810 s, but the cap runs the
+   check at 790 s, so a player outside 302 got one warning, not DESIGN §6.1's two. The warnings now fire at 740 s and
+   765 s, and the second one only while the player is outside 302 (DESIGN marks it *(if out)*).
+2. **The loop-night 23:00 skip was never offered.** `bed4_choice` required `check_done` at 23:00, and the 23:00 gate
+   fires the moment the check is done, so 躺下，等到下一个整点 could never appear in that hour. A lying loop-night player
+   waited about 13 real minutes for the check. The skip now appears once the 23:00 roll call is resolved; `skip_hour`
+   runs `check_2330` first (the player is in `V_302_LYING`, so `in_bed_2330` is true) and then `hc_0000`.
+3. **The 03:33 recovery ring was silent upstairs.** `h01_ring` placed the bell only in the office, hall, laundry and
+   basement, plus "far below" on loop ≥ 3. DESIGN §7.5 says "the phone rings below", so the far-below placement now
+   also covers hour = 03:00, from 302, the corridor, the stairs, the 水房, the balcony, 4F and 414.
+4. **Scripted media were not warmed** (STORY-EARLY 1, STORY-LATE 7). Every id in both preload requests is now in the
+   views' `preload`. The heavy hour-bound sets are preload-only variants: `ST_<VIEW>_PRE2300` (the real roll call),
+   `ST_<VIEW>_PRE0000` (the 01:00 card's radio and wind) and `ST_<VIEW>_PRE0444` (book calls, the 05:30 roll call and
+   the ending lines). They have no still and `fade: 0`, so nothing on screen changes.
+5. **Unused sounds** are now wired where AUDIOLIST says they belong:
+   - OB_STRAW_MAT on bed 6's cases;
+   - OB_MUG_SET on desk 6's frozen mug;
+   - OB_PAGE_TURN on the duty log and on tonight's book (`sys_page_log`, `sys_page_book`);
+   - OB_PENCIL when 周宁's loop line is written (`zn_line`).
+
+   EL_PA_FEEDBACK stays unused, because a feedback squeal is outside DESIGN's startle budget.
+6. **Handwriting fonts lacked 〇 □ ═ · → ░ 玥** (REGISTRY 2). The cached sources in `assets/fonts-src/` (LongCang,
+   MaShanZheng, ZhiMangXing, LiuJianMaoCao) were patched with those glyphs, borrowed from LXGW WenKai (OFL, like the
+   targets) and fitted to each hand's 口 box. `npm run fonts -- --force` then rebuilt every subset, and 仃 〇 □ are
+   now in all seven `public/fonts/*.woff2`.
+   - **Caveat:** `assets/fonts-src/` is git-ignored. If it is wiped, the script downloads the unpatched originals and
+     those four hands lose 〇 again.
+   - **Proper fix** (owner of `scripts/`): a fallback-glyph merge step in `scripts/subset-fonts.ts`. The integrator's
+     patch script is `scratchpad/integrator/patch_fonts.py`, which is not durable.
+
+Still open:
+
+7. **Optional 00:00 beats are often skipped by the gate.**
+   - **The false toilet call:** it needs 302 at minute ≥ 80 inside 00:00. Idle time adds 1 minute per 45 s, and the
+     gate fires 480 s into the hour once the loop is broken, so a direct player usually never reaches 00:20.
+   - **The 水房 mirror, the sixth cup and the tap:** these are only reachable at 00:00 after the loop breaks.
+     - JS1 lands the player in `V_C_EAST`, which is in c3.
+     - If the 480 s floor has passed by then, the hour turns at once.
+   - **Why this follows DESIGN:** it says "the hour turns in the corridor". The beats are optional, and the
+     thorough playthrough reaches them by breaking the loop early.
+   - **Possible fix, if wanted:** gate on `{at: 302}` or a dwell in c3, so the player has time to walk west after JS1.
+8. **The 03:33 ring needs clock minutes.** At 45 s per idle minute, the 03:00 cap (840 s) lands near 03:18. So the
+   recovery call only comes to a player whose actions add 15+ game minutes in 03:00. The red notebook carries the call
+   either way. The soft-lock playthrough reaches it by reading the duty log repeatedly in the office.
+9. **The headless runner cannot cover** `h02_reenact` (CCTV #3, a `cctvFeed` event) or `h03_conf_read` (a
+   `chatOpen` event). They were checked by reading and in the browser pass only.
+10. **check:content warnings left on purpose:**
+    - `D_RULES_PHOTO` "never opened": a false positive, since the album note with the same id opens it (D-PHOTO).
+    - `I_LOCKER_R` unused: POLISH_TODO 1 removes it.
+    - `step_<surface>`: D-STEPS.
+    - JS1 / JS3 "neither clip nor image": an intended white flash (D-JS).
+    - EL_PA_FEEDBACK unused (item 5).
+11. **Real assets built into `public/`.** The integrator ran `assets:crops` and `assets:build`, and `assets:check` now
+    reports 412/412 real (0 placeholders), C_414_WALL included. The frame-match report (docs/reports/frame-match.md)
+    rates most generated transitions POOR against their stills. One case is visible in the browser:
+    `L_BED6_NET_PP` (first frame ↔ still 0.42) shows a lighter rectangle over the dark V_302_RIGHT. POLISH_TODO 2
+    keeps this loop, so the seam is left for the polish pass (a softer region feather or a re-grade of the loop).
