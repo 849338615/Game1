@@ -1032,6 +1032,10 @@ Video files keep the existing priority (exits first).
   - accepts `m >= MIN_MINUTE`;
   - backward moves set the chapter to `chapterForMinute(m)` (as today) and then place the minute exactly with
     `story.run([{do:'time', minute: m}])`. Backward moves fire nothing;
+    - *(as built, after review)* a backward move within the chapter fires nothing. One into an earlier chapter is a
+      chapter jump first (that chapter's `chapter` triggers fire, as with `jumpToHour`), and then the minute is placed
+      with `StoryRuntime.placeMinute`, which fires no minute trigger (the planned `time` action stepped forward from the
+      chapter start and fired every minute trigger on the way);
   - forward moves keep `advance`.
 - **New optional `run?(actions: Action[]): Promise<void>`**, which calls `game.story.run`.
 - **Tests:** new file `tests/core/devhooks.test.ts`:
@@ -1595,7 +1599,7 @@ The hour-change sequence, the same every time:
 - **笔迹对照:**
   - mark sample docs with `"sample": "<hand id>"`: D_ESSAY xu, D_DUTYLOG han, D_FORUM cheng, D_CUOTI zn;
   - the compare UI appears once the player holds a sample;
-  - react with `{ "on": "compare", "target": "r_xu1|D_ESSAY", "actions": [{ "do": "set", "flag": "xu_hand_matched", "value": true }, { "do": "note", "note": "N_CMP_XU1" }] }`.
+  - react with `{ "id": "cmp_xu1", "on": "compare", "target": "r_xu1|D_ESSAY", "actions": [{ "do": "set", "flag": "xu_hand_matched", "value": true }, { "do": "note", "note": "N_CMP_XU1" }] }`.
 - **Layout types:** ledgers use TAB-separated cells. Long documents (the red notebook) are one entry per page.
 
 ### 8.8 Endings
@@ -1632,12 +1636,13 @@ The hour-change sequence, the same every time:
     The lap variants upsert it with `"pattern": "flicker", "rate": 7`, then `"pattern": "dead"`;
   - **23:30 beam sweep:** `{ "id": "beam", "kind": "light", "shape": "ellipse", "rect": [0.05,0.25,0.30,0.70], "to": [0.62,0.18,0.90,0.62], "dur": 6, "color": "#fff2d8", "glow": 0.15, "when": { "flag": "check2330", "eq": "sweep" } }`;
   - **PA mic light:** `{ "id": "mic", "kind": "light", "shape": "ellipse", "rect": [0.71,0.42,0.73,0.44], "color": "#ff2a1a", "glow": 1.2, "when": { "hour": { "gte": "04:44" } } }`;
-  - **JS3 strobe:** `{ "kind": "light", "pattern": "strobe", "rate": 10, "strength": 1.4, "in": 0, "out": 0 }`;
+  - **JS3 strobe:** `{ "id": "strobe", "kind": "light", "pattern": "strobe", "rate": 10, "strength": 1.4, "in": 0, "out": 0 }`;
   - **snow:** `{ "id": "snow", "kind": "snow", "rect": [0.30,0.12,0.72,0.55], "wind": 0.7 }`, with a 01:00 variant that
     upserts `"wind": 0` (and `loop: null` freezes the tree);
-  - **steam:** `{ "kind": "steam", "rect": [0.40,0.34,0.47,0.52], "strength": 0.6 }`;
-  - **dust:** `{ "kind": "dust" }` on 4F, 414 and B1 views;
-  - **frost creep:** `{ "kind": "frost", "rect": [0.30,0.80,0.75,0.98], "from": "top", "in": 8, "when": { "flag": "frost_creep" } }`.
+  - **steam:** `{ "id": "steam", "kind": "steam", "rect": [0.40,0.34,0.47,0.52], "strength": 0.6 }`;
+  - **dust:** `{ "id": "dust", "kind": "dust" }` on 4F, 414 and B1 views;
+  - **frost creep:** `{ "id": "frost", "kind": "frost", "rect": [0.30,0.80,0.75,0.98], "from": "top", "in": 8, "when": { "flag": "frost_creep" } }`.
+  - Every layer needs an `id` (the variant upserts and the ramps are keyed by it).
 - **Text:**
   - door-card fades are `addText` upserts with an `rgba` colour, and □□ is a text swap;
   - fog writing: `"reveal": 2.5, "effect": "fog"`;
@@ -1667,8 +1672,9 @@ The hour-change sequence, the same every time:
   - a jump scare with no clip and no image adds a white flash;
   - `effect.dur` is in seconds now (the fix makes `"dur": 2` last 2 s).
 - **Breath puffs:**
-  `{ "on": "condition", "once": false, "background": true, "when": { "all": [{ "timer": "breath", "gte": 6 }, { "flag": "erasure", "lt": 2 }] }, "actions": [{ "do": "effect", "kind": "breath" }, { "do": "timer", "id": "breath" }] }`,
-  with the `breath` timer started at the night's start.
+  `{ "id": "breath_puff", "on": "condition", "once": false, "background": true, "when": { "all": [{ "timer": "breath", "gte": 6 }, { "flag": "erasure", "lt": 2 }] }, "actions": [{ "do": "effect", "kind": "breath" }, { "do": "timer", "id": "breath" }] }`,
+  with the `breath` timer started at the night's start. A save keeps the condition-edge memory (`state.condEdges`), so
+  a save taken just after the timer passed 6 s, before the next check, still puffs and resets after 继续.
 
 ### 8.10 Audio and state conventions
 - **Tension** is 0..1 everywhere (DESIGN 7 → `0.7`).
@@ -1685,7 +1691,10 @@ The hour-change sequence, the same every time:
   - `occlusion` fine-tunes any of them.
 - **Labels:** `"label": "韩姨（广播）"` on real roll-call lines and `"label": ""` on book calls and echoes. Keep
   `speaker` for casting.
-- **Captions:** `"caption": "〔咔哒〕"` on GS_TALLY_CLICK captions it everywhere, clip cues included.
+- **Captions:** `"caption": "〔咔哒〕"` on GS_TALLY_CLICK captions it when a story `sound` action, a jump scare or a clip
+  cue plays it (subtitles on, no voice line showing). Sounds the audio engine schedules by itself are never captioned:
+  location ambience and one-shot pools, view sound placements, footsteps and the UI clicks (`turn`, `ui_*`). To
+  caption one of those moments, play the sound from a trigger.
 - **Moving sources:**
   - overhead steps: `{ "do": "sound", "sound": "fs_cotton_limp_pass", "at": { "az": 270, "el": 70, "dist": 4 }, "to": { "az": 90, "el": 70, "dist": 4 }, "move": 14, "occlusion": 0.95 }`;
   - the swell: `{ …, "to": { "az": 0, "el": -10, "dist": 8 }, "move": 8, "fadeIn": 8 }`;
@@ -1708,7 +1717,8 @@ The hour-change sequence, the same every time:
 - **Text:** no Latin letters anywhere visible. New UI strings must be defined in `game.strings` so the font subset gets
   their glyphs:
   - `phone.noService` 无服务, `phone.date.next`;
-  - `chat.members` 群成员（{n}）;
+  - `chat.members` 群成员（{n}）(the UI puts the member count in `{n}`; `{数}` works too, and without a placeholder
+    "（n）" is appended). `{n}` is the one placeholder the Latin lint skips, and only in `game.strings`;
   - `compare.toggle` 对照, `compare.same` 像是同一个人写的。, `compare.diff` 不是一个人的字。;
   - `cctv.noSignal` 无信号.
 - **Dev presets:** `"sequences": { "dev.03:00": [ …flags…, { "do": "chapter", "hour": "03:00" }, { "do": "goto", "view": "V_302_RIGHT" }] }`
@@ -1719,12 +1729,13 @@ The hour-change sequence, the same every time:
 - **Stamps:**
   - 1999: `"stamp": { "date": "1999-01-20" }`;
   - the 04:44 flicker: `"stamp": { "date": "2019-01-20", "alt": "1999-01-20", "altEvery": 0.7 }`;
-  - the DVR replay: `{ "id": "ch2_replay", "name": "通道2　回放", "stamp": { "date": "2019-01-20", "minute": 180 }, "when": { "hour": { "gte": "03:00" } } }`.
+  - the DVR replay: `{ "id": "ch2_replay", "name": "通道2　回放", "view": "C_CCTV", "still": "assets/img/feed_c3.webp", "channel": 2, "stamp": { "date": "2019-01-20", "minute": 180 }, "when": { "hour": { "gte": "03:00" } } }`.
 - **Channel 4:** `"noSignal": true` until 04:44.
 - **Split monitor:** `"cctvLayout": "split4"` on C_CCTV and `"channel": 1..4` on feeds. Without renderer support it
   falls back to cycling.
 - **Re-enactment:** use a feed whose `overlayClip` is the clip, and a background `cctvFeed` trigger that sets and clears
-  the flag. Never use `playClip` in CCTV mode.
+  the flag. Avoid `playClip` in CCTV mode: it plays full frame over the monitor (a split overview collapses to the
+  monitor scene, under a burst of static, until the clip ends), not inside a quadrant.
 - **Feed text:** feeds ignore view hotspots and scene text, so composite feed text such as the banner into the feed
   still.
 
@@ -1752,10 +1763,14 @@ The hour-change sequence, the same every time:
 
 ## WP-CORE implementation notes
 
-All of C0–C25 are implemented. `npx tsc --noEmit`, `npm test` (30 files, 481 tests), `npm run check:content` and
-`npm run build` pass. The sample content is unchanged, still validates, and has no new warnings. In the browser
-(Playwright Chromium, iPad 1180×820 with touch), `tests/e2e/smoke.mjs --dev`, `tests/core/game.e2e.mjs` and the new
-`tests/e2e/additions.e2e.mjs` pass.
+All of C0–C25 are implemented. `npx tsc --noEmit`, `npm test` (33 files, 511 tests, after the review fixes),
+`npm run check:content` and `npm run build` pass. The sample content is unchanged, still validates, and has no new
+warnings. In the browser (Playwright Chromium, iPad 1180×820 with touch), `tests/e2e/smoke.mjs` (dev and production),
+`tests/core/game.e2e.mjs` and the new `tests/e2e/additions.e2e.mjs` pass.
+
+These notes are WP-CORE's package report (§9.5): there is no separate `docs/reports/engine-additions-core.md`. The
+schema and contract uses are listed under "Schema and contract uses (§9.5)" below, the deviations under "Deviations
+from the plan", and the fixes made after the review under "Review fixes" at the end of this document.
 
 ### What was built, by item
 
@@ -1827,6 +1842,22 @@ New tests:
     `scripts/crops.ts`.
 - **Xiaolai font.** Name the hand font `"XiaolaiSC"`; `npm run fonts` fetches it through the npm fallback
   (`@proj-airi/font-xiaolai`, a complete 22 MB OFL TTF). The CDN URLs are blocked in this container, but npm works.
+- **Halting.** `StoryRuntime.halt()` stops every running sequence (foreground, background, choice reprompts) at its
+  next await and drops queued events; the state is kept and the epoch increments. `Game.ending()` calls it as the
+  ending starts (before `audio.stopAll`) and `quitToTitle()` after its save, so nothing plays, opens a choice or moves
+  the player behind the ending card or on the title screen.
+- **Cancel signal for blocking UI.** `StoryHost` (story.ts) gives `choice`, `trace`, `doc` and `card` an extra optional
+  last argument `{ cancel }` (`HostCallOpts`): a promise that resolves when the run that made the call ends early
+  (epoch change, `cancel`). Game then drops a waiting choice without showing it, or dismisses what is on screen through
+  the new optional `UI.dismiss(kind)` (the latest UI call of a kind owns the screen). Without `UI.dismiss` the call
+  still returns at once (−1 for a choice), and the next call of that kind replaces the stale UI.
+- **Condition-edge memory in saves.** `serialize()` writes `GameState.condEdges` (the `once: false` condition triggers
+  last checked true; omitted when the content has none), and `load()` restores it. A silent `setSignal` now re-seeds
+  only the `once: false` triggers whose value the signal change flips.
+- **Session start.** The `'starting'` pause reason holds the story paused from `beginSession` until the first picture
+  is up; `ui:pause` and visibility changes cannot lift it.
+- **Dev minute placement.** `StoryRuntime.placeMinute(m)` moves the clock without firing anything (no minute or chapter
+  triggers, no chapter change); `DevHooks.setMinute` uses it after the chapter jump of a backward move.
 
 ### Deviations from the plan
 
@@ -1865,9 +1896,9 @@ New tests:
 
 ### Known limits
 
-- A save can capture a background run halfway (as designed). A cancelled or epoch-aborted background run that is
-  waiting on a host `choice` leaves that choice on screen until it is answered or times out; its answer is ignored.
-  Keep `doc` and `trace` out of background triggers.
+- A save can capture a background run halfway (as designed).
+- A save written before `condEdges` existed seeds `once: false` condition triggers with their current value on load
+  (the old behaviour), so a rise that was not checked yet when it was saved is lost.
 - Condition checks run at 4 Hz plus once per microtask after a change. Changes inside one synchronous block coalesce,
   so a condition that goes true and back to false within it produces no edge.
 - A fresh night seeds `once: false` condition triggers with their current value, so one that is already true at the
@@ -1878,6 +1909,42 @@ New tests:
   re-stamp until the feed is re-shown.
 - Existing light-only placeholders in `public/` are not transparent until `npm run placeholders` regenerates them
   (their signature changed). This makes no functional difference.
+
+### Schema and contract uses (§9.5)
+
+WP-CORE wrote §2 and §3 into `schema.ts` and `contracts.ts` (C0). Its own code uses them as follows.
+- **Schema (`src/content/schema.ts`).**
+  - Conditions: `at`, `timer`, `signal`, `remembered` (`conditions.ts`, `story.ts` `evaluate`).
+  - Actions: `hold`, `timer`, `card`, `cancel`, `choice.reprompt`, `chat.force`, `sound.reverb` / `to` / `move` /
+    `fadeIn`, `trace.fade`, `phone.thread` / `caller`, `ending.variant`, `time` with negative minutes and `cap`
+    (`story.ts`, `game.ts`).
+  - Triggers: `on: 'condition'`, `on: 'compare'`, `background`; `Trigger.once` (`story.ts`).
+  - Game: `start.minute`, `clock` (`exit`, `pushStep`, `closeup`, `holdBefore`, `idleSec`), `battery`, `carryOver`,
+    `endings` (`EndingSpec`, `EndingLine`), `noteSections`, `strings` (`state.ts`, `game.ts`).
+  - Views and variants: `signal` (location / view / variant), `layers` / `addLayers`, `fade`, `preload` /
+    `addPreload`, `overlayClip: null`, `cctvLayout`, `backClip` (`resolve.ts`, `preload.ts`, `game.ts`).
+  - CCTV feeds: `stamp` (`FeedStamp`), `channel`, `noSignal`, `overlayClip`, `still` (`game.ts`).
+  - Clips: `derive.gradeOf`, `derive.trim`, `grade`, `endFade`, `footsteps`, `cues` (`game.ts` `cuesOf`,
+    `resolve.ts` `clipRef`, `scripts/lib/clips.ts`, `ph-video.ts`).
+  - Sounds and voice: `Sound.caption`, `VoiceLine.label` (`game.ts`); the rest passes through to audio.
+  - Documents, chat and notes: `Doc.sample`, `Doc.section`, `DocBlock.id` (marks, compares), `ChatMessage.minSignal`
+    / `replies` / `recalledWhen` / `doc`, `ChatMember.minSignal`, thread and member `variants`, `Note.section`
+    (`game.ts`, `resolve.ts`).
+  - Tools: every new field is walked by `scripts/lib/walk.ts`, `refs.ts`, `integrity.ts` and `lint.ts` (C21).
+- **Contracts (`src/core/contracts.ts`).**
+  - `GameState.hold`, `timers`, `memory`, `chatQueue`, `replies`, `compares` and, added after the review,
+    `condEdges` (`state.ts`, `story.ts`).
+  - `ResolvedView.signal`, `layers`, `preload`, `feeds`; `ResolvedLayer`; `ResolvedClipRef.endFade`; `CctvFeedView`
+    (`time`, `timeAlt`, `altEvery`, `noSignal`, `overlay`) and `Renderer.setCctv(… split)`, `cctvSplit`.
+  - `Renderer.showView(view, style, { fadeMs })` and `move(to, style, { focus })`.
+  - `AudioEngine.play(id, SoundOpts)`; `ActionHost.sound(…, opts)`, `chat(id, force)`, `trace(…, opts)`,
+    `phone(…, opts)`, `ending(id, variant)`, `card`.
+  - `UI.card`, `setHudClock`, `trace(…, { fade })`, `showEnding(…, EndingOpts)`, and, added after the review, the
+    optional `dismiss(kind)`; `PhoneApi.open(app, thread)`, `setNotes(notes, NotesMeta)`, `ring(on, caller)`,
+    `setSignal`, `updateThreads`; `DocContext.samples` / `compares` / `onCompare`; `CompareSample`.
+  - Bus: `ui:pause`, `ui:doc`, `ui:chatReply`.
+  - Core-internal (not contracts): `StoryRuntime.capMinute`, `setSignal`, `backgroundRuns`, `signal`, and after the
+    review `halt` and `placeMinute`; `StoryHost`'s `HostCallOpts`; `DevHooks.setMinute`, `run`, `canAct`.
 
 ## WP-PRES implementation notes
 
@@ -1948,8 +2015,18 @@ New tests:
     animate it.
   - `cctvSplit` is a getter: true on WebGL2, false on the DOM fallback.
 - **`playClip` while CCTV is on.** A `'base'` clip plays as a full-frame overlay on the monitor and fades out at its
-  end; the last frame is not held. `'overlay'` clips also target the monitor.
+  end; the last frame is not held. `'overlay'` clips also target the monitor. On a split overview the split collapses
+  while the clip plays: the monitor scene is drawn full frame with the clip on top, static covers it until the clip is
+  fully up (and again as it fades out), the quadrant labels hide, and the quadrants return when it ends
+  (`debug().cctv.splitDrawn`).
 - **`endFade`.** `0` is a hard cut. The walk `focus` also moves the radial-blur centre.
+- **Preload pass.** `preload(paths)` hands its videos to the pool as one ordered pass (`VideoPool.preloadList`). A new
+  file takes a free slot or evicts an unpinned entry the pass has not reached yet: first one not listed at all (least
+  recently used), else the one listed last. A list longer than the free slots keeps its head (exit and hotspot clips,
+  which `planPreload` lists first) and skips its tail; repeating the same list loads nothing.
+- **Per-frame cost.** `LayerSet.pack` builds no arrays, tuples or strings per frame: the draw order is cached until the states change,
+  and each layer definition's colour and rects are parsed once (cached per `ResolvedLayer` object). CCTV labels
+  format a stamp only when its second or phase changes (`StampClock.text` caches).
 
 **Audio**
 - **Reverb send precedence.** `play(…, { reverb })` > `Sound.reverb` > the default (positional 1, sfx and voice beds
@@ -1970,7 +2047,12 @@ New tests:
 
 **UI**
 - **`ui:pause`.** Open and close are balanced, and nothing is sent while the title is up. 回到标题 sends
-  `{ paused: false }` before `ui:menu`.
+  `{ paused: false }` before `ui:menu`. An ending closes Settings through the same path, so `{ paused: false }` is
+  sent then (the game ignores it while the ending is up) and the next night's first Settings open pauses again.
+- **Endings close the night's modals.** `showEnding` closes an open document, choice (−1), trace sheet and hour card
+  before the card appears, so none of them survives into a loop night.
+- **`dismiss(kind)`.** The optional `UI.dismiss('choice' | 'trace' | 'doc' | 'card')` closes that kind of modal now,
+  resolving its promise as a timeout / close would. The game calls it when the story run that opened it has ended.
 - **Notes taps.** Every Notes tap emits `ui:doc`, because a note does not say whether it is a document.
   - If the game opens the document (at once or within 600 ms), the reader covers the phone, and closing it returns to
     the list.
@@ -1985,7 +2067,7 @@ New tests:
 - **Document messages.** A message with `doc` and an image opens the document instead of the lightbox. Without an
   image it shows a card bubble with its text.
 - **Member sheet title.** `chat.members` may contain `{n}` (as in §8.11) or `{数}`, or no placeholder, in which case
-  "（n）" is appended. Prefer `"群成员"` or `"群成员（{数}）"` in content: the Latin lint flags `{n}` (see Known limits).
+  "（n）" is appended. The Latin lint skips `{n}` in `game.strings` (it is substituted before anything is shown).
 - **Profile cards.** Members with `card` get a profile card, from the member sheet or from their avatar in the
   conversation.
 - **Document reader.**
@@ -2062,10 +2144,41 @@ New tests:
   slightly. A glide starts at the planned start even if the buffer decodes late.
 - **Breath sync drift.** The breath clock integrates the target rate, while the sources ramp with τ 0.5 s, so the
   layer drifts a little after large tension swings. It re-syncs only when the layer restarts.
-- **`{n}` and the lint.** `scripts/lib/lint.ts` (WP-CORE) flags the `{n}` placeholder in `game.strings`. Either the
-  lint should skip `{…}` placeholders, or content should use `"群成员"` / `"群成员（{数}）"`.
 - **Notes after 继续.** For a document note opened after 继续, the plain-text note view shows for a moment until the
   game's document reader covers it. The game's document opens on top, and closing it returns to the list.
 - **DOM fallback.** It draws no layers, no split monitor and no dark glow. Emissive text is still unmasked.
 - **Compare keys.** Comparisons are keyed by block id (as `state.compares` is), so compare targets need explicit
   block ids.
+
+## Review fixes
+
+A review of the additions reported 17 findings (two pairs describe the same bug). Each was reproduced or checked
+against the code, all were real, and all are fixed; the §8.10 caption finding by narrowing the wording and captioning
+the one story path that lacked it (jump scares). After the fixes,
+`npx tsc --noEmit`, `npm test` (33 files, 511 tests), `npm run check:content`, `npm run build` and
+`node tests/e2e/smoke.mjs` pass, as do the browser suites `tests/render/render.e2e.mjs`,
+`tests/render/additions.e2e.mjs`, `tests/ui/ui.e2e.mjs`, `tests/ui/additions.e2e.mjs`, `tests/core/game.e2e.mjs`,
+`tests/e2e/additions.e2e.mjs`, `tests/dev/dev.e2e.mjs`, `tests/dev/additions.e2e.mjs` and `tests/audio/audio.e2e.mjs`.
+
+| Finding | Fix | Tests |
+|---|---|---|
+| Background runs keep going behind the ending card and on the title screen | New `StoryRuntime.halt()` (bumps the epoch: every sequence, background run and reprompt stops at its next await; queued events are dropped). `Game.ending()` calls it as the ending starts, `quitToTitle()` after its save. | `tests/core/game-review-fixes.test.ts`, `story-additions.test.ts` (halt) |
+| An aborted run's choice stays open and blocks later choices and input | The story passes `{ cancel }` (epoch end or run cancel) with `choice`, `trace`, `doc` and `card` (`StoryHost`, `HostCallOpts`). `Game.showModal` returns at once when it fires and dismisses the modal if it is still the one on screen, through the new optional `UI.dismiss(kind)`; a queued choice is dropped unshown. `UIController.showEnding` also closes the night's modals. `docClosed` is no longer emitted into another epoch or behind an ending. | `game-review-fixes.test.ts` (loop ending from a background trigger, `cancel` of a background choice, trace and card, no `UI.dismiss`), `story-additions.test.ts`, `tests/ui/additions.test.ts` |
+| Queued chat messages stuck after a session change mid-burst | `flushChatQueue` serves a flush asked for while it slept when it stops early (new epoch). | `game-review-fixes.test.ts` |
+| The story unpauses during the first arrival | A `'starting'` pause reason from the start of `beginSession` until the first picture is up; `ui:pause` and visibility changes cannot lift it. | `game-review-fixes.test.ts` |
+| UI `pauseSent` stays set when an ending closes Settings (two reports) | `showEnding` closes Settings through `setSettingsOpen(false)`, which sends the balancing `{ paused: false }` (ignored by the game during the ending). | `tests/ui/additions.test.ts` (UIController without a DOM) |
+| Dev `setMinute` backward across a chapter fires triggers (two reports) | After the chapter jump, the minute is placed with the new `StoryRuntime.placeMinute`, which fires nothing. The chapter jump itself still fires that chapter's `chapter` triggers (the plan's "set the chapter … as today"); the DevHooks comment and C20 now say so. | `tests/core/devhooks.test.ts` |
+| §8.11 `chat.members` `{n}` fails the Latin lint | `scripts/lib/lint.ts` skips the placeholders the UI substitutes (`STRING_PLACEHOLDERS`: `{n}`) in `game.strings` only; any other `{word}`, and `{n}` outside `game.strings`, is still flagged. §8.11 and the WP-PRES notes are updated. | `tests/tools/lint.test.ts` |
+| §8.9 breath puffs can stop after 继续 | Saves carry the condition-edge memory (`GameState.condEdges`, written by `serialize`, restored by `load`), so a rise not yet checked at save time still fires after load, and one that was checked does not fire again. A silent `setSignal` re-seeds only the triggers the signal flips. | `story-additions.test.ts` |
+| §8.10 says captions show "everywhere" | §8.10 now lists exactly what is captioned (story `sound` actions, jump scares, clip cues) and what is not (ambience, pools, view placements, footsteps, UI clicks). The jump-scare sound now shows its caption. | `game-review-fixes.test.ts` |
+| scripts/README.md: crops section splits the asset list | The Audio and "copy into public/" bullets moved back above the crops section. | — |
+| §8 snippets miss required fields | Ids added to the strobe, steam, dust and frost layers, the breath trigger and the compare trigger; `view` (plus `still` and `channel`) added to the DVR replay feed. Every JSON snippet in §8 now validates against the schema. | checked with a script against `schema.ts` |
+| The WP-CORE report and §9.5 list are missing | The WP-CORE notes are the package report (as WP-PRES's are) and now have a "Schema and contract uses (§9.5)" list. | — |
+| Story, back and feed clips overfill the preload list and thrash the video pool | `Director.preload` passes the videos to the new `VideoPool.preloadList` as one ordered pass: it never evicts an entry listed earlier in the pass, prefers entries not listed at all, else the last-listed one, and skips what does not fit, so the head of the list (exit and hotspot clips) keeps its slots and repeat passes load nothing. `planPreload` now lists View.preload / addPreload and the current feeds before the speculative story media. | `tests/render/review-fixes.test.ts`, `tests/core/preload.test.ts`, `tests/render/additions.e2e.mjs` (over-long pass, 0 `load()` calls on repeats) |
+| Clips in the split overview never show | While a clip plays on the monitor, the split collapses to the monitor scene drawn full frame with the clip, under static until the clip is fully up; the quadrant labels hide; the split returns at the end (`Director.splitDrawn`, `collapseStatic`). §8.12 explains it. | `tests/render/additions.e2e.mjs` (the clip covers the split's gaps, then the split returns) |
+| Per-frame garbage in layers, CCTV labels and timers | `LayerSet` caches its draw order and each definition's parsed tint and rects, and writes rects straight into the uniform buffer; `webgl.ts` reuses the pack options object; `StampClock.text` caches per second and phase; `story.tick` iterates timers with `for…in`. Measured in Node with the same 8-layer set: 2.1 → 0.5 µs per pack, and about 30 times fewer young-generation collections. | `tests/render/review-fixes.test.ts` (cache correctness) |
+
+New and changed APIs (all additive): `StoryRuntime.halt()` and `placeMinute(m)`; `HostCallOpts` and the extra optional
+last parameter of `StoryHost.choice` / `trace` / `doc` / `card`; `UI.dismiss?(kind)`; `GameState.condEdges?`;
+`VideoPool.preloadList(paths)`; `STRING_PLACEHOLDERS` and `stripPlaceholders` in `scripts/lib/lint.ts`;
+`debug().cctv.splitDrawn` on the renderer. The sample content is unchanged and still validates.

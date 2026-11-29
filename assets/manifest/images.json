@@ -3226,5 +3226,112 @@
     "width": 2400,
     "height": 1792,
     "file": "assets/src/assets/img/feed_c3_morning.png"
+  },
+  "C_GLASS_PALMS": {
+    "file": "assets/src/assets/img/c_glass_palms.png",
+    "creation": "huz4rphvqL",
+    "webUrl": "https://www.magnific.com/app/creation/huz4rphvqL",
+    "model": "imagen-nano-banana-2-1 2k",
+    "credits": 65,
+    "prompt": "Edit the reference photograph. Keep the camera position, lens, framing, perspective, light, colour, grain and every object exactly as they are, except for the change described. The result must line up with the reference so it can replace it (or be composited back into it) without a visible seam. Change: two small palms are pressed flat against the outside of the frosted glass at face height, one on each door leaf, on the clearer glass to the left and to the right of the chained handles, fingers spread. The skin pressed against the glass shows as two flat, sharp-edged grey palm prints with spread fingers, and the frost and condensation around each print is melting in a faint, ragged pale halo; behind the prints the hands blur away into the dark porch at once. The hands end at the wrists: below each wrist the glass shows only the porch, the steps and the snow exactly as in the reference, with no arm, no sleeve, no shadow of a body, no face. The chain across the glass has jumped and hangs slightly askew. Keep the real-smartphone look of the reference: high-ISO grain, slight softness, worn surfaces, documentary realism. Apart from the two palms pressed on the frosted glass, no people, no faces, no bodies. No Latin letters, no English, no logos or brand names, and no readable writing of any kind: every sign, plate, label, card and sheet of paper is blank or illegibly blurred. Not CGI, not a 3D render, not an illustration or painting; no cinematic colour grade, no teal-and-orange, no HDR halos, no bokeh balls, no lens flare, no watermark, no border.",
+    "refs": [
+      "C_GLASS"
+    ],
+    "refCreations": [
+      "fHWNWdJCDY"
+    ],
+    "region": null,
+    "notes": "Attempt 2 of 2. Attempt 1 (UPCX2jHwny) rejected: dark blurred hands hovering behind the glass with dark forearm smudges trailing below both wrists, and no melted frost. Accepted take: two pale grey palm prints with spread fingers, one on the clearer glass of each leaf either side of the chained handles, at face height, each in a ragged halo of melting frost. Local composite after download (no credits): the model also drew faint translucent forearms running from both wrists down toward the floor, so only the two hand-and-halo boxes (px x 370-845 and 1610-2090, from y 420 down to a smoothstep fade at the wrists between y 895 and 985, 28 px Gaussian feather) were taken from the edit and laid onto the C_GLASS raw. Everywhere else the file is pixel-identical to C_GLASS (the edit itself was already registered to it: block alignment median 0 px, affine residual 0.15 px), so the engine can swap or cross-fade the two, e.g. to melt the prints away. The raw file therefore differs from the creation. Deviation from SHOTLIST: the chain does not jump or hang askew; it stays exactly as in C_GLASS (the engine can shake it). Uses the C_GLASS depth map.",
+    "width": 2400,
+    "height": 1792,
+    "attempts": 2,
+    "creditsSpent": 130,
+    "hotspotHints": "Fraction rects. Left palm print with its frost halo [0.17,0.27,0.34,0.52]; right palm print with its frost halo [0.67,0.28,0.85,0.53]; chain, handles and padlock as C_GLASS [0.37,0.10,0.64,0.78]."
+  },
+  "FEED_HALL_SHAPE": {
+    "file": "assets/src/assets/img/feed_hall_shape.png",
+    "creation": "3zrEebIREY",
+    "webUrl": "https://www.magnific.com/app/creation/3zrEebIREY",
+    "model": "imagen-nano-banana-2-1 2k",
+    "credits": 65,
+    "prompt": "Edit the reference photograph. Keep the camera position, lens, framing, perspective, light, colour, grain and every object exactly as they are, except for the change described. The result must line up with the reference so it can replace it (or be composited back into it) without a visible seam. Change: in the far corner of the glassed porch beyond the inner doors, low down on the porch floor against its side wall, seen through the lower left pane, add a small dark huddled shape, indistinct like a bundle: a dark rounded lump no bigger than a folded quilt, soft-edged and shapeless, with no head, feet, hands or limbs to be seen; two pale cylindrical shapes (thermos flasks) are pressed into its front, overlapping it and half swallowed by its dark folds, as if held tight against it. Very low detail, smeared by the low resolution, so it could be a bundle or could be someone curled up. Keep the analog CCTV look of the reference: low resolution, noise, washed-out near-monochrome, no on-screen text. Apart from that indistinct dark shape, no people. No Latin letters, no English, no logos or brand names, and no readable writing of any kind: every sign, plate, label, card and sheet of paper is blank or illegibly blurred. Not CGI, not a 3D render, not an illustration or painting; no cinematic colour grade, no teal-and-orange, no HDR halos, no bokeh balls, no lens flare, no watermark, no border.",
+    "refs": [
+      "FEED_HALL_1999"
+    ],
+    "refCreations": [
+      "jUtV7tRLD0"
+    ],
+    "region": null,
+    "notes": "Attempt 3 of 3. Base is FEED_HALL_1999, as SHOTLIST, WORLD and ASSET_PLAN specify (DESIGN 11 beat #2 is the 3 s flip to 1999 during the 01:10 call), not plain FEED_HALL; FEED_HALL_1999 shares FEED_HALL's camera, so this frame lines up with both (block alignment to FEED_HALL_1999: median 0 px, affine residual 0.3 px at 2400 wide; to FEED_HALL: median 0 px). Attempt 1 (LwmM6kMswO) rejected: the shape read as a pile of dark coats with two white bottles standing beside it, not held. Attempt 2 (aFYNjX2fSh) rejected: too clearly a crouching person (hood, knees and feet readable). Accepted take: in the porch's far left corner, seen through the lower left pane of the inner doors, a small dark rounded lump with two pale thermos flasks pressed into its front. No face, no readable limbs. FLAW: a rounded hood-like top and a dark edge at its lower right that could be a foot are faintly suggested; the shape is about 160 px wide in the 2400 px frame and the engine CCTV pass smears it. Nothing else changes; the red thermos still stands on the step outside.",
+    "width": 2400,
+    "height": 1792,
+    "attempts": 3,
+    "creditsSpent": 195,
+    "hotspotHints": "Fraction rects. Dark shape hugging the two flasks [0.58,0.57,0.65,0.66]; inner doors [0.56,0.30,0.81,0.73]; red thermos on the step outside [0.76,0.50,0.78,0.55]."
+  },
+  "FEED_STAIR_PRINTS": {
+    "file": "assets/src/assets/img/feed_stair_prints.png",
+    "creation": "If2O5XjtvE",
+    "webUrl": "https://www.magnific.com/app/creation/If2O5XjtvE",
+    "model": "imagen-nano-banana-2-1 2k",
+    "credits": 65,
+    "prompt": "Edit the reference photograph. Keep the camera position, lens, framing, perspective, light, colour, grain and every object exactly as they are, except for the change described. The result must line up with the reference so it can replace it (or be composited back into it) without a visible seam. Change: small dark wet footprints of cotton-soled shoes on the concrete steps, coming up the flight from the half-landing toward the camera, one on nearly every step, glistening patches in the low-resolution image. Keep the analog CCTV look of the reference: low resolution, noise, washed-out near-monochrome, no on-screen text. No people, no faces, no bodies, no hands, no animals. No Latin letters, no English, no logos or brand names, and no readable writing of any kind: every sign, plate, label, card and sheet of paper is blank or illegibly blurred. Not CGI, not a 3D render, not an illustration or painting; no cinematic colour grade, no teal-and-orange, no HDR halos, no bokeh balls, no lens flare, no watermark, no border.",
+    "refs": [
+      "FEED_STAIR"
+    ],
+    "refCreations": [
+      "1loWob2r4r"
+    ],
+    "region": null,
+    "notes": "Attempt 1 of 1. Small dark wet shoe prints, glistening, on nearly every step, climbing the flight from the half-landing toward the camera, with a few more on the half-landing. Lines up with FEED_STAIR (block alignment median 0 px, affine residual 0.13 px at 2400 wide); the rest of the frame is unchanged. FLAW: one or two of the nearest prints have toe-like blobs; they vanish at feed resolution. The hydrant-cabinet door and the small green poster carry the same tiny illegible pseudo-Chinese marks as FEED_STAIR (no Latin letters).",
+    "width": 2400,
+    "height": 1792,
+    "attempts": 1,
+    "creditsSpent": 65,
+    "hotspotHints": "Fraction rects. Wet prints on the flight [0.41,0.76,0.60,0.98]; prints on the half-landing [0.45,0.68,0.54,0.76]."
+  },
+  "FEED_4F": {
+    "file": "assets/src/assets/img/feed_4f.png",
+    "creation": "Eb03svIuuO",
+    "webUrl": "https://www.magnific.com/app/creation/Eb03svIuuO",
+    "model": "imagen-nano-banana-2-1 2k",
+    "credits": 65,
+    "prompt": "Edit the reference photograph. Keep the camera position, lens, framing, perspective, light, colour, grain and every object exactly as they are, except for the change described. The result must line up with the reference so it can replace it (or be composited back into it) without a visible seam. Change: the same camera geometry, but this is the sealed fourth floor at night seen in the camera's infrared night mode: monochrome grey-white with a soft bloom, the infrared light falling off quickly with distance into black; all tubes dead, one hanging; aged paper seal strips across the doors (pale diagonals, blank), dust drifts, cardboard boxes, as in the second reference; the second door on the left stands wide open, and through it a glimpse of the end of an old wooden desk with its drawer pulled out and a pale rectangular tin inside the drawer; very noisy. Keep the analog CCTV look: low resolution, smeared detail, heavy noise, no on-screen text. No people, no faces, no bodies, no hands, no animals. No Latin letters, no English, no logos or brand names, and no readable writing of any kind: every sign, plate, label, card and sheet of paper is blank or illegibly blurred. Not CGI, not a 3D render, not an illustration or painting; no cinematic colour grade, no teal-and-orange, no HDR halos, no bokeh balls, no lens flare, no watermark, no border.",
+    "refs": [
+      "FEED_C3",
+      "VAR_4F_WEST"
+    ],
+    "refCreations": [
+      "u5T3Tv0QLD",
+      "Bh3UZLeoQR"
+    ],
+    "region": null,
+    "notes": "Attempt 1 of 3, kept as the best of three. Base FEED_C3 (ch4 is ch2's camera position on 4F, SHOTLIST 2.16) with VAR_4F_WEST as the dressing reference, as SHOTLIST lists; the open door is the second door on the left (302's slot, the 414 door of VAR_4F_DOOR). Near-monochrome infrared look; dead tubes, one hanging; paper seals on the doors; the floor crack and red-and-white barrier tape of VAR_4F_WEST; boxes and a broken chair; the far end dark. Structural lines (walls, ceiling, door frames, exit sign, notice board, far door) coincide with FEED_C3 within about 3 px at 2400 wide. FLAWS: (1) every take put desk 6 in the corridor instead of inside the room. Here the door leaf swings outward into the corridor and the desk stands just beside it against the left wall, its drawer pulled out with the pale tin inside. Attempts 2 (s7hD35Jl8e) and 3 (lJvpZ8Qgv9) also had the desk in the corridor, and put the tin on the desktop with the drawer empty, so this take was kept. (2) A torn slogan strip high on the right wall shows partly formed generic Chinese characters, as in VAR_4F_WEST; no Latin letters, illegible after the engine CCTV pass. (3) Cleaner than a real IR feed; the engine CCTV pass supplies the noise. Exit sign: pictogram and arrow only.",
+    "width": 2400,
+    "height": 1792,
+    "attempts": 3,
+    "creditsSpent": 195,
+    "hotspotHints": "Fraction rects. Open door (414), leaf swung into the corridor [0.28,0.35,0.41,0.81]; desk 6 beside it [0.28,0.61,0.37,0.86]; pulled-out drawer [0.295,0.636,0.365,0.698]; tin in the drawer (FEED_4F_EMPTY removes it) [0.312,0.638,0.346,0.664]; notice board [0.77,0.14,0.98,0.72]; torn slogan strip [0.74,0.00,1.00,0.27]."
+  },
+  "FEED_4F_EMPTY": {
+    "file": "assets/src/assets/img/feed_4f_empty.png",
+    "creation": "lJvp2vbgv9",
+    "webUrl": "https://www.magnific.com/app/creation/lJvp2vbgv9",
+    "model": "imagen-nano-banana-2-1 2k",
+    "credits": 65,
+    "prompt": "Edit the reference photograph. Keep the camera position, lens, framing, perspective, light, colour, grain and every object exactly as they are, except for the change described. The result must line up with the reference so it can replace it (or be composited back into it) without a visible seam. Change: the pulled-out drawer of the old wooden desk at the left, beside the open door, is empty: the pale rectangular tin is gone, the drawer's inside dark. Nothing else changes. Keep the infrared CCTV look of the reference: low resolution, heavy noise, no on-screen text. No people, no faces, no bodies, no hands, no animals. No Latin letters, no English, no logos or brand names, and no readable writing of any kind: every sign, plate, label, card and sheet of paper is blank or illegibly blurred. Not CGI, not a 3D render, not an illustration or painting; no cinematic colour grade, no teal-and-orange, no HDR halos, no bokeh balls, no lens flare, no watermark, no border.",
+    "refs": [
+      "FEED_4F"
+    ],
+    "refCreations": [
+      "Eb03svIuuO"
+    ],
+    "region": null,
+    "notes": "Attempt 1 of 1. Edit of the FEED_4F creation: the pulled-out drawer of the desk beside the open door is empty, its inside dark; the pale tin is gone. The prompt says the desk is beside the door (not seen through it) to match FEED_4F. Local composite after download (no credits): only the drawer box (px [600,1080,1000,1330] = fractions [0.25,0.603,0.417,0.742], 40 px feather) was taken from the edit and laid onto the FEED_4F raw, so outside it the file is pixel-identical to FEED_4F and the two feeds swap cleanly; the raw file therefore differs from the creation. FLAW: the model redrew the drawer slightly deeper and longer than in FEED_4F, so on the swap the drawer grows a little (a few px at feed resolution). Otherwise the same flaws as FEED_4F (desk in the corridor, generic slogan glyphs).",
+    "width": 2400,
+    "height": 1792,
+    "attempts": 1,
+    "creditsSpent": 65,
+    "hotspotHints": "Fraction rects. Empty drawer [0.294,0.636,0.385,0.706]; area that differs from FEED_4F [0.25,0.603,0.417,0.742]."
   }
 }
