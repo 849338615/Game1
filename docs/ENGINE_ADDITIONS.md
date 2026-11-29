@@ -1507,7 +1507,9 @@ behaviour must also work when its field is absent (the sample content).
   - It runs concurrently and never delays other triggers.
   - Stop it with `{ "do": "cancel", "trigger": "knock_run" }`.
   - Put story-critical `set`s first: a save can cut a background trigger short.
-  - Never put `doc` or `trace` in a background trigger.
+  - Avoid `doc` and `trace` in a background trigger: they open over whatever the player is doing.
+  - When a run ends early (`cancel`, an ending, 回到标题), the choice, trace, document or hour card it waits on is
+    closed. A dismissed choice runs neither an option nor `onTimeout`, and it never holds up the next choice.
 - **Queue hygiene:**
   - open documents through the hotspot `doc` field or a close-up, not a `doc` action inside hotspot actions;
   - give hotspot choices a `timeout`;
