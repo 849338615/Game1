@@ -381,8 +381,12 @@ export function checkIntegrity(bundle: ContentBundle, sources?: SourceIndex, opt
       switch (a.do) {
         case 'goto': need(viewIds, 'view', a.view, f, `${where} › view`, used.view); need(clipIds, 'clip', a.clip, f, `${where} › clip`, used.clip); break
         case 'playClip': need(clipIds, 'clip', a.clip, f, `${where} › clip`, used.clip); break
-        case 'sound':
-        case 'stopSound': need(soundIds, 'sound', a.sound, f, `${where} › sound`, used.sound); break
+        case 'sound': need(soundIds, 'sound', a.sound, f, `${where} › sound`, used.sound); break
+        // the engine's stopSound also stops a playing voice line by id
+        case 'stopSound':
+          if (typeof a.sound === 'string' && !soundIds.has(a.sound) && voiceIds.has(a.sound)) used.voice.add(a.sound)
+          else need(soundIds, 'sound', a.sound, f, `${where} › sound`, used.sound)
+          break
         case 'say': need(voiceIds, 'voice line', a.line, f, `${where} › line`, used.voice); break
         case 'chat': need(messageIds, 'chat message', a.message, f, `${where} › message`, used.message); break
         case 'doc': need(docIds, 'doc', a.doc, f, `${where} › doc`, used.doc); break
