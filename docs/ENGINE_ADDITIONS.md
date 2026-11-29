@@ -1763,7 +1763,7 @@ The hour-change sequence, the same every time:
 
 ## WP-CORE implementation notes
 
-All of C0–C25 are implemented. `npx tsc --noEmit`, `npm test` (33 files, 511 tests, after the review fixes),
+All of C0–C25 are implemented. `npx tsc --noEmit`, `npm test` (32 files, 507 tests, after the review fixes),
 `npm run check:content` and `npm run build` pass. The sample content is unchanged, still validates, and has no new
 warnings. In the browser (Playwright Chromium, iPad 1180×820 with touch), `tests/e2e/smoke.mjs` (dev and production),
 `tests/core/game.e2e.mjs` and the new `tests/e2e/additions.e2e.mjs` pass.
@@ -2155,7 +2155,7 @@ New tests:
 A review of the additions reported 17 findings (two pairs describe the same bug). Each was reproduced or checked
 against the code, all were real, and all are fixed; the §8.10 caption finding by narrowing the wording and captioning
 the one story path that lacked it (jump scares). After the fixes,
-`npx tsc --noEmit`, `npm test` (33 files, 511 tests), `npm run check:content`, `npm run build` and
+`npx tsc --noEmit`, `npm test` (32 files, 507 tests), `npm run check:content`, `npm run build` and
 `node tests/e2e/smoke.mjs` pass, as do the browser suites `tests/render/render.e2e.mjs`,
 `tests/render/additions.e2e.mjs`, `tests/ui/ui.e2e.mjs`, `tests/ui/additions.e2e.mjs`, `tests/core/game.e2e.mjs`,
 `tests/e2e/additions.e2e.mjs`, `tests/dev/dev.e2e.mjs`, `tests/dev/additions.e2e.mjs` and `tests/audio/audio.e2e.mjs`.
