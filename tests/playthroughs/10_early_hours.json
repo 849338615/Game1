@@ -14,7 +14,7 @@
     { "turn": "left", "expectView": "V_302_RIGHT" },
     { "hotspot": "h_302_bed4" },
     { "choose": 0, "expectView": "V_302_LYING", "expectFlag": { "lying": true } },
-    { "advance": 30, "expectFlag": { "check_done": true, "in_bed_2330": true, "erasure": 0, "check_phase": "done" } },
+    { "advance": 30, "real": 9, "expectFlag": { "check_done": true, "in_bed_2330": true, "erasure": 0, "check_phase": "done" } },
     { "real": 600, "expectHour": "00:00", "expectFlag": { "mem_2300": true, "line_count8": true } },
     { "back": true, "expectView": "V_302_RIGHT", "expectFlag": { "lying": false } },
     { "turn": "right", "expectView": "V_302_DOOR" },
@@ -25,7 +25,7 @@
     { "exit": "x_c_west_lap", "expectFlag": { "loop3f_lap": 3 } },
     { "exit": "x_c_west_turnback", "expectView": "V_C_EAST",
       "expectFlag": { "loop3f_broken": true, "js1_armed": false, "js1_beams": false, "erasure": 0 } },
-    { "real": 480, "expectHour": "01:00", "expectFlag": { "mem_0000": true, "gate_3f_open": true, "line_xu1": true } },
+    { "real": 660, "expectHour": "01:00", "expectFlag": { "toilet_fake": "none", "mem_0000": true, "gate_3f_open": true, "line_xu1": true } },
     { "exit": "x_c_east_gate", "expectView": "V_ST_DOWN", "expectFlag": { "floor": 3 } },
     { "exit": "x_st_down_first", "expectView": "V_HALL_ST_DOWN",
       "expectFlag": { "floor": 1, "first_descent_done": true, "descent": "" } },
@@ -45,7 +45,7 @@
     { "exit": "x_st_gate_c3", "expectView": "V_C_WEST" },
     { "turn": "left", "expectView": "V_C_DOOR" },
     { "exit": "x_c_door_in", "expectView": "V_302_WINDOW" },
-    { "real": 1, "expectFlag": { "sleeptalk_done": true, "door_left_open": true } },
+    { "real": 7, "expectFlag": { "sleeptalk_done": true, "door_left_open": true } },
     { "real": 545, "expectHour": "02:00", "expectFlag": { "mem_0100": true, "erasure": 0, "call_0110": "heard" } }
   ]
 }

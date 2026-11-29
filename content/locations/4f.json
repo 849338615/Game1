@@ -93,7 +93,7 @@
             {
               "id": "x_4f_west_turnback",
               "to": "V_4F_EAST",
-              "area": [0, 0.86, 1, 1],
+              "area": [0, 0.8, 1, 1],
               "clip": "S_TURN_G",
               "actions": [{"do": "set", "flag": "loop4f_broken", "value": true}],
               "minutes": 0
@@ -176,7 +176,7 @@
         {
           "id": "x_4f_east_414",
           "to": "V_4F_DOOR",
-          "area": [0.8, 0.28, 0.866, 0.85],
+          "area": [0.8, 0.28, 0.89, 0.92],
           "style": "walk",
           "when": {"flag": "loop4f_broken"},
           "minutes": 1
@@ -191,16 +191,7 @@
           "strength": 0.6,
           "glow": 0.3
         },
-        {
-          "id": "strobe",
-          "kind": "light",
-          "pattern": "strobe",
-          "rate": 10,
-          "strength": 1.4,
-          "when": {"flag": "js3_strobe"},
-          "in": 0,
-          "out": 0
-        },
+        {"id": "strobe", "kind": "light", "strength": 1.0, "when": {"flag": "js3_strobe"}, "in": 0, "out": 0},
         {
           "id": "pulse",
           "kind": "light",
@@ -266,15 +257,24 @@
       "depth": "assets/depth/v_c_door.png",
       "dark": {"mode": "shader", "level": 0.95, "glow": 0.3},
       "turns": {"left": "V_4F_EAST", "right": "V_4F_WEST"},
-      "exits": [{"id": "x_4f_door_in", "to": "V_414_WINDOW", "area": [0.37, 0.12, 0.62, 0.85], "clip": "T_DOOR_IN_G"}],
+      "exits": [
+        {
+          "id": "x_4f_door_in",
+          "to": "V_414_WINDOW",
+          "area": [0.37, 0.12, 0.62, 0.85],
+          "style": "walk",
+          "actions": [{"do": "sound", "sound": "DR_DORM_OPEN", "at": {"az": 0, "el": 0, "dist": 1.2}}],
+          "minutes": 2
+        }
+      ],
       "text": [
         {
           "id": "t_plate414",
-          "quad": [[0.47, 0.14], [0.54, 0.14], [0.54, 0.17], [0.47, 0.17]],
+          "quad": [[0.471, 0.143], [0.532, 0.148], [0.532, 0.182], [0.471, 0.176]],
           "text": "四一四",
           "hand": "print",
           "color": "rgba(29, 27, 24, 0.8)",
-          "size": 0.76
+          "size": 0.7
         }
       ],
       "layers": [{"id": "dust", "kind": "dust"}],

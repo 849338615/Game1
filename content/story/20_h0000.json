@@ -14,38 +14,41 @@
     },
     {
       "id": "h00_chat_0011",
-      "on": "minute",
-      "target": "00:00",
-      "after": 71,
+      "on": "condition",
+      "when": {"all": [{"hour": {"eq": "00:00"}}, {"any": [{"minute": {"gte": 71}}, {"timer": "chapter", "gte": 8}]}]},
       "actions": [{"do": "chat", "message": "G3_0011"}]
     },
     {
       "id": "h00_chat_0012",
-      "on": "minute",
-      "target": "00:00",
-      "after": 72,
+      "on": "condition",
+      "when": {"all": [{"hour": {"eq": "00:00"}}, {"any": [{"minute": {"gte": 72}}, {"timer": "chapter", "gte": 14}]}]},
+      "background": true,
       "actions": [{"do": "chat", "message": "G3_0012_A"}, {"do": "wait", "sec": 1}, {"do": "chat", "message": "G3_0012_B"}]
     },
     {
       "id": "h00_chat_0013",
-      "on": "minute",
-      "target": "00:00",
-      "after": 73,
+      "on": "condition",
+      "when": {"all": [{"hour": {"eq": "00:00"}}, {"any": [{"minute": {"gte": 73}}, {"timer": "chapter", "gte": 20}]}]},
       "actions": [{"do": "chat", "message": "G3_0013"}]
     },
     {
       "id": "h00_chat_0014",
-      "on": "minute",
-      "target": "00:00",
-      "after": 74,
+      "on": "condition",
+      "when": {"all": [{"hour": {"eq": "00:00"}}, {"any": [{"minute": {"gte": 74}}, {"timer": "chapter", "gte": 26}]}]},
       "actions": [{"do": "chat", "message": "G3_0014"}]
     },
     {
       "id": "h00_lhx_0016",
-      "on": "minute",
-      "target": "00:00",
-      "after": 76,
+      "on": "condition",
+      "when": {"all": [{"hour": {"eq": "00:00"}}, {"any": [{"minute": {"gte": 76}}, {"timer": "chapter", "gte": 32}]}]},
       "actions": [{"do": "chat", "message": "PL_0016_A"}]
+    },
+    {
+      "id": "h00_forum",
+      "on": "condition",
+      "when": {"all": [{"hour": {"eq": "00:00"}}, {"any": [{"minute": {"gte": 80}}, {"timer": "chapter", "gte": 45}]}]},
+      "background": true,
+      "actions": [{"do": "chat", "message": "G3_0020_DOC"}, {"do": "chat", "message": "G3_0020"}]
     },
     {
       "id": "h00_overhead_d",
@@ -69,7 +72,7 @@
       "id": "h00_toilet_fake",
       "on": "condition",
       "when": {
-        "all": [{"hour": {"eq": "00:00"}}, {"minute": {"gte": 80}}, {"at": "302"}, {"flag": "toilet_fake", "eq": "none"}]
+        "all": [{"hour": {"eq": "00:00"}}, {"any": [{"minute": {"gte": 80}}, {"timer": "chapter", "gte": 45}]}, {"at": "302"}, {"flag": "toilet_fake", "eq": "none"}]
       },
       "cutscene": true,
       "actions": [
@@ -77,6 +80,7 @@
         {"do": "chat", "message": "G3_0020_DOC"},
         {"do": "chat", "message": "G3_0020"},
         {"do": "say", "line": "R10"},
+        {"do": "chat", "message": "G3_0021"},
         {
           "do": "choice",
           "options": [
@@ -89,9 +93,9 @@
                 {"do": "wait", "sec": 3},
                 {"do": "say", "line": "R10"},
                 {"do": "wait", "sec": 2},
-                {"do": "subtitle", "text": "……那我自己去了。", "dur": 3},
                 {"do": "sound", "sound": "FS_SLIPPERS_PASS", "at": {"az": 0, "el": 0, "dist": 3}},
-                {"do": "sound", "sound": "DR_DORM_CLOSE", "at": {"az": 0, "el": 0, "dist": 3}}
+                {"do": "sound", "sound": "DR_DORM_CLOSE", "at": {"az": 0, "el": 0, "dist": 3}},
+                {"do": "subtitle", "text": "〔拖鞋声出了门，门轻轻带上了〕", "dur": 3}
               ]
             }
           ],
@@ -102,12 +106,11 @@
             {"do": "wait", "sec": 3},
             {"do": "say", "line": "R10"},
             {"do": "wait", "sec": 2},
-            {"do": "subtitle", "text": "……那我自己去了。", "dur": 3},
             {"do": "sound", "sound": "FS_SLIPPERS_PASS", "at": {"az": 0, "el": 0, "dist": 3}},
-            {"do": "sound", "sound": "DR_DORM_CLOSE", "at": {"az": 0, "el": 0, "dist": 3}}
+            {"do": "sound", "sound": "DR_DORM_CLOSE", "at": {"az": 0, "el": 0, "dist": 3}},
+            {"do": "subtitle", "text": "〔拖鞋声出了门，门轻轻带上了〕", "dur": 3}
           ]
         },
-        {"do": "chat", "message": "G3_0021"},
         {"do": "wait", "sec": 2},
         {"do": "chat", "message": "G3_0022"}
       ]
@@ -318,6 +321,7 @@
         {"do": "wait", "sec": 3},
         {"do": "set", "flag": "mirror_two", "value": true},
         {"do": "sound", "sound": "GS_TALLY_DOUBLE", "at": {"az": 270, "el": 0, "dist": 2}},
+        {"do": "wait", "sec": 3},
         {"do": "playClip", "clip": "S_WR_SHAPE", "layer": "overlay", "wait": false},
         {"do": "tension", "set": 0.6},
         {
@@ -397,8 +401,11 @@
         "all": [
           {"hour": {"eq": "00:00"}},
           {"flag": "loop3f_broken"},
+          {"not": {"flag": "js1_armed"}},
           {"any": [{"at": "c3"}, {"at": "302"}]},
-          {"any": [{"timer": "chapter", "gte": 480}, {"loop": {"gte": 1}}]}
+          {"any": [{"timer": "chapter", "gte": 480}, {"loop": {"gte": 1}}]},
+          {"any": [{"flag": "toilet_fake", "ne": "none"}, {"timer": "chapter", "gte": 660}, {"loop": {"gte": 1}}]},
+          {"any": [{"not": {"any": [{"loop": {"eq": 1}}, {"loop": {"gte": 3}}]}}, {"timer": "echo1", "gte": 11}]}
         ]
       },
       "cutscene": true,

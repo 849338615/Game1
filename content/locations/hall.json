@@ -10,9 +10,9 @@
     {"sound": "AMB_HALL_DOORGAP", "gain": 0.7, "when": {"not": {"flag": "true_silence"}}},
     {"sound": "AMB_HALL_DOORGAP", "gain": 0.3, "when": {"flag": "true_silence"}},
     {
-      "sound": "AMB_RADIO_COUNTY",
+      "sound": "EL_RADIO_STATIC",
       "at": {"az": 270, "el": 0, "dist": 5},
-      "gain": 0.5,
+      "gain": 0.3,
       "occlusion": 0.6,
       "when": {"all": [{"hour": {"eq": "01:00"}}, {"minute": {"lt": 161}}]}
     },
@@ -119,7 +119,8 @@
         {
           "id": "porchpool",
           "kind": "light",
-          "rect": [0.4, 0.45, 0.66, 0.7],
+          "rect": [0.38, 0.42, 0.68, 0.74],
+          "shape": "ellipse",
           "color": "#ffcf7a",
           "strength": 0.35,
           "when": {"not": {"flag": "chain_off"}}
@@ -132,19 +133,25 @@
           "strength": 0.3,
           "when": {"any": [{"all": [{"hour": {"eq": "01:00"}}, {"minute": {"lt": 161}}]}, {"hour": {"eq": "04:44"}}]}
         },
-        {"id": "frost", "kind": "frost", "rect": [0.28, 0.12, 0.74, 0.84], "strength": 0.4, "from": "all"},
-        {"id": "snow", "kind": "snow", "rect": [0.33, 0.2, 0.7, 0.72], "wind": 0}
+        {"id": "snow", "kind": "snow", "rect": [0.41, 0.29, 0.63, 0.66], "wind": 0.7},
+        {"id": "frost", "kind": "frost", "rect": [0.28, 0.12, 0.475, 0.84], "strength": 0.4, "from": "all"},
+        {"id": "frost2", "kind": "frost", "rect": [0.555, 0.12, 0.74, 0.84], "strength": 0.4, "from": "all"}
       ],
       "variants": [
         {
+          "id": "ST_HALL_DOORS_STILL",
+          "when": {"hour": {"gte": "01:00"}},
+          "addLayers": [{"id": "snow", "kind": "snow", "wind": 0}]
+        },
+        {
           "id": "ST_HALL_DOORS_F02",
           "when": {"hour": {"gte": "02:00"}},
-          "addLayers": [{"id": "frost", "kind": "frost", "strength": 0.6}]
+          "addLayers": [{"id": "frost", "kind": "frost", "strength": 0.6}, {"id": "frost2", "kind": "frost", "strength": 0.6}]
         },
         {
           "id": "ST_HALL_DOORS_F03",
           "when": {"hour": {"gte": "03:00"}},
-          "addLayers": [{"id": "frost", "kind": "frost", "strength": 0.75}]
+          "addLayers": [{"id": "frost", "kind": "frost", "strength": 0.75}, {"id": "frost2", "kind": "frost", "strength": 0.75}]
         },
         {
           "id": "ST_HALL_DOORS_DAWNGRADE",
@@ -156,7 +163,11 @@
           "when": {"all": [{"flag": "chain_off"}, {"not": {"flag": "doors_open"}}]},
           "still": "assets/img/var_hall_doors_dawn.webp",
           "dark": {"mode": "none"},
-          "hideHotspots": ["h_hall_glass"]
+          "hideHotspots": ["h_hall_glass"],
+          "addLayers": [
+            {"id": "frost", "kind": "frost", "when": false, "out": 2.5},
+            {"id": "frost2", "kind": "frost", "when": false, "out": 2.5}
+          ]
         },
         {
           "id": "VAR_HALL_DOORS_OPEN",
@@ -167,7 +178,8 @@
           "hideHotspots": ["h_hall_glass", "h_hall_padlock"],
           "addLayers": [
             {"id": "snow", "kind": "snow", "rect": [0.2, 0.15, 0.85, 0.95], "wind": 0.6},
-            {"id": "frost", "kind": "frost", "when": false}
+            {"id": "frost", "kind": "frost", "when": false},
+            {"id": "frost2", "kind": "frost", "when": false}
           ]
         },
         {
@@ -246,7 +258,7 @@
         {"id": "x_hall_laundry", "to": "V_LAUNDRY", "area": [0.74, 0.35, 0.8, 0.71], "style": "walk", "minutes": 1}
       ],
       "hotspots": [
-        {"id": "h_hall_rules", "area": [0.135, 0.23, 0.2, 0.51], "closeup": "C_RULES_HALL"},
+        {"id": "h_hall_rules", "area": [0.05, 0.23, 0.2, 0.51], "closeup": "C_RULES_HALL"},
         {"id": "h_hall_leaders", "area": [0.6, 0.32, 0.73, 0.52], "closeup": "C_LEADERS"},
         {"id": "h_hall_slip", "area": [0.36, 0.38, 0.43, 0.47], "closeup": "C_SLIP"},
         {"id": "h_hall_window", "area": [0.24, 0.28, 0.45, 0.6]}
@@ -344,7 +356,7 @@
       "text": [
         {
           "id": "t_banner",
-          "quad": [[0.04, 0.02], [0.96, 0.02], [0.96, 0.11], [0.04, 0.11]],
+          "quad": [[0.18, 0.095], [0.94, 0.095], [0.94, 0.165], [0.18, 0.165]],
           "text": "冲刺高考　决胜六月",
           "hand": "print",
           "color": "#f3e6c4",
@@ -353,7 +365,7 @@
         },
         {
           "id": "t_floornum1",
-          "quad": [[0.04, 0.2], [0.16, 0.2], [0.16, 0.45], [0.04, 0.45]],
+          "quad": [[0.05, 0.07], [0.171, 0.235], [0.165, 0.484], [0.033, 0.424]],
           "text": "1",
           "hand": "print",
           "color": "rgba(40, 60, 120, 0.85)",
@@ -378,8 +390,8 @@
           "addText": [
             {
               "id": "t_banner",
-              "quad": [[0.04, 0.02], [0.96, 0.02], [0.96, 0.11], [0.04, 0.11]],
-              "text": "热烈欢迎省教育厅评估验收组莅临我校",
+              "quad": [[0.18, 0.095], [0.94, 0.095], [0.94, 0.165], [0.18, 0.165]],
+              "text": "热烈欢迎省教委评估验收组莅临我校",
               "hand": "print",
               "color": "#f3e6c4",
               "size": 0.738,
@@ -446,16 +458,16 @@
       "text": [
         {
           "id": "t_floornum1d",
-          "quad": [[0.03, 0.1], [0.16, 0.1], [0.16, 0.38], [0.03, 0.38]],
+          "quad": [[0.031, 0.094], [0.156, 0.154], [0.167, 0.371], [0.051, 0.388]],
           "text": "1",
           "hand": "print",
           "color": "rgba(40, 60, 120, 0.85)",
           "size": 0.6
         }
       ],
-      "layers": [{"id": "arrow", "kind": "light", "rect": [0.33, 0.66, 0.35, 0.7], "color": "#3cff8c", "glow": 0.4}],
       "parallax": 1,
       "variants": [
+        {"id": "ST_HALL_ST_DOWN_DAWN", "when": {"flag": "dawn"}, "dark": {"mode": "none"}, "fade": 0},
         {
           "id": "ST_HALL_ST_DOWN_PRE0444",
           "when": {"hour": {"gte": "04:44"}},
@@ -526,7 +538,8 @@
           "id": "C_GLASS_PALMS",
           "when": {"any": [{"flag": "palms_bloom"}, {"flag": "palms_melt"}]},
           "still": "assets/img/c_glass_palms.webp",
-          "fade": 6
+          "fade": 6,
+          "addLayers": [{"id": "frost", "kind": "frost", "when": false, "out": 4}]
         }
       ],
       "back": "V_HALL_DOORS",
@@ -554,14 +567,14 @@
       "text": [
         {
           "id": "t_rh_title",
-          "quad": [[0.32, 0.31], [0.54, 0.31], [0.54, 0.355], [0.32, 0.355]],
+          "quad": [[0.31, 0.31], [0.53, 0.31], [0.53, 0.355], [0.31, 0.355]],
           "text": "七号宿舍楼学生宿舍守则",
           "hand": "print",
           "size": 0.5
         },
         {
           "id": "t_rh_footer",
-          "quad": [[0.32, 0.615], [0.54, 0.615], [0.54, 0.665], [0.32, 0.665]],
+          "quad": [[0.31, 0.615], [0.53, 0.615], [0.53, 0.665], [0.31, 0.665]],
           "text": "安全无小事\n七号楼建楼以来未发生一起安全责任事故",
           "hand": "print",
           "color": "#b0302a",
@@ -569,17 +582,22 @@
         }
       ],
       "variants": [
+        {"id": "ST_RULES_HALL_DAWN", "when": {"flag": "dawn"}, "dark": {"mode": "none"}, "fade": 0},
         {
           "id": "ST_RULES_HALL_STRUCK",
           "when": {"flag": "end1_coda"},
           "addText": [
             {
               "id": "t_rh_strike",
-              "quad": [[0.32, 0.615], [0.54, 0.615], [0.54, 0.665], [0.32, 0.665]],
-              "text": "—————\n——————————————————",
-              "hand": "han",
-              "color": "#27408b",
-              "size": 0.3
+              "quad": [[0.388, 0.6296], [0.452, 0.629], [0.452, 0.632], [0.388, 0.6326]],
+              "text": "　",
+              "bg": "#27408b"
+            },
+            {
+              "id": "t_rh_strike2",
+              "quad": [[0.315, 0.6488], [0.525, 0.6478], [0.525, 0.6508], [0.315, 0.6518]],
+              "text": "　",
+              "bg": "#27408b"
             }
           ]
         }
@@ -599,47 +617,48 @@
       "text": [
         {
           "id": "t_ld_head",
-          "quad": [[0.33, 0.17], [0.67, 0.17], [0.67, 0.26], [0.33, 0.26]],
+          "quad": [[0.428, 0.233], [0.567, 0.25], [0.567, 0.29], [0.428, 0.273]],
           "text": "历任校领导",
           "hand": "print",
           "color": "#e8d6a0",
-          "size": 0.76
+          "size": 0.62
         },
         {
           "id": "t_ld_1",
-          "quad": [[0.31, 0.32], [0.69, 0.32], [0.69, 0.41], [0.31, 0.41]],
+          "quad": [[0.31, 0.615], [0.67, 0.615], [0.67, 0.645], [0.31, 0.648]],
           "text": "校长　郭振华　一九八四—一九九五",
           "hand": "print",
           "color": "#e8d6a0",
-          "size": 0.324
+          "size": 0.72
         },
         {
           "id": "t_ld_2",
-          "quad": [[0.31, 0.44], [0.69, 0.44], [0.69, 0.53], [0.31, 0.53]],
+          "quad": [[0.31, 0.651], [0.67, 0.649], [0.67, 0.679], [0.31, 0.684]],
           "text": "校长　何文斌　一九九五—二〇〇三",
           "hand": "print",
           "color": "#e8d6a0",
-          "size": 0.324
+          "size": 0.72
         },
         {
           "id": "t_ld_3",
-          "quad": [[0.31, 0.56], [0.69, 0.56], [0.69, 0.6499999999999999], [0.31, 0.6499999999999999]],
+          "quad": [[0.31, 0.687], [0.67, 0.683], [0.67, 0.713], [0.31, 0.72]],
           "text": "校长　杜建国　二〇〇三—二〇一四",
           "hand": "print",
           "color": "#e8d6a0",
-          "size": 0.324
+          "size": 0.72
         },
         {
           "id": "t_ld_4",
-          "quad": [[0.31, 0.6799999999999999], [0.69, 0.6799999999999999], [0.69, 0.77], [0.31, 0.77]],
+          "quad": [[0.31, 0.723], [0.67, 0.717], [0.67, 0.747], [0.31, 0.756]],
           "text": "校长　冯立新　二〇一四—",
           "hand": "print",
           "color": "#e8d6a0",
-          "size": 0.432
+          "size": 0.72
         }
       ],
       "back": "V_HALL_WINDOW",
-      "parallax": 0.6
+      "parallax": 0.6,
+      "variants": [{"id": "ST_LEADERS_DAWN", "when": {"flag": "dawn"}, "dark": {"mode": "none"}, "fade": 0}]
     },
     {
       "id": "C_SLIP",
@@ -653,11 +672,11 @@
       "text": [
         {
           "id": "t_slip",
-          "quad": [[0.42, 0.405], [0.58, 0.405], [0.58, 0.595], [0.42, 0.595]],
+          "quad": [[0.437, 0.432], [0.586, 0.432], [0.586, 0.59], [0.437, 0.59]],
           "text": "夜里要热水，\n下楼敲窗。\n——韩",
           "hand": "han",
           "color": "#27408b",
-          "size": 0.172
+          "size": 0.17
         }
       ],
       "layers": [

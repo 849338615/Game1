@@ -99,7 +99,14 @@ export interface DerivedFilterOptions {
   trim?: [number, number]
   /** the ffmpeg build has the `exposure` filter (default true); without it eq=brightness approximates the EV */
   exposure?: boolean
+  /** the derived clip is a view loop: a trimmed loop gets the same tail → head seam blend as built loops */
+  loop?: boolean
 }
+
+/** Frames blended across the seam of a trimmed derived loop (the same as build-media's SEAM_FRAMES). */
+export const DERIVED_SEAM_FRAMES = 8
+/** Above this slow-down factor the fit interpolates frames (a plain fps filter repeats them 2-1-2-1: judder). */
+export const SLOWDOWN_BLEND_FACTOR = 1.1
 
 /** compact number for filter strings (no float noise) */
 const num = (n: number) => String(Number(n.toFixed(4)))
@@ -124,12 +131,26 @@ export function derivedFilter(o: DerivedFilterOptions): { graph: string; frames:
       S = Math.max(1, Math.round((b - a) * FPS))
     }
   }
-  const produced = o.op === 'pingpong' ? 2 * S - 1 : S
+  let produced = o.op === 'pingpong' ? 2 * S - 1 : S
   const T = frameCount(o.duration)
   let base: string
   if (o.op === 'reverse') base = `[0:v]${pre}reverse,setpts=PTS-STARTPTS[d]`
   else if (o.op === 'pingpong') base = `[0:v]${pre}split[f][r0];[r0]reverse,trim=start_frame=1,setpts=PTS-STARTPTS[r];[f][r]concat=n=2:v=1:a=0,setpts=N/(${FPS}*TB)[d]`
   else base = `[0:v]${pre}setpts=N/(${FPS}*TB)[d]`
+  // a trimmed loop no longer ends where it starts, and a retimed one resamples its seam: blend the last K frames
+  // into the first K (as videoGraph does)
+  const K = o.loop && (pre || o.op === 'retime') && o.op !== 'pingpong' ? Math.min(DERIVED_SEAM_FRAMES, Math.floor((produced - 1) / 3)) : 0
+  if (K >= 2) {
+    const P = produced
+    base = base.slice(0, -3) + `[d0];[d0]split=3[sa][sb][sc];`
+      + `[sa]trim=start_frame=0:end_frame=${K},setpts=PTS-STARTPTS[head];`
+      + `[sb]trim=start_frame=${P - K}:end_frame=${P},setpts=PTS-STARTPTS[tail];`
+      + `[tail][head]blend=all_expr='A*(1-(N+1)/${K + 1})+B*((N+1)/${K + 1})',split[bl1][bl2];`
+      + `[sc]trim=start_frame=${K}:end_frame=${P - K},setpts=PTS-STARTPTS[mid];`
+      + `[bl2]trim=end_frame=1,setpts=PTS-STARTPTS[first];`
+      + `[bl1][mid][first]concat=n=3:v=1:a=0,setpts=N/(${FPS}*TB)[d]`
+    produced = P - K + 1
+  }
   const factor = T / produced
   const fit = Math.abs(factor - 1) * produced > 2
   // fade times are given in final (clip.duration) seconds; before the fit the timeline is produced/FPS long
@@ -148,7 +169,7 @@ export function derivedFilter(o: DerivedFilterOptions): { graph: string; frames:
     if (typeof g.fadeIn === 'number' && g.fadeIn > 0) steps.push(`fade=t=in:st=0:d=${num(g.fadeIn * k)}`)
     if (typeof g.fadeOut === 'number' && g.fadeOut > 0) steps.push(`fade=t=out:st=${num(Math.max(0, D - g.fadeOut) * k)}:d=${num(g.fadeOut * k)}`)
   }
-  if (fit) steps.push(`setpts=PTS*${factor.toFixed(6)}`, `fps=${FPS}`)
+  if (fit) steps.push(`setpts=PTS*${factor.toFixed(6)}`, factor > SLOWDOWN_BLEND_FACTOR ? `minterpolate=fps=${FPS}:mi_mode=blend,tpad=stop_mode=clone:stop_duration=0.5` : `fps=${FPS}`)
   steps.push('format=yuv420p', 'setsar=1')
   const frames = fit ? Math.max(2, Math.round(produced * factor)) : produced
   return { graph: `${base};[d]${steps.join(',')}[v]`, frames }
@@ -166,12 +187,12 @@ export function ffmpegHasExposure(): Promise<boolean> {
  * colour-graded after. The result is fitted to `duration` when it differs by more than two frames.
  */
 export async function renderDerived(opts: {
-  op: DeriveOp; src: string; out: string; duration: number; enc?: string[]; grade?: ClipGrade; trim?: [number, number]
+  op: DeriveOp; src: string; out: string; duration: number; enc?: string[]; grade?: ClipGrade; trim?: [number, number]; loop?: boolean
 }): Promise<void> {
   const info = await probeVideo(opts.src)
   if (!info || !info.frames) throw new Error(`cannot read source clip ${opts.src}`)
   const exposure = opts.grade?.exposure ? await ffmpegHasExposure() : true
-  const { graph, frames } = derivedFilter({ op: opts.op, srcFrames: info.frames, duration: opts.duration, grade: opts.grade, trim: opts.trim, exposure })
+  const { graph, frames } = derivedFilter({ op: opts.op, srcFrames: info.frames, duration: opts.duration, grade: opts.grade, trim: opts.trim, exposure, loop: opts.loop })
   mkdirSync(dirname(opts.out), { recursive: true })
   await runOk('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', opts.src, '-filter_complex', graph, '-map', '[v]', '-frames:v', String(frames), ...(opts.enc ?? PH_ENC()), opts.out], { timeoutMs: 900000 })
 }

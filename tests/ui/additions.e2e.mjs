@@ -392,6 +392,43 @@ async function suite(browser) {
   const delta = faded.ms - plain.ms
   check(delta > 1900 && delta < 3200, `and the promise resolves about 2.4 s later (${plain.ms} → ${faded.ms} ms)`)
 
+  // ------------------------------------------------------------ polish round 1: subtitles over a choice / an ending
+  console.log('R1 subtitles above a choice and over the ending card')
+  const boxOf = sel => page.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom] }, sel)
+  const hits = (a, b) => !!a && !!b && !(a[2] <= b[0] || b[2] <= a[0] || a[3] <= b[1] || b[3] <= a[1])
+  const subBase = async () => { await page.evaluate(() => window.__t.sub('三〇二，周宁。', '宿管')); await wait(page, 500); return boxOf('[data-ui=subtitle]') }
+  const restSub = await subBase()
+  await page.evaluate(() => window.__t.choice(6))
+  await wait(page, 700)
+  await page.evaluate(() => window.__t.sub('三〇二，周宁。', '宿管'))
+  await wait(page, 700)
+  const subOver = await boxOf('[data-ui=subtitle]')
+  const prompt = await boxOf('.ui-choice-prompt')
+  const optBoxes = await page.evaluate(() => [...document.querySelectorAll('[data-ui=choice-opt]')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom] }))
+  check(optBoxes.length === 3 && !optBoxes.some(o => hits(o, subOver)) && !hits(prompt, subOver), `a subtitle clears the open choice's options and prompt (sub ${subOver?.map(Math.round)}, prompt top ${Math.round(prompt?.[1])})`)
+  check(subOver && prompt && subOver[3] <= prompt[1] + 1, 'and sits above the prompt')
+  await shot(page, 'r1-sub-over-choice')
+  await page.tap('[data-ui=choice-opt]')
+  await wait(page, 900)
+  await page.evaluate(() => window.__t.sub('熄灯了。'))
+  await wait(page, 600)
+  const subAfter = await boxOf('[data-ui=subtitle]')
+  check(!(await has(page, '[data-ui=choice]')) && subAfter && restSub && Math.abs(subAfter[3] - restSub[3]) < 2, `with the choice gone the subtitle is back at its place (${Math.round(subAfter?.[3])} vs ${Math.round(restSub?.[3])})`)
+  await page.evaluate(() => window.__t.ending('erased'))
+  await wait(page, 800)
+  await page.evaluate(() => window.__t.sub('……我记得你。'))
+  await wait(page, 600)
+  const z = await page.evaluate(() => ({
+    subs: Number(getComputedStyle(document.querySelector('.ui-subs')).zIndex),
+    ending: Number(getComputedStyle(document.querySelector('[data-ui=ending]')).zIndex),
+  }))
+  check(z.subs > z.ending, `a subtitle stacks above the ending card (${z.subs} > ${z.ending})`)
+  await shot(page, 'r1-sub-over-ending')
+  await page.evaluate(() => window.__ui.subtitle(null))
+  await page.waitForFunction(() => document.querySelector('[data-ui=ending]')?.dataset.phase === 'done', null, { timeout: 30000 })
+  await page.tap('[data-ui=ending-return]')
+  await wait(page, 1200)
+
   check(errors.length === 0, `no console errors (${errors.slice(0, 3).join(' | ')})`)
   await ctx.close()
 }

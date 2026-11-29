@@ -11,6 +11,7 @@
         {"do": "set", "flag": "mirror_two", "value": false},
         {"do": "set", "flag": "fog_write", "value": false},
         {"do": "set", "flag": "bed4_shut", "value": false},
+        {"do": "stopSound", "sound": "AMB_TAPE_HISS", "fade": 2},
         {"do": "if", "when": {"not": {"at": "302"}}, "then": [{"do": "set", "flag": "door_left_open", "value": true}]},
         {"do": "chat", "message": "GC_DEL_0100"},
         {"do": "tension", "set": 0.5},
@@ -21,7 +22,7 @@
     {
       "id": "h01_hold_release",
       "on": "condition",
-      "when": {"all": [{"hour": {"eq": "01:00"}}, {"minute": {"gte": 129}}, {"any": [{"at": "hall"}, {"at": "office"}]}]},
+      "when": {"all": [{"hour": {"eq": "01:00"}}, {"minute": {"gte": 129}}, {"any": [{"at": "hall"}, {"at": "office"}, {"loop": {"gte": 3}}]}]},
       "actions": [{"do": "hold"}]
     },
     {
@@ -32,9 +33,9 @@
       "background": true,
       "actions": [
         {"do": "set", "flag": "pipes_off", "value": true},
-        {"do": "silence", "dur": 3},
-        {"do": "set", "flag": "phone_ringing", "value": true},
-        {"do": "timer", "id": "ring", "set": 9.2}
+        {"do": "silence", "dur": 3, "wait": false},
+        {"do": "timer", "id": "ring", "set": 6.2},
+        {"do": "set", "flag": "phone_ringing", "value": true}
       ]
     },
     {
@@ -246,65 +247,37 @@
     },
     {
       "id": "h01_sleeptalk",
-      "on": "condition",
+      "on": "dwell",
+      "target": "302",
+      "after": 6,
       "when": {
         "all": [
           {"hour": {"eq": "01:00"}},
-          {"flag": "call_0110", "eq": "heard"},
-          {"at": "302"},
+          {"any": [{"flag": "call_0110", "eq": "heard"}, {"timer": "chapter", "gte": 600}]},
           {"not": {"flag": "sleeptalk_done"}}
         ]
       },
       "once": false,
       "background": true,
       "actions": [
-        {"do": "wait", "sec": 6},
-        {
-          "do": "if",
-          "when": {
-            "all": [
-              {"hour": {"eq": "01:00"}},
-              {"flag": "call_0110", "eq": "heard"},
-              {"at": "302"},
-              {"not": {"flag": "sleeptalk_done"}}
-            ]
-          },
-          "then": [
-            {"do": "set", "flag": "pipes_off", "value": true},
-            {"do": "tension", "set": 0.6},
-            {"do": "say", "line": "R14"},
-            {"do": "set", "flag": "xu_name_heard", "value": true},
-            {"do": "say", "line": "R15"},
-            {"do": "say", "line": "R16"},
-            {"do": "say", "line": "R17"},
-            {"do": "wait", "sec": 0.3},
-            {"do": "sound", "sound": "MV_DUVET_RUSTLE", "at": {"az": 45, "el": 25, "dist": 2.5}},
-            {"do": "wait", "sec": 0.1},
-            {"do": "sound", "sound": "MV_DUVET_RUSTLE", "at": {"az": 90, "el": 25, "dist": 2.5}},
-            {"do": "wait", "sec": 0.1},
-            {"do": "sound", "sound": "MV_DUVET_RUSTLE", "at": {"az": 135, "el": 25, "dist": 2.5}},
-            {"do": "wait", "sec": 0.1},
-            {"do": "sound", "sound": "MV_DUVET_RUSTLE", "at": {"az": 270, "el": 25, "dist": 2}},
-            {"do": "set", "flag": "pipes_off", "value": false},
-            {"do": "set", "flag": "sleeptalk_done", "value": true}
-          ]
-        }
+        {"do": "set", "flag": "pipes_off", "value": true},
+        {"do": "tension", "set": 0.6},
+        {"do": "say", "line": "R14"},
+        {"do": "set", "flag": "xu_name_heard", "value": true},
+        {"do": "say", "line": "R15"},
+        {"do": "say", "line": "R16"},
+        {"do": "say", "line": "R17"},
+        {"do": "wait", "sec": 0.3},
+        {"do": "sound", "sound": "MV_DUVET_RUSTLE", "at": {"az": 45, "el": 25, "dist": 2.5}},
+        {"do": "wait", "sec": 0.1},
+        {"do": "sound", "sound": "MV_DUVET_RUSTLE", "at": {"az": 90, "el": 25, "dist": 2.5}},
+        {"do": "wait", "sec": 0.1},
+        {"do": "sound", "sound": "MV_DUVET_RUSTLE", "at": {"az": 135, "el": 25, "dist": 2.5}},
+        {"do": "wait", "sec": 0.1},
+        {"do": "sound", "sound": "MV_DUVET_RUSTLE", "at": {"az": 270, "el": 25, "dist": 2}},
+        {"do": "set", "flag": "pipes_off", "value": false},
+        {"do": "set", "flag": "sleeptalk_done", "value": true}
       ]
-    },
-    {
-      "id": "h01_net_sil",
-      "on": "dwell",
-      "target": "V_302_RIGHT",
-      "after": 8,
-      "when": {
-        "all": [
-          {"hour": {"gte": "01:00"}},
-          {"hour": {"lt": "03:00"}},
-          {"not": {"flag": "bed6_curtain_pulled"}},
-          {"not": {"flag": "bed6_warmed"}}
-        ]
-      },
-      "actions": [{"do": "playClip", "clip": "S_NET_SIL", "layer": "overlay", "wait": false}]
     },
     {
       "id": "h01_gate",

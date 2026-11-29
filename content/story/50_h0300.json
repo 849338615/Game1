@@ -397,15 +397,54 @@
     },
     {
       "id": "h03_call_0333",
-      "on": "minute",
-      "target": "03:00",
-      "after": 273,
+      "on": "condition",
       "when": {
-        "flag": "call_0110",
-        "eq": "missed"
+        "all": [
+          {
+            "hour": {
+              "eq": "03:00"
+            }
+          },
+          {
+            "flag": "call_0110",
+            "eq": "missed"
+          },
+          {
+            "not": {
+              "flag": "record_held"
+            }
+          },
+          {
+            "any": [
+              {
+                "minute": {
+                  "gte": 273
+                }
+              },
+              {
+                "timer": "chapter",
+                "gte": 300
+              }
+            ]
+          }
+        ]
       },
       "background": true,
       "actions": [
+        {
+          "do": "if",
+          "when": {
+            "minute": {
+              "lt": 273
+            }
+          },
+          "then": [
+            {
+              "do": "time",
+              "minute": 273
+            }
+          ]
+        },
         {
           "do": "set",
           "flag": "pipes_off",
@@ -413,17 +452,18 @@
         },
         {
           "do": "silence",
-          "dur": 3
+          "dur": 3,
+          "wait": false
+        },
+        {
+          "do": "timer",
+          "id": "ring",
+          "set": 6.2
         },
         {
           "do": "set",
           "flag": "phone_ringing",
           "value": true
-        },
-        {
-          "do": "timer",
-          "id": "ring",
-          "set": 9.2
         }
       ]
     },
@@ -699,7 +739,7 @@
             },
             {
               "do": "wait",
-              "sec": 1.2
+              "sec": 1.75
             },
             {
               "do": "sound",
@@ -708,11 +748,13 @@
                 "az": 90,
                 "el": 30,
                 "dist": 2.5
-              }
+              },
+              "gain": 0.5,
+              "occlusion": 0.2
             },
             {
               "do": "wait",
-              "sec": 1.8
+              "sec": 0.45
             }
           ],
           "else": [
@@ -723,7 +765,9 @@
                 "az": 90,
                 "el": 30,
                 "dist": 2.5
-              }
+              },
+              "gain": 0.5,
+              "occlusion": 0.2
             }
           ]
         },
@@ -779,7 +823,16 @@
       "on": "enterView",
       "target": "V_4F_EAST",
       "when": {
-        "flag": "js3_pending"
+        "all": [
+          {
+            "flag": "js3_pending"
+          },
+          {
+            "hour": {
+              "eq": "03:00"
+            }
+          }
+        ]
       },
       "cutscene": true,
       "actions": [
@@ -814,6 +867,30 @@
             "loop": {
               "gte": 1
             }
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "any": [
+                    {
+                      "loop": {
+                        "eq": 2
+                      }
+                    },
+                    {
+                      "loop": {
+                        "gte": 3
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "timer": "chapter",
+                "gte": 14
+              }
+            ]
           }
         ]
       },
@@ -1130,7 +1207,15 @@
       "target": "h_desk6_mug",
       "once": false,
       "actions": [
-        {"do": "sound", "sound": "OB_MUG_SET", "at": {"az": 225, "el": -20, "dist": 0.7}},
+        {
+          "do": "sound",
+          "sound": "OB_MUG_SET",
+          "at": {
+            "az": 225,
+            "el": -20,
+            "dist": 0.7
+          }
+        },
         {
           "do": "subtitle",
           "text": "冰的。茶面上结了一层薄冰，还闻得见茉莉花茶的味儿。",
@@ -1370,6 +1455,11 @@
                   "el": 0,
                   "dist": 3
                 }
+              },
+              {
+                "do": "subtitle",
+                "text": "〔拖鞋声出了门，门轻轻带上了〕",
+                "dur": 2.5
               }
             ]
           }
@@ -1398,6 +1488,11 @@
               "el": 0,
               "dist": 3
             }
+          },
+          {
+            "do": "subtitle",
+            "text": "〔拖鞋声出了门，门轻轻带上了〕",
+            "dur": 2.5
           }
         ]
       }

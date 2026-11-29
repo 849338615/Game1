@@ -189,11 +189,20 @@
   left: 0;
   right: 0;
   bottom: calc(max(var(--edge), var(--sab)) + 9vh);
-  z-index: 72;
+  /* above the hour card (78), the title (80) and the ending (85): a line said over them stays readable;
+     below the settings panel (90) */
+  z-index: 86;
   display: flex;
   justify-content: center;
   padding: 0 14vw;
   pointer-events: none;
+  transition: bottom 0.3s ease;
+}
+
+/* a choice is open: the subtitle sits just above its panel (prompt, timer, options), not on its lower button.
+   --choice-h is the panel's height, written by the Choice component */
+.ui-choice ~ .ui-subs {
+  bottom: calc(max(24px, var(--sab)) + 7vh + var(--choice-h, 260px) + 20px);
 }
 
 .ui-sub {

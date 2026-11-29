@@ -38,11 +38,18 @@
       "when": {"all": [{"hour": {"eq": "00:00"}}, {"flag": "loop3f_lap", "gte": 2}, {"not": {"flag": "loop3f_broken"}}]}
     },
     {
-      "sound": "AMB_RADIO_COUNTY",
+      "sound": "EL_RADIO_STATIC",
       "at": {"az": 90, "el": -60, "dist": 15},
-      "gain": 0.4,
+      "gain": 0.25,
       "occlusion": 0.85,
       "when": {"all": [{"hour": {"eq": "01:00"}}, {"flag": "beacon_loud"}, {"minute": {"lt": 161}}]}
+    },
+    {
+      "sound": "AMB_RADIO_COUNTY",
+      "at": {"az": 90, "el": -60, "dist": 15},
+      "gain": 0.3,
+      "occlusion": 0.85,
+      "when": {"not": {"flag": "lights_out"}}
     }
   ],
   "oneShots": [
@@ -116,7 +123,8 @@
         {
           "id": "gatepool",
           "kind": "light",
-          "rect": [0.38, 0.7, 0.64, 0.82],
+          "shape": "ellipse",
+          "rect": [0.36, 0.68, 0.66, 0.86],
           "color": "#e8f0ff",
           "strength": 0.35,
           "when": {"flag": "lights_out"}
@@ -296,25 +304,25 @@
           "minutes": 1
         }
       ],
-      "hotspots": [{"id": "h_c_west_board", "area": [0.76, 0.14, 0.86, 0.72], "closeup": "C_BOARD"}],
+      "hotspots": [{"id": "h_c_west_board", "area": [[0.76, 0.28], [0.975, 0.135], [0.975, 0.72], [0.76, 0.63]], "closeup": "C_BOARD"}],
       "text": [
         {
           "id": "t_board_1999",
-          "quad": [[0.8, 0.36], [0.9, 0.36], [0.9, 0.53], [0.8, 0.53]],
-          "text": "一九九九年一月\n量化考核表\n三〇二：扣2分\n事由：夜不归宿1人",
+          "quad": [[0.8505, 0.381], [0.8875, 0.371], [0.8815, 0.518], [0.8475, 0.515]],
+          "text": "一九九九年一月\n量化考核表\n\n三〇二：扣2分\n事由：\n夜不归宿1人",
           "hand": "print",
           "color": "rgba(29, 27, 24, 0.8)",
-          "size": 0.084,
+          "size": 0.044,
           "when": {
             "all": [{"flag": "loop3f_lap", "eq": 1}, {"hour": {"eq": "00:00"}}, {"not": {"flag": "loop3f_broken"}}]
           }
         },
         {
           "id": "t_door_notice",
-          "quad": [[0.005, 0.3], [0.065, 0.31], [0.065, 0.56], [0.005, 0.57]],
-          "text": "通报\n批评",
+          "quad": [[0.035, 0.3], [0.075, 0.31], [0.075, 0.56], [0.035, 0.57]],
+          "text": "通\n报\n批\n评",
           "hand": "print",
-          "size": 0.143,
+          "size": 0.17,
           "when": {
             "all": [{"flag": "loop3f_lap", "gte": 2}, {"hour": {"eq": "00:00"}}, {"not": {"flag": "loop3f_broken"}}]
           },
@@ -332,6 +340,16 @@
           "color": "#fff2d8",
           "glow": 0.3,
           "when": {"flag": "glimpse_1999"}
+        },
+        {
+          "id": "tube",
+          "kind": "light",
+          "rect": [0.493, 0.318, 0.507, 0.343],
+          "color": "#e8f0ff",
+          "glow": 0.2,
+          "pattern": "flicker",
+          "rate": 1.5,
+          "when": {"any": [{"not": {"flag": "lights_out"}}, {"flag": "dawn"}]}
         }
       ],
       "variants": [
@@ -355,7 +373,7 @@
             {
               "id": "x_c_west_turnback",
               "to": "V_C_EAST",
-              "area": [0, 0.86, 1, 1],
+              "area": [0, 0.8, 1, 1],
               "clip": "S_TURN",
               "actions": [
                 {"do": "set", "flag": "loop3f_broken", "value": true},
@@ -480,7 +498,7 @@
         {"id": "h_c_door_card", "area": [0.44, 0.44, 0.57, 0.57], "closeup": "C_DOORCARD"},
         {
           "id": "h_c_door_notice",
-          "area": [0.54, 0.32, 0.65, 0.5],
+          "area": [0.545, 0.32, 0.636, 0.5],
           "when": {
             "all": [{"flag": "loop3f_lap", "gte": 2}, {"hour": {"eq": "00:00"}}, {"not": {"flag": "loop3f_broken"}}]
           },
@@ -497,18 +515,18 @@
         },
         {
           "id": "t_pennant",
-          "quad": [[0.555, 0.34], [0.635, 0.34], [0.635, 0.46], [0.555, 0.46]],
+          "quad": [[0.565, 0.345], [0.628, 0.345], [0.628, 0.395], [0.565, 0.395]],
           "text": "流动\n红旗",
           "hand": "print",
           "color": "#f0d58a",
-          "size": 0.38
+          "size": 0.4
         },
         {
           "id": "t_notice",
-          "quad": [[0.54, 0.32], [0.65, 0.32], [0.65, 0.5], [0.54, 0.5]],
+          "quad": [[0.545, 0.32], [0.636, 0.32], [0.636, 0.5], [0.545, 0.5]],
           "text": "关于高三\n（2）班□□\n同学夜不归宿\n的通报批评",
           "hand": "print",
-          "size": 0.125,
+          "size": 0.11,
           "when": {
             "all": [{"flag": "loop3f_lap", "gte": 2}, {"hour": {"eq": "00:00"}}, {"not": {"flag": "loop3f_broken"}}]
           },
@@ -519,7 +537,8 @@
         {
           "id": "pool",
           "kind": "light",
-          "rect": [0.3, 0.0, 0.7, 0.12],
+          "shape": "ellipse",
+          "rect": [0.26, 0.0, 0.74, 0.17],
           "color": "#e8f0ff",
           "strength": 0.3,
           "when": {"flag": "lights_out"}
@@ -535,6 +554,14 @@
       ],
       "variants": [
         {"id": "ST_C_DOOR_LIT", "when": {"not": {"flag": "lights_out"}}, "dark": {"mode": "none"}, "fade": 0},
+        {
+          "id": "ST_C_DOOR_IN_N",
+          "when": {"any": [{"hour": {"gte": "00:00"}}, {"loop": {"gte": 1}}]},
+          "fade": 0,
+          "addExits": [
+            {"id": "x_c_door_in", "to": "V_302_WINDOW", "area": [0.37, 0.12, 0.64, 0.85], "clip": "T_DOOR_IN_N"}
+          ]
+        },
         {
           "id": "ST_C_DOOR_PRE2300",
           "when": {"hour": {"eq": "23:00"}},
@@ -639,11 +666,11 @@
         },
         {
           "id": "t_pennant2",
-          "quad": [[0.536, 0.488], [0.726, 0.488], [0.726, 0.774], [0.536, 0.774]],
+          "quad": [[0.56, 0.5], [0.71, 0.5], [0.71, 0.62], [0.56, 0.62]],
           "text": "流动\n红旗",
           "hand": "print",
           "color": "#f0d58a",
-          "size": 0.38
+          "size": 0.4
         },
         {
           "id": "t_notice2",
@@ -762,7 +789,7 @@
       "text": [
         {
           "id": "t_board_rules",
-          "quad": [[0.505, 0.49], [0.605, 0.49], [0.605, 0.54], [0.505, 0.54]],
+          "quad": [[0.517, 0.565], [0.591, 0.545], [0.591, 0.585], [0.517, 0.605]],
           "text": "宿舍守则",
           "hand": "print",
           "size": 0.5,
@@ -774,10 +801,10 @@
         },
         {
           "id": "t_board_time",
-          "quad": [[0.615, 0.49], [0.715, 0.49], [0.715, 0.54], [0.615, 0.54]],
+          "quad": [[0.617, 0.538], [0.711, 0.51], [0.711, 0.548], [0.617, 0.576]],
           "text": "补课作息时间表",
           "hand": "print",
-          "size": 0.35,
+          "size": 0.42,
           "when": {
             "not": {
               "all": [{"flag": "loop3f_lap", "eq": 1}, {"hour": {"eq": "00:00"}}, {"not": {"flag": "loop3f_broken"}}]
@@ -786,7 +813,7 @@
         },
         {
           "id": "t_board_time_rows",
-          "quad": [[0.62, 0.56], [0.71, 0.56], [0.71, 0.7], [0.62, 0.7]],
+          "quad": [[0.617, 0.592], [0.709, 0.565], [0.708, 0.69], [0.616, 0.715]],
           "text": "22:40　班主任查寝\n23:00　宿管点名\n23:30　宿管查寝",
           "hand": "print",
           "color": "rgba(29, 27, 24, 0.75)",
@@ -799,11 +826,11 @@
         },
         {
           "id": "t_board_1999",
-          "quad": [[0.5, 0.48], [0.72, 0.48], [0.72, 0.92], [0.5, 0.92]],
-          "text": "一九九九年一月\n量化考核表\n三〇二：扣2分\n事由：夜不归宿1人",
+          "quad": [[0.616, 0.54], [0.712, 0.512], [0.7, 0.9], [0.608, 0.893]],
+          "text": "一九九九年一月\n量化考核表\n\n三〇二：扣2分\n事由：\n夜不归宿1人",
           "hand": "print",
           "color": "rgba(29, 27, 24, 0.8)",
-          "size": 0.072,
+          "size": 0.046,
           "when": {
             "all": [{"flag": "loop3f_lap", "eq": 1}, {"hour": {"eq": "00:00"}}, {"not": {"flag": "loop3f_broken"}}]
           }

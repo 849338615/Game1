@@ -88,7 +88,7 @@
     {"hotspot": "h_off_book", "expectView": "C_BOOK"},
     {"hotspot": "h_book_row6"},
     {"choose": 0},
-    {"trace": true, "expectFlag": {"name_attempts": 1, "name_written": null, "writing": null}},
+    {"trace": true, "expectFlag": {"name_attempts": 1, "name_written": null, "writing": false}},
     {"back": true, "expectView": "V_OFF_DESK"},
     {"real": 20},
     {"turn": "back", "expectView": "V_OFF_BACK"},

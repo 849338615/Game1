@@ -153,6 +153,7 @@
       "id": "sys_rules_photo",
       "on": "docClosed",
       "target": "D_RULES",
+      "when": {"not": {"flag": "rules_photo"}},
       "actions": [
         {"do": "if", "when": {"flag": "line_count8"}, "then": [{"do": "set", "flag": "photo_count8", "value": true}]},
         {"do": "if", "when": {"flag": "line_count7"}, "then": [{"do": "set", "flag": "photo_count7", "value": true}]},
@@ -165,6 +166,14 @@
         {"do": "notify", "text": "已拍下：宿舍守则", "icon": "clock"},
         {"do": "note", "note": "D_RULES_PHOTO"}
       ]
+    },
+    {
+      "id": "sys_locker_close",
+      "on": "leaveView",
+      "target": "C_LOCKER",
+      "once": false,
+      "background": true,
+      "actions": [{"do": "sound", "sound": "DR_LOCKER", "at": {"az": 340, "el": -10, "dist": 0.8}}]
     },
     {
       "id": "sys_rules_xu3",
@@ -313,13 +322,6 @@
       "actions": [{"do": "timer", "id": "stuck"}, {"do": "set", "flag": "beacon_loud", "value": false}]
     },
     {
-      "id": "sys_prog_loop3f_lap",
-      "on": "flag",
-      "target": "loop3f_lap",
-      "once": false,
-      "actions": [{"do": "timer", "id": "stuck"}, {"do": "set", "flag": "beacon_loud", "value": false}]
-    },
-    {
       "id": "sys_prog_loop3f_broken",
       "on": "flag",
       "target": "loop3f_broken",
@@ -383,13 +385,6 @@
       "actions": [{"do": "timer", "id": "stuck"}, {"do": "set", "flag": "beacon_loud", "value": false}]
     },
     {
-      "id": "sys_prog_loop4f_lap",
-      "on": "flag",
-      "target": "loop4f_lap",
-      "once": false,
-      "actions": [{"do": "timer", "id": "stuck"}, {"do": "set", "flag": "beacon_loud", "value": false}]
-    },
-    {
       "id": "sys_prog_loop4f_broken",
       "on": "flag",
       "target": "loop4f_broken",
@@ -413,7 +408,12 @@
     {"id": "sys_cmp_xu1", "on": "compare", "target": "r_xu1|D_ESSAY", "actions": [{"do": "note", "note": "N_CMP_XU"}]},
     {"id": "sys_cmp_xu2", "on": "compare", "target": "r_xu2|D_ESSAY", "actions": [{"do": "note", "note": "N_CMP_XU"}]},
     {"id": "sys_cmp_xu3", "on": "compare", "target": "r_xu3|D_ESSAY", "actions": [{"do": "note", "note": "N_CMP_XU"}]},
-    {"id": "sys_cmp_xu1n", "on": "compare", "target": "r_xu1|D_NOTE", "actions": [{"do": "note", "note": "N_CMP_XU"}]},
+    {"id": "sys_cmp_xu1n", "on": "compare", "target": "r_xu1|D_NOTE", "actions": [{"do": "note", "note": "N_CMP_XU_NOTE"}]},
+    {"id": "sys_cmp_xu2n", "on": "compare", "target": "r_xu2|D_NOTE", "actions": [{"do": "note", "note": "N_CMP_XU_NOTE"}]},
+    {"id": "sys_cmp_xu3n", "on": "compare", "target": "r_xu3|D_NOTE", "actions": [{"do": "note", "note": "N_CMP_XU_NOTE"}]},
+    {"id": "sys_cmp_xu1x", "on": "compare", "target": "r_xu1|D_XUEJI", "actions": [{"do": "note", "note": "N_CMP_XU_XUEJI"}]},
+    {"id": "sys_cmp_xu2x", "on": "compare", "target": "r_xu2|D_XUEJI", "actions": [{"do": "note", "note": "N_CMP_XU_XUEJI"}]},
+    {"id": "sys_cmp_xu3x", "on": "compare", "target": "r_xu3|D_XUEJI", "actions": [{"do": "note", "note": "N_CMP_XU_XUEJI"}]},
     {
       "id": "sys_cmp_hanA",
       "on": "compare",
@@ -595,6 +595,7 @@
       {"do": "save"}
     ],
     "hc_0444": [
+      {"do": "set", "flag": "js3_pending", "value": false},
       {"do": "set", "flag": "pipes_off", "value": true},
       {"do": "set", "flag": "beacon_loud", "value": false},
       {"do": "silence", "dur": 10},
@@ -642,7 +643,7 @@
       {"do": "set", "flag": "pipes_off", "value": false}
     ],
     "listen_bed1": [
-      {"do": "subtitle", "text": "〔李佳怡：慢，鼻子里轻轻哨响〕", "dur": 3.5},
+      {"do": "subtitle", "text": "〔李佳怡：慢，鼻子里带一点哨音〕", "dur": 3.5},
       {"do": "set", "flag": "breath_1", "value": true},
       {"do": "note", "note": "N_BR_1"}
     ],
@@ -719,7 +720,7 @@
       {"do": "set", "flag": "floor", "value": 2},
       {"do": "goto", "view": "V_ST_DOWN", "clip": "T_ST_DOWN_FAST"},
       {"do": "wait", "sec": 0.4},
-      {"do": "goto", "view": "V_HALL_ST_DOWN", "clip": "T_ST_DOWN_FAST"},
+      {"do": "goto", "view": "V_HALL_ST_DOWN", "clip": "T_ST_DOWN_FAST_1F"},
       {"do": "set", "flag": "floor", "value": 1}
     ],
     "descent_late_chain": [
@@ -762,7 +763,7 @@
           {"do": "wait", "sec": 0.3}
         ]
       },
-      {"do": "goto", "view": "V_HALL_ST_DOWN", "clip": "T_ST_DOWN_FAST"},
+      {"do": "goto", "view": "V_HALL_ST_DOWN", "clip": "T_ST_DOWN_FAST_1F"},
       {"do": "set", "flag": "floor", "value": 1}
     ],
     "skip_hour": [

@@ -17,7 +17,7 @@
       "still": "assets/img/v_ext_porch.webp",
       "depth": "assets/depth/v_ext_porch.png",
       "dark": {"mode": "none"},
-      "layers": [{"id": "snow", "kind": "snow", "wind": 0.2, "strength": 0.6}],
+      "layers": [{"id": "snow", "kind": "snow", "wind": 0.2, "strength": 0.6, "rect": [0.355, 0.15, 0.66, 0.88]}],
       "variants": [
         {"id": "VAR_EXT_DAWN", "when": {"flag": "end1_ext"}, "still": "assets/img/var_ext_dawn.webp"},
         {"id": "VAR_EXT_MOTHER", "when": {"flag": "end1_mother"}, "still": "assets/img/var_ext_mother.webp", "fade": 3}

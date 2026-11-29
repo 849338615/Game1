@@ -28,21 +28,23 @@
       "depth": "assets/depth/v_laundry.png",
       "dark": {"mode": "shader", "level": 0.9, "glow": 0.5},
       "exits": [
-        {"id": "x_laundry_back", "to": "V_HALL_DOORS", "area": [0.04, 0.86, 0.72, 1.0], "style": "walk", "minutes": 1}
+        {"id": "x_laundry_back", "to": "V_HALL_DOORS", "area": [0.04, 0.8, 0.72, 1.0], "style": "walk", "minutes": 1}
       ],
-      "hotspots": [{"id": "h_laundry_cabinet", "area": [0.75, 0.18, 0.86, 0.7], "closeup": "C_LOSTFOUND"}],
+      "hotspots": [{"id": "h_laundry_cabinet", "area": [0.75, 0.12, 0.96, 0.84], "closeup": "C_LOSTFOUND"}],
       "text": [
         {
           "id": "t_lf_card",
-          "quad": [[0.79, 0.33], [0.83, 0.33], [0.83, 0.4], [0.79, 0.4]],
+          "quad": [[0.7985, 0.347], [0.8225, 0.336], [0.8215, 0.393], [0.797, 0.398]],
           "text": "失物\n招领",
           "hand": "print",
-          "size": 0.35
+          "size": 0.25
         }
       ],
       "layers": [
-        {"id": "window", "kind": "light", "rect": [0.41, 0.21, 0.59, 0.52], "color": "#8fa6c8", "strength": 0.2}
+        {"id": "window", "kind": "light", "rect": [0.41, 0.21, 0.59, 0.52], "color": "#8fa6c8", "strength": 0.2},
+        {"id": "snow", "kind": "snow", "rect": [0.42, 0.235, 0.575, 0.515], "wind": 0}
       ],
+      "variants": [{"id": "ST_LAUNDRY_DAWN", "when": {"flag": "dawn"}, "dark": {"mode": "none"}, "fade": 0}],
       "parallax": 1
     },
     {
@@ -57,13 +59,14 @@
       "text": [
         {
           "id": "t_lf_tag",
-          "quad": [[0.485, 0.63], [0.54, 0.63], [0.54, 0.74], [0.485, 0.74]],
+          "quad": [[0.483, 0.662], [0.537, 0.662], [0.537, 0.735], [0.483, 0.735]],
           "text": "三〇二\n许\n待领",
           "hand": "han",
           "color": "#27408b",
-          "size": 0.204
+          "size": 0.25
         }
       ],
+      "variants": [{"id": "ST_LOSTFOUND_DAWN", "when": {"flag": "dawn"}, "dark": {"mode": "none"}, "fade": 0}],
       "back": "V_LAUNDRY",
       "parallax": 0.6
     }

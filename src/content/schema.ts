@@ -254,6 +254,15 @@ export interface Clip {
   footsteps?: boolean
   /** seconds: final crossfade from the clip's last frame into the target view (default 0.13) */
   endFade?: number
+  /** the footage is already dark (cut from a DRK_ edit): as an overlay on a dark view it replaces the dark layer
+   *  as it is, instead of being graded again (the beam still shows the lit still) */
+  dark?: boolean
+  /** frame 0 is this much tighter than the start still (1.02 = 2 % zoomed in): during the start dissolve the view
+   *  pushes in to the clip's framing, so the dissolve does not double-expose (0.95..1.1, default 1) */
+  startZoom?: number
+  /** seconds: the dissolve from the view into the clip's frame 0 (default 0.15; longer for a clip that starts on
+   *  black) */
+  startFade?: number
 }
 export const Clip = z.object({
   id: z.string(), kind: z.enum(['loop', 'transition', 'interaction', 'story', 'jumpscare']), file: z.string(),
@@ -262,6 +271,7 @@ export const Clip = z.object({
     gradeOf: z.string().optional(), grade: ClipGrade.optional(), trim: z.tuple([z.number().min(0), z.number().min(0)]).optional() }).strict().optional(),
   region: Rect.optional(), cues: z.array(Cue).optional(), essential: z.boolean().optional(),
   footsteps: z.boolean().optional(), endFade: z.number().min(0).optional(),
+  dark: z.boolean().optional(), startZoom: z.number().min(0.95).max(1.1).optional(), startFade: z.number().min(0).max(2).optional(),
 }).strict()
 
 export interface Sound {
@@ -443,9 +453,10 @@ export interface SceneLayer {
   /** 0..2, default 1 (light intensity, particle density, frost coverage) */ strength?: number
   /** CSS hex tint */ color?: string
   /** light: additive bloom 0..2 (default 0) */ glow?: number
-  /** light only; dead = darkens the area, even under the beam */
-  pattern?: 'steady' | 'flicker' | 'pulse' | 'strobe' | 'dead'
-  /** Hz for flicker / pulse / strobe */ rate?: number
+  /** light only; dead = darkens the area, even under the beam; hum = a healthy fluorescent tube (faint shimmer, a
+   *  rare short dip), flicker = a failing one */
+  pattern?: 'steady' | 'flicker' | 'pulse' | 'strobe' | 'dead' | 'hum'
+  /** Hz for flicker / pulse / strobe / hum */ rate?: number
   /** light: rect or ellipse (default rect) */ shape?: 'rect' | 'ellipse'
   /** light: glide rect → to over dur seconds after activation (beam sweep, flare) */ to?: Rect; dur?: number
   /** snow / steam / dust: horizontal drift −1..1 (snow 0 = straight down) */ wind?: number
@@ -455,7 +466,7 @@ export const SceneLayer = z.object({
   id: z.string(), kind: z.enum(['light', 'snow', 'steam', 'dust', 'frost']), rect: Rect.optional(), when: Condition.optional(),
   in: z.number().min(0).optional(), out: z.number().min(0).optional(), strength: z.number().min(0).max(2).optional(),
   color: z.string().optional(), glow: z.number().min(0).max(2).optional(),
-  pattern: z.enum(['steady', 'flicker', 'pulse', 'strobe', 'dead']).optional(), rate: z.number().positive().optional(),
+  pattern: z.enum(['steady', 'flicker', 'pulse', 'strobe', 'dead', 'hum']).optional(), rate: z.number().positive().optional(),
   shape: z.enum(['rect', 'ellipse']).optional(), to: Rect.optional(), dur: z.number().positive().optional(),
   wind: z.number().min(-1).max(1).optional(), from: z.enum(['top', 'bottom', 'left', 'right', 'center', 'all']).optional(),
 }).strict()

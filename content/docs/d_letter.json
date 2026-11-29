@@ -1,6 +1,6 @@
 {
  "id": "D_LETTER",
- "title": "妈的信",
+ "title": "许静妈妈的信",
  "paper": "old",
  "keep": true,
  "section": "files",
@@ -33,6 +33,13 @@
      "text": "妈",
      "hand": "girls",
      "size": 1.15,
+     "color": "#2b2723",
+     "align": "right"
+    },
+    {
+     "text": "（村小学王老师代笔）",
+     "hand": "girls",
+     "size": 0.8,
      "color": "#2b2723",
      "align": "right"
     }

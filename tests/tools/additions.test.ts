@@ -54,7 +54,7 @@ describe('derived clips: grade / trim (C22)', () => {
   it('trims before the op and fits to the duration last (fade times scaled into the pre-fit timeline)', () => {
     const f = derivedFilter({ op: 'retime', srcFrames: 90, duration: 3.2, trim: [0, 1.6], grade: { fadeOut: 0.8 } })
     // 1.6 s = 48 frames, fitted to 96: fade-out 2.4–3.2 s after the fit = 1.2–1.6 s before it
-    expect(f.graph).toBe('[0:v]trim=start=0:end=1.6,setpts=PTS-STARTPTS,setpts=N/(30*TB)[d];[d]fade=t=out:st=1.2:d=0.4,setpts=PTS*2.000000,fps=30,format=yuv420p,setsar=1[v]')
+    expect(f.graph).toBe('[0:v]trim=start=0:end=1.6,setpts=PTS-STARTPTS,setpts=N/(30*TB)[d];[d]fade=t=out:st=1.2:d=0.4,setpts=PTS*2.000000,minterpolate=fps=30:mi_mode=blend,tpad=stop_mode=clone:stop_duration=0.5,format=yuv420p,setsar=1[v]')
     expect(f.frames).toBe(96)
     const r = derivedFilter({ op: 'reverse', srcFrames: 60, duration: 1, trim: [0.5, 1.5] })
     expect(r.graph).toBe('[0:v]trim=start=0.5:end=1.5,setpts=PTS-STARTPTS,reverse,setpts=PTS-STARTPTS[d];[d]format=yuv420p,setsar=1[v]')
@@ -64,9 +64,27 @@ describe('derived clips: grade / trim (C22)', () => {
     expect(derivedFilter({ op: 'grade', srcFrames: 30, duration: 1, grade: { exposure: -1 }, exposure: false }).graph).toContain('eq=brightness=-0.25,')
     expect(derivedFilter({ op: 'grade', srcFrames: 30, duration: 1, grade: { exposure: 0, saturation: 1, tint: [1, 1, 1] } }).graph).toBe('[0:v]setpts=N/(30*TB)[d];[d]format=yuv420p,setsar=1[v]')
   })
+  it('gives trimmed derived loops a tail → head seam blend, and interpolates slow-downs (polish round 1)', () => {
+    // L_WR_TAPRUN_LOOP: 120 source frames, trim [1, 4] = 90 frames, seam K = 8 → 83 frames, fitted to 90
+    const t = derivedFilter({ op: 'retime', srcFrames: 120, duration: 3, trim: [1, 4], loop: true })
+    expect(t.graph).toContain('blend=all_expr=')
+    expect(t.graph).toContain('trim=start_frame=82:end_frame=90')
+    expect(t.graph).toContain('concat=n=3')
+    expect(t.frames).toBe(90)
+    // a retimed loop gets the seam blend too; a 1.5× slow-down interpolates instead of repeating frames
+    const slow = derivedFilter({ op: 'retime', srcFrames: 120, duration: 6, loop: true })
+    expect(slow.graph).toContain('blend=all_expr')
+    expect(slow.graph).toContain('minterpolate=fps=30:mi_mode=blend')
+    expect(slow.frames).toBe(180)
+    // a graded copy of a loop keeps the source's own seam, and a non-loop retime never blends
+    expect(derivedFilter({ op: 'grade', srcFrames: 120, duration: 4, loop: true }).graph).not.toContain('blend=all_expr')
+    expect(derivedFilter({ op: 'retime', srcFrames: 120, duration: 6 }).graph).not.toContain('blend=all_expr')
+    // speed-ups keep the plain fps filter
+    expect(derivedFilter({ op: 'retime', srcFrames: 84, duration: 2.2 }).graph).toContain(',fps=30,')
+  })
   it('keeps the existing reverse / ping-pong / retime graphs', () => {
     expect(derivedFilter({ op: 'pingpong', srcFrames: 60, duration: 3.967 }).frames).toBe(119)
-    expect(derivedFilter({ op: 'retime', srcFrames: 45, duration: 2.5 }).graph).toBe('[0:v]setpts=N/(30*TB)[d];[d]setpts=PTS*1.666667,fps=30,format=yuv420p,setsar=1[v]')
+    expect(derivedFilter({ op: 'retime', srcFrames: 45, duration: 2.5 }).graph).toBe('[0:v]setpts=N/(30*TB)[d];[d]setpts=PTS*1.666667,minterpolate=fps=30:mi_mode=blend,tpad=stop_mode=clone:stop_duration=0.5,format=yuv420p,setsar=1[v]')
   })
 })
 

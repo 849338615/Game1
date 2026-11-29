@@ -7,6 +7,8 @@
  *   - update(list, now, initial) upserts by id. Layers present when a scene is created show at once (initial);
  *     later additions ramp in with `in`, `active` flips ramp with `in` / `out`, and a layer missing from a later
  *     list fades out with its last known `out`, then is dropped.
+ *   - arrive(now, maxIn): the scene comes on screen out of a clip (clips draw no layers), so its active layers ramp
+ *     in from nothing (at most maxIn seconds) instead of popping in at full strength.
  *   - at most MAX_LAYERS ids are kept; the rest are ignored with a single warning.
  * Times are seconds on one clock (the Director uses performance.now() / 1000).
  * pack() runs per scene per frame and allocates nothing: the draw order is cached until the states change, and a
@@ -36,7 +38,7 @@ export const LAYER_DEFAULTS = {
 }
 
 /** pattern rate when `rate` is unset (Hz) */
-export const DEFAULT_RATE: Record<LayerPattern, number> = { steady: 0, flicker: 9, pulse: 0.6, strobe: 8, dead: 0 }
+export const DEFAULT_RATE: Record<LayerPattern, number> = { steady: 0, flicker: 9, pulse: 0.6, strobe: 8, dead: 0, hum: 2 }
 
 export const KIND_CODE: Record<LayerKind, number> = { light: 0, snow: 1, steam: 2, dust: 3, frost: 4 }
 export const FROM_CODE: Record<LayerFrom, number> = { all: 0, top: 1, bottom: 2, left: 3, right: 4, center: 5 }
@@ -67,6 +69,8 @@ export interface LayerState {
   seed: number
   /** position in the latest list */
   order: number
+  /** seconds of the current in-ramp when it is not the layer's `in` (arrival after a clip, see LayerSet.arrive) */
+  rampIn?: number
 }
 
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
@@ -80,9 +84,9 @@ export function outSec(l: ResolvedLayer): number {
 }
 
 /** 0..1 visibility from the in/out ramp (linear), given the active flag and the last flip */
-export function layerAlpha(st: Pick<LayerState, 'layer' | 'active' | 'changedAt' | 'from'>, now: number): number {
+export function layerAlpha(st: Pick<LayerState, 'layer' | 'active' | 'changedAt' | 'from' | 'rampIn'>, now: number): number {
   const target = st.active ? 1 : 0
-  const dur = st.active ? inSec(st.layer) : outSec(st.layer)
+  const dur = st.active ? (finite(st.rampIn) && st.rampIn >= 0 ? st.rampIn : inSec(st.layer)) : outSec(st.layer)
   if (dur <= 0) return target
   const t = clamp01((now - st.changedAt) / dur)
   return clamp01(st.from + (target - st.from) * t)
@@ -102,6 +106,12 @@ export function patternIntensity(pattern: LayerPattern | undefined, rate: number
       const h = hash1(slot * 7919 + seed * 104729)
       if (h < 0.3) return 0.05 + 0.3 * hash1(slot * 31 + seed * 17 + 5)
       return clamp01(0.9 + 0.1 * noise1(t * hz * 3, seed))
+    }
+    case 'hum': {
+      // a healthy tube: a faint shimmer, and now and then (1 slot in 20) a short dip at the start of a slot
+      const slot = Math.floor(t * hz)
+      if (hash1(slot * 7919 + seed * 104729) < 0.05 && t * hz - slot < 0.3) return 0.72
+      return 0.96 + 0.04 * noise1(t * 25, seed)
     }
     case 'pulse':
       return 0.5 + 0.5 * Math.sin(2 * Math.PI * hz * t)
@@ -294,6 +304,7 @@ export class LayerSet {
           if (active && (!st.active || st.removed)) st.activatedAt = now
           st.active = active
           st.removed = false
+          st.rampIn = undefined
         }
         st.layer = l
         st.order = order
@@ -306,6 +317,26 @@ export class LayerSet {
       st.changedAt = now
       st.active = false
       st.removed = true
+      st.rampIn = undefined
+    }
+    this.ordered = null
+    this.prune(now)
+  }
+
+  /**
+   * The scene comes on screen out of a clip, which draws no layers: every active layer ramps in from nothing over its
+   * `in`, at most `maxIn` seconds (an `in` of 0 still shows at once), and its glide restarts; layers that are off or
+   * fading out are hidden at once. Without this they would pop in at full strength inside the clip's end dissolve.
+   */
+  arrive(now: number, maxIn: number): void {
+    for (const st of this.states.values()) {
+      st.from = 0
+      st.changedAt = now
+      st.rampIn = undefined
+      if (st.active && !st.removed) {
+        st.activatedAt = now
+        st.rampIn = Math.min(inSec(st.layer), Math.max(0, maxIn))
+      }
     }
     this.ordered = null
     this.prune(now)

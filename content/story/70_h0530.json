@@ -150,6 +150,20 @@
           {
             "do": "sound",
             "sound": "EL_SCHOOL_BELL"
+          },
+          {
+            "do": "set",
+            "flag": "lights_out",
+            "value": false
+          },
+          {
+            "do": "set",
+            "flag": "dawn",
+            "value": true
+          },
+          {
+            "do": "sound",
+            "sound": "OS_TUBE_CLUNK_ON"
           }
         ],
         "else": [
@@ -157,22 +171,42 @@
             "do": "sound",
             "sound": "EL_SCHOOL_BELL",
             "fadeIn": 2
+          },
+          {
+            "do": "effect",
+            "kind": "fadeOut",
+            "dur": 0.3
+          },
+          {
+            "do": "wait",
+            "sec": 0.3
+          },
+          {
+            "do": "set",
+            "flag": "lights_out",
+            "value": false
+          },
+          {
+            "do": "set",
+            "flag": "dawn",
+            "value": true
+          },
+          {
+            "do": "sound",
+            "sound": "OS_TUBE_CLUNK_ON",
+            "at": {
+              "az": 0,
+              "el": 70,
+              "dist": 5
+            },
+            "gain": 0.35
+          },
+          {
+            "do": "effect",
+            "kind": "fadeIn",
+            "dur": 1.5
           }
         ]
-      },
-      {
-        "do": "set",
-        "flag": "lights_out",
-        "value": false
-      },
-      {
-        "do": "set",
-        "flag": "dawn",
-        "value": true
-      },
-      {
-        "do": "sound",
-        "sound": "OS_TUBE_CLUNK_ON"
       },
       {
         "do": "sound",

@@ -27,6 +27,25 @@
           "value": true
         },
         {
+          "do": "if",
+          "when": {
+            "setting": "jumpScares",
+            "eq": true
+          },
+          "then": [
+            {
+              "do": "flashlight",
+              "flicker": 0.9
+            }
+          ],
+          "else": [
+            {
+              "do": "flashlight",
+              "flicker": 0.35
+            }
+          ]
+        },
+        {
           "do": "jumpScare",
           "id": "JS3",
           "sound": "M_EXERCISE",
@@ -127,6 +146,10 @@
         {
           "do": "wait",
           "sec": 10
+        },
+        {
+          "do": "flashlight",
+          "flicker": 0
         },
         {
           "do": "stopSound",
@@ -270,6 +293,10 @@
               "value": true
             },
             {
+              "do": "timer",
+              "id": "han_door"
+            },
+            {
               "do": "run",
               "seq": "han_rattle_0444"
             },
@@ -297,8 +324,40 @@
               "do": "set",
               "flag": "han_at_door",
               "value": false
+            },
+            {
+              "do": "timer",
+              "id": "han_door",
+              "stop": true
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "h44_han_door_end",
+      "on": "condition",
+      "when": {
+        "all": [
+          {
+            "flag": "han_at_door"
+          },
+          {
+            "timer": "han_door",
+            "gte": 37
+          }
+        ]
+      },
+      "actions": [
+        {
+          "do": "set",
+          "flag": "han_at_door",
+          "value": false
+        },
+        {
+          "do": "timer",
+          "id": "han_door",
+          "stop": true
         }
       ]
     },
@@ -320,19 +379,19 @@
           "value": false
         },
         {
+          "do": "timer",
+          "id": "han_door",
+          "stop": true
+        },
+        {
           "do": "sound",
           "sound": "DR_CHAIN_RATTLE",
           "at": {
             "az": 180,
             "el": 0,
             "dist": 4
-          }
-        },
-        {
-          "do": "effect",
-          "kind": "shake",
-          "dur": 0.5,
-          "strength": 0.15
+          },
+          "gain": 0.45
         },
         {
           "do": "sound",
@@ -427,10 +486,6 @@
           {
             "flag": "erasure",
             "gte": 2
-          },
-          {
-            "flag": "erasure",
-            "lt": 3
           }
         ]
       },
@@ -997,6 +1052,10 @@
                   "do": "set",
                   "flag": "v13_playing",
                   "value": true
+                },
+                {
+                  "do": "timer",
+                  "id": "v13"
                 }
               ]
             }
@@ -1014,22 +1073,28 @@
     },
     {
       "id": "h44_v13_end",
-      "on": "flag",
-      "target": "v13_playing",
+      "on": "condition",
       "when": {
-        "flag": "v13_playing"
+        "all": [
+          {
+            "flag": "v13_playing"
+          },
+          {
+            "timer": "v13",
+            "gte": 28.5
+          }
+        ]
       },
-      "once": false,
-      "background": true,
       "actions": [
-        {
-          "do": "wait",
-          "sec": 28.5
-        },
         {
           "do": "set",
           "flag": "v13_playing",
           "value": false
+        },
+        {
+          "do": "timer",
+          "id": "v13",
+          "stop": true
         }
       ]
     },
@@ -1504,6 +1569,56 @@
     ],
     "write_from_memory": [
       {
+        "do": "set",
+        "flag": "writing",
+        "value": true
+      },
+      {
+        "do": "cancel",
+        "trigger": "h44_call_c01"
+      },
+      {
+        "do": "cancel",
+        "trigger": "h44_call_c02"
+      },
+      {
+        "do": "cancel",
+        "trigger": "h44_call_c03"
+      },
+      {
+        "do": "cancel",
+        "trigger": "h44_call_c04"
+      },
+      {
+        "do": "cancel",
+        "trigger": "h44_call_c05"
+      },
+      {
+        "do": "stopSound",
+        "sound": "C01",
+        "fade": 0.1
+      },
+      {
+        "do": "stopSound",
+        "sound": "C02",
+        "fade": 0.1
+      },
+      {
+        "do": "stopSound",
+        "sound": "C03",
+        "fade": 0.1
+      },
+      {
+        "do": "stopSound",
+        "sound": "C04",
+        "fade": 0.1
+      },
+      {
+        "do": "stopSound",
+        "sound": "C05",
+        "fade": 0.1
+      },
+      {
         "do": "inc",
         "flag": "name_attempts"
       },
@@ -1580,6 +1695,11 @@
             "note": "N_Q_COPY"
           }
         ]
+      },
+      {
+        "do": "set",
+        "flag": "writing",
+        "value": false
       }
     ],
     "nudge1_0444": [

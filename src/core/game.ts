@@ -33,7 +33,7 @@ import { cctvStamp, formatClock } from './clock'
 import { indexContent, type ContentIndex } from './graph'
 import { GyroTracker } from './gyro'
 import { planPreload } from './preload'
-import { clipRef as makeClipRef, interactiveKey, layersKey, resolveThreads, resolveView, soundsKey, variantTransition, visualKey, type ResolvedExit, type ResolvedViewEx } from './resolve'
+import { clipRef as makeClipRef, interactiveKey, layersKey, resolveThreads, resolveView, revealOnArrival, soundsKey, variantTransition, visualKey, type ResolvedExit, type ResolvedViewEx } from './resolve'
 import { SaveStore, defaultStore, loadSettings, sanitizeSettings, saveSettings, type KeyValueStore } from './save'
 import { startMinute } from './state'
 import { createStoryEngine, type HostCallOpts, type StoryHost, type StoryRuntime } from './story'
@@ -675,7 +675,7 @@ export class Game implements StoryHost {
       else this.returnStack.push(from)
       const ok = await this.arrive(exit.to, async to => {
         if (clip) {
-          await this.renderer.transition(clip, to, {
+          await this.renderer.transition(this.arrivalRef(clip, to), to, {
             onStart: t0 => {
               this.scheduleCues(clip.id, t0)
               if (clipDef?.footsteps !== false) safely(() => this.audio.footsteps(surface, Math.max(2, Math.round(clip.duration * 1.7)), clip.duration), this.warn, 'audio.footsteps')
@@ -801,7 +801,7 @@ export class Game implements StoryHost {
     this.busyInput++
     try {
       await this.arrive(target, to =>
-        ref ? this.renderer.transition(ref, to, { onStart: t0 => this.scheduleCues(ref.id, t0) }) : this.renderer.move(to, 'fade'),
+        ref ? this.renderer.transition(this.arrivalRef(ref, to), to, { onStart: t0 => this.scheduleCues(ref.id, t0) }) : this.renderer.move(to, 'fade'),
       { timeoutMs: ((ref?.duration ?? 1) + 12) * 1000 })
     } finally {
       this.busyInput--
@@ -818,6 +818,31 @@ export class Game implements StoryHost {
   clipRef(id: string, region?: Rect): ResolvedClipRef | undefined {
     const ref = makeClipRef(this.index.clips, { clip: id, region }, this.warn)
     return ref
+  }
+
+  private endStills = new Map<string, string | null>()
+
+  /** the still a clip was made to end on: its `to` id names a view or a variant (null when it names neither) */
+  private clipEndStill(clipId: string): string | undefined {
+    const to = this.index.clips.get(clipId)?.to
+    if (!to) return undefined
+    let still = this.endStills.get(to)
+    if (still === undefined) {
+      still = this.index.views.get(to)?.view.still ?? null
+      if (!still) {
+        for (const { view } of this.index.views.values()) {
+          const v = view.variants?.find(x => x.id === to)
+          if (v) { still = v.still ?? view.still ?? null; break }
+        }
+      }
+      this.endStills.set(to, still)
+    }
+    return still ?? undefined
+  }
+
+  /** a transition clip into `to`, with a reveal dissolve when the arrival is not the still the clip ends on */
+  private arrivalRef(ref: ResolvedClipRef, to: ResolvedViewEx): ResolvedClipRef {
+    return revealOnArrival(ref, this.clipEndStill(ref.id), to.still)
   }
 
   /**
@@ -1437,7 +1462,7 @@ export class Game implements StoryHost {
     if (kind === 'scene') this.returnStack = []
     else if (this.state.view !== view && this.index.views.has(this.state.view)) this.returnStack.push(this.state.view)
     await this.arrive(view, to =>
-      ref ? this.renderer.transition(ref, to, { onStart: t0 => this.scheduleCues(ref.id, t0) }) : this.renderer.showView(to, style ?? 'fade'),
+      ref ? this.renderer.transition(this.arrivalRef(ref, to), to, { onStart: t0 => this.scheduleCues(ref.id, t0) }) : this.renderer.showView(to, style ?? 'fade'),
     { yawMs: ref ? ref.duration * 1000 : 0, timeoutMs: ((ref?.duration ?? 2) + 12) * 1000 })
   }
 

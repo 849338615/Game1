@@ -50,7 +50,24 @@ export function clipRef(clips: ClipLookup, ref: LoopRef | undefined | null, warn
     id: c.id, file: c.file, duration: c.duration > 0 ? c.duration : 0,
     ...(region ? { region: [...region] as typeof region } : {}),
     ...(typeof c.endFade === 'number' && Number.isFinite(c.endFade) ? { endFade: c.endFade } : {}),
+    ...(c.dark === true ? { dark: true } : {}),
+    ...(typeof c.startZoom === 'number' && Number.isFinite(c.startZoom) && c.startZoom > 0 ? { startZoom: c.startZoom } : {}),
+    ...(typeof c.startFade === 'number' && Number.isFinite(c.startFade) && c.startFade >= 0 ? { startFade: c.startFade } : {}),
   }
+}
+
+/** endFade (s) for a clip that ends on a different picture than the one it arrives at */
+export const REVEAL_END_FADE = 0.6
+
+/**
+ * A transition clip ends on the still it was made for (Clip.to). When the arrival resolves to another still (a
+ * variant: wet prints, an open roof door, an empty key hook), a short dissolve reads as the picture morphing; hold
+ * the clip's last frame and dissolve over REVEAL_END_FADE instead, so the change reads as a reveal. A clip's own
+ * longer endFade, or an endFade of 0 (a deliberate hard cut), is kept.
+ */
+export function revealOnArrival(ref: ResolvedClipRef, endStill: string | undefined, arrivalStill: string | undefined): ResolvedClipRef {
+  if (!endStill || !arrivalStill || endStill === arrivalStill || ref.endFade === 0) return ref
+  return { ...ref, endFade: Math.max(ref.endFade ?? 0.13, REVEAL_END_FADE) }
 }
 
 function upsert<T extends { id: string }>(list: T[], items: readonly T[] | undefined): void {

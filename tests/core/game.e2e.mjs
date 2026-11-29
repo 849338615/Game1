@@ -71,12 +71,14 @@ try {
   const exit = await page.evaluate(() => window.__dorm7.exits().find(e => !e.blocked))
   if (exit) {
     const [fx, fy] = centre(exit.area)
+    // the content may start before 23:00 (a negative minute): measure the move's beats from where the clock stood
+    const m0 = await page.evaluate(() => window.__dorm7.state().minute)
     await tapFrame(page, fx, fy)
     await page.waitForFunction(to => window.__test.game.current?.id === to, exit.to, { timeout: 10000 })
     await idle(page)
     check(await view(page) === exit.to, `tap on exit ${exit.id} → ${exit.to}`)
     const m = await page.evaluate(() => window.__dorm7.state().minute)
-    check(m >= 1 && m <= 2, `beats clock advanced on the move (${m})`)
+    check(m - m0 >= 1 && m - m0 <= 2, `beats clock advanced on the move (${m0} → ${m})`)
     await page.screenshot({ path: `${SHOTS}/02-after-exit.png` })
   } else check(false, 'start view has an exit')
 

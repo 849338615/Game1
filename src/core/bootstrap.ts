@@ -39,15 +39,22 @@ export interface AppOptions {
 
 const el = (id: string) => document.getElementById(id)
 
-/** fatal start-up error: a Chinese headline for the player, the technical detail below it */
-function showBootPanel(title: string, lines: string[]): void {
+/** shown under the headline to players (the technical detail goes to the console only) */
+const BOOT_HINT = '请刷新页面重试'
+
+/**
+ * Fatal start-up error: a Chinese headline for the player. The technical detail (English, stack traces) is always
+ * logged; it is shown under the headline only in dev (`detail`), players get a short Chinese hint instead.
+ */
+function showBootPanel(title: string, lines: string[], detail = false): void {
+  console.error('[boot]', title, ...lines)
   const box = el('boot')
-  if (!box) { console.error(title, lines); return }
+  if (!box) return
   box.textContent = ''
   const h = document.createElement('h1')
   h.textContent = title
   const pre = document.createElement('pre')
-  pre.textContent = lines.join('\n')
+  pre.textContent = detail ? lines.join('\n') : title.includes('刷新') ? '' : BOOT_HINT
   box.append(h, pre)
   box.style.display = 'block'
 }
@@ -79,13 +86,13 @@ export async function startApp(f: AppFactories, opts: AppOptions = {}): Promise<
   try {
     content = opts.content ?? loadBundledContent()
   } catch (e) {
-    showBootPanel('游戏数据无法载入', ['Content failed to load', String(e)])
+    showBootPanel('游戏数据无法载入', ['Content failed to load', String(e)], dev)
     return null
   }
   if (dev) {
     const errors = validateContent(content)
     if (errors.length) {
-      showBootPanel('游戏数据有误', ['Content validation failed', ...errors])
+      showBootPanel('游戏数据有误', ['Content validation failed', ...errors], dev)
       return null
     }
   }
@@ -99,7 +106,7 @@ export async function startApp(f: AppFactories, opts: AppOptions = {}): Promise<
   const uiRoot = el('ui')
   const surface = el('game')
   if (!canvas || !overlay || !uiRoot || !surface) {
-    showBootPanel('页面结构缺失', ['Page structure missing: index.html needs #game, #stage, #overlay and #ui'])
+    showBootPanel('页面结构缺失', ['Page structure missing: index.html needs #game, #stage, #overlay and #ui'], dev)
     return null
   }
 
@@ -114,7 +121,7 @@ export async function startApp(f: AppFactories, opts: AppOptions = {}): Promise<
     ui = f.createUI()
     ui.mount(uiRoot, bus, g?.strings ?? {})
   } catch (e) {
-    showBootPanel('游戏无法启动，请刷新页面', ['Engine failed to start', String((e as Error)?.stack ?? e)])
+    showBootPanel('游戏无法启动，请刷新页面', ['Engine failed to start', String((e as Error)?.stack ?? e)], dev)
     return null
   }
   try { await renderer.init(canvas, overlay) } catch (e) { console.error('[boot] renderer.init failed', e) }

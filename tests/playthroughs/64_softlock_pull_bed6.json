@@ -28,7 +28,7 @@
     {"exit": "x_c_west_lap", "expectFlag": {"loop3f_lap": 2}},
     {"exit": "x_c_west_lap", "expectFlag": {"loop3f_lap": 3}},
     {"exit": "x_c_west_turnback", "expectView": "V_C_EAST", "expectFlag": {"loop3f_broken": true, "js1_armed": false}},
-    {"real": 500, "expectHour": "01:00", "expectView": "V_C_EAST"},
+    {"real": 290, "expectHour": "01:00", "expectView": "V_C_EAST"},
     {"exit": "x_c_east_gate", "expectView": "V_ST_DOWN", "expectFlag": {"floor": 3}},
     {"exit": "x_st_down_first", "expectView": "V_HALL_ST_DOWN", "expectFlag": {"floor": 1}},
     {"turn": "back", "expectView": "V_HALL_WINDOW"},

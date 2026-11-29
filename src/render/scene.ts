@@ -118,7 +118,7 @@ export class Scene {
   overlayRegion: Rect | undefined
   overlayAlpha = 0
   /** temporary overlay from playClip(layer 'overlay') */
-  overlayOverride: { entry: VideoEntry; region?: Rect; fade: number } | null = null
+  overlayOverride: { entry: VideoEntry; region?: Rect; fade: number; dark?: boolean } | null = null
   /** procedural layers (light, snow, steam, dust, frost) */
   readonly layers = new LayerSet()
   /** heavy static over this scene (a dead channel in a split CCTV monitor), 0..1 */
@@ -170,9 +170,10 @@ export class Scene {
   }
 
   /** the overlay actually drawn: a playClip override wins over the view's own overlay */
-  activeOverlay(): { entry: VideoEntry; region?: Rect; alpha: number } | null {
-    if (this.overlayOverride) return { entry: this.overlayOverride.entry, region: this.overlayOverride.region, alpha: this.overlayAlpha * this.overlayOverride.fade }
-    if (this.overlay) return { entry: this.overlay, region: this.overlayRegion, alpha: this.overlayAlpha }
+  activeOverlay(): { entry: VideoEntry; region?: Rect; alpha: number; dark?: boolean } | null {
+    const o = this.overlayOverride
+    if (o) return { entry: o.entry, region: o.region, alpha: this.overlayAlpha * o.fade, ...(o.dark ? { dark: true } : {}) }
+    if (this.overlay) return { entry: this.overlay, region: this.overlayRegion, alpha: this.overlayAlpha, ...(this.spec.overlay?.dark ? { dark: true } : {}) }
     return null
   }
 

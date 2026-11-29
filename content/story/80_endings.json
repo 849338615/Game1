@@ -834,13 +834,59 @@
         "open": false
       },
       {
-        "do": "set",
-        "flag": "lights_out",
-        "value": false
-      },
-      {
-        "do": "sound",
-        "sound": "OS_TUBE_CLUNK_ON"
+        "do": "if",
+        "when": {
+          "setting": "jumpScares",
+          "eq": true
+        },
+        "then": [
+          {
+            "do": "set",
+            "flag": "lights_out",
+            "value": false
+          },
+          {
+            "do": "sound",
+            "sound": "OS_TUBE_CLUNK_ON",
+            "at": {
+              "az": 0,
+              "el": 70,
+              "dist": 4
+            },
+            "gain": 0.5
+          }
+        ],
+        "else": [
+          {
+            "do": "effect",
+            "kind": "fadeOut",
+            "dur": 0.3
+          },
+          {
+            "do": "wait",
+            "sec": 0.3
+          },
+          {
+            "do": "set",
+            "flag": "lights_out",
+            "value": false
+          },
+          {
+            "do": "sound",
+            "sound": "OS_TUBE_CLUNK_ON",
+            "at": {
+              "az": 0,
+              "el": 70,
+              "dist": 4
+            },
+            "gain": 0.3
+          },
+          {
+            "do": "effect",
+            "kind": "fadeIn",
+            "dur": 0.8
+          }
+        ]
       },
       {
         "do": "wait",

@@ -134,25 +134,27 @@ Start / end frames are SHOTLIST IDs; "A + B" = the composite of still A with pat
 
 | ID | File | E/N | Model | Start frame | End frame | Gen length | Game duration | Region | Credits |
 |---|---|---|---|---|---|---|---|---|---|
-| L_302_TREE_PP | assets/video/l_302_tree_pp.mp4 | E | derived: ping-pong of L_302_TREE | crop of V_302_WINDOW | same | — | 8.0 s loop | as L_302_TREE | 0 |
+| L_302_TREE_SLOW | assets/video/l_302_tree_slow.mp4 | E | derived: retime of L_302_TREE (×1.5 slower, frame-blended; keeps the forward seam, no rewinding) | crop of V_302_WINDOW | same | — | 6.0 s loop | as L_302_TREE | 0 |
 | L_BED6_NET_PP | assets/video/l_bed6_net_pp.mp4 | E | derived: ping-pong of L_BED6_NET | crop of V_302_RIGHT + VAR_302_RIGHT_NET | same | — | 8.0 s loop | as L_BED6_NET | 0 |
 | S_BAL_ONESHIRT | assets/video/s_bal_oneshirt.mp4 | E | derived: SUB-REGION of L_BAL_CLOTHES (one shirt), retimed to 5 s (speed 0.8), played once | V_BAL | V_BAL | — | 5.0 s | region (proposal): the single right-hand tracksuit jacket (with its hanger) at about [0.68, 0.17, 0.79, 0.48] of the full frame, inside L_BAL_CLOTHES [0.0, 0.0, 1.0, 0.7533] | 0 |
-| I_LOCKER_R | assets/video/i_locker_r.mp4 | E | derived: reverse of I_LOCKER | C_LOCKER | V_302_DOOR | — | 1.8 s | full frame | 0 |
-| T_HALL_OFFICE_R | assets/video/t_hall_office_r.mp4 | E | derived: reverse of T_HALL_OFFICE | V_OFF_BACK | V_HALL_WINDOW | — | 2.2 s | full frame | 0 |
 | T_ST_DOWN_FAST | assets/video/t_st_down_fast.mp4 | E | derived: retime of T_ST_DOWN | V_ST_DOWN | V_ST_DOWN | — | 2.2 s per floor | full frame | 0 |
 | T_ST_UP_FAST | assets/video/t_st_up_fast.mp4 | E | derived: retime of T_ST_UP | V_ST_UP | V_ST_UP | — | 2.2 s per floor | full frame | 0 |
 | T_C_WALK_W_LAP | assets/video/t_c_walk_w_lap.mp4 | E | derived: TRIM-LAP of T_C_WALK_W (3F loop laps) | V_C_WEST | black (engine) | — | 1.6 s | full frame | 0 |
 | T_C_WALK_W_4F | assets/video/t_c_walk_w_4f.mp4 | E | derived: G-DARK + TRIM-LAP of T_C_WALK_W (4F loop laps) | VAR_4F_WEST | black (engine) | — | 1.6 s | full frame | 0 |
-| T_DOOR_IN_G | assets/video/t_door_in_g.mp4 | E | derived: G-DARK + HANDOFF-OUT of T_DOOR_IN (414 entry) | VAR_4F_DOOR | VAR_414_WINDOW | — | 2.6 s | full frame | 0 |
-| T_DOOR_OUT_G | assets/video/t_door_out_g.mp4 | E | derived: G-DARK + HANDOFF-OUT of T_DOOR_OUT (leave 414; JS3 on arrival) | VAR_414_DOOR | VAR_4F_EAST | — | 2.6 s | full frame | 0 |
-| T_C_TO_ST_G | assets/video/t_c_to_st_g.mp4 | E | derived: G-DARK of T_C_TO_ST (4F to the stairs) | VAR_4F_EAST | V_ST_DOWN (4F, dark layer) | — | 2.6 s | full frame | 0 |
+| T_C_TO_ST_G | assets/video/t_c_to_st_g.mp4 | E | derived: G-DARK (−1.2 EV) of T_C_TO_ST (4F to the stairs) | VAR_4F_EAST | V_ST_DOWN (4F, dark layer) | — | 2.6 s | full frame | 0 |
 | T_C_TO_ST_G_FAST | assets/video/t_c_to_st_g_fast.mp4 | E | derived: retime of T_C_TO_ST_G (04:44 late route) | VAR_4F_EAST | V_ST_DOWN (4F) | — | 1.5 s | full frame | 0 |
-| T_ST_TO_C_G | assets/video/t_st_to_c_g.mp4 | E | derived: G-DARK + HANDOFF-OUT of T_ST_TO_C (stairs to 4F) | VAR_ST_GATE_4F + VAR_ST_GATE_4F_OPEN | VAR_4F_WEST | — | 2.4 s | full frame | 0 |
 | T_ST_DOWN_G | assets/video/t_st_down_g.mp4 | E | derived: G-DARK ramped in over the second half + HANDOFF-OUT, of T_ST_DOWN (1F to B1) | VAR_ST_DOWN_1F | V_B1_BUNKS | — | 2.8 s | full frame | 0 |
 | T_ST_UP_G | assets/video/t_st_up_g.mp4 | E | derived: HANDOFF-IN of T_ST_UP (B1 to 1F) | VAR_B1_STAIRS | V_ST_UP (1F) | — | 2.8 s | full frame | 0 |
-| S_TURN_G | assets/video/s_turn_g.mp4 | E | derived: G-DARK of S_TURN (the 4F turn) | VAR_4F_WEST + VAR_4F_WEST_TORN | VAR_4F_EAST + VAR_4F_EAST_AJAR | — | 2.0 s | full frame | 0 |
+| S_TURN_G | assets/video/s_turn_g.mp4 | E | derived: G-DARK (−1.2 EV) of S_TURN (the 4F turn) | VAR_4F_WEST + VAR_4F_WEST_TORN | VAR_4F_EAST + VAR_4F_EAST_AJAR | — | 2.0 s | full frame | 0 |
+| S_CCTV_1999_M | assets/video/s_cctv_1999_m.mp4 | E | derived: colour-matched grade of S_CCTV_1999 (to feed_hall_1999) | FEED_HALL_1999 | same | — | 5.0 s | full feed | 0 |
+| S_CCTV_DOUBLE_M | assets/video/s_cctv_double_m.mp4 | E | derived: colour-matched grade of S_CCTV_DOUBLE (to feed_c3) | FEED_C3 | same | — | 5.0 s | full feed | 0 |
+| S_CCTV_END2_M | assets/video/s_cctv_end2_m.mp4 | N | derived: colour-matched grade of S_CCTV_END2 (to feed_c3_morning) | FEED_C3_MORNING | same | — | 5.0 s | full feed | 0 |
+| T_DOOR_IN_N | assets/video/t_door_in_n.mp4 | E | derived: HANDOFF-OUT (dark tail) of T_DOOR_IN, for arrivals at the bed-6 net / silhouette states | V_C_DOOR | V_302_WINDOW (net variants) | — | 2.6 s | full frame | 0 |
+| T_DOOR_OUT_N | assets/video/t_door_out_n.mp4 | E | derived: HANDOFF-OUT (dark tail) of T_DOOR_OUT, for arrivals at the open floor gate (01:00+) | V_302_DOOR | VAR_C_EAST_GATEOPEN | — | 2.6 s | full frame | 0 |
+| T_ST_DOWN_1F | assets/video/t_st_down_1f.mp4 | E | derived: HANDOFF-OUT (dark tail) of T_ST_DOWN, for the 1F landing (basement flight) | V_ST_DOWN | VAR_ST_DOWN_1F | — | 2.8 s | full frame | 0 |
+| T_ST_DOWN_FAST_1F | assets/video/t_st_down_fast_1f.mp4 | E | derived: HANDOFF-OUT (dark tail) of T_ST_DOWN_FAST, for the 1F landing | V_ST_DOWN | VAR_ST_DOWN_1F | — | 2.2 s | full frame | 0 |
 
-`T_C_WALK_E` is retimed to 3 s by the normal build retime (its game duration); it needs no derived ID. Engine-only effects that are not clips: the JS1 flare, the JS3 tube flashes on `V_4F_EAST`, the frozen first frame of `L_302_TREE` from 01:00, procedural turns, push-steps, door shakes, snow, steam and breath.
+`T_C_WALK_E` is retimed to 3 s by the normal build retime (its game duration); it needs no derived ID. The 414 door (both ways) and the open 4F gate are procedural walks with door foley, so the reused 3F footage never shows under the torch. Engine-only effects that are not clips: the JS1 flare, the JS3 tube flashes on `V_4F_EAST`, the frozen first frame of `L_302_TREE` from 01:00, procedural turns, push-steps, door shakes, snow, steam and breath.
 
 ---
 

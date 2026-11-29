@@ -418,6 +418,16 @@
   opacity: 0.5;
 }
 
+/* 韩's red notebook: a bound page (no letter folds) with the red cover showing at the spine edge */
+.ui-doc[data-doc="D_REDNOTE"] .paper-old {
+  background-image:
+    radial-gradient(ellipse 45% 35% at 18% 14%, rgba(122, 82, 32, 0.2), transparent 70%),
+    radial-gradient(ellipse 40% 45% at 82% 72%, rgba(112, 72, 22, 0.24), transparent 70%),
+    radial-gradient(circle at 66% 24%, rgba(96, 62, 22, 0.16) 0, rgba(96, 62, 22, 0.05) 5%, transparent 9%),
+    linear-gradient(90deg, rgba(86, 56, 22, 0.16), transparent 4%);
+  box-shadow: inset 7px 0 0 rgba(142, 42, 34, 0.85), inset 0 0 calc(var(--u) * 9) rgba(92, 56, 20, 0.5), 0 26px 60px rgba(0, 0, 0, 0.62);
+}
+
 /* ---------------------------------------------------------------- photo print */
 
 .paper-photo {

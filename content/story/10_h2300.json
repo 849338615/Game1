@@ -123,13 +123,26 @@
     },
     {
       "id": "h23_check_approach",
-      "on": "minute",
-      "target": "23:00",
-      "after": 30,
-      "when": {"all": [{"flag": "check_phase", "eq": ""}, {"not": {"flag": "check_done"}}]},
+      "on": "condition",
+      "when": {
+        "all": [
+          {"hour": {"eq": "23:00"}},
+          {"flag": "check_phase", "eq": ""},
+          {"not": {"flag": "check_done"}},
+          {
+            "any": [
+              {"minute": {"gte": 30}},
+              {"all": [{"flag": "lying"}, {"flag": "rc2300_over"}, {"any": [{"timer": "chapter", "gte": 560}, {"loop": {"gte": 1}}]}]},
+              {"timer": "chapter", "gte": 780}
+            ]
+          }
+        ]
+      },
       "background": true,
       "actions": [
+        {"do": "timer", "id": "check_appr"},
         {"do": "set", "flag": "check_phase", "value": "approach"},
+        {"do": "if", "when": {"minute": {"lt": 30}}, "then": [{"do": "hold"}, {"do": "time", "minute": 30}]},
         {"do": "set", "flag": "pipes_off", "value": true},
         {
           "do": "if",
@@ -190,10 +203,14 @@
               ]
             }
           ]
-        },
-        {"do": "wait", "sec": 8},
-        {"do": "set", "flag": "check_phase", "value": "clicks"}
+        }
       ]
+    },
+    {
+      "id": "h23_check_appr_end",
+      "on": "condition",
+      "when": {"all": [{"hour": {"eq": "23:00"}}, {"flag": "check_phase", "eq": "approach"}, {"timer": "check_appr", "gte": 8}]},
+      "actions": [{"do": "set", "flag": "check_phase", "value": "clicks"}, {"do": "timer", "id": "check_appr", "stop": true}]
     },
     {
       "id": "h23_check_cap",
@@ -210,6 +227,21 @@
         {"do": "run", "seq": "check_2330"},
         {"do": "set", "flag": "pipes_off", "value": false},
         {"do": "tension", "set": 0.5}
+      ]
+    },
+    {
+      "id": "h23_overhead_post",
+      "on": "flag",
+      "target": "check_done",
+      "when": {"flag": "check_done"},
+      "background": true,
+      "actions": [
+        {"do": "wait", "sec": 10},
+        {
+          "do": "if",
+          "when": {"all": [{"hour": {"eq": "23:00"}}, {"any": [{"at": "302"}, {"at": "c3"}, {"at": "wash"}]}]},
+          "then": [{"do": "run", "seq": "overhead_4f"}]
+        }
       ]
     },
     {
@@ -246,7 +278,7 @@
       "after": 50,
       "when": {"any": [{"at": "302"}, {"at": "c3"}]},
       "background": true,
-      "actions": [{"do": "say", "line": "A01"}]
+      "actions": [{"do": "set", "flag": "radio_2350", "value": true}, {"do": "say", "line": "A01"}]
     },
     {
       "id": "h23_gate",
@@ -260,7 +292,15 @@
         ]
       },
       "cutscene": true,
-      "actions": [{"do": "set", "flag": "mem_2300", "value": true}, {"do": "run", "seq": "hc_0000"}]
+      "actions": [
+        {"do": "set", "flag": "mem_2300", "value": true},
+        {
+          "do": "if",
+          "when": {"all": [{"not": {"flag": "radio_2350"}}, {"any": [{"at": "302"}, {"at": "c3"}, {"at": "wash"}]}]},
+          "then": [{"do": "set", "flag": "radio_2350", "value": true}, {"do": "say", "line": "A01"}, {"do": "wait", "sec": 1}]
+        },
+        {"do": "run", "seq": "hc_0000"}
+      ]
     },
     {
       "id": "h23_cap",
@@ -269,6 +309,11 @@
       "cutscene": true,
       "actions": [
         {"do": "if", "when": {"not": {"flag": "check_done"}}, "then": [{"do": "run", "seq": "check_2330"}]},
+        {
+          "do": "if",
+          "when": {"all": [{"not": {"flag": "radio_2350"}}, {"any": [{"at": "302"}, {"at": "c3"}, {"at": "wash"}]}]},
+          "then": [{"do": "set", "flag": "radio_2350", "value": true}, {"do": "say", "line": "A01"}, {"do": "wait", "sec": 1}]
+        },
         {"do": "run", "seq": "hc_0000"}
       ]
     },
@@ -540,26 +585,19 @@
       "actions": [
         {
           "do": "if",
-          "when": {"flag": "frost_creep"},
-          "then": [{"do": "subtitle", "text": "霜从门缝底下慢慢爬了进来。", "dur": 3}],
+          "when": {"all": [{"hour": {"eq": "02:00"}}, {"flag": "knock_done"}]},
+          "then": [{"do": "subtitle", "text": "刚才敲门那会儿，门缝底下的光一直整整齐齐，没有影子，也没有脚。", "dur": 4.5}],
           "else": [
             {
               "do": "if",
-              "when": {"flag": "knock_active"},
-              "then": [{"do": "subtitle", "text": "门缝底下的光整整齐齐。没有影子，没有脚。", "dur": 4}],
+              "when": {"not": {"flag": "lights_out"}},
+              "then": [{"do": "subtitle", "text": "门缝底下透进走廊的灯光。", "dur": 3}],
               "else": [
                 {
                   "do": "if",
-                  "when": {"not": {"flag": "lights_out"}},
-                  "then": [{"do": "subtitle", "text": "门缝底下透进走廊的灯光。", "dur": 3}],
-                  "else": [
-                    {
-                      "do": "if",
-                      "when": {"all": [{"hour": {"gte": "03:00"}}, {"hour": {"lt": "05:30"}}]},
-                      "then": [{"do": "subtitle", "text": "门缝外面的地上，湿了一片。", "dur": 3}],
-                      "else": [{"do": "subtitle", "text": "门缝底下一线冷光。外面没有人。", "dur": 3}]
-                    }
-                  ]
+                  "when": {"all": [{"hour": {"gte": "03:00"}}, {"hour": {"lt": "05:30"}}]},
+                  "then": [{"do": "subtitle", "text": "门缝外面的地上，湿了一片。", "dur": 3}],
+                  "else": [{"do": "subtitle", "text": "门缝底下一线冷光。外面没有人。", "dur": 3}]
                 }
               ]
             }
@@ -752,13 +790,13 @@
         {
           "do": "if",
           "when": {"flag": "erasure", "gte": 2},
-          "then": [{"do": "subtitle", "text": "门卡上，第四行只剩两个方框。", "dur": 3}],
+          "then": [{"do": "subtitle", "text": "门上的名单，第四行只剩两个方框。", "dur": 3}],
           "else": [
             {
               "do": "if",
               "when": {"flag": "erasure", "eq": 1},
-              "then": [{"do": "subtitle", "text": "门卡上，我的名字淡得快看不清了。", "dur": 3}],
-              "else": [{"do": "subtitle", "text": "门卡上五个名字，一号到五号。没有六号。", "dur": 3.5}]
+              "then": [{"do": "subtitle", "text": "门上的名单里，我的名字淡得快看不清了。", "dur": 3}],
+              "else": [{"do": "subtitle", "text": "门上贴的名单，五个名字，一号到五号。没有六号。", "dur": 3.5}]
             }
           ]
         }
@@ -796,11 +834,12 @@
   ],
   "sequences": {
     "rollcall_2300": [
+      {"do": "if", "when": {"not": {"flag": "rules_photo"}}, "then": [{"do": "set", "flag": "rules_photo", "value": true}, {"do": "note", "note": "D_RULES_PHOTO"}]},
       {"do": "set", "flag": "pipes_off", "value": true},
       {"do": "sound", "sound": "OS_BREAKER_CLUNK"},
       {"do": "set", "flag": "lights_out", "value": true},
       {"do": "card", "text": "二十三点", "sub": "熄灯", "hand": "print", "dur": 3.5},
-      {"do": "notify", "text": "手电筒在手机右下角", "icon": "battery"},
+      {"do": "notify", "text": "点屏幕右下角的手电筒", "icon": "battery"},
       {"do": "wait", "sec": 2},
       {"do": "tension", "set": 0.4},
       {"do": "run", "seq": "pa_real_open"},

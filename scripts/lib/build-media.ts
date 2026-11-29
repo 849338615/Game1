@@ -11,6 +11,7 @@ import sharp from 'sharp'
 import type { Rect } from '../../src/content/schema'
 import { FPS, VIDEO_H, VIDEO_W, audioEncodeArgs, isRegion, regionSize, x264Args } from './ffmpeg'
 import { writeImage } from './ph-images'
+import { applyRetouch, type Retouch } from './retouch'
 import { extOf } from './paths'
 import { probeAudio, probeDuration, probeVideo, run, runBuffer, runOk } from './proc'
 import type { AssetRole } from './refs'
@@ -31,10 +32,15 @@ export function imageTarget(role: AssetRole): { w: number; h: number; fit: 'cove
   }
 }
 
-export async function buildImage(raw: string, out: string, role: AssetRole): Promise<void> {
+/** Cover-crop anchor for every role. Always the centre: a base still, its variants, dark edits, light-only cut-outs,
+ *  depth maps, feeds and the loops cut from the same raw framing must stay registered (an image-dependent anchor
+ *  such as sharp's 'attention' crops each raw at a different x offset, up to 9 px apart at 2048). */
+export const IMAGE_CROP_POSITION = 'centre'
+
+export async function buildImage(raw: string, out: string, role: AssetRole, retouch?: Retouch[]): Promise<void> {
   const t = imageTarget(role)
-  // light-only cut-outs must keep their alpha, and their framing must match the still exactly (centre crop)
-  const img = sharp(raw, { failOn: 'none' }).rotate().resize(t.w, t.h, { fit: t.fit, position: t.alpha ? 'centre' : 'attention', withoutEnlargement: t.fit === 'inside' })
+  const src = retouch?.length && !t.alpha && !t.grey ? await applyRetouch(raw, retouch, t.w, t.h) : raw
+  const img = sharp(src, { failOn: 'none' }).rotate().resize(t.w, t.h, { fit: t.fit, position: IMAGE_CROP_POSITION, withoutEnlargement: t.fit === 'inside' })
   await writeImage(t.grey ? img : t.alpha ? img.ensureAlpha() : img.removeAlpha(), out, { grey: t.grey, quality: 82 })
 }
 
@@ -43,13 +49,20 @@ export async function buildImage(raw: string, out: string, role: AssetRole): Pro
 /** Frames blended across the loop seam. */
 export const SEAM_FRAMES = 8
 
-/** Is the raw video already cropped to the region (aspect matches the region and is not 4:3)? */
-export function rawIsRegionCrop(w: number, h: number, region: Rect | null): boolean {
+/**
+ * Is the raw video already cropped to the region? `known` is the asset manifest's word for it (an
+ * assets/manifest/video.json entry with a non-null `region` was generated as a region crop): then any raw whose
+ * aspect matches the region within 4 % is a crop, even a 4:3 region such as bed 6's net. Without it, guess: the
+ * aspect matches the region and is not 4:3.
+ */
+export function rawIsRegionCrop(w: number, h: number, region: Rect | null, known?: boolean): boolean {
   if (!region || !w || !h) return false
   const rawAspect = w / h
   const full = 4 / 3
   const reg = ((region[2] - region[0]) * VIDEO_W) / ((region[3] - region[1]) * VIDEO_H)
-  return Math.abs(rawAspect - full) / full > 0.03 && Math.abs(rawAspect - reg) / reg < 0.04
+  const matches = Math.abs(rawAspect - reg) / reg < 0.04
+  if (known) return matches
+  return Math.abs(rawAspect - full) / full > 0.03 && matches
 }
 
 /**
@@ -59,6 +72,8 @@ export function rawIsRegionCrop(w: number, h: number, region: Rect | null): bool
  */
 export function videoGraph(o: {
   rawW: number; rawH: number; rawDuration: number; duration: number; region: Rect | null; loop: boolean
+  /** the asset manifest records the raw as a region crop (see rawIsRegionCrop) */
+  rawCrop?: boolean
 }): { graph: string; frames: number; size: { w: number; h: number }; factor: number } {
   const N = Math.max(2, Math.round(o.duration * FPS))
   const K = o.loop ? Math.min(SEAM_FRAMES, Math.floor((N - 1) / 3)) : 0
@@ -66,7 +81,7 @@ export function videoGraph(o: {
   const region = o.region && isRegion(o.region) ? o.region : null
   const size = regionSize(region ?? undefined)
   const steps: string[] = ['fps=' + FPS]
-  if (region && rawIsRegionCrop(o.rawW, o.rawH, region)) {
+  if (region && rawIsRegionCrop(o.rawW, o.rawH, region, o.rawCrop)) {
     steps.push(`scale=${size.w}:${size.h}:force_original_aspect_ratio=increase:flags=lanczos`, `crop=${size.w}:${size.h}`)
   } else {
     steps.push(`scale=${VIDEO_W}:${VIDEO_H}:force_original_aspect_ratio=increase:flags=lanczos`, `crop=${VIDEO_W}:${VIDEO_H}`)
@@ -93,11 +108,11 @@ export function videoGraph(o: {
   return { graph, frames: N, size, factor }
 }
 
-export async function buildVideo(raw: string, out: string, opts: { duration: number; region: Rect | null; loop: boolean }): Promise<{ factor: number }> {
+export async function buildVideo(raw: string, out: string, opts: { duration: number; region: Rect | null; loop: boolean; rawCrop?: boolean }): Promise<{ factor: number }> {
   const info = await probeVideo(raw)
   if (!info) throw new Error('not a readable video')
   const rawDuration = info.duration > 0 ? info.duration : info.frames / (info.fps || FPS)
-  const g = videoGraph({ rawW: info.width, rawH: info.height, rawDuration, duration: opts.duration, region: opts.region, loop: opts.loop })
+  const g = videoGraph({ rawW: info.width, rawH: info.height, rawDuration, duration: opts.duration, region: opts.region, loop: opts.loop, rawCrop: opts.rawCrop })
   mkdirSync(dirname(out), { recursive: true })
   await runOk('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', raw, '-filter_complex', g.graph, '-map', '[v]', '-frames:v', String(g.frames), ...x264Args({ crf: 20, preset: 'medium' }), out], { timeoutMs: 1800000 })
   return { factor: g.factor }

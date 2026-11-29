@@ -92,11 +92,20 @@
                 "flag": "loop3f_broken"
               }
             ]
+          },
+          {
+            "not": {
+              "flag": "pipes_off"
+            }
           }
         ]
       },
       "background": true,
       "actions": [
+        {
+          "do": "timer",
+          "id": "echo1"
+        },
         {
           "do": "sound",
           "sound": "AMB_TAPE_HISS",

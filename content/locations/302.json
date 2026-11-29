@@ -259,18 +259,18 @@
         {"id": "h_302_locker", "area": [0.4, 0.39, 0.47, 0.61], "clip": "I_LOCKER", "closeup": "C_LOCKER"},
         {
           "id": "h_302_sliprow",
-          "area": [0.4, 0.86, 0.66, 0.96],
+          "area": [0.33, 0.86, 0.68, 0.96],
           "when": {"all": [{"hour": {"eq": "23:00"}}, {"flag": "erasure", "eq": 0}]},
           "closeup": "C_SLIPROW"
         },
         {
           "id": "h_302_sliprow_note",
-          "area": [0.4, 0.86, 0.66, 0.96],
+          "area": [0.33, 0.86, 0.68, 0.96],
           "when": {"not": {"all": [{"hour": {"eq": "23:00"}}, {"flag": "erasure", "eq": 0}]}}
         },
         {"id": "h_302_doorgap", "area": [0.5, 0.74, 0.65, 0.84], "closeup": "C_DOORGAP"},
         {"id": "h_302_pa", "area": [0.41, 0.14, 0.47, 0.22]},
-        {"id": "h_302_door_bed4", "area": [0.17, 0.02, 0.31, 0.45]}
+        {"id": "h_302_door_bed4", "area": [0.17, 0.02, 0.31, 0.45], "when": {"not": {"flag": "bed4_shut"}}}
       ],
       "layers": [
         {
@@ -295,14 +295,30 @@
         {
           "id": "frost",
           "kind": "frost",
-          "rect": [0.48, 0.76, 0.67, 0.86],
-          "from": "bottom",
+          "rect": [0.49, 0.8, 0.66, 0.88],
+          "from": "top",
+          "strength": 0.7,
           "in": 8,
           "when": {"flag": "frost_creep"}
         }
       ],
       "variants": [
         {"id": "ST_302_DOOR_LIT", "when": {"not": {"flag": "lights_out"}}, "dark": {"mode": "none"}, "fade": 0},
+        {
+          "id": "ST_302_DOOR_OUT_N",
+          "when": {"hour": {"gte": "01:00"}},
+          "fade": 0,
+          "addExits": [
+            {
+              "id": "x_302_door",
+              "to": "V_C_EAST",
+              "area": [0.5, 0.35, 0.65, 0.81],
+              "clip": "T_DOOR_OUT_N",
+              "when": {"not": {"flag": "knock_active"}},
+              "locked": [{"do": "sound", "sound": "DR_HANDLE_TURN", "at": {"az": 0, "dist": 2}}]
+            }
+          ]
+        },
         {"id": "VAR_302_DOOR_SLIP6", "when": {"hour": {"gte": "00:00"}}, "still": "assets/img/var_302_door_slip6.webp"},
         {
           "id": "VAR_302_DOOR_SLIPDOOR",
@@ -430,7 +446,7 @@
       "still": "assets/img/v_302_left.webp",
       "depth": "assets/depth/v_302_left.png",
       "dark": {"mode": "shader", "level": 0.9, "glow": 0.5},
-      "loop": {"clip": "L_302_CURTAINS", "region": [0.0, 0.0, 1.0, 0.5739]},
+      "loop": {"clip": "L_302_CURTAINS", "region": [0.0092, 0.0048, 0.9914, 0.5696]},
       "turns": {"left": "V_302_DOOR", "right": "V_302_WINDOW"},
       "hotspots": [
         {"id": "h_302_curtain1", "area": [0.135, 0.17, 0.39, 0.49]},
@@ -600,13 +616,20 @@
         {
           "id": "steam",
           "kind": "steam",
-          "rect": [0.22, 0.27, 0.29, 0.36],
-          "strength": 0.6,
-          "when": {"flag": "end1_coda"}
-        }
+          "rect": [0.225, 0.19, 0.285, 0.337],
+          "strength": 1.0,
+          "when": {"flag": "end1_coda"},
+          "color": "#ffffff"
+        },
+        {"id": "snow", "kind": "snow", "rect": [0.0, 0.225, 0.063, 0.62], "wind": 0.7}
       ],
       "variants": [
         {"id": "ST_302_RIGHT_LIT", "when": {"not": {"flag": "lights_out"}}, "dark": {"mode": "none"}, "fade": 0},
+        {
+          "id": "ST_302_RIGHT_STILL",
+          "when": {"hour": {"gte": "01:00"}},
+          "addLayers": [{"id": "snow", "kind": "snow", "wind": 0}]
+        },
         {
           "id": "VAR_302_RIGHT_NET",
           "when": {
@@ -805,7 +828,7 @@
       "still": "assets/img/v_302_window.webp",
       "depth": "assets/depth/v_302_window.png",
       "dark": {"mode": "shader", "level": 0.9, "glow": 0.5},
-      "loop": {"clip": "L_302_TREE_PP", "region": [0.3725, 0.2651, 0.6075, 0.6847]},
+      "loop": {"clip": "L_302_TREE_SLOW", "region": [0.3752, 0.2668, 0.6052, 0.6833]},
       "turns": {"left": "V_302_LEFT", "right": "V_302_RIGHT", "back": "V_302_DOOR"},
       "exits": [
         {"id": "x_302_bal", "to": "V_BAL", "area": [0.62, 0.28, 0.75, 0.85], "clip": "T_BAL_DOOR", "minutes": 1}
@@ -815,13 +838,13 @@
         {"id": "h_302_radiator", "area": [0.43, 0.7, 0.57, 0.85]},
         {
           "id": "h_302_win_bed6",
-          "area": [0.69, 0.1, 0.86, 0.53],
+          "area": [0.75, 0.1, 0.86, 0.55],
           "when": {"any": [{"all": [{"hour": {"eq": "23:00"}}, {"loop": {"eq": 0}}]}, {"flag": "bed6_curtain_pulled"}]},
           "closeup": "C_BED6"
         },
         {
           "id": "h_302_win_bed6_net",
-          "area": [0.69, 0.1, 0.86, 0.53],
+          "area": [0.75, 0.1, 0.86, 0.55],
           "when": {
             "all": [
               {"any": [{"hour": {"gte": "00:00"}}, {"loop": {"gte": 1}}]},
@@ -833,11 +856,11 @@
         }
       ],
       "layers": [
-        {"id": "snow", "kind": "snow", "rect": [0.3725, 0.2651, 0.6075, 0.6847], "wind": 0.7},
+        {"id": "snow", "kind": "snow", "rect": [0.395, 0.287, 0.59, 0.645], "wind": 0.7},
         {
           "id": "porch",
           "kind": "light",
-          "rect": [0.4, 0.56, 0.5, 0.67],
+          "rect": [0.5, 0.5, 0.59, 0.645],
           "color": "#ffcf7a",
           "strength": 0.3,
           "when": {"flag": "lights_out"}
@@ -845,7 +868,7 @@
         {
           "id": "handprint",
           "kind": "frost",
-          "rect": [0.44, 0.4, 0.51, 0.52],
+          "rect": [0.4, 0.29, 0.475, 0.4],
           "strength": 0.8,
           "from": "center",
           "in": 0,
@@ -854,6 +877,21 @@
       ],
       "variants": [
         {"id": "ST_302_WIN_LIT", "when": {"not": {"flag": "lights_out"}}, "dark": {"mode": "none"}, "fade": 0},
+        {
+          "id": "ST_302_WIN_BAL_WALK",
+          "when": {"any": [{"hour": {"gte": "00:00"}}, {"loop": {"gte": 1}}]},
+          "fade": 0,
+          "addExits": [
+            {
+              "id": "x_302_bal",
+              "to": "V_BAL",
+              "area": [0.62, 0.28, 0.75, 0.85],
+              "minutes": 1,
+              "style": "walk",
+              "actions": [{"do": "sound", "sound": "DR_SLIDING_DOOR", "at": {"az": 20, "el": 0, "dist": 1.5}}]
+            }
+          ]
+        },
         {
           "id": "ST_302_WIN_STILL",
           "when": {"hour": {"gte": "01:00"}},
@@ -1001,7 +1039,7 @@
       "still": "assets/img/v_302_window.webp",
       "depth": "assets/depth/v_302_window.png",
       "dark": {"mode": "shader", "level": 0.93, "glow": 0.4},
-      "loop": {"clip": "L_302_TREE_PP", "region": [0.3725, 0.2651, 0.6075, 0.6847]},
+      "loop": {"clip": "L_302_TREE_SLOW", "region": [0.3752, 0.2668, 0.6052, 0.6833]},
       "parallax": 0.4,
       "layers": [
         {"id": "curtainL", "kind": "light", "rect": [0.0, 0.0, 0.34, 1.0], "pattern": "dead", "strength": 1.3},
@@ -1017,7 +1055,7 @@
           "glow": 0.15,
           "when": {"flag": "check2330", "eq": "sweep"}
         },
-        {"id": "snow", "kind": "snow", "rect": [0.3725, 0.2651, 0.6075, 0.6847], "wind": 0.7}
+        {"id": "snow", "kind": "snow", "rect": [0.395, 0.287, 0.59, 0.645], "wind": 0.7}
       ],
       "variants": [
         {"id": "ST_302_LYING_LIT", "when": {"not": {"flag": "lights_out"}}, "dark": {"mode": "none"}, "fade": 0},
@@ -1186,7 +1224,6 @@
         {"id": "ST_LOCKER_LIT", "when": {"not": {"flag": "lights_out"}}, "dark": {"mode": "none"}, "fade": 0}
       ],
       "back": "V_302_DOOR",
-      "backClip": "I_LOCKER",
       "parallax": 0.6,
       "preload": ["OB_CAMERA_SHUTTER"]
     },
@@ -1220,9 +1257,10 @@
         {
           "id": "sil",
           "kind": "light",
-          "rect": [0.35, 0.15, 0.65, 0.7],
+          "shape": "ellipse",
+          "rect": [0.4, 0.22, 0.62, 0.68],
           "pattern": "dead",
-          "strength": 0.5,
+          "strength": 0.6,
           "when": {"all": [{"hour": {"gte": "01:00"}}, {"hour": {"lt": "03:00"}}]}
         }
       ],
@@ -1298,8 +1336,9 @@
         {
           "id": "frost",
           "kind": "frost",
-          "rect": [0.2, 0.62, 0.8, 0.8],
-          "from": "bottom",
+          "rect": [0.2, 0.68, 0.8, 0.86],
+          "from": "top",
+          "strength": 0.7,
           "in": 8,
           "when": {"flag": "frost_creep"}
         }

@@ -68,13 +68,14 @@
           "closeup": "C_CUPLEDGE"
         },
         {"id": "h_wr_cups_note", "area": [0.135, 0.42, 0.45, 0.6], "when": {"hour": {"gte": "00:00"}}},
-        {"id": "h_wr_tap", "area": [0.17, 0.63, 0.24, 0.75]}
+        {"id": "h_wr_tap", "area": [0.25, 0.585, 0.33, 0.71]}
       ],
       "layers": [
         {
           "id": "tube",
           "kind": "light",
-          "rect": [0.27, 0.0, 0.38, 0.15],
+          "shape": "ellipse",
+          "rect": [0.25, 0.0, 0.4, 0.17],
           "pattern": "flicker",
           "rate": 3,
           "strength": 0.8
@@ -86,10 +87,17 @@
           "color": "#8fa6c8",
           "strength": 0.3,
           "when": {"flag": "lights_out"}
-        }
+        },
+        {"id": "snow", "kind": "snow", "rect": [0.557, 0.16, 0.72, 0.255], "wind": 0.7},
+        {"id": "snow2", "kind": "snow", "rect": [0.645, 0.29, 0.716, 0.495], "wind": 0.7}
       ],
       "variants": [
         {"id": "ST_WR_TAPS_LIT", "when": {"not": {"flag": "lights_out"}}, "dark": {"mode": "none"}, "fade": 0},
+        {
+          "id": "ST_WR_TAPS_STILL",
+          "when": {"hour": {"gte": "01:00"}},
+          "addLayers": [{"id": "snow", "kind": "snow", "wind": 0}, {"id": "snow2", "kind": "snow", "wind": 0}]
+        },
         {"id": "VAR_WR_TAPS_CUP6", "when": {"hour": {"gte": "00:00"}}, "still": "assets/img/var_wr_taps_cup6.webp"},
         {"id": "VAR_WR_TAPS_CUPGONE", "when": {"flag": "cup_gone"}, "still": "assets/img/var_wr_taps_cupgone.webp"},
         {
@@ -145,7 +153,7 @@
       "text": [
         {
           "id": "t_fog",
-          "quad": [[0.36, 0.18], [0.5, 0.18], [0.5, 0.3], [0.36, 0.3]],
+          "quad": [[0.4, 0.265], [0.54, 0.22], [0.54, 0.348], [0.4, 0.371]],
           "text": "楼下",
           "hand": "xu",
           "size": 0.716,
@@ -159,7 +167,8 @@
         {
           "id": "tube",
           "kind": "light",
-          "rect": [0.31, 0.0, 0.43, 0.07],
+          "shape": "ellipse",
+          "rect": [0.29, 0.0, 0.45, 0.1],
           "pattern": "flicker",
           "rate": 3,
           "strength": 0.8
@@ -220,10 +229,16 @@
           "color": "#8fa6c8",
           "strength": 0.25,
           "when": {"flag": "lights_out"}
-        }
+        },
+        {"id": "snow", "kind": "snow", "rect": [0.532, 0.262, 0.641, 0.508], "wind": 0.7}
       ],
       "variants": [
         {"id": "ST_WC_STALLS_LIT", "when": {"not": {"flag": "lights_out"}}, "dark": {"mode": "none"}, "fade": 0},
+        {
+          "id": "ST_WC_STALLS_STILL",
+          "when": {"hour": {"gte": "01:00"}},
+          "addLayers": [{"id": "snow", "kind": "snow", "wind": 0}]
+        },
         {"id": "VAR_WC_STALL_SHUT", "when": {"flag": "xy_in_stall"}, "still": "assets/img/var_wc_stall_shut.webp"}
       ],
       "preload": ["R12"],

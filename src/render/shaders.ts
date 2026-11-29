@@ -66,6 +66,7 @@ uniform vec4 uOverRect;
 uniform vec4 uOverMap;
 uniform vec2 uOverFeather;
 uniform float uOverA;
+uniform int uOverDark;
 
 uniform int uDark;
 uniform float uDarkLevel;
@@ -166,6 +167,9 @@ float steamField(vec2 p, vec4 r, float t, float wind, float seed) {
   return smoothstep(0.42, 0.78, n * 0.65 + n2 * 0.35) * dens;
 }
 
+// steam in dark views: gain of the wisps added after the dark grade (strength 0.5 peaks near +0.12)
+const float STEAM_DARK = 0.45;
+
 // dust motes: small, slow, twinkling; the caller multiplies them by the light reaching them
 float dustField(vec2 p, float t, float wind, float dens, float seed) {
   float acc = 0.0;
@@ -248,9 +252,14 @@ void main() {
     float m = rectMask(f, uLoopRect, uLoopFeather) * uLoopA;
     if (m > 0.0) lit = mix(lit, textureLod(uLoop, (f - uLoopMap.xy) / uLoopMap.zw, 0.0).rgb, m);
   }
+  // overlay clip; dark footage (Clip.dark) on a dark view goes into the dark layer only, after the grade (below)
+  vec3 ovc = vec3(0.0);
+  float ovm = 0.0;
+  bool ovDark = uOverDark == 1 && uDark != 0;
   if (uOverA > 0.001) {
-    float m = rectMask(f, uOverRect, uOverFeather) * uOverA;
-    if (m > 0.0) lit = mix(lit, textureLod(uOver, (f - uOverMap.xy) / uOverMap.zw, 0.0).rgb, m);
+    ovm = rectMask(f, uOverRect, uOverFeather) * uOverA;
+    if (ovm > 0.0) ovc = textureLod(uOver, (f - uOverMap.xy) / uOverMap.zw, 0.0).rgb;
+    if (!ovDark && ovm > 0.0) lit = mix(lit, ovc, ovm);
   }
 
   // layers, before grading: snow, steam and frost change the picture; a dead light darkens its area
@@ -275,8 +284,10 @@ void main() {
       lit = mix(lit, uLCol[i].rgb, st * m * min(1.0, lp.y) * 0.6);
     } else if (kind == 4) {
       float fr = frostField(f, lr, sub, min(1.0, uLCol[i].a * lp.y), lp.w);
-      vec2 u = (f - lr.xy) / max(lr.zw - lr.xy, vec2(1e-4));
-      float crystal = 0.72 + 0.28 * vnoise(u * 90.0 + lp.w);
+      // fine rime grain: two octaves of rotated value noise in frame space, low contrast (rect-scaled,
+      // axis-aligned noise at 90 cells read as a pixel mosaic on a full-frame close-up)
+      vec2 q = mat2(0.8, -0.6, 0.6, 0.8) * (f * vec2(1.0, 0.75)) * 260.0 + lp.w;
+      float crystal = 0.86 + 0.14 * (0.6 * vnoise(q) + 0.4 * vnoise(q * 2.7 + 13.1));
       vec3 fc = vec3(0.80, 0.87, 0.94) * uLCol[i].rgb * crystal;
       lit = mix(lit, fc + lit * 0.2, fr * 0.85 * areaMask(f, lr, 0.0));
     }
@@ -324,6 +335,8 @@ void main() {
       float m = areaMask(f, uLRect[i], mod(sub, 2.0)) * uLCol[i].a;
       if (m > 0.001) dk = mix(dk, ambientGrade(lit) * uLCol[i].rgb, clamp(lp.y * m, 0.0, 1.0));
     }
+    // already-dark footage replaces the dark layer as it is (the beam still shows the lit still, as with a DRK_ edit)
+    if (ovDark && ovm > 0.0) dk = mix(dk, ovc, ovm);
     dk = mix(lit, dk, uDarkMix);
     vec3 bl = beamGrade(detail, rd);
     col = mix(dk, bl, beam);
@@ -348,6 +361,13 @@ void main() {
       float motes = dustField(f, uTime, lp.z, lp.y, lp.w);
       float light = uDark == 0 ? 0.3 : 0.08 + 0.9 * beam;
       col += uLCol[i].rgb * motes * m * light * 0.55;
+    } else if (kind == 2 && uDark != 0) {
+      // the dark grade crushes the grey wisps mixed in before it, so in dark views they are also lit after it
+      // (brighter where the beam catches them)
+      float m = areaMask(f, uLRect[i], 0.0) * a;
+      if (m <= 0.001) continue;
+      float st = steamField(f, uLRect[i], uTime, lp.z, lp.w);
+      col += uLCol[i].rgb * st * m * min(1.0, lp.y) * STEAM_DARK * (1.0 + 1.5 * beam) * uDarkMix;
     }
   }
 

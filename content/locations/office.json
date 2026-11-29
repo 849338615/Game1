@@ -10,9 +10,9 @@
     {"sound": "AMB_OFFICE", "gain": 0.7, "when": {"not": {"flag": "true_silence"}}},
     {"sound": "AMB_OFFICE", "gain": 0.25, "when": {"flag": "true_silence"}},
     {
-      "sound": "AMB_RADIO_COUNTY",
+      "sound": "EL_RADIO_STATIC",
       "at": {"az": 90, "el": 0, "dist": 1},
-      "gain": 0.6,
+      "gain": 0.3,
       "when": {"all": [{"hour": {"eq": "01:00"}}, {"minute": {"lt": 161}}]}
     },
     {
@@ -22,9 +22,9 @@
       "when": {"any": [{"hour": {"eq": "02:00"}}, {"hour": {"eq": "03:00"}}]}
     },
     {
-      "sound": "AMB_RADIO_COUNTY",
+      "sound": "EL_RADIO_STATIC",
       "at": {"az": 270, "el": 0, "dist": 3},
-      "gain": 0.4,
+      "gain": 0.25,
       "occlusion": 0.3,
       "when": {"all": [{"hour": {"eq": "04:44"}}, {"not": {"flag": "true_silence"}}]}
     },
@@ -115,7 +115,16 @@
       "depth": "assets/depth/v_off_back.png",
       "dark": {"mode": "shader", "level": 0.6, "glow": 0.5},
       "turns": {"back": "V_OFF_DESK"},
-      "exits": [{"id": "x_off_out", "to": "V_HALL_WINDOW", "area": [0.88, 0.05, 1.0, 0.95], "clip": "T_HALL_OFFICE_R"}],
+      "exits": [
+        {
+          "id": "x_off_out",
+          "to": "V_HALL_WINDOW",
+          "area": [0.925, 0.05, 1.0, 0.86],
+          "style": "walk",
+          "actions": [{"do": "sound", "sound": "DR_DORM_OPEN", "at": {"az": 90, "el": 0, "dist": 1.2}}],
+          "minutes": 2
+        }
+      ],
       "hotspots": [
         {
           "id": "h_off_keyboard",
@@ -133,9 +142,9 @@
           "area": [0.52, 0.31, 0.57, 0.4],
           "when": {"all": [{"hour": {"gte": "02:00"}}, {"flag": "key_4f", "eq": "board"}]}
         },
-        {"id": "h_off_curtain", "area": [0.135, 0.13, 0.33, 0.82]},
-        {"id": "h_off_coat", "area": [0.74, 0.14, 0.86, 0.71]},
-        {"id": "h_off_heater", "area": [0.135, 0.69, 0.22, 0.86]}
+        {"id": "h_off_curtain", "area": [0.1, 0.13, 0.33, 0.82]},
+        {"id": "h_off_coat", "area": [0.74, 0.14, 0.92, 0.71]},
+        {"id": "h_off_heater", "area": [0.085, 0.68, 0.225, 0.86]}
       ],
       "layers": [
         {
@@ -227,12 +236,12 @@
       "depth": "assets/depth/v_off_desk.png",
       "dark": {"mode": "shader", "level": 0.6, "glow": 0.5},
       "turns": {"back": "V_OFF_BACK"},
-      "exits": [{"id": "x_off_cctv", "to": "C_CCTV", "area": [0.77, 0.38, 0.86, 0.63], "style": "fade", "minutes": 0}],
+      "exits": [{"id": "x_off_cctv", "to": "C_CCTV", "area": [0.77, 0.38, 0.97, 0.63], "style": "fade", "minutes": 0}],
       "hotspots": [
         {"id": "h_off_book", "area": [0.33, 0.61, 0.67, 0.75], "closeup": "C_BOOK"},
         {"id": "h_off_log", "area": [0.54, 0.51, 0.67, 0.6], "doc": "D_DUTYLOG"},
         {"id": "h_off_phone", "area": [0.17, 0.51, 0.3, 0.64]},
-        {"id": "h_off_radio", "area": [0.135, 0.3, 0.19, 0.7]},
+        {"id": "h_off_radio", "area": [0.04, 0.5, 0.19, 0.71]},
         {"id": "h_off_tea", "area": [0.71, 0.58, 0.8, 0.7]},
         {"id": "h_off_tally", "area": [0.48, 0.54, 0.53, 0.61]},
         {"id": "h_off_mic", "area": [0.65, 0.34, 0.76, 0.59]},
@@ -242,10 +251,20 @@
         {
           "id": "lamp",
           "kind": "light",
-          "rect": [0.28, 0.25, 0.39, 0.56],
+          "rect": [0.25, 0.22, 0.42, 0.6],
+          "shape": "ellipse",
           "color": "#ffd9a0",
           "strength": 0.6,
           "when": {"any": [{"hour": {"eq": "01:00"}}, {"hour": {"eq": "04:44"}}]}
+        },
+        {
+          "id": "lampoff",
+          "kind": "light",
+          "shape": "ellipse",
+          "rect": [0.283, 0.305, 0.412, 0.418],
+          "pattern": "dead",
+          "strength": 1.3,
+          "when": {"any": [{"hour": {"eq": "02:00"}}, {"hour": {"eq": "03:00"}}]}
         },
         {
           "id": "crt",
@@ -425,7 +444,7 @@
         },
         {
           "id": "t_book_due",
-          "quad": [[0.56, 0.37], [0.74, 0.37], [0.74, 0.42], [0.56, 0.42]],
+          "quad": [[0.56, 0.345], [0.74, 0.345], [0.74, 0.39], [0.56, 0.39]],
           "text": "应到　五",
           "hand": "han",
           "color": "#27408b",
@@ -433,7 +452,7 @@
         },
         {
           "id": "t_book_act",
-          "quad": [[0.56, 0.45], [0.74, 0.45], [0.74, 0.5], [0.56, 0.5]],
+          "quad": [[0.56, 0.4], [0.74, 0.4], [0.74, 0.445], [0.56, 0.445]],
           "text": "实到　五",
           "hand": "han",
           "color": "#27408b",
@@ -441,15 +460,30 @@
         },
         {
           "id": "t_book_card",
-          "quad": [[0.7, 0.62], [0.92, 0.62], [0.92, 0.8], [0.7, 0.8]],
-          "text": "学籍卡\n许静　960417\n本人签名：许静",
+          "quad": [[0.535, 0.6], [0.655, 0.6], [0.655, 0.79], [0.535, 0.79]],
+          "text": "学籍卡\n许静　960417\n本人签名：\n　",
           "hand": "print",
-          "size": 0.214,
+          "size": 0.11,
           "when": {"flag": "record_held"},
           "bg": "#d9c9a3"
+        },
+        {
+          "id": "t_book_card_sig",
+          "quad": [[0.545, 0.722], [0.645, 0.722], [0.645, 0.77], [0.545, 0.77]],
+          "text": "许静",
+          "hand": "xu",
+          "color": "rgba(60, 60, 70, 0.85)",
+          "size": 0.6,
+          "when": {"flag": "record_held"}
         }
       ],
       "variants": [
+        {
+          "id": "ST_BOOK_LAMP",
+          "when": {"any": [{"hour": {"eq": "01:00"}}, {"hour": {"gte": "04:44"}}]},
+          "dark": {"mode": "none"},
+          "fade": 0
+        },
         {
           "id": "ST_BOOK_DARK",
           "when": {"any": [{"hour": {"eq": "02:00"}}, {"hour": {"eq": "03:00"}}]},
@@ -470,7 +504,7 @@
             },
             {
               "id": "t_book_due_fix",
-              "quad": [[0.75, 0.37], [0.9, 0.37], [0.9, 0.42], [0.75, 0.42]],
+              "quad": [[0.75, 0.345], [0.9, 0.345], [0.9, 0.39], [0.75, 0.39]],
               "text": "五→六",
               "hand": "zn",
               "color": "#3a3a3a",
@@ -479,7 +513,7 @@
             },
             {
               "id": "t_book_signed",
-              "quad": [[0.56, 0.53], [0.82, 0.53], [0.82, 0.58], [0.56, 0.58]],
+              "quad": [[0.7, 0.46], [0.9, 0.46], [0.9, 0.505], [0.7, 0.505]],
               "text": "修改人：周宁",
               "hand": "zn",
               "color": "#3a3a3a",
@@ -562,7 +596,7 @@
           "channel": 1,
           "when": {"all": [{"flag": "cctv_1999"}, {"not": {"flag": "cctv_shape"}}]},
           "stamp": {"date": "1999-01-20"},
-          "overlayClip": {"clip": "S_CCTV_1999"}
+          "overlayClip": {"clip": "S_CCTV_1999_M"}
         },
         {
           "id": "ch1_0444",
@@ -572,7 +606,7 @@
           "channel": 1,
           "when": {"all": [{"hour": {"eq": "04:44"}}, {"not": {"flag": "cctv_1999"}}, {"not": {"flag": "cctv_shape"}}]},
           "stamp": {"date": "2019-01-20", "alt": "1999-01-20", "altEvery": 0.7},
-          "overlayClip": {"clip": "S_CCTV_1999"}
+          "overlayClip": {"clip": "S_CCTV_1999_M"}
         },
         {
           "id": "ch1_live",
@@ -591,7 +625,7 @@
           "still": "assets/img/feed_c3_morning.webp",
           "channel": 2,
           "when": {"flag": "end2_morning"},
-          "overlayClip": {"clip": "S_CCTV_END2"}
+          "overlayClip": {"clip": "S_CCTV_END2_M"}
         },
         {
           "id": "ch2_walk",
@@ -600,7 +634,7 @@
           "still": "assets/img/feed_c3.webp",
           "channel": 2,
           "when": {"all": [{"hour": {"eq": "04:44"}}, {"not": {"flag": "end2_morning"}}]},
-          "overlayClip": {"clip": "S_CCTV_DOUBLE"}
+          "overlayClip": {"clip": "S_CCTV_DOUBLE_M"}
         },
         {
           "id": "ch2_double",
@@ -676,7 +710,7 @@
         }
       ],
       "cctvLayout": "split4",
-      "preload": ["X08", "S_CCTV_1999", "S_CCTV_DOUBLE"],
+      "preload": ["X08", "S_CCTV_1999_M", "S_CCTV_DOUBLE_M"],
       "parallax": 0
     },
     {
@@ -693,67 +727,59 @@
       "text": [
         {
           "id": "t_key_1",
-          "quad": [[0.2, 0.3], [0.31, 0.3], [0.31, 0.4], [0.2, 0.4]],
-          "text": "一楼",
+          "quad": [[0.318, 0.362], [0.349, 0.362], [0.349, 0.428], [0.318, 0.428]],
+          "text": "一\n楼",
           "hand": "print",
           "color": "rgba(29, 27, 24, 0.75)",
-          "size": 0.675
+          "size": 0.36
         },
         {
           "id": "t_key_2",
-          "quad": [[0.35, 0.3], [0.46, 0.3], [0.46, 0.4], [0.35, 0.4]],
-          "text": "二楼",
+          "quad": [[0.426, 0.37], [0.457, 0.37], [0.457, 0.434], [0.426, 0.434]],
+          "text": "二\n楼",
           "hand": "print",
           "color": "rgba(29, 27, 24, 0.75)",
-          "size": 0.675
+          "size": 0.36
         },
         {
           "id": "t_key_3",
-          "quad": [[0.5, 0.3], [0.61, 0.3], [0.61, 0.4], [0.5, 0.4]],
-          "text": "三楼",
+          "quad": [[0.534, 0.358], [0.567, 0.358], [0.567, 0.422], [0.534, 0.422]],
+          "text": "三\n楼",
           "hand": "print",
           "color": "rgba(29, 27, 24, 0.75)",
-          "size": 0.675
+          "size": 0.36
         },
         {
           "id": "t_key_b",
-          "quad": [[0.65, 0.3], [0.78, 0.3], [0.78, 0.4], [0.65, 0.4]],
-          "text": "地下室",
+          "quad": [[0.375, 0.658], [0.403, 0.658], [0.403, 0.72], [0.375, 0.72]],
+          "text": "地\n下\n室",
           "hand": "print",
           "color": "rgba(29, 27, 24, 0.75)",
-          "size": 0.532
+          "size": 0.26
         },
         {
           "id": "t_key_5",
-          "quad": [[0.2, 0.6], [0.31, 0.6], [0.31, 0.7], [0.2, 0.7]],
-          "text": "五楼",
+          "quad": [[0.643, 0.358], [0.672, 0.358], [0.672, 0.428], [0.643, 0.428]],
+          "text": "五\n楼",
           "hand": "print",
           "color": "rgba(29, 27, 24, 0.75)",
-          "size": 0.675
+          "size": 0.36
         },
         {
           "id": "t_key_6",
-          "quad": [[0.35, 0.6], [0.46, 0.6], [0.46, 0.7], [0.35, 0.7]],
-          "text": "六楼",
+          "quad": [[0.754, 0.362], [0.782, 0.362], [0.782, 0.428], [0.754, 0.428]],
+          "text": "六\n楼",
           "hand": "print",
           "color": "rgba(29, 27, 24, 0.75)",
-          "size": 0.675
-        },
-        {
-          "id": "t_key_g",
-          "quad": [[0.5, 0.6], [0.63, 0.6], [0.63, 0.7], [0.5, 0.7]],
-          "text": "锅炉房",
-          "hand": "print",
-          "color": "rgba(29, 27, 24, 0.75)",
-          "size": 0.532
+          "size": 0.36
         },
         {
           "id": "t_key_4",
-          "quad": [[0.675, 0.58], [0.775, 0.58], [0.775, 0.73], [0.675, 0.73]],
-          "text": "四楼",
+          "quad": [[0.692, 0.648], [0.726, 0.648], [0.726, 0.712], [0.692, 0.712]],
+          "text": "四\n楼",
           "hand": "print",
           "color": "#5a4a20",
-          "size": 0.409,
+          "size": 0.36,
           "when": {"flag": "key_4f", "eq": "board"}
         }
       ],

@@ -214,7 +214,7 @@ Still open:
    `chatOpen` event). They were checked by reading and in the browser pass only.
 10. **check:content warnings left on purpose:**
     - `D_RULES_PHOTO` "never opened": a false positive, since the album note with the same id opens it (D-PHOTO).
-    - `I_LOCKER_R` unused: POLISH_TODO 1 removes it.
+    - ~~`I_LOCKER_R` unused~~: removed in polish round 1 (POLISH_TODO 1).
     - `step_<surface>`: D-STEPS.
     - JS1 / JS3 "neither clip nor image": an intended white flash (D-JS).
     - EL_PA_FEEDBACK unused (item 5).
@@ -223,3 +223,281 @@ Still open:
     rates most generated transitions POOR against their stills. One case is visible in the browser:
     `L_BED6_NET_PP` (first frame ↔ still 0.42) shows a lighter rectangle over the dark V_302_RIGHT. POLISH_TODO 2
     keeps this loop, so the seam is left for the polish pass (a softer region feather or a re-grade of the loop).
+
+## Polish round 1 (WORLD/ASSET fixer)
+
+Fixed in `content/locations/*.json`, `content/clips.json`, `scripts/` and the rebuilt `public/assets/` (details in
+docs/POLISH_TODO.md and the round-1 report). INTEGRATOR #11's lighter rectangle is closed: the bed-6 net clips were
+cropped twice by the build (a 4:3 region crop looked like a full frame); the build now reads
+`assets/manifest/video.json` and the loop matches the still (frame-match first↔still 0.42 → 0.72). Every still,
+depth map, dark edit and feed is now centre-cropped, so variants, loops and light-only edits stay registered.
+
+Open, for the owners of other files:
+
+1. **`60_h0444.json` › `write_name`:** stop `EL_RADIO_STATIC` instead of `AMB_RADIO_COUNTY`. After the 01:00 sign-off
+   (A02) the office, hall, corridor and stairwell radio placements now play static, not the talk programme (DESIGN
+   §7.3). Until the story changes, the 04:44 "radio clicks off" only happens when `true_silence` ends the placement
+   (an ambience fade, not a click). `80_endings.json` › `end_1` already stops both.
+2. **`00_systems.json`: the locker closing sound.** `C_LOCKER` no longer has a `backClip` (the reversed `I_LOCKER_R` is
+   gone, POLISH_TODO 1), so backing out is a silent 450 ms crossfade. Add
+   `{"id": "sys_locker_close", "on": "leaveView", "target": "C_LOCKER", "once": false, "actions": [{"do": "sound", "sound": "DR_LOCKER", "at": {"az": 340, "el": -10, "dist": 0.8}}]}`.
+3. **`00_systems.json` first-descent gotos (about lines 722 and 765):** use `T_ST_DOWN_FAST_1F` instead of
+   `T_ST_DOWN_FAST` for the gotos into `V_HALL_ST_DOWN`. The copy fades to black and has `endFade` 0.6, so the
+   landing window no longer morphs into the basement gate. It is built; `check:content` warns "never used" until then.
+   The exit `x_st_down_1f` already uses `T_ST_DOWN_1F`.
+4. **`00_systems.json` › `sys_breath_puff` scope** (POLISH_TODO 3, needs the lead's call): it fires everywhere but the
+   office, including warm 302 and the corridor. The approved scope is the balcony, the roof, the hall's inner doors and
+   4F: add `{"any": [{"at": "bal"}, {"at": "roof"}, {"at": "4f"}, {"at": "V_HALL_DOORS"}]}` to its `when`. DESIGN §5 also
+   uses breath as the erasure-0 marker, so confirm the trade-off first.
+5. **`src/render/shaders.ts` steam mix:** steam is mixed at most 0.6 (`min(1.0, lp.y) * 0.6`), so the ending-1 thermos
+   steam on `V_302_RIGHT` (now white, rising from the mouth) barely reads on the pale wall. Raise the cap to about 0.9
+   or composite steam additively.
+6. **Engine: clip arrivals that differ from the clip's last frame.** The content workaround covers the 302 door
+   (`T_DOOR_OUT_N` from 01:00), the corridor door (`T_DOOR_IN_N` once the net is up), the balcony (a walk once the net
+   is up) and the 1F landing (`T_ST_DOWN_1F`). Still morphing inside the 130 ms end fade: `VAR_C_EAST_PRINTS` /
+   `VAR_ST_DOWN_PRINTS` (03:00), `VAR_WR_TAPS_CUP6`, `VAR_ST_UP_6F`, `VAR_OFF_BACK_NOKEY`. The general fix is in
+   `Game.takeExit` / `goto`: when the resolved arrival differs from `clip.to`, play the end fade at 600 ms or more
+   with a slight brightness dip.
+7. **Walk foley:** POLISH_TODO 1 names `FS_SLIPPER_TILE`, which is not in sounds.json, and engine footsteps are silent
+   (seeded issue 4, D-STEPS). The new walks (office door, the 414 door both ways, the open 4F gate, the balcony from
+   00:00) therefore carry only their door sound.
+8. **Tests touched for the build scripts:** `tests/tools/media.test.ts` and `tests/tools/additions.test.ts` now cover the
+   manifest region-crop flag, the centre crop, the cloth retouch helpers, the derived-loop seam blend and the
+   frame-blended slow-down.
+
+## Polish round 1 (STORY/TEXT fixer)
+
+Fixed in `content/story/*.json`, `content/docs/*.json`, `chat.json`, `voice.json`, `sounds.json`, `notes.json` and the
+playthroughs. INTEGRATOR #7 (the toilet call, the forum post, 刘红霞's 00:16 chips) and #8 (the 03:33 ring) are closed:
+those beats are now keyed to the `chapter` timer as well as the clock. The 00:00 chat (G3_0011…G3_0022, PL_0016_*)
+has no fixed `time` any more, so its stamps follow the phone clock. The 00:00 gate also waits for the 程二 test
+(`toilet_fake` ≠ none, or 660 s), and for JS1 to finish. The 23:30 check comes to a player lying in bed at 560 s (the
+clock is set to 23:30). The approach ends on a saved timer, and A01 plays before the 零点 card if it has not been
+heard yet.
+
+Open, for the owners of other files:
+
+1. **`content/locations/hall.json` › `V_HALL_ST_UP` › `ST_HALL_ST_UP_1999` addText:** "热烈欢迎省教育厅评估验收组莅临我校" →
+   "热烈欢迎省教委评估验收组莅临我校". In January 1999 the provincial office was still the 教育委员会; it became 教育厅 in
+   the 2000 reforms. D_CLIPPING now says 省教委, so the banner disagrees until this changes. DESIGN §11 and WORLD's
+   V_HALL_ST_UP line carry the same text.
+2. **`assets/crops.json` + `content/locations/c3.json` › `C_DOORCARD`** (visualA finding, confirmed on
+   polish/game/70_doorcard.png): line 5 (马晓蕾) is cut at 1180×820, and lines 4–5 sit under the back chevron. Proposed
+   rect [0.36,0.27,0.70,0.61] with the quads in the finding (t_card_head … t_card_5, t_pennant2, t_notice2,
+   h_doorcard_read; drop t_plate2), then `npm run assets:crops`. Check first whether the round-1 centre crops already
+   moved it.
+3. **`assets/crops.json` + `content/locations/b1.json` › `C_BUNKTAGS`** (visualB, confirmed on
+   polish/visualB/shots/h5_C_BUNKTAGS_torch.png): both asset tags fall outside the visible frame. Proposed rect
+   [0.13,0.19,0.69,0.75], t_bt_a [[0.321,0.125],[0.393,0.125],[0.393,0.179],[0.321,0.179]], t_bt_b
+   [[0.339,0.821],[0.411,0.821],[0.411,0.875],[0.339,0.875]], `h_bunktags_read` [0.18,0.06,0.61,0.86]. Then
+   `npm run assets:crops`.
+4. **`content/clips.json` › `S_BASIN`:** add
+   `"cues": [{"t": 1.57, "sound": "OB_ENAMEL_BASIN", "at": {"az": 90, "el": 30, "dist": 2.5}, "gain": 0.5}]` (the basin
+   hits the floor at frame 47), then drop the then-branch `sound` from `h03_basin`. Until then the story
+   plays the clang 1.75 s after the overlay call. It also sets `basin_down` at 2.2 s, so the down still dissolves in
+   while the overlay is still up, and the basin no longer pops back onto the shelf (checked in the browser).
+5. **Engine (`src/render/director.ts`), overlays during a same-view dissolve.** `playOverlay` attaches to
+   `this.current`, which is still the outgoing scene during a `fade` swap. When the scene is replaced by a picture of the
+   same view, `swapTo` should carry `overlayOverride`, `overlayAlpha` and the video pin over to the new scene (or
+   `playOverlay` should attach to `this.d.b`). The content works around it (`h00_mirror` waits 3 s after `mirror_two`
+   before S_WR_SHAPE; `h03_basin` as in 4).
+6. **`assets/AUDIOLIST.md`:** §3.6 row R23 → "……六号床那边，不冷了。" (the subtitle now matches R21 / V17 and the TTS input).
+   Drop the "the digit 6 becomes 六 (R23)" clause in §3.5.
+7. **DESIGN sync** (story text only, nothing to build): §4.2 and the documents now sign 县第一中学**政教处** (the
+   county-high-school office for dorm rules and 通报批评; 学生处 is a university term). §7.5 the mother's letter ends
+   "（村小学王老师代笔）" (DESIGN §1.4: she could not read). D_LETTER's title is 许静妈妈的信, because 妈的信 reads as the
+   curse 妈的. §8.1 R23 is written with 六. The timetable now begins "5:30　起床　宿管点名 / 6:00—6:30　早操".
+8. **Small side effect (accepted):** the 01:10 and 03:33 rings now set `phone_ringing` at the start of the 3 s silence,
+   so that a save in the silence cannot lose the ring. A player who taps the phone inside those 3 s answers it before
+   the first bell.
+
+## Polish round 1 (ENGINE fixer)
+
+Fixed in `src/` (ui.css + Overlays.tsx, bootstrap.ts, shaders.ts, director.ts, layers.ts, video.ts, new
+render/darkmatch.ts) with tests in `tests/`. Items for the owners of the other files:
+
+1. **`docs/CONTENT_GUIDE.md` sync (engine semantics changed):**
+   - §12 `endFade`: an `endFade` of at most 0.3 s (the default 0.13 included) now **starts that long before the clip
+     ends**, while its last frames still play, so a clip that is still moving at its end no longer halts before the
+     dissolve. A longer `endFade` (darkness handoffs, the lap blackout) still starts from the clip's last frame, and `0`
+     is still a hard cut.
+   - Clip start (transitions and base-layer `playClip`): the view now dissolves (0.15 s) into the clip held on its
+     frame 0, and the clip runs after that; `onStart` / cue t0 is when it starts running. Frame 0 must keep matching the
+     start still (it does for every current clip).
+   - §11.2: a view that comes on screen out of a clip (the end of a transition, or the view shown after a base-layer
+     `playClip`) ramps its active layers in from nothing over their `in`, at most 0.4 s (`in: 0` still shows at once),
+     instead of showing them at once; layers that are off or fading out stay hidden. Sweeps restart on arrival.
+   - §9 dark `level` for `mode: "image"`: it still grades only the loop / overlay delta over the DRK_ still. Clips into
+     or out of the view now grade to the level measured from the DRK_ still itself (302 sil ≈ 0.9, V_BAL / V_ROOF ≈ 0.6),
+     so `level` no longer needs to approximate the picture.
+2. **`content/locations/hall.json` › `VAR_HALL_DOORS_DAWN`** (SC_FRONTDOOR): add
+   `"addLayers": [{"id": "frost", "kind": "frost", "when": false, "out": 2.5}]` so the 03:00 frost (strength 0.75)
+   thaws during the 3 s wait between `chain_off` and the clip. The clip shows clear glass, so the frost still drops in
+   the 0.15 s dissolve into it. The end of the scene is fixed in the engine (the open-door view no longer inherits the
+   pre-clip frost and its snow ramps in).
+3. **`content/clips.json`, optional:** `"endFade": 0.3` on `T_BAL_DOOR`, `T_DOOR_IN`, `T_GATE_4F`, `S_TURN` and
+   `I_LOCKER` (their last frames match the arrival stills, scale 0.998–1.008, but are still moving: 1.7 % of the width
+   in the last 0.13 s). With the engine change above the dissolve then covers their last 0.3 s of motion instead of the
+   default 0.13 s.
+4. **`VAR_4F_WEST` / `_TORN` slogan strip** (visualA): nothing to do in the engine. The game webps in the working tree
+   (rebuilt 10:49) already show the strip without the pseudo-characters; the committed ones still have them, so commit
+   the rebuilt files together with their raws.
+
+## Polish round 2 (STORY/TEXT fixer)
+
+Fixed in `content/story/*.json`, `content/docs/*.json`, `chat.json`, `sounds.json` and `notes.json`; all 18 playthroughs
+pass. Closed from earlier lists: WORLD/ASSET round 1 #2 (the locker close: `sys_locker_close`) and #3 (the first
+descents now enter `V_HALL_ST_DOWN` with `T_ST_DOWN_FAST_1F`, checked in the browser). Behaviour changes worth knowing:
+
+- **02:00 knock:** before the knock, `AMB_TAPE_HISS` and echo-less `FS_1999_COTTON` steps approach the door (6 s);
+  the drain has a caption, and a player watching the door (`V_302_DOOR` / `C_DOORGAP`) gets 「门缝底下的光整整齐齐。没有影子，
+  没有脚。」 before the handle turns. `h_doorgap_look` recalls the clue after the knock (its old `frost_creep` /
+  `knock_active` branches could never be reached).
+- **The 23:00 photo** is now taken at the start of `rollcall_2300` when the player has not opened the 守则 yet, so it
+  is always the true 23:00 sheet; `sys_rules_photo` only runs while there is no photo. (DESIGN §3 says "on first view".)
+- **Laps are no longer progress:** `sys_prog_loop3f_lap` / `sys_prog_loop4f_lap` are gone, so a lapping player gets
+  Tier 1–3 (the corridor straightens near 720 s).
+- **Loop nights:** the 01:10 hold also releases on loop ≥ 3 (heard far below); the loop-1/3+ echo waits for the pipes
+  and the 00:00 gate waits 11 s for it (`timer echo1`); `h03_tin_early` waits 14 s for X12 on loop 2+.
+- **`hc_0444`** clears `js3_pending` first, so the 03:00 cap and the 414 exit can no longer run it twice.
+- **04:44:** `han_at_door` ends on a saved timer (`h44_han_door_end`); `h44_han_early` lost its shake and the rattle
+  is at gain 0.45.
+- **05:30 with scares off:** the tube clunk is overhead at gain 0.35 and the lights come on through a 0.3 s dip and a
+  1.5 s fade; `end_3`'s clunk is overhead at 0.5 (0.3 with a dip with scares off).
+- **`h01_net_sil` is removed** (see 3 below). `check:content` now warns "S_NET_SIL never used"; that is expected.
+
+Open, for the owners of other files:
+
+1. **A01 says 晴 while it snows** (`voice.json` + the audio). There is no start-offset field for voice lines, so this
+   needs a trimmed file: `ffmpeg -ss 2.85 -i assets/src/assets/audio/vo/a01.wav` (with a 40 ms fade-in) → rebuild
+   `public/assets/audio/vo/a01.m4a`; shift A01's words in `assets/voice_timings.json` by −2.85 s (durationSec 4.14).
+   Then, in the same change, `voice.json` › A01: `"text": "……后半夜风力减弱，无风，最低气温零下二十二度……"`,
+   `"duration": 4.15`, `"subs": [{"t": 0, "text": "……后半夜风力减弱，无风，"}, {"t": 2.35, "text": "最低气温零下二十二度……"}]`.
+   Do not change voice.json before the audio, or the subtitle and the voice disagree. The 2019 duty-log header already
+   says 小雪.
+2. **`assets/crops.json` + `content/locations/c3.json` › `C_DOORCARD`** (still open from round 1 STORY #2; seen again on
+   polish/va2/shots/ipad_doorcard.png: the plate is cut at the top, line 5 at the bottom, lines 2–5 sit on the back
+   strip). Rect [0.36,0.27,0.70,0.61] and the remapped quads as listed in round 1 (new = 1.2353·old − [0.0882, 0.3971];
+   drop `t_plate2`; `h_doorcard_read` [0.30,0.56,0.56,0.82]), then `npm run assets:crops`.
+3. **`assets/crops.json` + `content/locations/b1.json` › `C_BUNKTAGS`** (still open from round 1 STORY #3; seen on
+   polish/vb2/shots/bunktags_torch.png: tag 5 is cut at the top, tag 6 sits under the back chevron). Rect
+   [0.13,0.19,0.69,0.75], `t_bt_a` [[0.321,0.125],[0.393,0.125],[0.393,0.179],[0.321,0.179]], `t_bt_b`
+   [[0.339,0.821],[0.411,0.821],[0.411,0.875],[0.339,0.875]], `h_bunktags_read` [0.18,0.06,0.61,0.86], then
+   `npm run assets:crops`.
+4. **Engine: dark-footage overlays (`S_NET_SIL`).** The overlay is mixed into `lit`, so on a `dark.mode: "image"` view
+   `dk = DRK + (darkGrade(lit) − darkGrade(still))` crushes the net region to a black rectangle for 4 s, and the beam
+   shows the silhouette (polish/va2/shots/sil_t10.png). Proposed: `dark?: boolean` on LoopRef / overlay `playClip`,
+   a `uOverDark` uniform that skips the lit mix and composites the clip into `dk` after the delta. Once that exists,
+   restore the trigger in `30_h0100.json`:
+   `{"id": "h01_net_sil", "on": "dwell", "target": "V_302_RIGHT", "after": 8, "when": {"all": [{"hour": {"gte": "01:00"}}, {"hour": {"lt": "03:00"}}, {"not": {"flag": "bed6_curtain_pulled"}}, {"not": {"flag": "bed6_warmed"}}]}, "actions": [{"do": "playClip", "clip": "S_NET_SIL", "layer": "overlay", "wait": false, "dark": true}]}`.
+   The DRK still keeps the seated silhouette meanwhile.
+5. **Footsteps (D-STEPS, POLISH_TODO 1):** procedural walks are still silent. Slice single steps from the existing
+   sequences with `silencedetect` (`FS_SLIPPERS_PASS` → tile/stairs/wet, `FS_SNOW_CRUNCH` → snow, `FS_COTTON_SHUFFLE`
+   → dust/concrete) into `public/assets/audio/step_*.m4a`; the next story round then adds `step_tile`, `step_stairs`,
+   `step_wet`, `step_dust`, `step_snow` and `step_concrete` to `sounds.json` (AudioEngine looks up `'step_' + surface`).
+6. **DESIGN / CONTENT_PLAN sync** (text only):
+   - §1.4 item 7: the 县报 reported it on **22 January** (D_CLIPPING is dated 一九九九年一月二十二日　星期五).
+   - §1.5 and §7.5 red notebook: the last entry reads "最后一年了。楼要拆了，开春我也退休了。" ("我也该走了" read as a death
+     hint); the 2004 page adds "守则换了新印的。／两点那条，四楼那条，我都又写上了。" (the 2001 and 2003 rules predate the
+     September 2003 reprint).
+   - §7.3 duty log header: 小雪, not 晴.
+   - §8.1 coda chat and §10 confession: 刘红霞 types "302" (GC_0532_A, PL_CONF_02); the ghost account keeps 三〇二.
+   - D_TRANSFER: the 学校意见 stamp is 县第一中学**教务处** (学籍 and transfers).
+   - §7.4: the knock pre-beat now has the echo-less steps and tape hiss before the knock.
+   - CONTENT_PLAN registry: new notes `N_CMP_XU_NOTE`, `N_CMP_XU_XUEJI`; new triggers `sys_cmp_xu2n`, `sys_cmp_xu3n`,
+     `sys_cmp_xu1x`…`sys_cmp_xu3x`, `sys_locker_close`, `h44_han_door_end`; removed `sys_prog_loop3f_lap`,
+     `sys_prog_loop4f_lap`, `h01_net_sil`; new timers `echo1`, `han_door`.
+7. **`npx tsc --noEmit`** reports one error, in the untracked `scripts/lib/retouch.ts` (line 465, `Buffer<ArrayBufferLike>`),
+   which is not a story file.
+
+## Polish round 2 (WORLD/ASSET fixer)
+
+Fixed in `content/locations/*.json`, `content/clips.json`, `scripts/` and the rebuilt `public/assets/`. The build now
+cleans assets with existing files only (`scripts/lib/retouch.ts`): the phone-charger cable that hung in a closed loop
+from bed 4 is removed from the 12 stills that showed it and from `T_DOOR_OUT` / `T_DOOR_OUT_N` / `I_LOCKER` (the
+cable swings on its own in the generated clips, so its polygons are tracked per frame: `scripts/lib/retouch-tracks.json`);
+the full-length figure in `VAR_WR_MIRROR_TWO` and `S_WR_SHAPE` is now a faint frosted head-and-shoulders smudge (body
+pasted back from `v_wr_mirror`); bed 6's net is pasted into `var_302_right_bed4shut` / `_prints`. Round-2 STORY #7
+(the `tsc` error in `retouch.ts`) is closed.
+
+Open, for the owners of other files:
+
+1. **DESIGN §11 (line 715), WORLD.md line 464, CONTENT_PLAN line 712:** the 1999 hall banner now reads
+   "热烈欢迎省教委评估验收组莅临我校" (`hall.json` › `ST_HALL_ST_UP_1999`); replace 省教育厅 there.
+2. **`20_h0000.json` › `h00_mirror` › `onTimeout`, optional:** the shape is now a faint smudge at head height in the
+   reflected doorway, just left of the crack. 「那个影子一直在裂缝里，没有走。」 still reads as "the cracked part of the mirror";
+   「那个影子一直在门口，没有走。」 would be exact.
+3. **Engine (`src/render/director.ts`), loops after a turn:** the incoming loop stays at alpha 0 for about 390 ms of the
+   450 ms turn, so `L_302_CURTAINS` still fades in after the picture lands. Bed 6's net no longer depends on it (it is in
+   the stills now). Proposed: in `turn()`, after `await this.ready(scene, 2500)`, add
+   `if (scene.loop) await this.pool.whenLoaded(scene.loop, 300)`, or preload the turn neighbours' loop files on arrival.
+4. **Engine (`src/render/shaders.ts` › `frostField`), untested:** edge-origin frost (`top` / `bottom` / `left` /
+   `right`) still has straight sides. A fan from the origin edge: after `g` is computed,
+   `if (from > 0.5 && from < 4.5) g = clamp(g + 0.55 * pow(abs((from < 2.5 ? u.x : u.y) - 0.5) * 2.0, 2.0), 0.0, 1.0);`.
+   The 302 door frost now grows from the door gap (`from: "top"`, also in `C_DOORGAP`).
+5. **If `C_DOORCARD` is re-cropped** (round-2 STORY #2, rect [0.36,0.27,0.70,0.61]): `t_pennant2` is now
+   [[0.56,0.5],[0.71,0.5],[0.71,0.62],[0.56,0.62]] (size 0.4, inside the pennant's wide top band); remapped it is
+   [[0.6035,0.2206],[0.7888,0.2206],[0.7888,0.3688],[0.6035,0.3688]].
+6. **Tests touched for the build scripts:** `tests/tools/media.test.ts` (its "a still without retouch" example moved
+   from `v_302_door` to `v_302_left`) and the new `tests/tools/retouch.test.ts` (row median, trimmed gain fit,
+   keyframes, coverage of every cable still and clip).
+7. **`docs/ASSET_CONVENTIONS.md`, optional sync:** build-time clean-ups live in `scripts/lib/retouch.ts` (`RETOUCH` for
+   stills, `VIDEO_RETOUCH` for clips, `RETOUCH_VERSION` to force a re-sign after code changes). A re-generated raw for
+   any of those files needs its polygons checked again.
+
+## Polish round 2 (ENGINE fixer)
+
+Fixed in `src/` (render/hints.ts, render/shaders.ts, render/webgl.ts, render/scene.ts, render/director.ts,
+render/layers.ts, render/styles.ts, core/fonts.ts, core/game.ts, core/resolve.ts, core/contracts.ts,
+content/schema.ts, ui/components/DocReader.tsx, ui/styles/doc.css) with tests in `tests/render/polish-r2.test.ts`.
+New engine fields and what the content owners can now do with them:
+
+1. **`S_NET_SIL` can come back** (round-2 STORY #4). New `Clip.dark: boolean` (already-dark footage cut from a DRK_
+   edit): as an overlay on a dark view it replaces the dark layer as it is, after the grade, and the beam still shows
+   the lit still (the empty net), like the DRK_ edit itself. Checked in the browser at 01:00 with and without the
+   torch: no black rectangle, the head lifts once, no seam. To do: `content/clips.json` › `S_NET_SIL` add
+   `"dark": true`, then restore the trigger in `30_h0100.json` as round-2 STORY #4 lists it, **without** `"dark"` on
+   the `playClip` action (the flag lives on the clip; the action schema is unchanged and strict).
+2. **Start misregistration and black first frames** (`clips.json`). New `Clip.startZoom` (0.95–1.1): during the
+   start dissolve the view pushes in to the clip's framing (eased ahead of the dissolve), so frame 0 and the still line
+   up; checked on `T_C_TO_ST` with a slowed dissolve (the double door frame and board edge are gone at 1.032). New
+   `Clip.startFade` (s, default 0.15): the length of that dissolve. Add, from frame-match registration:
+   `"startZoom": 1.032` on `T_C_TO_ST`, `1.02` on `T_ST_TO_C`, `1.019` on `T_HALL_OFFICE`, `1.017` on `I_LOCKER`,
+   `1.011` on `T_DOOR_IN` and `T_DOOR_IN_N`, `1.01` on `T_GATE_4F`, `1.009` on `T_ST_UP` and `T_ST_UP_FAST`; and
+   `"startFade": 0.4` on `T_ST_UP_G` (its frame 0 is black).
+3. **Arrival morphs are fixed in the engine, no content needed.** When a transition's arrival resolves to another
+   still than the one the clip ends on (`Clip.to`: a view or a variant id), the clip's last frame is held and
+   dissolves over 0.6 s (a longer own `endFade` is kept, `endFade: 0` stays a hard cut). This covers
+   `VAR_ST_UP_6F_OPEN`, `VAR_ST_DOWN_PRINTS`, `VAR_WR_TAPS_CUP6`, `VAR_OFF_BACK_NOKEY`, `VAR_C_EAST_PRINTS` and any
+   future variant. `CONTENT_GUIDE` §12 should say so.
+4. **Office tea steam:** wisps in dark views are now also lit after the dark grade (stronger where the beam crosses
+   them). At the current `"strength": 0.5` they are faint but visible above the 搪瓷缸 at 01:00 and 04:44; raise to
+   0.8 in `office.json` if the lead wants them plainer. The ending-1 thermos steam in `V_302_RIGHT` is in a lit view
+   and unchanged; white wisps over the white wall barely read there. Optional: `"color": "#c9cdd2"` on that layer, so
+   they show as a soft grey haze against the wall.
+5. **Tube flicker (POLISH_TODO 3):** new light pattern `"hum"` (a healthy tube: a faint shimmer and, about once every
+   10 s, a 150 ms dip; `rate` default 2). Add on the lit states, as the round-2 handoff review proposed:
+   `{"id": "tube", "kind": "light", "rect": [0.355, 0.02, 0.665, 0.06], "pattern": "hum", "glow": 0.3}` on
+   `V_HALL_DOORS` dawn (`var_hall_doors_dawn` tube at about x 0.36–0.66, y 0.03–0.06), and the same kind of layer
+   on the corridor and 水房 PRE2300 / dawn variants where a tube is lit (rects to be measured on each still). The office
+   has no visible tube.
+6. **POLISH_TODO 3 › breath fog (docs):** DESIGN §5 (lines 361/363) makes breath fog the erasure-0 marker in every room,
+   and DESIGN wins, so amend the POLISH_TODO line to "breath fog everywhere at erasure 0–1 (DESIGN §5), stopping at
+   erasure ≥ 2" instead of narrowing `sys_breath_puff`.
+7. **韩's hand (LongCang) glyphs:** LongCang draws 时 as 時, 韩 as 韓 and 敏 wrongly. `src/core/fonts.ts` now adds a
+   later `@font-face` in the LongCang family for those three characters from the bundled Ma Shan Zheng (size-adjust
+   90 %), so every 韩 document, the C_SLIP overlay and the red notebook draw 韩桂芝, ——韩, 高敏, 王小敏 and 时 correctly.
+   No `npm run fonts` change is needed: every hand font is already subset to the whole content character set. The
+   substitute 时 is a little heavier than her other strokes, so the text change still reads better (and matches her
+   二十二点半 / 两点): `d_dutylog.json` pages 1–5 "二十三点　广播点名　三〇二　应到五　实到五", "二十三点半　查寝　正常",
+   "一点十分　来电（打错）", "五点半　开门"; `d_page99.json` "二十三点整点名　二十三点半查寝" and
+   "一点十分老庞来电话，问到了没有。我说到了。".
+8. **Red notebook:** `D_REDNOTE` pages now show a bound page (no letter folds) with a red edge at the spine; the
+   reader sets `data-doc` on `.ui-doc`, so other per-document paper touches can be keyed the same way.
+9. **CCTV labels:** the quadrant names sit below the HUD clock and every timestamp stays left of the torch and phone
+   buttons (checked by DOM rects at 1180×820, 1024×768 and 1366×1024, split and single feed).
+10. **Hint mode:** a turn or exit chevron that would sit on an area winning the tap (a hotspot; an exit under a turn
+    arrow) moves to the nearest free point of the zone or exit, so tapping it does what it shows (checked by tapping
+    every chevron on `V_302_DOOR`, `C_BOARD`, `C_DOORCARD`, `V_C_DOOR`).
+11. **`docs/CONTENT_GUIDE.md` sync:** Clip `dark`, `startZoom`, `startFade`; light pattern `hum`; the reveal dissolve
+    (3); steam in dark views (4).

@@ -255,6 +255,19 @@ export class VideoPool {
 
   /** resolves when the clip ends (or errors / stalls / times out). */
   whenEnded(entry: VideoEntry, maxMs: number): Promise<'ended' | 'error' | 'timeout'> {
+    // without a time to reach, 'time' never comes
+    return this.whenPlayback(entry, maxMs, null) as Promise<'ended' | 'error' | 'timeout'>
+  }
+
+  /**
+   * Resolves once playback reaches media time `t` seconds ('time'), or when the clip ends first, errors, stalls or
+   * times out (as whenEnded).
+   */
+  whenTime(entry: VideoEntry, t: number, maxMs: number): Promise<'time' | 'ended' | 'error' | 'timeout'> {
+    return this.whenPlayback(entry, maxMs, Number.isFinite(t) ? t : null)
+  }
+
+  private whenPlayback(entry: VideoEntry, maxMs: number, at: number | null): Promise<'time' | 'ended' | 'error' | 'timeout'> {
     const e = entry as InternalEntry
     return new Promise(resolve => {
       let lastSerial = e.frameSerial
@@ -264,6 +277,7 @@ export class VideoPool {
         if (e.state === 'error' || !this.entries.has(e.path)) return done('error')
         const d = e.el.duration
         if (e.ended || e.el.ended || (Number.isFinite(d) && d > 0 && e.el.currentTime >= d - 0.03 && e.el.paused)) return done('ended')
+        if (at != null && e.el.currentTime >= at) return done('time')
         if (e.frameSerial !== lastSerial) { lastSerial = e.frameSerial; lastProgress = now }
         else if (now - lastProgress > 2500 && !e.el.seeking) {
           warnOnce('stall:' + e.path, `video stalled: ${e.path}`)
@@ -272,7 +286,7 @@ export class VideoPool {
       }
       const timer = setTimeout(() => done('timeout'), maxMs)
       let settled = false
-      const done = (v: 'ended' | 'error' | 'timeout') => {
+      const done = (v: 'time' | 'ended' | 'error' | 'timeout') => {
         if (settled) return
         settled = true
         clearTimeout(timer)

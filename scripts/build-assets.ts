@@ -14,11 +14,12 @@ import { clipContexts, deriveOrder, deriveSource } from './lib/clips'
 import { loadContent } from './lib/content'
 import { x264Args } from './lib/ffmpeg'
 import { frameMatch, frameMatchMarkdown } from './lib/framematch'
-import { buildAudio, buildImage, buildVideo, loudnessTarget } from './lib/build-media'
+import { IMAGE_CROP_POSITION, buildAudio, buildImage, buildVideo, loudnessTarget } from './lib/build-media'
+import { RETOUCH_VERSION, retouchFor, retouchVideo, videoRetouchFor } from './lib/retouch'
 import { isPlaceholder, readManifest, writeManifest } from './lib/manifest'
 import { isMono, positionalSoundIds } from './lib/ph-audio'
 import { renderDerived } from './lib/ph-video'
-import { RAW_DIR, REPORTS_DIR, ROOT, dirExists, fileStat, mediaTypeOf, normalizeWebPath, publicFile, stripExt } from './lib/paths'
+import { ASSETS_DIR, RAW_DIR, REPORTS_DIR, ROOT, dirExists, fileStat, mediaTypeOf, normalizeWebPath, publicFile, stripExt } from './lib/paths'
 import { createLimiter, defaultConcurrency, hasCommand, signature } from './lib/proc'
 import { categoryOf, collectAssetRefs, groupAssetRefs, type AssetGroup } from './lib/refs'
 
@@ -37,6 +38,16 @@ const jobs = Math.max(1, parseInt(jobsArg ?? '', 10) || defaultConcurrency())
 
 interface StateEntry { raw: string; sig: string; built: string }
 type State = Record<string, StateEntry>
+
+/** Clip ids the asset manifest records as region crops (assets/manifest/video.json entries with a non-null region). */
+function regionCropIds(): Set<string> {
+  try {
+    const m = JSON.parse(readFileSync(join(ASSETS_DIR, 'manifest', 'video.json'), 'utf8')) as Record<string, { region?: unknown }>
+    return new Set(Object.entries(m).filter(([, v]) => Array.isArray(v?.region)).map(([k]) => k))
+  } catch {
+    return new Set()
+  }
+}
 
 function readState(): State {
   try { return JSON.parse(readFileSync(STATE_FILE, 'utf8')) as State } catch { return {} }
@@ -147,10 +158,11 @@ async function main() {
         }))
       } else {
         if (!wanted('image')) continue
-        const sig = signature({ v: BUILD_VERSION, raw: rawSig(raw), role: g.primary.role })
+        const retouch = retouchFor(g.path)
+        const sig = signature({ v: BUILD_VERSION, raw: rawSig(raw), role: g.primary.role, crop: IMAGE_CROP_POSITION, ...(retouch ? { retouch, rv: RETOUCH_VERSION } : {}) })
         if (!needsBuild(g.path, sig)) continue
         tasks.push(imgLimit(async () => {
-          if (await commit(g.path, raw, sig, out => buildImage(raw, out, g.primary.role))) stats.built.image++
+          if (await commit(g.path, raw, sig, out => buildImage(raw, out, g.primary.role, retouch))) stats.built.image++
         }))
       }
     }
@@ -158,6 +170,7 @@ async function main() {
     // ---------------------------------------------------------------- videos (sources first, then derived)
     if (wanted('video') && ffmpegOk) {
       const { order } = deriveOrder(bundle.clips)
+      const regionCrops = regionCropIds()
       const clipById = new Map(bundle.clips.map(c => [c.id, c]))
       const seen = new Set<string>()
       for (const clip of order) {
@@ -169,12 +182,24 @@ async function main() {
         if (!g || !ctx) continue
         const raw = findRaw(g)
         if (raw) {
-          const sig = signature({ v: BUILD_VERSION, raw: rawSig(raw), dur: clip.duration, region: ctx.region, loop: clip.kind === 'loop' })
+          const rawCrop = regionCrops.has(clip.id)
+          const vRetouch = videoRetouchFor(path)
+          const sig = signature({ v: BUILD_VERSION, raw: rawSig(raw), dur: clip.duration, region: ctx.region, loop: clip.kind === 'loop', ...(rawCrop ? { rawCrop } : {}), ...(vRetouch ? { retouch: vRetouch, rv: RETOUCH_VERSION } : {}) })
           if (!needsBuild(path, sig)) continue
           videoDone.set(path, limit(async () => {
             const ok = await commit(path, raw, sig, async out => {
-              const r = await buildVideo(raw, out, { duration: clip.duration, region: ctx.region, loop: clip.kind === 'loop' })
+              const r = await buildVideo(raw, out, { duration: clip.duration, region: ctx.region, loop: clip.kind === 'loop', rawCrop })
               if (Math.abs(r.factor - 1) > 0.25) stats.warnings.push(`${clip.id}: raw clip retimed by ×${r.factor.toFixed(2)} to fit ${clip.duration}s`)
+              if (vRetouch) {
+                // frame-by-frame clean-up of the built clip (scripts/lib/retouch.ts), then replace it
+                const cleaned = out.replace(/(\.[a-z0-9]+)$/i, '.rt$1')
+                try {
+                  await retouchVideo(out, cleaned, vRetouch)
+                  renameSync(cleaned, out)
+                } finally {
+                  try { unlinkSync(cleaned) } catch { /* renamed */ }
+                }
+              }
             })
             if (ok) stats.built.video++
             return ok
@@ -195,10 +220,11 @@ async function main() {
           if (!st || isPlaceholder(manifest, srcPath, st)) return false
           const grade = clip.derive?.grade
           const trim = clip.derive?.trim
-          const sig = signature({ v: BUILD_VERSION, src: `${st.size}:${st.mtimeMs}`, op: d.op, dur: clip.duration, ...(grade ? { grade } : {}), ...(trim ? { trim } : {}) })
+          const loop = clip.kind === 'loop'
+          const sig = signature({ v: BUILD_VERSION, src: `${st.size}:${st.mtimeMs}`, op: d.op, dur: clip.duration, ...(grade ? { grade } : {}), ...(trim ? { trim } : {}), ...(loop ? { loop, fit: 3 } : {}) })
           if (!needsBuild(path, sig)) return true
           return limit(async () => {
-            const ok = await commit(path, publicFile(srcPath), sig, out => renderDerived({ op: d.op, src: publicFile(srcPath), out, duration: clip.duration, grade, trim, enc: x264Args({ crf: 20, preset: 'medium' }) }))
+            const ok = await commit(path, publicFile(srcPath), sig, out => renderDerived({ op: d.op, src: publicFile(srcPath), out, duration: clip.duration, grade, trim, loop, enc: x264Args({ crf: 20, preset: 'medium' }) }))
             if (ok) stats.built.derived++
             return ok
           })

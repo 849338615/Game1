@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { rawIsRegionCrop, videoGraph, parseLoudnorm, loudnessTarget, imageTarget, SEAM_FRAMES } from '../../scripts/lib/build-media'
+import { rawIsRegionCrop, videoGraph, parseLoudnorm, loudnessTarget, imageTarget, SEAM_FRAMES, IMAGE_CROP_POSITION } from '../../scripts/lib/build-media'
+import { frameToRaw, isCloth, retouchFor } from '../../scripts/lib/retouch'
 import { cmapCodepoints, isFontFile, isSfnt } from '../../scripts/lib/cmap'
 import { areaCenter, clipContexts, deriveOrder, deriveSource } from '../../scripts/lib/clips'
 import { cropFilter, isRegion, parseSsim, regionSize } from '../../scripts/lib/ffmpeg'
@@ -174,6 +175,18 @@ describe('video graph', () => {
     expect(rawIsRegionCrop(648, 594, region)).toBe(true)
     expect(rawIsRegionCrop(1440, 1080, region)).toBe(false)
   })
+  it('trusts the manifest for 4:3 region crops (bed 6 net: region [0.06,0.06,0.54,0.5421], raw 1112×834)', () => {
+    const net: [number, number, number, number] = [0.06, 0.06, 0.54, 0.5421]
+    expect(rawIsRegionCrop(1112, 834, net)).toBe(false) // the aspect guess cannot tell a 4:3 crop from a full frame
+    expect(rawIsRegionCrop(1112, 834, net, true)).toBe(true)
+    expect(rawIsRegionCrop(1668, 1244, [0.3, 0.05, 0.75, 0.6], true)).toBe(false) // aspect does not match the region
+    const g = videoGraph({ rawW: 1112, rawH: 834, rawDuration: 4, duration: 4, region: net, loop: true, rawCrop: true })
+    expect(g.size).toEqual({ w: 692, h: 520 })
+    expect(g.graph).toContain('scale=692:520:force_original_aspect_ratio=increase')
+    expect(g.graph).not.toContain('scale=1440:1080')
+    const twice = videoGraph({ rawW: 1112, rawH: 834, rawDuration: 4, duration: 4, region: net, loop: true })
+    expect(twice.graph).toContain('scale=1440:1080')
+  })
   it('region helpers', () => {
     expect(isRegion([0, 0, 1, 1])).toBe(false)
     expect(isRegion([0.1, 0.1, 0.5, 0.5])).toBe(true)
@@ -195,6 +208,23 @@ describe('video graph', () => {
     expect(loudnessTarget('amb', true)).toBe(-16)
     expect(imageTarget('still')).toMatchObject({ w: 2048, h: 1536, fit: 'cover' })
     expect(imageTarget('depth')).toMatchObject({ w: 1024, h: 768, grey: true })
+    expect(IMAGE_CROP_POSITION).toBe('centre')
+  })
+  it('retouch: frame fractions map through the centre cover crop; the cloth classifier keeps strokes and wall out', () => {
+    const toRaw = frameToRaw(4800, 3584, 2048, 1536)
+    const [x0, y0] = toRaw([0, 0])
+    const [x1, y1] = toRaw([1, 1])
+    expect(x0).toBeCloseTo(10.67, 1) // (4800 × 0.4286 − 2048) / 2 / 0.4286
+    expect(y0).toBeCloseTo(0, 5)
+    expect(x1).toBeCloseTo(4789.33, 1)
+    expect(y1).toBeCloseTo(3584, 3)
+    expect(isCloth(105, 36, 41)).toBe(true) // lit banner cloth
+    expect(isCloth(30, 6, 8)).toBe(true) // the same cloth in shadow
+    expect(isCloth(133, 113, 113)).toBe(false) // a pale painted stroke
+    expect(isCloth(153, 150, 155)).toBe(false) // the wall
+    expect(retouchFor('assets/img/var_4f_west.webp')?.[0]?.op).toBe('clothFill')
+    expect(retouchFor('assets/img/v_302_door.webp')?.map(r => r.op)).toEqual(['strokeFill', 'strokeFill']) // the hanging cable
+    expect(retouchFor('assets/img/v_302_left.webp')).toBeUndefined()
   })
 })
 

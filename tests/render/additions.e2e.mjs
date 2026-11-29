@@ -310,6 +310,63 @@ async function suite(browser) {
   check(deep.length > 0 && deep.every(x => x.o[0] > 0.02 && x.o[1] > 0.01), `the walk zoom heads for the focus (offA ${deep[0] ? deep[0].o.map(v => v.toFixed(3)).join(',') : '–'})`)
   check(walk.plain.every(o => Math.abs(o[0]) < 1e-6 && Math.abs(o[1]) < 1e-6), 'without a focus it zooms on the centre')
 
+  // ------------------------------------------------------------ polish round 1: clip hand-offs
+  console.log('R1 clip hand-offs (frame-0 hold, end overlap, layer arrival)')
+  const hand = await page.evaluate(async () => {
+    const r = window.__r
+    const { layerAlpha } = await import('/src/render/layers.ts')
+    await r.showView(window.__views.A, 'cut')
+    await window.__wait(300)
+    const B = { ...window.__views.B, layers: [{ id: 'snow', kind: 'snow', rect: [0.2, 0.1, 0.8, 0.6], active: true }] }
+    const clip = window.__clips.T_ROOM_COR
+    const el = () => [...document.querySelectorAll('.r7-videos video')].find(v => v.currentSrc.includes(clip.file.split('/').pop()))
+    // Sampled inside the engine's own steps, not by polling: in test mode (a pixel probe per frame) a software-GL
+    // frame takes ~70 ms, so a polling loop can miss the whole 150 ms dissolve, see the end crossfade a frame late
+    // and read the arrival ramp after most of it has run.
+    const inSamples = []
+    let end = null
+    let arrive = -1
+    let startAt = null
+    const proto = Object.getPrototypeOf(r)
+    r.animate = function (ms, fn) {
+      return proto.animate.call(this, ms, t => {
+        fn(t)
+        const d = this.d
+        const v = el()
+        if (!v) return
+        // the view dissolving into the clip (B), then the clip (A) dissolving into the target (B)
+        if (d.b?.spec.key.startsWith('clip:')) inSamples.push({ t: v.currentTime, paused: v.paused })
+        // (the last step of the end crossfade: the layers are part way up their ramp, not at full strength)
+        if (d.a?.spec.key.startsWith('clip:') && d.b?.spec.key === B.id) {
+          const st = [...d.b.layers.states.values()].find(x => x.id === 'snow')
+          arrive = st ? layerAlpha(st, performance.now() / 1000) : -1
+        }
+      })
+    }
+    // the end crossfade starts when the pool reports the overlap time (the target is decoded by then)
+    const pool = r.pool
+    const whenTime = pool.whenTime
+    pool.whenTime = function (entry, at, ms) {
+      return whenTime.call(this, entry, at, ms).then(res => {
+        end = { res, t: entry.el.currentTime, paused: entry.el.paused, dur: entry.el.duration }
+        return res
+      })
+    }
+    try {
+      await r.transition(clip, B, { onStart: t => { startAt = t } })
+    } finally {
+      delete r.animate
+      delete pool.whenTime
+    }
+    await window.__wait(700)
+    const later = r.debug().layers.find(l => l.id === 'snow')?.alpha ?? -1
+    return { inSamples, end, startAt, arrive, later }
+  })
+  check(hand.inSamples.length > 0 && hand.inSamples.every(s => s.paused && s.t <= 0.05), `the clip holds on frame 0 while the view dissolves into it (${hand.inSamples.length} samples, max t ${Math.max(0, ...hand.inSamples.map(s => s.t)).toFixed(3)})`)
+  check(typeof hand.startAt === 'number' && hand.startAt > 0, 'onStart still reports the clip start')
+  check(!!hand.end && hand.end.res === 'time' && !hand.end.paused && hand.end.t < hand.end.dur - 0.02, `the default end crossfade starts while the clip's last frames still play (${hand.end?.res} at t ${hand.end?.t.toFixed(3)} of ${hand.end?.dur.toFixed(2)})`)
+  check(hand.arrive >= 0 && hand.arrive < 0.9 && hand.later > 0.99, `the arrival view's layers ramp in instead of popping (${hand.arrive.toFixed(2)} → ${hand.later.toFixed(2)})`)
+
   // ------------------------------------------------------------ P5: CCTV
   console.log('P5 cctv')
   const cctv = await page.evaluate(async () => {

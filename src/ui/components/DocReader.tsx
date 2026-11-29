@@ -208,6 +208,7 @@ export function DocReader({ state, actions }: Props) {
       aria-label={doc.title}
       data-ui="doc"
       data-paper={doc.paper}
+      data-doc={doc.id}
       onPointerDown={onDown}
       onPointerMove={onMove}
       onPointerUp={onUp}

@@ -199,7 +199,7 @@ function check(cond, msg) {
 const note = msg => console.log('  ..   ' + msg)
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 
-/** luminance statistics of a screenshot region (CSS px); region defaults to the central 80 % */
+/** luminance statistics of a screenshot region (CSS px); region defaults to the central 80 %. `warm` is mean(R − B) */
 async function lum(buf, region) {
   const img = sharp(buf).removeAlpha()
   const { data, info } = await img.raw().toBuffer({ resolveWithObject: true })
@@ -212,6 +212,7 @@ async function lum(buf, region) {
   const y1 = Math.min(info.height, Math.round((r.y + r.h) * sy))
   const hist = new Uint32Array(256)
   let sum = 0
+  let warm = 0
   let n = 0
   const step = Math.max(1, Math.round(2 * sx))
   for (let y = y0; y < y1; y += step) {
@@ -220,13 +221,14 @@ async function lum(buf, region) {
       const v = Math.round(0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2])
       hist[v]++
       sum += v
+      warm += data[i] - data[i + 2]
       n++
     }
   }
   let acc = 0
   let p99 = 0
   for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= n * 0.99) { p99 = v; break } }
-  return { mean: n ? sum / n : 0, p99 }
+  return { mean: n ? sum / n : 0, warm: n ? warm / n : 0, p99 }
 }
 
 const fast = page => page.screenshot({ type: 'jpeg', quality: 70, scale: 'css' })
@@ -622,8 +624,13 @@ async function run(browser, base, m) {
     const s2 = await fast(page)
     const a2 = await lum(s2, box(A))
     const b2 = await lum(s2, box(B))
-    note(`beam at A: A ${a1.mean.toFixed(1)} / B ${b1.mean.toFixed(1)}; beam at B: A ${a2.mean.toFixed(1)} / B ${b2.mean.toFixed(1)}`)
-    check(a1.mean > b1.mean + 2 && b2.mean > a2.mean + 2, 'the lit spot moves with the drag')
+    // each box against itself (two boxes of a picture differ by content): in a dark view the beam brightens its spot;
+    // in a lit view (the room lights on) it mostly warms the colour (shaders.ts uDark == 0), and the parallax shift
+    // between the two drags moves bright edges in and out of a box, so either a brighter or a warmer spot counts
+    const lit = (on, off) => on.mean > off.mean + 3 || on.warm > off.warm + 3
+    note(`beam at A: A ${a1.mean.toFixed(1)}/${a1.warm.toFixed(1)} B ${b1.mean.toFixed(1)}/${b1.warm.toFixed(1)}; ` +
+      `beam at B: A ${a2.mean.toFixed(1)}/${a2.warm.toFixed(1)} B ${b2.mean.toFixed(1)}/${b2.warm.toFixed(1)} (luminance/warmth)`)
+    check(lit(a1, a2) && lit(b2, b1), 'the lit spot moves with the drag')
     check(await waitForView(page, here, 2500), 'dragging the beam did not navigate')
     await shot(page, 'flashlight')
 

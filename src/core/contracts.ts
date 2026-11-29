@@ -49,6 +49,12 @@ export interface ResolvedClipRef {
   region?: Rect
   /** seconds: final crossfade into the target view (default 0.13) */
   endFade?: number
+  /** already-dark footage: an overlay of it on a dark view goes into the dark layer, ungraded (Clip.dark) */
+  dark?: boolean
+  /** the clip's frame 0 is this much tighter than the start still: the view pushes in to it while dissolving */
+  startZoom?: number
+  /** seconds: the dissolve from the view into the clip's frame 0 (default 0.15) */
+  startFade?: number
 }
 
 export type TurnDir = 'left' | 'right' | 'back'

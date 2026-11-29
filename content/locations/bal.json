@@ -70,15 +70,15 @@
         {
           "id": "x_bal_in",
           "to": "V_302_DOOR",
-          "area": [0.4, 0.88, 0.95, 1.0],
+          "area": [0.4, 0.8, 0.95, 1.0],
           "style": "walk",
           "actions": [{"do": "sound", "sound": "DR_SLIDING_DOOR", "at": {"az": 330, "dist": 1.2}}],
           "minutes": 1
         }
       ],
       "hotspots": [
-        {"id": "h_bal_porch", "area": [0.18, 0.73, 0.36, 0.86]},
-        {"id": "h_bal_laundry", "area": [0.135, 0.21, 0.46, 0.62]}
+        {"id": "h_bal_porch", "area": [0.18, 0.73, 0.36, 0.93]},
+        {"id": "h_bal_laundry", "area": [0.02, 0.13, 0.98, 0.62]}
       ],
       "layers": [
         {

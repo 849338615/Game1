@@ -356,6 +356,7 @@ export class GLBackend implements Backend {
 
     // overlay clip
     let overA = 0
+    let overDark = 0
     const ov = s.activeOverlay()
     if (ov) {
       const v = this.vids.get(ov.entry)
@@ -366,10 +367,12 @@ export class GLBackend implements Backend {
         p.f4('uOverMap', m.map[0], m.map[1], m.map[2], m.map[3])
         p.f2('uOverFeather', m.feather[0], m.feather[1])
         overA = ov.alpha
+        overDark = ov.dark ? 1 : 0
       }
     }
     if (!overA) this.bind(3, this.neutral)
     p.f1('uOverA', overA)
+    p.i1('uOverDark', overDark)
 
     // darkness
     const dk = s.darkness()

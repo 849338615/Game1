@@ -526,6 +526,10 @@
       "background": true,
       "actions": [
         {
+          "do": "timer",
+          "id": "reenact"
+        },
+        {
           "do": "set",
           "flag": "reenact_done",
           "value": true
@@ -551,6 +555,38 @@
           "do": "set",
           "flag": "cctv_1999",
           "value": false
+        },
+        {
+          "do": "timer",
+          "id": "reenact",
+          "stop": true
+        }
+      ]
+    },
+    {
+      "id": "h02_reenact_end",
+      "on": "condition",
+      "when": {
+        "all": [
+          {
+            "flag": "cctv_1999"
+          },
+          {
+            "timer": "reenact",
+            "gte": 10
+          }
+        ]
+      },
+      "actions": [
+        {
+          "do": "set",
+          "flag": "cctv_1999",
+          "value": false
+        },
+        {
+          "do": "timer",
+          "id": "reenact",
+          "stop": true
         }
       ]
     },
@@ -849,6 +885,11 @@
         "value": true
       },
       {
+        "do": "subtitle",
+        "text": "〔室友的呼吸，一个接一个停了〕",
+        "dur": 2.5
+      },
+      {
         "do": "wait",
         "sec": 2
       },
@@ -869,6 +910,31 @@
       {
         "do": "wait",
         "sec": 2.5
+      },
+      {
+        "do": "sound",
+        "sound": "AMB_TAPE_HISS",
+        "gain": 0.3
+      },
+      {
+        "do": "sound",
+        "sound": "FS_1999_COTTON",
+        "at": {
+          "az": 270,
+          "el": 0,
+          "dist": 20
+        },
+        "reverb": 0,
+        "to": {
+          "az": 0,
+          "el": 0,
+          "dist": 1.5
+        },
+        "move": 6
+      },
+      {
+        "do": "wait",
+        "sec": 6
       },
       {
         "do": "set",
@@ -892,6 +958,30 @@
       {
         "do": "say",
         "line": "Y01"
+      },
+      {
+        "do": "if",
+        "when": {
+          "any": [
+            {
+              "at": "V_302_DOOR"
+            },
+            {
+              "at": "C_DOORGAP"
+            }
+          ]
+        },
+        "then": [
+          {
+            "do": "subtitle",
+            "text": "门缝底下的光整整齐齐。没有影子，没有脚。",
+            "dur": 3.5
+          },
+          {
+            "do": "wait",
+            "sec": 3
+          }
+        ]
       },
       {
         "do": "if",
@@ -1029,6 +1119,11 @@
         "do": "set",
         "flag": "frost_creep",
         "value": false
+      },
+      {
+        "do": "stopSound",
+        "sound": "AMB_TAPE_HISS",
+        "fade": 2
       },
       {
         "do": "set",

@@ -22,9 +22,11 @@ import {
 import { ParallaxMotion } from './parallax'
 import { QualityController, type QualityMode } from './quality'
 import {
-  darkOf, Scene, specForCctv, specFromView, specSignature, type Backend, type DisplayState, type FrameState, type SceneSpec,
+  darkOf, Scene, specForCctv, specFromView, specSignature, type Backend, type DarkRamp, type DisplayState, type FrameState,
+  type SceneSpec,
 } from './scene'
 import { CctvLabel, CctvSplitLabels, type LabelFeed } from './cctv'
+import { IMAGE_DARK_FALLBACK, imageDarkLevel } from './darkmatch'
 import { layerAlpha } from './layers'
 import { injectStyles } from './styles'
 import { TextLayer } from './text'
@@ -50,6 +52,10 @@ interface Anim {
 const FIRST_FRAME_TIMEOUT = 1500
 const TURN_MS = 450
 const BACK_MS = 760
+/** the dissolve from the view into a clip held on its frame 0 (which matches the start still) */
+const CLIP_IN_MS = 150
+/** a view coming out of a clip ramps its scene layers in over their `in`, at most this long (s) */
+const ARRIVE_LAYER_IN = 0.4
 
 const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms))
 const race = <T>(p: Promise<T>, ms: number): Promise<T | undefined> =>
@@ -452,16 +458,33 @@ export class Director implements Renderer {
     return s
   }
 
-  private makeClipScene(entry: VideoEntry, key: string, from: ResolvedView | null, to: ResolvedView | null): Scene {
-    const fromDark = darkOf(from?.dark)
-    const toDark = darkOf((to ?? from)?.dark)
+  private makeClipScene(entry: VideoEntry, key: string, from: Scene | null, to: Scene | null): Scene {
     const s = this.makeScene({ key: 'clip:' + key, dark: { mode: 'none' }, lightOnly: [], parallax: 1 }, null, false)
     s.baseVideo = entry
-    s.baseRamp = {
+    const ramp: DarkRamp = { fromMix: 0, toMix: 0, fromLevel: 0.9, toLevel: 0.9, fromGlow: 0, toGlow: 0 }
+    const fromDark = this.clipDark(from, l => { ramp.fromLevel = l })
+    const toDark = this.clipDark(to ?? from, l => { ramp.toLevel = l })
+    Object.assign(ramp, {
       fromMix: fromDark.mix, toMix: toDark.mix, fromLevel: fromDark.level, toLevel: toDark.level,
       fromGlow: fromDark.glow, toGlow: toDark.glow,
-    }
+    })
+    s.baseRamp = ramp
     return s
+  }
+
+  /**
+   * A view's darkness as a clip ramp end. An image-mode view's `level` only grades the loop delta over its DRK_ still,
+   * so the ramp uses the shader level that grades the lit still as dark as the DRK_ still looks (darkmatch.ts);
+   * `late` receives it if it is still being measured.
+   */
+  private clipDark(sc: Scene | null, late: (level: number) => void): { mix: number; level: number; glow: number } {
+    const spec = sc?.spec
+    const d = darkOf(spec?.dark)
+    if (spec?.dark.mode === 'image' && spec.dark.image && spec.still) {
+      const lvl = imageDarkLevel(spec.still, spec.dark.image, l => { if (l != null) late(l) })
+      d.level = lvl ?? IMAGE_DARK_FALLBACK
+    }
+    return d
   }
 
   private gc(): void {
@@ -511,13 +534,40 @@ export class Director implements Renderer {
     const scene = this.makeScene(specFromView(view), view)
     const now = nowSec()
     const cur = this.current
-    if (cur && cur.view?.id === view.id) {
+    // a clip's last frame is on screen (playClip): it drew no layers, so the old states are stale and the new
+    // picture's layers ramp in instead of popping (or flashing a layer that is switching off)
+    const fromClip = !!this.d.a?.baseVideo
+    if (cur && cur.view?.id === view.id && !fromClip) {
       scene.layers.inherit(cur.layers, now)
       scene.layers.update(view.layers, now, false)
     } else {
       scene.layers.update(view.layers, now, true)
+      if (fromClip) scene.layers.arrive(now, ARRIVE_LAYER_IN)
     }
+    // an image-mode dark view: measure its clip-ramp level now, before a clip needs it
+    const dk = scene.spec.dark
+    if (dk.mode === 'image' && dk.image && scene.spec.still) imageDarkLevel(scene.spec.still, dk.image)
     return scene
+  }
+
+  /**
+   * Pause a clip that has just shown it can play (the play() inside the tap's gesture also lets it play again later)
+   * and put it back on frame 0, waiting (briefly) for that frame. The view dissolves into the held frame 0, which
+   * matches the start still, and the clip runs only after that: a clip already moving during the dissolve
+   * double-exposes two zoom levels of the room.
+   */
+  private async holdFrame0(entry: VideoEntry): Promise<void> {
+    this.pool.pause(entry)
+    if (!(entry.el.currentTime > 0.02)) return
+    let serial = entry.frameSerial
+    this.pool.rewind(entry)
+    const t0 = performance.now()
+    while (performance.now() - t0 < 300) {
+      // a frame decoded before the pause can still arrive: wait for the seek's own frame
+      const mt = await this.pool.nextFrame(entry, serial, 300 - (performance.now() - t0))
+      if (mt == null || mt <= 0.05) return
+      serial = entry.frameSerial
+    }
   }
 
   private async ready(s: Scene, ms: number): Promise<void> {
@@ -718,32 +768,63 @@ export class Director implements Renderer {
       const mt = await this.pool.nextFrame(entry, earlyPlay ? earlySerial : serial, budget())
       if (mt == null) return fail('no first frame')
 
-      // first frame decoded: crossfade from whatever is on screen into the clip
-      const from = this.current?.view ?? null
-      const clipScene = this.makeClipScene(entry, clip.id, from, to)
+      // first frame decoded: hold the clip on frame 0, crossfade from whatever is on screen into it, then let it run
+      await this.holdFrame0(entry)
+      const clipScene = this.makeClipScene(entry, clip.id, this.current, target)
       this.parallax.setGain(0, 0.12)
       this.d.b = clipScene
       this.d.slide = false
       this.d.mix = 0
-      this.notifyStart(clipScene, entry, opts)
-      await this.animate(200, t => { this.d.mix = easeInOutSine(t) })
+      await this.clipIn(clip)
       this.resetDisplay(clipScene)
+      if (!(await race(this.pool.play(entry), FIRST_FRAME_TIMEOUT))) {
+        // the clip scene (on screen now) keeps the pin and releases it when gc disposes it
+        warnOnce('transition-fallback:' + clip.file + 'replay', `transition ${clip.id} → walk (play refused after the dissolve)`)
+        this.pool.pause(entry)
+        await this.doMove(to, 'walk')
+        return
+      }
+      this.notifyStart(clipScene, entry, opts)
 
       const el = entry.el
       const dur = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : clip.duration
       const left = Math.max(0, dur - el.currentTime)
-      await this.pool.whenEnded(entry, left * 1000 + 4000)
-      // hold the clip's last frame until the target is decoded, then crossfade (Clip.endFade, default 0.13 s)
-      await this.ready(target, 3000)
+      // the final crossfade (Clip.endFade, default 0.13 s) waits for the target to be decoded; a short one (up to
+      // END_OVERLAP_MAX) starts while the clip's last frames still play, so a clip still moving at its end does not
+      // halt before the dissolve; a longer one (a darkness handoff, a blackout) starts from the clip's last frame
+      const fadeMs = endFadeMs(clip)
+      const overlap = Math.min(endOverlapSec(clip), dur / 2)
+      await Promise.all([
+        overlap > 0 ? this.pool.whenTime(entry, dur - overlap, left * 1000 + 4000) : this.pool.whenEnded(entry, left * 1000 + 4000),
+        this.ready(target, left * 1000 + 3000),
+      ])
       this.d.b = target
       this.d.mix = 0
+      target.layers.arrive(nowSec(), ARRIVE_LAYER_IN)
       this.syncPlayback()
-      await this.animate(endFadeMs(clip), t => { this.d.mix = easeInOutSine(t) })
+      await this.animate(fadeMs, t => { this.d.mix = easeInOutSine(t) })
       this.setCurrent(target)
       this.resetDisplay(target)
       this.syncPlayback()
       this.parallax.setGain(1, 0.9)
       // the clip scene (and with it the clip's pin) is released by gc once this op ends
+    })
+  }
+
+  /**
+   * Dissolve from the view (d.a) into the clip held on frame 0 (d.b) over Clip.startFade. When frame 0 is framed
+   * tighter than the still (Clip.startZoom), the view pushes in to the clip's framing at the same time, ahead of the
+   * dissolve, so the two pictures line up instead of double-exposing.
+   */
+  private clipIn(clip: ResolvedClipRef): Promise<void> {
+    const z = startZoomOf(clip)
+    const c = focusUv(this.fit, [0.5, 0.5])
+    return this.animate(startFadeMs(clip), t => {
+      this.d.mix = easeInOutSine(t)
+      if (z !== 1) {
+        this.d.zoomA = 1 + (z - 1) * easeOutCubic(t)
+        this.d.offA = zoomOffset(c, this.d.zoomA)
+      }
     })
   }
 
@@ -798,14 +879,27 @@ export class Director implements Renderer {
       if (!(await race(earlyPlay ?? this.pool.play(entry), budget() + 50))) return giveUp('play refused')
       const mt = await this.pool.nextFrame(entry, earlyPlay ? earlySerial : serial, budget())
       if (mt == null) return giveUp('no first frame')
-      const view = this.current?.view ?? null
-      const clipScene = this.makeClipScene(entry, clip.id, view, view)
+      const dissolve = !!this.d.a && !this.cctvScene
+      // dissolving in from a view: hold the clip on frame 0 until the dissolve is done (see holdFrame0)
+      if (dissolve) await this.holdFrame0(entry)
+      const clipScene = this.makeClipScene(entry, clip.id, this.current, this.current)
       this.parallax.setGain(0, 0.12)
-      if (this.d.a && !this.cctvScene) {
+      if (dissolve) {
+        const prev = this.d.a
         this.d.b = clipScene
         this.d.mix = 0
+        await this.clipIn(clip)
+        this.resetDisplay(clipScene)
+        if (!(await race(this.pool.play(entry), FIRST_FRAME_TIMEOUT))) {
+          // refused after the dissolve: back to the view (the clip scene releases its pin when gc disposes it)
+          warnOnce('clip-skip:' + clip.file + 'replay', `clip ${clip.id} skipped (play refused after the dissolve)`)
+          this.pool.pause(entry)
+          this.resetDisplay(prev)
+          this.syncPlayback()
+          this.parallax.setGain(1, 0.6)
+          return
+        }
         this.notifyStart(clipScene, entry, opts)
-        await this.animate(200, t => { this.d.mix = easeInOutSine(t) })
       } else {
         this.notifyStart(clipScene, entry, opts)
       }
@@ -844,7 +938,7 @@ export class Director implements Renderer {
       }
       this.pool.rewind(entry)
       this.pool.setLoop(entry, false)
-      const ov = { entry, region: clip.region, fade: 0 }
+      const ov = { entry, region: clip.region, fade: 0, ...(clip.dark ? { dark: true } : {}) }
       scene.overlayOverride = ov
       scene.overlayAlpha = 0
       attached = true
@@ -1124,4 +1218,30 @@ function labelFeed(f: CctvFeedView): LabelFeed {
 export function endFadeMs(clip: Pick<ResolvedClipRef, 'endFade'> | null | undefined): number {
   const e = clip?.endFade
   return typeof e === 'number' && Number.isFinite(e) && e >= 0 ? Math.max(1, e * 1000) : 130
+}
+
+/** the dissolve from the view into a clip's held frame 0 (ms): Clip.startFade seconds, default CLIP_IN_MS */
+export function startFadeMs(clip: Pick<ResolvedClipRef, 'startFade'> | null | undefined): number {
+  const e = clip?.startFade
+  return typeof e === 'number' && Number.isFinite(e) && e >= 0 ? Math.round(Math.min(2, e) * 1000) : CLIP_IN_MS
+}
+
+/** how much tighter a clip's frame 0 is than its start still (Clip.startZoom, 0.95..1.1; 1 = none) */
+export function startZoomOf(clip: Pick<ResolvedClipRef, 'startZoom'> | null | undefined): number {
+  const z = clip?.startZoom
+  return typeof z === 'number' && Number.isFinite(z) && z > 0 ? Math.min(1.1, Math.max(0.95, z)) : 1
+}
+
+/** an end crossfade up to this long (s) overlaps the clip's last frames; a longer one starts from the last frame */
+export const END_OVERLAP_MAX = 0.3
+
+/**
+ * Seconds before the clip's end that its final crossfade starts: the whole endFade when it is at most
+ * END_OVERLAP_MAX (the default 0.13 s included), so the dissolve runs over the clip's last moving frames; 0 for a
+ * longer endFade (darkness handoffs and blackouts fade the clip to black first) and for endFade 0 (a hard cut).
+ */
+export function endOverlapSec(clip: Pick<ResolvedClipRef, 'endFade'> | null | undefined): number {
+  const e = clip?.endFade
+  if (typeof e === 'number' && Number.isFinite(e) && e >= 0) return e <= END_OVERLAP_MAX ? e : 0
+  return 0.13
 }
