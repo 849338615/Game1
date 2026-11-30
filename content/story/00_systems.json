@@ -163,7 +163,6 @@
         {"do": "if", "when": {"flag": "line_xu3"}, "then": [{"do": "set", "flag": "photo_xu3", "value": true}]},
         {"do": "set", "flag": "rules_photo", "value": true},
         {"do": "sound", "sound": "OB_CAMERA_SHUTTER"},
-        {"do": "notify", "text": "已拍下：宿舍守则", "icon": "clock"},
         {"do": "note", "note": "D_RULES_PHOTO"}
       ]
     },
