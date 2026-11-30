@@ -74,7 +74,7 @@ export interface Settings {
 }
 export const DEFAULT_SETTINGS: Settings = {
   master: 0.9, amb: 0.9, sfx: 0.9, voice: 1, music: 0.8,
-  subtitles: true, jumpScares: true, hints: false, motion: true, quality: 'auto',
+  subtitles: true, jumpScares: true, hints: true, motion: true, quality: 'auto',
 }
 
 export interface GameState {
@@ -181,6 +181,15 @@ export interface CctvFeedView {
   noSignal?: boolean
 }
 
+/** one interaction marker (render/hints.ts draws it) */
+export interface HintMark {
+  area: Area
+  kind: 'hotspot' | 'exit' | 'turn'
+  glyph?: 'look' | 'read' | 'use' | 'forward' | 'left' | 'right' | 'back' | 'up' | 'down' | 'door' | 'turnLeft' | 'turnRight' | 'turnBack'
+  locked?: boolean
+  needsLight?: boolean
+}
+
 export interface Renderer {
   init(canvas: HTMLCanvasElement, overlayRoot: HTMLElement): Promise<void>
   /** display a view (still + loop + overlay + light-only + text). Resolves when its first frame is on screen.
@@ -222,8 +231,14 @@ export interface Renderer {
   readonly cctvSplit?: boolean
   /** -1..1 parallax input (gyro or touch); the renderer smooths and clamps */
   setParallaxInput(x: number, y: number): void
-  /** hint mode: faint outlines of hotspot/exit areas + turn arrows */
-  setHints(on: boolean, areas: { area: Area; kind: 'hotspot' | 'exit' | 'turn' }[]): void
+  /** interaction markers: a badge per hotspot / exit saying what a tap does, edge pills for turns */
+  setHints(on: boolean, areas: HintMark[]): void
+  /** 'full': every marker stays visible; 'subtle': hotspot badges only while flashing */
+  setHintLevel?(level: 'full' | 'subtle'): void
+  /** brighten the markers for `ms` (arrival in a view) */
+  hintFlash?(ms: number): void
+  /** a ripple where a tap landed (screen px); a miss also flashes the markers */
+  hintTap?(x: number, y: number, hit: boolean): void
   screenToFrame(x: number, y: number): [number, number] | null
   frameToScreen(fx: number, fy: number): [number, number]
   setQuality(q: 'auto' | 'high' | 'medium' | 'low'): void

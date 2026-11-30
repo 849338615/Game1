@@ -240,7 +240,7 @@
       "turns": {"left": "V_HALL_DOORS", "right": "V_HALL_ST_UP", "back": "V_HALL_ST_DOWN"},
       "exits": [
         {
-          "id": "x_hall_office",
+          "id": "x_hall_office", "arrow": "door",
           "to": "V_OFF_BACK",
           "area": [0.45, 0.32, 0.56, 0.79],
           "clip": "T_HALL_OFFICE",
@@ -256,7 +256,7 @@
             {"do": "subtitle", "text": "门从里面锁上了。", "dur": 2.5}
           ]
         },
-        {"id": "x_hall_laundry", "to": "V_LAUNDRY", "area": [0.74, 0.35, 0.8, 0.71], "style": "walk", "minutes": 1}
+        {"id": "x_hall_laundry", "arrow": "door", "to": "V_LAUNDRY", "area": [0.74, 0.35, 0.8, 0.71], "style": "walk", "minutes": 1}
       ],
       "hotspots": [
         {"id": "h_hall_rules", "area": [[0.05, 0.23], [0.2, 0.23], [0.2, 0.51], [0.135, 0.51], [0.135, 0.4], [0.05, 0.4]], "closeup": "C_RULES_HALL"},
@@ -348,7 +348,7 @@
       "turns": {"left": "V_HALL_WINDOW", "right": "V_HALL_ST_DOWN", "back": "V_HALL_DOORS"},
       "exits": [
         {
-          "id": "x_hall_st_up",
+          "id": "x_hall_st_up", "arrow": "up",
           "to": "V_ST_UP",
           "area": [0.25, 0.57, 0.64, 0.85],
           "clip": "T_ST_UP",
@@ -474,7 +474,7 @@
       "depth": "assets/depth/var_st_down_1f.png",
       "dark": {"mode": "shader", "level": 0.9, "glow": 0.5},
       "turns": {"left": "V_HALL_ST_UP", "right": "V_HALL_DOORS", "back": "V_HALL_WINDOW"},
-      "exits": [{"id": "x_hall_b1", "to": "V_B1_BUNKS", "area": [0.2, 0.62, 0.66, 0.85], "clip": "T_B1_DESCENT"}],
+      "exits": [{"id": "x_hall_b1", "arrow": "down", "to": "V_B1_BUNKS", "area": [0.2, 0.62, 0.66, 0.85], "clip": "T_B1_DESCENT"}],
       "text": [
         {
           "id": "t_floornum1d",

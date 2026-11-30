@@ -105,7 +105,7 @@
       "turns": {"right": "V_C_DOOR", "back": "V_C_WEST"},
       "exits": [
         {
-          "id": "x_c_east_gate",
+          "id": "x_c_east_gate", "arrow": "door",
           "to": "V_ST_DOWN",
           "area": [0.4, 0.3, 0.64, 0.7],
           "clip": "T_C_TO_ST",
@@ -270,7 +270,7 @@
       "turns": {"left": "V_C_DOOR", "back": "V_C_EAST"},
       "exits": [
         {
-          "id": "x_c_west_walk",
+          "id": "x_c_west_walk", "arrow": "forward",
           "to": "V_WR_TAPS",
           "area": [0.3, 0.55, 0.7, 0.85],
           "clip": "T_C_WALK_W",
@@ -291,7 +291,7 @@
           ]
         },
         {
-          "id": "x_c_west_lap",
+          "id": "x_c_west_lap", "arrow": "forward",
           "to": "V_C_WEST",
           "area": [0.3, 0.55, 0.7, 0.85],
           "clip": "T_C_WALK_W_LAP",
@@ -377,7 +377,7 @@
           "hideHotspots": ["h_c_west_board"],
           "addExits": [
             {
-              "id": "x_c_west_turnback",
+              "id": "x_c_west_turnback", "arrow": "back",
               "to": "V_C_EAST",
               "area": [0, 0.8, 1, 1],
               "clip": "S_TURN",
@@ -500,7 +500,7 @@
       "depth": "assets/depth/v_c_door.png",
       "dark": {"mode": "shader", "level": 0.9, "glow": 0.5},
       "turns": {"left": "V_C_EAST", "right": "V_C_WEST"},
-      "exits": [{"id": "x_c_door_in", "to": "V_302_WINDOW", "area": [0.37, 0.12, 0.64, 0.85], "clip": "T_DOOR_IN"}],
+      "exits": [{"id": "x_c_door_in", "arrow": "door", "to": "V_302_WINDOW", "area": [0.37, 0.12, 0.64, 0.85], "clip": "T_DOOR_IN"}],
       "hotspots": [
         {"id": "h_c_door_card", "area": [0.44, 0.44, 0.57, 0.57], "closeup": "C_DOORCARD"},
         {
@@ -630,7 +630,7 @@
           "when": {"any": [{"hour": {"gte": "00:00"}}, {"loop": {"gte": 1}}]},
           "fade": 0,
           "addExits": [
-            {"id": "x_c_door_in", "to": "V_302_WINDOW", "area": [0.37, 0.12, 0.64, 0.85], "clip": "T_DOOR_IN_N"}
+            {"id": "x_c_door_in", "arrow": "door", "to": "V_302_WINDOW", "area": [0.37, 0.12, 0.64, 0.85], "clip": "T_DOOR_IN_N"}
           ]
         },
         {

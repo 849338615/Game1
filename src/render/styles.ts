@@ -7,8 +7,40 @@ const CSS = `
   -webkit-backface-visibility:hidden;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;
   overflow:visible;box-sizing:border-box}
 .r7-hints{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.r7-hints .r7-pulse{animation:r7-pulse 2.6s ease-in-out infinite}
-@keyframes r7-pulse{0%,100%{opacity:.5}50%{opacity:1}}
+/* interaction markers (render/hints.ts): a dark translucent backing + white outline read on bright and dark stills;
+   hotspots warm (use / look / read), exits cool (go), turns as edge pills */
+.r7-hints .r7-mk{transition:opacity .45s ease;opacity:.9}
+.r7-hints .r7-mk.off{opacity:0}
+.r7-hints[data-level=subtle] .r7-mk-turn,.r7-hints[data-level=subtle] .r7-mk-exit{opacity:.7}
+.r7-hints.r7-flash .r7-mk{opacity:1}
+.r7-hints.r7-flash .r7-mk.off{opacity:0}
+.r7-hints[data-level=subtle].r7-flash .r7-mk-hotspot:not(.off){opacity:1}
+.r7-hints .r7-badge{fill:rgba(10,12,14,.62);stroke-width:2}
+.r7-hints .r7-mk-hotspot .r7-badge{stroke:rgba(255,226,170,.95)}
+.r7-hints .r7-mk-exit .r7-badge{stroke:rgba(200,226,255,.98)}
+.r7-hints .r7-ring{fill:none;stroke-width:1.5;opacity:0}
+.r7-hints .r7-mk-hotspot .r7-ring{stroke:rgba(255,226,170,.8)}
+.r7-hints .r7-mk-exit .r7-ring{stroke:rgba(200,226,255,.8)}
+.r7-hints .r7-glyph{fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.r7-hints .r7-mk-hotspot .r7-glyph{stroke:#fff3dc}
+.r7-hints .r7-pill{fill:rgba(10,12,14,.5);stroke:rgba(255,255,255,.55);stroke-width:1.5}
+.r7-hints .r7-mk-turn .r7-glyph{stroke-width:2.8}
+.r7-hints .r7-cap{fill:#f4f6f8;font-size:13px;font-weight:600;letter-spacing:.12em;paint-order:stroke;stroke:rgba(0,0,0,.78);
+  stroke-width:3.5px;stroke-linejoin:round;font-family:"PingFang SC","Heiti SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+.r7-hints .r7-cap-in{font-size:15px;stroke:none;letter-spacing:.2em}
+.r7-hints .r7-mk-in{filter:drop-shadow(0 1px 3px rgba(0,0,0,.75))}
+.r7-hints .r7-lock circle{fill:#1c1d1f;stroke:rgba(255,255,255,.85);stroke-width:1.3}
+.r7-hints .r7-lock path{fill:none;stroke:#fff;stroke-width:1.4;stroke-linejoin:round}
+.r7-hints .r7-mk.locked .r7-badge{stroke:rgba(200,206,214,.7)}
+/* the ring breathes outward while the markers are flashing (arrival, a tap on nothing) */
+.r7-hints.r7-flash .r7-mk:not(.r7-mk-turn) .r7-ring{animation:r7-ring 1.2s ease-out infinite}
+@keyframes r7-ring{0%{opacity:.85;transform:scale(.78)}100%{opacity:0;transform:scale(1.18)}}
+.r7-hints .r7-ring{transform-box:fill-box;transform-origin:center}
+.r7-hints .r7-ripple{fill:rgba(255,255,255,.08);stroke:rgba(255,255,255,.75);stroke-width:2;transform-box:fill-box;
+  transform-origin:center;animation:r7-ripple .5s ease-out forwards}
+.r7-hints .r7-ripple.hit{stroke:rgba(255,236,190,.95)}
+@keyframes r7-ripple{0%{opacity:1;transform:scale(.35)}100%{opacity:0;transform:scale(1.25)}}
+@media (prefers-reduced-motion:reduce){.r7-hints .r7-ring,.r7-hints .r7-ripple{animation:none}}
 .r7-cctv{position:absolute;inset:0;pointer-events:none;color:rgba(214,236,214,.9);
   font-family:"PingFang SC","Heiti SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
   font-variant-numeric:tabular-nums;font-size:clamp(14px,2.05vw,28px);letter-spacing:.07em;

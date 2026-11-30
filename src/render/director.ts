@@ -7,7 +7,7 @@
  */
 import type { Area } from '../content/schema'
 import type {
-  CctvFeedView, ClipPlayOptions, EffectKind, EventBus, RenderStats, Renderer, ResolvedClipRef, ResolvedView, TurnDir,
+  CctvFeedView, ClipPlayOptions, EffectKind, EventBus, HintMark, RenderStats, Renderer, ResolvedClipRef, ResolvedView, TurnDir,
 } from '../core/contracts'
 import { Effects, type FxUniforms } from './effects'
 import { computeFit, distFrame, frameToScreen as fitFrameToScreen, IDENTITY_PARALLAX, screenToFrame as fitScreenToFrame, type Fit, type ParallaxMap } from './fit'
@@ -365,7 +365,7 @@ export class Director implements Renderer {
       const dark = cur.darkness().mode !== 0
       this.text.update(this.screenFit, map, vis, dark, this.beamState)
     }
-    this.hints.update(this.screenFit, map, vis)
+    this.hints.update(this.screenFit, map, vis, (fx, fy) => this.isLit(fx, fy))
     const cctvVis = this.cctvScene && this.d.a === this.cctvScene ? 1 - fx.fade : 0
     this.label.update(now, cctvVis)
     // the quadrant labels hide while a clip collapses the split (splitDrawn)
@@ -1163,8 +1163,22 @@ export class Director implements Renderer {
     this.parallax.setInput(x, y)
   }
 
-  setHints(on: boolean, areas: { area: Area; kind: 'hotspot' | 'exit' | 'turn' }[]): void {
+  setHints(on: boolean, areas: HintMark[]): void {
     this.hints?.set(!!on, Array.isArray(areas) ? areas : [])
+  }
+
+  setHintLevel(level: 'full' | 'subtle'): void {
+    this.hints?.setLevel(level)
+  }
+
+  hintFlash(ms: number): void {
+    this.hints?.flash(ms)
+  }
+
+  hintTap(x: number, y: number, hit: boolean): void {
+    // screen px → the layer's own coordinates (the layer covers the surface)
+    const r = this.layer.getBoundingClientRect()
+    this.hints?.tap(x - r.left, y - r.top, hit)
   }
 
   // ================================================================ Renderer: geometry, quality, stats

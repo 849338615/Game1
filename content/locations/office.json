@@ -117,7 +117,7 @@
       "turns": {"back": "V_OFF_DESK"},
       "exits": [
         {
-          "id": "x_off_out",
+          "id": "x_off_out", "arrow": "door",
           "to": "V_HALL_WINDOW",
           "area": [0.925, 0.05, 1.0, 0.86],
           "style": "walk",
@@ -237,7 +237,7 @@
       "depth": "assets/depth/v_off_desk.png",
       "dark": {"mode": "shader", "level": 0.6, "glow": 0.5},
       "turns": {"back": "V_OFF_BACK"},
-      "exits": [{"id": "x_off_cctv", "to": "C_CCTV", "area": [0.77, 0.38, 0.97, 0.63], "style": "fade", "minutes": 0}],
+      "exits": [{"id": "x_off_cctv", "arrow": "forward", "to": "C_CCTV", "area": [0.77, 0.38, 0.97, 0.63], "style": "fade", "minutes": 0}],
       "hotspots": [
         {"id": "h_off_book", "area": [0.33, 0.61, 0.67, 0.75], "closeup": "C_BOOK"},
         {"id": "h_off_log", "area": [0.54, 0.51, 0.67, 0.6], "doc": "D_DUTYLOG"},

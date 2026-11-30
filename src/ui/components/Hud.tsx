@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from 'preact/hooks'
 import type { UIActions, UIState } from '../types'
-import { IconDown, IconFlashlight, IconMenu, IconPhone } from '../icons'
+import { IconBack, IconFlashlight, IconMenu, IconPhone } from '../icons'
 import { totalUnread } from '../logic/chat'
 import { formatClock } from '../logic/clock'
 
@@ -68,6 +68,7 @@ export function Hud({ state, actions }: Props) {
         onClick={tap(() => actions.openSettings())}
       >
         <IconMenu />
+        <span class="ui-hlabel">{actions.t('hud.menu')}</span>
       </button>
       <div class="ui-hud-br">
         <button
@@ -79,6 +80,7 @@ export function Hud({ state, actions }: Props) {
           onClick={tap(() => actions.toggleFlashlight())}
         >
           <IconFlashlight />
+          <span class="ui-hlabel">{actions.t('hud.flash')}</span>
         </button>
         <button
           class={`ui-hbtn ui-phonebtn${buzzing ? ' buzz' : ''}${p.ringing ? ' ringing' : ''}${showPhone ? '' : ' gone'}${blocked ? ' inert' : ''}`}
@@ -89,6 +91,7 @@ export function Hud({ state, actions }: Props) {
         >
           <span class="ui-ring-pulse" />
           <IconPhone />
+          <span class="ui-hlabel">{actions.t('hud.phone')}</span>
           {unread > 0 ? <span class="ui-dot" /> : null}
         </button>
       </div>
@@ -99,7 +102,8 @@ export function Hud({ state, actions }: Props) {
         onTouchEnd={tap(() => actions.back())}
         onClick={tap(() => actions.back())}
       >
-        <IconDown />
+        <IconBack />
+        <span class="ui-hlabel">{actions.t('phone.back')}</span>
       </button>
     </div>
   )

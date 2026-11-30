@@ -33,7 +33,7 @@
       "dark": {"mode": "image", "image": "assets/img/drk_roof.webp", "level": 0.4, "glow": 0.5},
       "exits": [
         {
-          "id": "x_roof_door",
+          "id": "x_roof_door", "arrow": "down",
           "to": "V_ST_DOWN",
           "area": [0.04, 0.11, 0.16, 0.8],
           "style": "walk",

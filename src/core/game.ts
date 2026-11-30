@@ -27,8 +27,8 @@
  * is never touched). A chat message whose requirement (msg.minSignal ?? member.minSignal ?? 0) exceeds the bars
  * waits in state.chatQueue (no banner) and is delivered, in order and 0.6 s apart, when the bars rise far enough.
  */
-import { HOURS, type Action, type Area, type ChatMessage, type ChatThread, type Clip, type ContentBundle, type Condition, type CctvFeed, type Doc, type HourId, type Hotspot, type Note, type Placement, type Primitive, type Rect, type View } from '../content/schema'
-import type { AudioEngine, CctvFeedView, CompareSample, DocContext, EffectKind, EndingOpts, EndingStyledLine, EventBus, GameState, Renderer, ResolvedClipRef, Settings, SoundOpts, TurnDir, UI } from './contracts'
+import { HOURS, type Action, type Area, type ChatMessage, type ChatThread, type Clip, type ContentBundle, type Condition, type CctvFeed, type Doc, type Exit, type HourId, type Hotspot, type Note, type Placement, type Primitive, type Rect, type View } from '../content/schema'
+import type { AudioEngine, CctvFeedView, CompareSample, DocContext, EffectKind, EndingOpts, EndingStyledLine, EventBus, GameState, HintMark, Renderer, ResolvedClipRef, Settings, SoundOpts, TurnDir, UI } from './contracts'
 import { cctvStamp, formatClock } from './clock'
 import { indexContent, type ContentIndex } from './graph'
 import { GyroTracker } from './gyro'
@@ -152,6 +152,8 @@ export class Game implements StoryHost {
   private lastFrame = 0
   private disposers: (() => void)[] = []
   private logBuf: LogEntry[] = []
+  /** the view whose markers were last flashed on arrival */
+  private hintView: string | null = null
   private logListeners = new Set<(e: LogEntry) => void>()
   private readonly devLog: boolean
   readonly warn: (msg: string) => void
@@ -560,18 +562,21 @@ export class Game implements StoryHost {
       return
     }
     const f = this.renderer.screenToFrame(x, y)
+    const feedback = (hit: boolean) => safely(() => this.renderer.hintTap?.(x, y, hit))
     if (f) {
       const [fx, fy] = f
       const hs = pickSmallest(cur.hotspots, h => h.area, fx, fy, h => !h.needsLight || this.renderer.isLit(fx, fy))
-      if (hs) { void this.useHotspot(hs); return }
+      if (hs) { feedback(true); void this.useHotspot(hs); return }
       const ex = pickSmallest(cur.exits, e => e.area, fx, fy)
-      if (ex) { void this.takeExit(ex); return }
+      if (ex) { feedback(true); void this.takeExit(ex); return }
     }
-    if (zone && zone !== 'back' && cur.turns[zone]) { void this.turn(zone); return }
+    if (zone && zone !== 'back' && cur.turns[zone]) { feedback(true); void this.turn(zone); return }
     if (zone === 'back') {
-      if (cur.turns.back) { void this.turn('back'); return }
-      if (cur.kind !== 'scene') { void this.back(); return }
+      if (cur.turns.back) { feedback(true); void this.turn('back'); return }
+      if (cur.kind !== 'scene') { feedback(true); void this.back(); return }
     }
+    // nothing here: a ripple, and every marker lights up so the player sees what can be tapped
+    feedback(false)
     if (this.state.flashlight) {
       this.bus.emit('input:drag', { x, y, phase: 'start' })
       this.bus.emit('input:drag', { x, y, phase: 'end' })
@@ -968,11 +973,14 @@ export class Game implements StoryHost {
 
   private updateHints(): void {
     const cur = this.current
-    if (!this.settings.hints || !cur || !this.running) {
+    // markers are always drawn; the setting only chooses how much (full: every badge; subtle: navigation, and hotspot
+    // badges on arrival or after a tap on nothing)
+    safely(() => this.renderer.setHintLevel?.(this.settings.hints ? 'full' : 'subtle'))
+    if (!cur || !this.running) {
       safely(() => this.renderer.setHints(false, []))
       return
     }
-    const areas: { area: Area; kind: 'hotspot' | 'exit' | 'turn' }[] = []
+    const areas: HintMark[] = []
     if (this.cctvState) {
       const st = this.cctvState
       if (st.split && st.zoom === null) {
@@ -983,14 +991,22 @@ export class Game implements StoryHost {
           areas.push({ area: [x + 0.02, y + 0.02, x + 0.48, y + 0.48], kind: 'hotspot' })
         })
       } else if (this.cycleFeeds(st).length > 1) areas.push({ area: ZONE_RECTS.left, kind: 'turn' }, { area: ZONE_RECTS.right, kind: 'turn' })
-      areas.push({ area: ZONE_RECTS.back, kind: 'turn' })
+      // the HUD 返回 button leaves the monitor: no back pill
     } else {
-      for (const h of cur.hotspots) areas.push({ area: h.area, kind: 'hotspot' })
-      for (const e of cur.exits) areas.push({ area: e.area, kind: 'exit' })
-      for (const d of ['left', 'right', 'back'] as const) if (cur.turns[d]) areas.push({ area: ZONE_RECTS[d], kind: 'turn' })
-      if (cur.kind !== 'scene' && !cur.turns.back) areas.push({ area: ZONE_RECTS.back, kind: 'turn' })
+      for (const h of cur.hotspots) {
+        areas.push({ area: h.area, kind: 'hotspot', glyph: h.closeup ? 'look' : h.doc ? 'read' : 'use', ...(h.needsLight ? { needsLight: true } : {}) })
+      }
+      for (const e of cur.exits) areas.push({ area: e.area, kind: 'exit', glyph: exitGlyph(e), ...(e.blocked ? { locked: true } : {}) })
+      for (const d of ['left', 'right'] as const) if (cur.turns[d]) areas.push({ area: ZONE_RECTS[d], kind: 'turn', glyph: d === 'left' ? 'turnLeft' : 'turnRight' })
+      // turning around in a scene gets the U-turn pill; a close-up's way back is the HUD 返回 button
+      if (cur.turns.back && cur.kind === 'scene') areas.push({ area: ZONE_RECTS.back, kind: 'turn', glyph: 'turnBack' })
     }
     safely(() => this.renderer.setHints(true, areas), this.warn, 'renderer.setHints')
+    // a new view: show its markers clearly for a moment
+    if (cur.id !== this.hintView) {
+      this.hintView = cur.id
+      safely(() => this.renderer.hintFlash?.(2600))
+    }
   }
 
   // ================================================================ tension
@@ -1918,3 +1934,13 @@ function screenAngle(): number {
 }
 
 export type { View }
+
+/** the marker glyph for an exit: its authored `arrow`, else stairs from a floor change, else forward */
+export function exitGlyph(e: Exit): NonNullable<HintMark['glyph']> {
+  if (e.arrow) return e.arrow
+  for (const a of e.actions ?? []) {
+    const x = a as { do?: string; flag?: string; by?: number }
+    if (x.do === 'inc' && x.flag === 'floor' && typeof x.by === 'number') return x.by < 0 ? 'down' : 'up'
+  }
+  return 'forward'
+}

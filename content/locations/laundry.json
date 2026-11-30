@@ -28,7 +28,7 @@
       "depth": "assets/depth/v_laundry.png",
       "dark": {"mode": "shader", "level": 0.9, "glow": 0.5},
       "exits": [
-        {"id": "x_laundry_back", "to": "V_HALL_DOORS", "area": [0.04, 0.8, 0.72, 1.0], "style": "walk", "minutes": 1}
+        {"id": "x_laundry_back", "arrow": "back", "to": "V_HALL_DOORS", "area": [0.04, 0.8, 0.72, 1.0], "style": "walk", "minutes": 1}
       ],
       "hotspots": [{"id": "h_laundry_cabinet", "area": [0.75, 0.12, 0.96, 0.84], "closeup": "C_LOSTFOUND"}],
       "text": [

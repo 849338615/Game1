@@ -260,7 +260,7 @@
       "turns": {"left": "V_414_RIGHT", "right": "V_414_LEFT", "back": "V_414_WINDOW"},
       "exits": [
         {
-          "id": "x_414_out",
+          "id": "x_414_out", "arrow": "door",
           "to": "V_4F_EAST",
           "area": [0.5, 0.21, 0.66, 0.85],
           "style": "walk",

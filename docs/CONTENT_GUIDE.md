@@ -2294,6 +2294,28 @@ of these by their game paths like any other file.
 
 ---
 
+## 22a. Interaction markers (what the player sees on screen)
+
+Every view draws a marker for each interactive thing (src/render/hints.ts), so the player can see what a tap does:
+
+| Marker | Comes from | Meaning |
+|---|---|---|
+| Warm badge, magnifier | hotspot with `closeup` | look closer |
+| Warm badge, page | hotspot with `doc` | read |
+| Warm badge, pointing hand | any other hotspot | use / interact |
+| Cool badge + caption | exit `arrow`: `forward` 前进, `left` 左边, `right` 右边, `back` 往回走, `up` 上楼, `down` 下楼, `door` 开门 | where the tap takes you |
+| Padlock on the badge, caption 锁着 | exit whose `when` is false but has `locked` actions | locked: tapping only rattles it |
+| Edge pill ‹ › | the view's `turns.left` / `turns.right` | turn |
+| Bottom pill ↶ 转身 | a scene's `turns.back` | turn around |
+| HUD pill ‹ 返回 | close-ups and the CCTV monitor | leave |
+
+- **Always set `arrow` on a new exit.** Without it the marker falls back to 上楼／下楼 from an `inc floor` action, else 前进.
+- A badge stands at its area's centre, or at the nearest point of the area that no smaller winning area covers, so tapping
+  the badge always does what it shows. Large areas put the badge in their middle; keep areas tight around the object.
+- `needsLight` hotspots show their badge only while the torch lights that point.
+- Setting 常显互动提示 (default on) keeps every badge visible. Off: the turn pills and exits stay, hotspot badges show for
+  2.6 s on arriving in a view and after a tap on empty space. Every tap leaves a short ripple.
+
 ## 23. The no-Latin lint
 
 `check:content` fails on any Latin letter (A–Z, a–z, full-width Ａ–ｚ, accented Latin) in a player-visible string.

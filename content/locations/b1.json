@@ -96,7 +96,7 @@
       "depth": "assets/depth/var_b1_stairs.png",
       "dark": {"mode": "shader", "level": 0.95, "glow": 0.3},
       "turns": {"back": "V_B1_BUNKS"},
-      "exits": [{"id": "x_b1_up", "to": "V_HALL_ST_UP", "area": [0.25, 0.5, 0.7, 0.85], "clip": "T_ST_UP"}],
+      "exits": [{"id": "x_b1_up", "arrow": "up", "to": "V_HALL_ST_UP", "area": [0.25, 0.5, 0.7, 0.85], "clip": "T_ST_UP"}],
       "layers": [
         {
           "id": "hallspill",

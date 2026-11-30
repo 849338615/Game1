@@ -254,7 +254,7 @@
       "turns": {"left": "V_302_RIGHT", "right": "V_302_LEFT", "back": "V_302_WINDOW"},
       "exits": [
         {
-          "id": "x_302_door",
+          "id": "x_302_door", "arrow": "door",
           "to": "V_C_EAST",
           "area": [0.5, 0.35, 0.65, 0.81],
           "clip": "T_DOOR_OUT",
@@ -317,7 +317,7 @@
           "fade": 0,
           "addExits": [
             {
-              "id": "x_302_door",
+              "id": "x_302_door", "arrow": "door",
               "to": "V_C_EAST",
               "area": [0.5, 0.35, 0.65, 0.81],
               "clip": "T_DOOR_OUT_N",
@@ -868,7 +868,7 @@
       "loop": {"clip": "L_302_TREE_SLOW", "region": [0.3752, 0.2668, 0.6052, 0.6833]},
       "turns": {"left": "V_302_LEFT", "right": "V_302_RIGHT", "back": "V_302_DOOR"},
       "exits": [
-        {"id": "x_302_bal", "to": "V_BAL", "area": [0.62, 0.28, 0.75, 0.85], "clip": "T_BAL_DOOR", "minutes": 1}
+        {"id": "x_302_bal", "arrow": "door", "to": "V_BAL", "area": [0.62, 0.28, 0.75, 0.85], "clip": "T_BAL_DOOR", "minutes": 1}
       ],
       "hotspots": [
         {"id": "h_302_window", "area": [0.39, 0.28, 0.59, 0.67]},
@@ -920,7 +920,7 @@
           "fade": 0,
           "addExits": [
             {
-              "id": "x_302_bal",
+              "id": "x_302_bal", "arrow": "door",
               "to": "V_BAL",
               "area": [0.62, 0.28, 0.75, 0.85],
               "minutes": 1,

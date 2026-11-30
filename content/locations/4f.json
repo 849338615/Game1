@@ -39,7 +39,7 @@
       "turns": {"back": "V_4F_EAST"},
       "exits": [
         {
-          "id": "x_4f_west_lap",
+          "id": "x_4f_west_lap", "arrow": "forward",
           "to": "V_4F_WEST",
           "area": [0.3, 0.55, 0.7, 0.85],
           "style": "black",
@@ -91,7 +91,7 @@
           },
           "addExits": [
             {
-              "id": "x_4f_west_turnback",
+              "id": "x_4f_west_turnback", "arrow": "back",
               "to": "V_4F_EAST",
               "area": [0, 0.8, 1, 1],
               "style": "fade",
@@ -157,7 +157,7 @@
       "turns": {"back": "V_4F_WEST"},
       "exits": [
         {
-          "id": "x_4f_east_gate",
+          "id": "x_4f_east_gate", "arrow": "door",
           "to": "V_ST_DOWN",
           "area": [0.37, 0.23, 0.65, 0.73],
           "style": "walk",
@@ -165,7 +165,7 @@
           "actions": [{"do": "set", "flag": "floor", "value": 4}, {"do": "sound", "sound": "DR_GATE_IRON", "at": {"az": 0, "dist": 1.5}}]
         },
         {
-          "id": "x_4f_east_gate_fast",
+          "id": "x_4f_east_gate_fast", "arrow": "door",
           "to": "V_ST_DOWN",
           "area": [0.37, 0.23, 0.65, 0.73],
           "style": "walk",
@@ -173,7 +173,7 @@
           "actions": [{"do": "set", "flag": "floor", "value": 4}, {"do": "sound", "sound": "DR_GATE_IRON", "at": {"az": 0, "dist": 1.5}}]
         },
         {
-          "id": "x_4f_east_414",
+          "id": "x_4f_east_414", "arrow": "door",
           "to": "V_4F_DOOR",
           "area": [0.8, 0.28, 0.89, 0.92],
           "style": "walk",
@@ -258,7 +258,7 @@
       "turns": {"left": "V_4F_EAST", "right": "V_4F_WEST"},
       "exits": [
         {
-          "id": "x_4f_door_in",
+          "id": "x_4f_door_in", "arrow": "door",
           "to": "V_414_WINDOW",
           "area": [0.37, 0.12, 0.65, 0.85],
           "style": "walk",

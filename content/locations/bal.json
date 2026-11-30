@@ -68,7 +68,7 @@
       "loop": {"clip": "L_BAL_CLOTHES", "region": [0.0, 0.0, 1.0, 0.7533]},
       "exits": [
         {
-          "id": "x_bal_in",
+          "id": "x_bal_in", "arrow": "door",
           "to": "V_302_DOOR",
           "area": [0.4, 0.8, 0.95, 1.0],
           "style": "walk",

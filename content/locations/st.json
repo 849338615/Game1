@@ -129,7 +129,7 @@
       "turns": {"back": "V_ST_UP", "left": "V_ST_GATE"},
       "exits": [
         {
-          "id": "x_st_down",
+          "id": "x_st_down", "arrow": "down",
           "to": "V_ST_DOWN",
           "area": [0.2, 0.62, 0.66, 0.85],
           "clip": "T_ST_DOWN",
@@ -151,7 +151,7 @@
           "actions": [{"do": "inc", "flag": "floor", "by": -1}]
         },
         {
-          "id": "x_st_down_1f",
+          "id": "x_st_down_1f", "arrow": "down",
           "to": "V_HALL_ST_DOWN",
           "area": [0.2, 0.62, 0.66, 0.85],
           "clip": "T_ST_DOWN_1F",
@@ -159,7 +159,7 @@
           "actions": [{"do": "set", "flag": "floor", "value": 1}]
         },
         {
-          "id": "x_st_down_first",
+          "id": "x_st_down_first", "arrow": "down",
           "to": "V_ST_DOWN",
           "area": [0.2, 0.62, 0.66, 0.85],
           "clip": "T_ST_DOWN_FAST",
@@ -172,7 +172,7 @@
           ]
         },
         {
-          "id": "x_st_down_late",
+          "id": "x_st_down_late", "arrow": "down",
           "to": "V_ST_DOWN",
           "area": [0.2, 0.62, 0.66, 0.85],
           "clip": "T_ST_DOWN_FAST",
@@ -419,7 +419,7 @@
       "turns": {"back": "V_ST_DOWN", "right": "V_ST_GATE"},
       "exits": [
         {
-          "id": "x_st_up",
+          "id": "x_st_up", "arrow": "up",
           "to": "V_ST_UP",
           "area": [0.25, 0.57, 0.64, 0.85],
           "clip": "T_ST_UP",
@@ -427,7 +427,7 @@
           "actions": [{"do": "inc", "flag": "floor", "by": 1}]
         },
         {
-          "id": "x_st_up_fast",
+          "id": "x_st_up_fast", "arrow": "up",
           "to": "V_ST_UP",
           "area": [0.25, 0.57, 0.64, 0.85],
           "clip": "T_ST_UP_FAST",
@@ -616,7 +616,7 @@
           ],
           "addExits": [
             {
-              "id": "x_st_roof",
+              "id": "x_st_roof", "arrow": "up",
               "to": "V_ROOF",
               "area": [0.46, 0.27, 0.59, 0.57],
               "style": "walk",
@@ -698,14 +698,14 @@
       "turns": {"right": "V_ST_DOWN", "left": "V_ST_UP"},
       "exits": [
         {
-          "id": "x_st_gate_c3",
+          "id": "x_st_gate_c3", "arrow": "door",
           "to": "V_C_WEST",
           "area": [0.4, 0.27, 0.65, 0.75],
           "clip": "T_ST_TO_C",
           "when": {"all": [{"flag": "floor", "eq": 3}, {"hour": {"gte": "01:00"}}]}
         },
         {
-          "id": "x_st_gate_4f_unlock",
+          "id": "x_st_gate_4f_unlock", "arrow": "door",
           "to": "V_4F_WEST",
           "area": [0.4, 0.27, 0.65, 0.75],
           "clip": "T_GATE_4F",
@@ -725,7 +725,7 @@
           ]
         },
         {
-          "id": "x_st_gate_4f",
+          "id": "x_st_gate_4f", "arrow": "door",
           "to": "V_4F_WEST",
           "area": [0.4, 0.27, 0.65, 0.75],
           "style": "walk",

@@ -59,7 +59,7 @@
       "dark": {"mode": "shader", "level": 0.85, "glow": 0.5},
       "loop": {"clip": "L_WR_DRIP", "region": [0.205, 0.5499, 0.435, 0.858]},
       "turns": {"left": "V_WR_MIRROR", "right": "V_WR_OUT"},
-      "exits": [{"id": "x_wr_wc", "to": "V_WC_STALLS", "area": [0.78, 0.2, 0.86, 0.85], "style": "walk", "minutes": 1}],
+      "exits": [{"id": "x_wr_wc", "arrow": "door", "to": "V_WC_STALLS", "area": [0.78, 0.2, 0.86, 0.85], "style": "walk", "minutes": 1}],
       "hotspots": [
         {
           "id": "h_wr_cups",
@@ -205,7 +205,7 @@
       "depth": "assets/depth/v_wr_out.png",
       "dark": {"mode": "shader", "level": 0.85, "glow": 0.5},
       "turns": {"left": "V_WR_TAPS", "back": "V_WR_MIRROR"},
-      "exits": [{"id": "x_wr_out_walk", "to": "V_C_DOOR", "area": [0.3, 0.56, 0.7, 0.85], "clip": "T_C_WALK_E"}],
+      "exits": [{"id": "x_wr_out_walk", "arrow": "forward", "to": "V_C_DOOR", "area": [0.3, 0.56, 0.7, 0.85], "clip": "T_C_WALK_E"}],
       "layers": [
         {"id": "x3", "kind": "light", "rect": [0.46, 0.06, 0.55, 0.11], "color": "#3cff8c", "glow": 0.35},
         {"id": "x1", "kind": "light", "rect": [0.49, 0.39, 0.51, 0.41], "color": "#3cff8c", "glow": 0.3}
@@ -222,7 +222,7 @@
       "still": "assets/img/v_wc_stalls.webp",
       "depth": "assets/depth/v_wc_stalls.png",
       "dark": {"mode": "shader", "level": 0.85, "glow": 0.5},
-      "exits": [{"id": "x_wc_back", "to": "V_WR_TAPS", "area": [0.88, 0.1, 1.0, 0.95], "style": "walk", "minutes": 1}],
+      "exits": [{"id": "x_wc_back", "arrow": "back", "to": "V_WR_TAPS", "area": [0.88, 0.1, 1.0, 0.95], "style": "walk", "minutes": 1}],
       "hotspots": [{"id": "h_wc_stall2", "area": [0.36, 0.33, 0.47, 0.82]}],
       "layers": [
         {
