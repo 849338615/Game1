@@ -51,3 +51,21 @@ describe('build-time retouch (scripts/lib/retouch.ts)', () => {
     }
   })
 })
+
+describe('bed 5 re-spacing (V_302_RIGHT)', () => {
+  it('maps the old bunk posts onto the desks and leaves the frame edges and rows below the deck alone', async () => {
+    const { bed5Wide, warpWeight } = await import('../../scripts/lib/retouch')
+    expect(bed5Wide(0)).toBeCloseTo(0, 6)
+    expect(bed5Wide(0.11)).toBeCloseTo(0.11, 6)
+    expect(bed5Wide(0.4907)).toBeCloseTo(0.405, 6)
+    expect(bed5Wide(0.6457)).toBeCloseTo(0.645, 6)
+    expect(bed5Wide(0.9)).toBeCloseTo(0.9, 3)
+    expect(warpWeight(0.3, 0.4555, 0.4585)).toBe(1)
+    expect(warpWeight(0.6, 0.4555, 0.4585)).toBe(0)
+    for (const p of ['v_302_right', 'var_302_right_net', 'var_302_right_end2a', 'var_302_right_end2b', 'drk_302_right_sil']) {
+      expect(RETOUCH[`assets/img/${p}.webp`]?.some(r => r.op === 'warpX'), p).toBe(true)
+    }
+    expect(RETOUCH['assets/depth/v_302_right.png']?.some(r => r.op === 'warpX')).toBe(true)
+    for (const c of ['l_bed6_net', 's_net_sil']) expect(videoRetouchFor(`assets/video/${c}.mp4`)?.ops.some(o => o.op === 'warpX'), c).toBe(true)
+  })
+})

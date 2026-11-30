@@ -18,6 +18,9 @@
  *              fills the polygon), so a lit edit can patch a relit or dark one; with `offset`, the source is read that far
  *              away (a clone of the same image's own floor, one tile along)
  *   blurMix    blur inside a polygon feathered inwards and mix the result toward `src` (default: this image) by `mix`
+ *   warpX      a horizontal piecewise-linear warp above a seam row (frame fractions): output column x shows source
+ *              column interp(x, xTo → xFrom) for rows above `y0`, blending to no warp by `y1`; a geometry fix that keeps
+ *              every pixel generated (bed 5's curtain in V_302_RIGHT drawn at half a bunk's width)
  *   relightFrom replace the whole image by another raw of the same framing (`src`) relit to this one: per channel, in
  *              linear light, src × blur(this) / blur(src) with a Gaussian of `sigma`, so a separately generated dark
  *              edit keeps its light (lamp pools, dark silhouettes) but takes the lit still's objects
@@ -39,7 +42,7 @@ import { ROOT } from './paths'
 import { probeVideo } from './proc'
 
 /** Bump when the ops' code changes, so the build re-signs every retouched asset. */
-export const RETOUCH_VERSION = 2
+export const RETOUCH_VERSION = 3
 
 export type Poly = [number, number][]
 
@@ -114,7 +117,21 @@ export interface RelightFrom {
   sigma: number
 }
 
-export type Retouch = ClothFill | StrokeFill | PasteFrom | BlurMix | RelightFrom
+export interface WarpX {
+  op: 'warpX'
+  /** knots, frame x fractions, increasing: output column xTo[i] shows source column xFrom[i] (linear between) */
+  xTo: number[]
+  xFrom: number[]
+  /** rows above y0 (frame fraction) are warped fully, rows below y1 not at all, smoothstep between */
+  y0: number
+  y1: number
+  /** clips: a raw still of the same framing that fills source columns outside the clip's region */
+  fill?: string
+  /** documentation only */
+  poly: Poly
+}
+
+export type Retouch = ClothFill | StrokeFill | PasteFrom | BlurMix | RelightFrom | WarpX
 
 /**
  * A keyframe: frame index; one polygon (`poly`, interpolated to the next key when both have the same vertex count) or
@@ -241,6 +258,41 @@ const BAL_DARK: Retouch = {
   poly: [[0, 0], [1, 0], [1, 1], [0, 1]],
 }
 
+/**
+ * V_302_RIGHT: the generated still drew bed 5's green curtain as a narrow booth (x 0.49–0.65, half a bunk) on a deck
+ * that runs on from bed 6, while the desks below are equal. Above the deck rail the frame is re-spaced so each bunk
+ * stands over its desk: bed 6 x 0.11–0.405 (was 0.11–0.49), bed 5 x 0.405–0.645 (was 0.49–0.645). The seam sits in
+ * the deck rail (y 0.4555–0.4585), where the rail runs level across every column.
+ */
+const BED5_WIDE: WarpX = {
+  op: 'warpX', xTo: [0, 0.11, 0.405, 0.645, 1], xFrom: [0, 0.11, 0.4907, 0.6457, 1], y0: 0.4555, y1: 0.4585,
+  poly: [[0, 0], [1, 0], [1, 0.4585], [0, 0.4585]],
+}
+/**
+ * Below the deck rail the frame is not re-spaced, so bed 6's net, which sags under the deck to x 0.49, would droop
+ * under bed 5: right of a line following the sag's curve, the netless base still is pasted back.
+ */
+const NET_SAG: Retouch = {
+  op: 'pasteFrom', src: 'assets/src/assets/img/v_302_right.png', feather: 12, match: 'ring',
+  poly: [[0.403, 0.4585], [0.53, 0.4585], [0.53, 0.56], [0.335, 0.56], [0.35, 0.535], [0.375, 0.512], [0.395, 0.49], [0.402, 0.47]],
+}
+/** frame x after the BED5_WIDE warp (above the seam): for hotspot areas and layers authored on the old geometry */
+export function bed5Wide(x: number): number {
+  return interp(x, BED5_WIDE.xFrom, BED5_WIDE.xTo)
+}
+
+/** piecewise-linear interpolation through increasing knots xs → ys (clamped). Pure; unit-tested via bed5Wide. */
+export function interp(x: number, xs: number[], ys: number[]): number {
+  if (x <= xs[0]!) return ys[0]!
+  for (let i = 1; i < xs.length; i++) {
+    if (x <= xs[i]!) {
+      const t = (x - xs[i - 1]!) / (xs[i]! - xs[i - 1]! || 1)
+      return ys[i - 1]! + t * (ys[i]! - ys[i - 1]!)
+    }
+  }
+  return ys[ys.length - 1]!
+}
+
 /** Composite stills (no raw of their own): web path → the raw they are built from; their RETOUCH ops add the rest. */
 export const COMPOSITE_BASE: Record<string, string> = {
   'assets/img/var_302_door_slip6_nopink.webp': 'assets/src/assets/img/var_302_door_slipdoor.png',
@@ -266,17 +318,20 @@ export const RETOUCH: Record<string, Retouch[]> = {
   'assets/img/var_302_door_slipdoor.webp': CABLE_DOOR,
   'assets/img/var_302_door_slip6_nopink.webp': [...CABLE_DOOR, PINK_GONE],
   'assets/img/var_302_door_slipdoor_nopink.webp': [...CABLE_DOOR, ...PINK_GONE_TURNED],
-  'assets/img/v_302_right.webp': CABLE_RIGHT,
-  'assets/img/var_302_right_net.webp': CABLE_RIGHT,
-  'assets/img/var_302_right_netdown.webp': CABLE_RIGHT,
-  'assets/img/var_302_right_bottle.webp': [...CABLE_RIGHT, DESK4_BOTTLE_GONE],
-  'assets/img/var_302_right_bottle_prints.webp': [PRINTS_FLOOR, ...CABLE_RIGHT, DESK4_BOTTLE_GONE],
-  'assets/img/var_302_right_netdown_prints.webp': [PRINTS_FLOOR, ...CABLE_RIGHT],
-  'assets/img/var_302_right_prints.webp': [BED6_NET, ...CABLE_RIGHT],
-  'assets/img/var_302_right_bed4shut.webp': [BED6_NET],
-  'assets/img/var_302_right_dawn.webp': CABLE_RIGHT_RELIT,
-  'assets/img/var_302_right_dawn_bottle.webp': [...CABLE_RIGHT_RELIT, DESK4_BOTTLE_GONE],
-  'assets/img/drk_302_right_sil.webp': CABLE_RIGHT_RELIT,
+  'assets/img/v_302_right.webp': [...CABLE_RIGHT, BED5_WIDE],
+  'assets/img/var_302_right_net.webp': [...CABLE_RIGHT, NET_SAG, BED5_WIDE],
+  'assets/img/var_302_right_netdown.webp': [...CABLE_RIGHT, BED5_WIDE],
+  'assets/img/var_302_right_bottle.webp': [...CABLE_RIGHT, DESK4_BOTTLE_GONE, NET_SAG, BED5_WIDE],
+  'assets/img/var_302_right_bottle_prints.webp': [PRINTS_FLOOR, ...CABLE_RIGHT, DESK4_BOTTLE_GONE, NET_SAG, BED5_WIDE],
+  'assets/img/var_302_right_netdown_prints.webp': [PRINTS_FLOOR, ...CABLE_RIGHT, BED5_WIDE],
+  'assets/img/var_302_right_prints.webp': [BED6_NET, ...CABLE_RIGHT, NET_SAG, BED5_WIDE],
+  'assets/img/var_302_right_bed4shut.webp': [BED6_NET, NET_SAG, BED5_WIDE],
+  'assets/img/var_302_right_end2a.webp': [BED5_WIDE],
+  'assets/img/var_302_right_end2b.webp': [BED5_WIDE],
+  'assets/depth/v_302_right.png': [BED5_WIDE],
+  'assets/img/var_302_right_dawn.webp': [...CABLE_RIGHT_RELIT, BED5_WIDE],
+  'assets/img/var_302_right_dawn_bottle.webp': [...CABLE_RIGHT_RELIT, DESK4_BOTTLE_GONE, BED5_WIDE],
+  'assets/img/drk_302_right_sil.webp': [...CABLE_RIGHT_RELIT, NET_SAG, BED5_WIDE],
   'assets/img/var_wr_mirror_two.webp': [MIRROR_HEAD, MIRROR_BODY],
 }
 
@@ -296,6 +351,9 @@ export const VIDEO_RETOUCH: Record<string, VideoRetouch> = {
   'assets/video/t_door_out.mp4': doorClip('t_door_out'),
   'assets/video/i_locker.mp4': doorClip('i_locker'),
   'assets/video/s_wr_shape.mp4': { region: [0.42, 0.25, 0.72, 0.6518], ops: [MIRROR_HEAD, MIRROR_BODY] },
+  // bed 6's net loop and its silhouette sit on V_302_RIGHT: the same bunk re-spacing as the stills
+  'assets/video/l_bed6_net.mp4': { region: [0.06, 0.06, 0.54, 0.5421], ops: [NET_SAG, { ...BED5_WIDE, fill: 'assets/src/assets/img/var_302_right_net.png' }] },
+  'assets/video/s_net_sil.mp4': { region: [0.06, 0.06, 0.54, 0.5421], ops: [NET_SAG, { ...BED5_WIDE, fill: 'assets/src/assets/img/drk_302_right_sil.png' }] },
 }
 
 export function videoRetouchFor(webPath: string): VideoRetouch | undefined {
@@ -441,7 +499,7 @@ async function featherMask(inPoly: Buffer, w: number, h: number, feather: number
 }
 
 /** Apply one op in place. `poly` overrides op.poly (keyframes). */
-async function applyOp(img: Img, grid: Grid, r: Retouch, poly: Poly, seed: number): Promise<void> {
+async function applyOp(img: Img, grid: Grid, r: Exclude<Retouch, WarpX>, poly: Poly, seed: number): Promise<void> {
   const { k } = grid
   const pts = poly.map(grid.toPx)
   const reach = r.op === 'clothFill' ? Math.max(r.envelope, r.sigma * 3)
@@ -615,9 +673,62 @@ export async function applyRetouch(raw: Buffer | string, list: Retouch[], outW =
   let seed = 7
   for (const r of list) {
     if (r.op === 'relightFrom') await relight(img, await source(r.src), r.sigma * k)
+    else if (r.op === 'warpX') warpImg(img, r, ([fx, fy]) => toPx([fx, fy]), p => rawToFrame(W, H, outW, outH, p))
     else await applyOp(img, grid, r, r.poly, seed++)
   }
   return sharp(img.data, { raw: { width: W, height: H, channels: 3 } }).png({ compressionLevel: 1 }).toBuffer()
+}
+
+/** raw pixel → frame fraction of the built still (inverse of frameToRaw) */
+function rawToFrame(rawW: number, rawH: number, outW: number, outH: number, [px, py]: [number, number]): [number, number] {
+  const s = Math.max(outW / rawW, outH / rawH)
+  const cx = (rawW * s - outW) / 2
+  const cy = (rawH * s - outH) / 2
+  return [(px * s - cx) / outW, (py * s - cy) / outH]
+}
+
+/** warp weight of a frame row: 1 above y0, 0 below y1, smoothstep between */
+export function warpWeight(fy: number, y0: number, y1: number): number {
+  if (fy <= y0) return 1
+  if (fy >= y1) return 0
+  const t = (y1 - fy) / (y1 - y0)
+  return t * t * (3 - 2 * t)
+}
+
+/**
+ * Apply a warpX in place. `toPx` / `fromPx` map frame fractions to this image's pixels and back; a source column outside
+ * the image is read from `fill` (a larger frame, in its own pixels) when given, else clamped to the edge.
+ */
+function warpImg(img: Img, r: WarpX, toPx: (p: [number, number]) => [number, number], fromPx: (p: [number, number]) => [number, number],
+  fill?: { img: Img; toPx: (p: [number, number]) => [number, number] }): void {
+  const { w, h, data } = img
+  const src = Buffer.from(data)
+  const sample = (from: Buffer, iw: number, ih: number, x: number, y: number, o: number) => {
+    const xx = Math.min(iw - 1, Math.max(0, x))
+    const x0 = Math.floor(xx)
+    const x1 = Math.min(iw - 1, x0 + 1)
+    const fr = xx - x0
+    const yy = Math.min(ih - 1, Math.max(0, Math.round(y)))
+    const a = (yy * iw + x0) * 3
+    const b = (yy * iw + x1) * 3
+    for (let c = 0; c < 3; c++) data[o + c] = Math.round(from[a + c]! * (1 - fr) + from[b + c]! * fr)
+  }
+  for (let y = 0; y < h; y++) {
+    const fy = fromPx([0, y + 0.5])[1]
+    const wgt = warpWeight(fy, r.y0, r.y1)
+    if (wgt <= 0) continue
+    for (let x = 0; x < w; x++) {
+      const fx = fromPx([x + 0.5, y + 0.5])[0]
+      const sfx = fx + wgt * (interp(fx, r.xTo, r.xFrom) - fx)
+      if (Math.abs(sfx - fx) < 1e-7) continue
+      const sx = toPx([sfx, fy])[0] - 0.5
+      const o = (y * w + x) * 3
+      if (fill && (sx < 0 || sx > w - 1)) {
+        const [qx, qy] = fill.toPx([sfx, fy])
+        sample(fill.img.data, fill.img.w, fill.img.h, qx - 0.5, qy - 0.5, o)
+      } else sample(src, w, h, sx, y, o)
+    }
+  }
 }
 
 /** separable Gaussian blur of one float plane in place (edges clamped) */
@@ -713,6 +824,24 @@ export async function retouchVideo(input: string, output: string, spec: VideoRet
     return p
   }
   const grid: Grid = { toPx, k, source }
+  const fromPx = region
+    ? ([px, py]: [number, number]): [number, number] => [region[0] + (px / w) * (region[2] - region[0]), region[1] + (py / h) * (region[3] - region[1])]
+    : ([px, py]: [number, number]): [number, number] => [px / w, py / h]
+  // warpX fill: the whole raw still at the clip's pixel density, sampled where the warp reads outside the region
+  const fills = new Map<string, Promise<{ img: Img; toPx: (p: [number, number]) => [number, number] }>>()
+  const fillFor = (src: string) => {
+    let p = fills.get(src)
+    if (!p) {
+      p = (async () => {
+        const fw = Math.round(region ? w / (region[2] - region[0]) : w)
+        const fh = Math.round(region ? h / (region[3] - region[1]) : h)
+        const img = await decodeRgb(await sharp(resolveSrc(src)).removeAlpha().resize(fw, fh, { fit: 'cover', position: 'centre' }).png().toBuffer())
+        return { img, toPx: ([fx, fy]: [number, number]): [number, number] => [fx * fw, fy * fh] }
+      })()
+      fills.set(src, p)
+    }
+    return p
+  }
   const frameBytes = w * h * 3
   const dec = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', input, '-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1'], { stdio: ['ignore', 'pipe', 'pipe'] })
   const enc = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', `${w}x${h}`, '-r', '30', '-i', 'pipe:0', ...x264Args({ crf: 18, preset: 'medium' }), output], { stdio: ['pipe', 'ignore', 'pipe'] })
@@ -731,6 +860,7 @@ export async function retouchVideo(input: string, output: string, spec: VideoRet
       pending = pending.subarray(frameBytes)
       let seed = 7 + f * 13
       for (const op of spec.ops) {
+        if (op.op === 'warpX') { warpImg(img, op, toPx, fromPx, op.fill ? await fillFor(op.fill) : undefined); continue }
         const at = keyAt(op, f)
         if (!at) continue
         const g = at.scale === 1 ? grid : { ...grid, k: grid.k * at.scale }

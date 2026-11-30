@@ -40,7 +40,9 @@ export const IMAGE_CROP_POSITION = 'centre'
 
 export async function buildImage(raw: string, out: string, role: AssetRole, retouch?: Retouch[]): Promise<void> {
   const t = imageTarget(role)
-  const src = retouch?.length && !t.alpha && !t.grey ? await applyRetouch(raw, retouch, t.w, t.h) : raw
+  // grey maps (depth) take only the geometric ops: the same warp as their still keeps the parallax on its objects
+  const ops = t.grey ? retouch?.filter(r => r.op === 'warpX') : retouch
+  const src = ops?.length && !t.alpha ? await applyRetouch(raw, ops, t.w, t.h) : raw
   const img = sharp(src, { failOn: 'none' }).rotate().resize(t.w, t.h, { fit: t.fit, position: IMAGE_CROP_POSITION, withoutEnlargement: t.fit === 'inside' })
   await writeImage(t.grey ? img : t.alpha ? img.ensureAlpha() : img.removeAlpha(), out, { grey: t.grey, quality: 82 })
 }
