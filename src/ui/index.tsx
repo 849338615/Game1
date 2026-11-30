@@ -27,7 +27,7 @@ import { Trace } from './components/Trace'
 import { clampInt } from './logic/clock'
 import { findMember, memberName, mergeThreads, upsertMessage } from './logic/chat'
 import { isMark, type Mark } from './logic/marks'
-import { cssPx, gutterLayout, type GutterLayout } from './logic/screen'
+import { cssPx, gutterLayout, isShortScreen, type GutterLayout } from './logic/screen'
 import {
   isFullscreen, onFullscreenChange, preventDefaultGestures, requestFullscreen, requestMotionPermission,
   setAudioSessionPlayback, watchOrientation,
@@ -112,6 +112,10 @@ class UIController implements UI {
   private recentBanners = new Map<string, number>()
   private pendingChatBanner: ReturnType<typeof setTimeout> | null = null
   private suppressChatUntil = 0
+  // on a phone, banners that arrive while a document or the trace sheet is open wait until it closes (they would
+  // cover the page's first lines); the newest few are kept
+  private heldBanners: { text: string; icon?: NotifyIcon }[] = []
+  private heldTimers: ReturnType<typeof setTimeout>[] = []
   private subTimer: ReturnType<typeof setTimeout> | null = null
   private loadingTimer: ReturnType<typeof setTimeout> | null = null
   private titleTimer: ReturnType<typeof setTimeout> | null = null
@@ -292,6 +296,9 @@ class UIController implements UI {
     for (const timers of this.bannerTimers.values()) for (const t of timers) clearTimeout(t)
     this.bannerTimers.clear()
     if (this.pendingChatBanner) { clearTimeout(this.pendingChatBanner); this.pendingChatBanner = null }
+    this.heldBanners = []
+    for (const t of this.heldTimers) clearTimeout(t)
+    this.heldTimers = []
     this.markOverlay = {}
     this.docMemory.clear()
     this.patchPhone({ open: false, app: 'home', thread: null, note: null, ringing: false })
@@ -366,6 +373,10 @@ class UIController implements UI {
 
   private showBanner(text: string, icon?: NotifyIcon): void {
     if (!text || typeof text !== 'string') return
+    if (this.holdsBanners()) {
+      this.heldBanners = [...this.heldBanners.filter(b => b.text !== text), { text, icon }].slice(-BANNER_MAX)
+      return
+    }
     const now = performance.now()
     const last = this.recentBanners.get(text)
     if (last !== undefined && now - last < 1500) return
@@ -386,6 +397,26 @@ class UIController implements UI {
     })
     const ms = 3400 + Math.min(3000, [...text].length * 70)
     this.bannerTimers.set(id, [setTimeout(() => this.dismissBanner(id), ms)])
+  }
+
+  /** a phone with a document or the trace sheet open: banners wait (see heldBanners) */
+  private holdsBanners(): boolean {
+    const s = this.store.get()
+    return (!!s.doc || !!s.trace) && typeof window !== 'undefined' && isShortScreen(window.innerHeight)
+  }
+
+  /** show the banners held while a document was open, one after another, once it has closed */
+  private flushHeldBanners(): void {
+    if (!this.heldBanners.length) return
+    const held = this.heldBanners
+    this.heldBanners = []
+    held.forEach((b, i) => {
+      const t = setTimeout(() => {
+        this.heldTimers = this.heldTimers.filter(x => x !== t)
+        this.showBanner(b.text, b.icon)
+      }, 450 + i * 700)
+      this.heldTimers.push(t)
+    })
   }
 
   private clearBannerTimers(id: number): void {
@@ -494,6 +525,7 @@ class UIController implements UI {
     const r = this.docResolvers.get(key)
     this.docResolvers.delete(key)
     r?.()
+    this.flushHeldBanners()
   }
 
   private closeDocNow(): void {
@@ -598,6 +630,7 @@ class UIController implements UI {
     this.tracePending = null
     if (this.store.get().trace?.key === key) this.store.set({ trace: null })
     p.resolve()
+    this.flushHeldBanners()
   }
 
   showEnding(id: 'counted' | 'erased' | 'loop', lines: string[], credits?: string[], opts?: EndingOpts): Promise<void> {
