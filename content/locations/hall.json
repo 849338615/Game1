@@ -259,7 +259,7 @@
         {"id": "x_hall_laundry", "to": "V_LAUNDRY", "area": [0.74, 0.35, 0.8, 0.71], "style": "walk", "minutes": 1}
       ],
       "hotspots": [
-        {"id": "h_hall_rules", "area": [0.05, 0.23, 0.2, 0.51], "closeup": "C_RULES_HALL"},
+        {"id": "h_hall_rules", "area": [[0.05, 0.23], [0.2, 0.23], [0.2, 0.51], [0.135, 0.51], [0.135, 0.4], [0.05, 0.4]], "closeup": "C_RULES_HALL"},
         {"id": "h_hall_leaders", "area": [0.6, 0.32, 0.73, 0.52], "closeup": "C_LEADERS"},
         {"id": "h_hall_slip", "area": [0.36, 0.38, 0.43, 0.47], "closeup": "C_SLIP"},
         {"id": "h_hall_window", "area": [0.24, 0.28, 0.45, 0.6]}
