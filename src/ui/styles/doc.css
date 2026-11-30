@@ -739,18 +739,40 @@
   box-shadow: 0 0 0 1px rgba(150, 120, 50, 0.22);
 }
 
+/* a verdict is written under its line. The rules sheet's hand lines are small and closely packed, so the verdict keeps
+   a readable minimum size and sits on a paper-coloured backing above whatever lies below it (the next line, the
+   footer, a taped note); it wraps at the sheet's edge instead of running off it */
 .ui-verdicts {
+  position: relative;
+  z-index: 3;
   display: block;
   margin-top: 0.25em;
+  white-space: normal;
 }
 
 .ui-verdict {
-  display: block;
+  display: table;
+  margin-top: 2px;
+  padding: 0 0.4em;
   font-family: "LXGWWenKai", "Kaiti SC", "STKaiti", serif;
-  font-size: 0.72em;
+  font-size: max(0.72em, 12px);
   line-height: 1.5;
-  color: rgba(70, 70, 76, 0.8);
+  color: rgba(48, 48, 54, 0.92);
+  background: rgba(238, 233, 219, 0.96);
+  border-radius: 3px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
   animation: ui-fade-in 0.4s ease-out both;
+}
+
+/* comparing: the sheet's own lines (and their verdicts) sit above the taped notes, so a verdict under a printed line is
+   never hidden under a note; only markable lines take taps, so a tap on a note still reaches it */
+.ui-doc.comparing .ui-paper-content {
+  z-index: 3;
+  pointer-events: none;
+}
+
+.ui-doc.comparing .ui-paper-content .ui-block.markable {
+  pointer-events: auto;
 }
 
 .ui-compare-sheet {

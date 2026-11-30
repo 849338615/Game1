@@ -40,6 +40,10 @@ export class Program {
   i1(n: string, v: number): void { this.gl.uniform1i(this.loc(n), v) }
   /** vec4 array uniform (name of the array, e.g. 'uLRect') */
   f4v(n: string, v: Float32Array): void { this.gl.uniform4fv(this.loc(n), v) }
+  /** mat3 uniform from a ROW-major 3×3 (transposed here: WebGL takes column-major and no transpose flag) */
+  m3(n: string, r: ArrayLike<number>): void {
+    this.gl.uniformMatrix3fv(this.loc(n), false, [r[0]!, r[3]!, r[6]!, r[1]!, r[4]!, r[7]!, r[2]!, r[5]!, r[8]!])
+  }
 
   dispose(): void { this.gl.deleteProgram(this.prog) }
 }

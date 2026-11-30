@@ -3,7 +3,7 @@
  * its depth map, darkness, light-only edits, a masked loop and an overlay clip. Backends turn a Scene plus the
  * per-frame FrameState into pixels.
  */
-import type { DarkSpec, Rect } from '../content/schema'
+import type { DarkSpec, Rect, TextOverlay } from '../content/schema'
 import type { ResolvedClipRef, ResolvedLayer, ResolvedView } from '../core/contracts'
 import type { Fit, ParallaxMap } from './fit'
 import type { Beam } from './flashlight'
@@ -97,6 +97,7 @@ export function rampDarkness(r: DarkRamp | null, t: number): { mode: 0 | 1; leve
 }
 
 let sceneIds = 1
+const NO_TEXT: readonly TextOverlay[] = Object.freeze([])
 
 export class Scene {
   readonly id = sceneIds++
@@ -125,6 +126,8 @@ export class Scene {
   noise = 0
   ready: Promise<void> = Promise.resolve()
   disposed = false
+  /** reveal progress 0..1 of a write-on overlay (set by the Director for view scenes; null = all written) */
+  textReveal: ((t: TextOverlay) => number) | null = null
   private store: ImageCache<unknown> | null = null
 
   constructor(readonly spec: SceneSpec, view: ResolvedView | null, private pool: VideoPool) {
@@ -175,6 +178,12 @@ export class Scene {
     if (o) return { entry: o.entry, region: o.region, alpha: this.overlayAlpha * o.fade, ...(o.dark ? { dark: true } : {}) }
     if (this.overlay) return { entry: this.overlay, region: this.overlayRegion, alpha: this.overlayAlpha, ...(this.spec.overlay?.dark ? { dark: true } : {}) }
     return null
+  }
+
+  /** the in-scene text this picture paints: a view's overlays; none on clips and CCTV feeds */
+  texts(): readonly TextOverlay[] {
+    if (this.baseVideo || !this.view || this.spec.key.startsWith('cctv:')) return NO_TEXT
+    return Array.isArray(this.view.text) ? this.view.text : NO_TEXT
   }
 
   /** CPU parallax mapping matching the shader */
@@ -291,8 +300,10 @@ export interface FrameState extends DisplayState {
 export interface Backend {
   readonly kind: 'webgl2' | 'dom'
   readonly images: ImageCache<unknown>
-  /** throws if the backend can't run here */
-  init(canvas: HTMLCanvasElement, layer: HTMLElement, pool: VideoPool, opts: { testMode: boolean }): void
+  /** throws if the backend can't run here; `hands` = hand id → font family (in-scene text drawn by the backend) */
+  init(canvas: HTMLCanvasElement, layer: HTMLElement, pool: VideoPool, opts: { testMode: boolean; hands?: Record<string, string> }): void
+  /** true when the backend draws in-scene text itself (WebGL); false = the Director's DOM text layer draws it */
+  readonly drawsText?: boolean
   resize(cssW: number, cssH: number, dpr: number, qualityScale: number): void
   draw(f: FrameState): void
   /** a frame of this video has reached the screen-side texture */

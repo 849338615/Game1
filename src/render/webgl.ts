@@ -1,4 +1,7 @@
-/** WebGL2 backend: scene passes into two screen-sized FBOs, one post pass to the canvas. */
+/**
+ * WebGL2 backend: scene passes into two screen-sized FBOs, one post pass to the canvas. In-scene text is drawn
+ * inside the scene pass from per-scene frame-space text layers (gltext.ts).
+ */
 import { backingSize, fitUniform } from './fit'
 import { Program, solidTexture, createTexture, Target } from './gl'
 import { ImageStore, type Decoded, type ImageKind } from './images'
@@ -6,6 +9,7 @@ import { warnOnce } from './log'
 import { OVERSCAN_ZOOM } from './parallax'
 import { regionMapping, type Backend, type FrameState, type Scene } from './scene'
 import { splitViewport } from './cctv'
+import { TextRenderer } from './gltext'
 import { POST_FRAG, SCENE_FRAG, VERT } from './shaders'
 import type { VideoEntry, VideoPool } from './video'
 
@@ -20,6 +24,7 @@ interface VidTex { tex: WebGLTexture; serial: number; uploaded: boolean; mediaTi
 
 export class GLBackend implements Backend {
   readonly kind = 'webgl2' as const
+  readonly drawsText = true
   readonly images: ImageStore<GLTex>
   onLost?: (lost: boolean) => void
 
@@ -33,6 +38,9 @@ export class GLBackend implements Backend {
   private targets: Target[] = []
   private neutral!: WebGLTexture
   private flatMap!: WebGLTexture
+  private clear0!: WebGLTexture
+  private text: TextRenderer | null = null
+  private hands: Record<string, string> = {}
   private vids = new Map<VideoEntry, VidTex>()
   private maxTex = 4096
   private maxW = 2560
@@ -54,10 +62,11 @@ export class GLBackend implements Backend {
     })
   }
 
-  init(canvas: HTMLCanvasElement, _layer: HTMLElement, pool: VideoPool, opts: { testMode: boolean }): void {
+  init(canvas: HTMLCanvasElement, _layer: HTMLElement, pool: VideoPool, opts: { testMode: boolean; hands?: Record<string, string> }): void {
     this.canvas = canvas
     this.pool = pool
     this.testMode = opts.testMode
+    this.hands = opts.hands ?? {}
     const gl = canvas.getContext('webgl2', {
       alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false,
       preserveDrawingBuffer: opts.testMode, powerPreference: 'high-performance',
@@ -75,6 +84,8 @@ export class GLBackend implements Backend {
       this.lost = false
       this.vids.clear()
       this.targets = []
+      this.text?.lose()
+      this.text = null
       this.images.forgetAll()
       try {
         this.setup()
@@ -109,20 +120,37 @@ export class GLBackend implements Backend {
     gl.bindVertexArray(null)
     this.neutral = solidTexture(gl, [58, 62, 70, 255])
     this.flatMap = solidTexture(gl, [128, 128, 128, 255])
+    this.clear0 = solidTexture(gl, [0, 0, 0, 0])
     this.targets = [new Target(gl), new Target(gl)]
+    this.text = new TextRenderer(gl)
+    this.text.setHands(this.hands)
     gl.disable(gl.DEPTH_TEST)
     gl.disable(gl.BLEND)
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
     const s = this.sceneProg
     s.use()
-    const units: [string, number][] = [['uBase', 0], ['uDepth', 1], ['uLoop', 2], ['uOver', 3], ['uDarkImg', 4], ['uAmb', 5], ['uLo0', 6], ['uLo1', 7], ['uLo2', 8], ['uLo3', 9]]
+    const units: [string, number][] = [
+      ['uBase', 0], ['uDepth', 1], ['uLoop', 2], ['uOver', 3], ['uDarkImg', 4], ['uAmb', 5], ['uLo0', 6], ['uLo1', 7], ['uLo2', 8], ['uLo3', 9],
+      ['uTxtA', 10], ['uTxtE', 11], ['uTxtX', 12], ['uShade', 13],
+    ]
     for (const [n, u] of units) s.i1(n, u)
     const p = this.postProg
     p.use()
     p.i1('uA', 0)
     p.i1('uB', 1)
     p.i1('uFlash', 2)
+  }
+
+  /** hand id → font family for in-scene text */
+  setHands(h: Record<string, string>): void {
+    this.hands = h ?? {}
+    this.text?.setHands(this.hands)
+  }
+
+  /** test / stats: in-scene text layers */
+  textStats(): { layers: number; bytes: number; boxes: number; overlays: string[] } | null {
+    return this.text ? this.text.stats() : null
   }
 
   /** max backing width (device px) */
@@ -210,8 +238,9 @@ export class GLBackend implements Backend {
     return this.vids.get(e)?.mediaTime ?? 0
   }
 
-  forget(_scene: Scene): void {
-    // video textures are swept against the pool; images are owned by the store
+  forget(scene: Scene): void {
+    // video textures are swept against the pool; images are owned by the store; text layers are per scene
+    if (!this.lost) this.text?.forget(scene)
   }
 
   draw(f: FrameState): void {
@@ -225,6 +254,14 @@ export class GLBackend implements Backend {
       for (const e of s.videos()) this.uploadVideo(e)
     }
     gl.bindVertexArray(this.vao)
+    // in-scene text layers: (re)built only when a scene's text set changes, re-warped while a reveal plays
+    if (this.text && !split) {
+      for (const s of [f.a, needB ? f.b : null]) {
+        if (!s || s.disposed) continue
+        const st = s.still?.value as GLTex | null | undefined
+        this.text.prepare(s, s.baseVideo ? null : st ?? null)
+      }
+    }
     if (split) this.renderSplit(split, this.targets[0]!, f)
     else if (f.a) this.renderScene(f.a, this.targets[0]!, f)
     if (needB && f.b) this.renderScene(f.b, this.targets[1]!, f)
@@ -272,6 +309,7 @@ export class GLBackend implements Backend {
     if (this.testMode) this.lastProbe = this.readProbe()
     if (f.now > this.sweepAt) {
       this.sweepAt = f.now + 1000
+      this.text?.sweep()
       for (const [e, v] of this.vids) {
         if (this.pool.get(e.path) !== e) {
           gl.deleteTexture(v.tex)
@@ -411,6 +449,24 @@ export class GLBackend implements Backend {
     }
     p.f1('uNoise', s.noise)
 
+    // in-scene text (none in split CCTV quadrants)
+    const tl = !vp && this.text ? this.text.get(s) : null
+    if (tl) {
+      this.bind(10, tl.albedo!)
+      this.bind(11, tl.emissive ?? this.clear0)
+      this.bind(12, tl.aux ?? this.clear0)
+      this.bind(13, tl.shade ?? this.flatMap)
+      p.f4('uTxtRect', tl.rect[0], tl.rect[1], tl.rect[2], tl.rect[3])
+      p.f4('uTxtOn', 1, tl.emissive ? 1 : 0, tl.aux ? 1 : 0, tl.shade ? 1 : 0)
+      p.f2('uTxtTexel', 1 / tl.w, 1 / tl.h)
+    } else {
+      this.bind(10, this.clear0)
+      this.bind(11, this.clear0)
+      this.bind(12, this.clear0)
+      this.bind(13, this.flatMap)
+      p.f4('uTxtOn', 0, 0, 0, 0)
+    }
+
     const lit = f.cctv > 0.5
     p.f4('uBeam', f.beam.x, f.beam.y, f.beam.radius, lit ? 0 : f.beam.intensity)
     p.f1('uTime', f.time)
@@ -457,11 +513,14 @@ export class GLBackend implements Backend {
     for (const v of this.vids.values()) gl.deleteTexture(v.tex)
     this.vids.clear()
     for (const t of this.targets) t.dispose()
+    this.text?.dispose()
+    this.text = null
     this.sceneProg.dispose()
     this.postProg.dispose()
     if (this.vbo) gl.deleteBuffer(this.vbo)
     if (this.vao) gl.deleteVertexArray(this.vao)
     gl.deleteTexture(this.neutral)
     gl.deleteTexture(this.flatMap)
+    gl.deleteTexture(this.clear0)
   }
 }

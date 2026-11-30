@@ -1,5 +1,6 @@
 /**
- * In-scene text: DOM elements mapped onto their frame quads with CSS matrix3d (frame → screen, including
+ * In-scene text for the DOM fallback renderer (`?render=dom`; the WebGL backend draws text inside its compositor,
+ * gltext.ts): DOM elements mapped onto their frame quads with CSS matrix3d (frame → screen, including
  * the parallax offset). Normal text in a dark view is only faintly visible outside the beam; lightOnly text
  * exists only inside the beam (screen-space radial masks on the two groups). Emissive text (effect 'glow')
  * sits in a third group that skips the dark mask.
@@ -52,6 +53,34 @@ export function cssColor(c: string | undefined): string | undefined {
 export function revealSec(t: Pick<TextOverlay, 'reveal'>): number {
   const r = t.reveal
   return typeof r === 'number' && Number.isFinite(r) && r > 0 ? r : 0
+}
+
+/**
+ * Write-on clock for text drawn by the WebGL compositor: a reveal starts the first time its overlay is visible in a
+ * view and plays once per (view id, overlay id) for the session, like the DOM layer's.
+ */
+export class RevealClock {
+  private started = new Map<string, number>()
+
+  /** progress 0..1 of overlay `t` in view `viewId` at `now` (s); overlays without `reveal` are always 1 */
+  progress(viewId: string, t: Pick<TextOverlay, 'id' | 'reveal'>, now: number): number {
+    const sec = revealSec(t)
+    if (!sec) return 1
+    const t0 = this.started.get(`${viewId}|${t.id}`)
+    if (t0 == null) return 0
+    return Math.max(0, Math.min(1, (now - t0) / sec))
+  }
+
+  /** start the pending write-ons of a view's overlays (once each) */
+  start(viewId: string, texts: readonly Pick<TextOverlay, 'id' | 'reveal'>[], now: number): void {
+    for (const t of texts) {
+      if (!t || !revealSec(t)) continue
+      const key = `${viewId}|${t.id}`
+      if (!this.started.has(key)) this.started.set(key, now)
+    }
+  }
+
+  keys(): string[] { return [...this.started.keys()] }
 }
 
 export const REVEAL_HIDDEN = 'inset(0 100% 0 0)'

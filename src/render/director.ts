@@ -29,7 +29,7 @@ import { CctvLabel, CctvSplitLabels, type LabelFeed } from './cctv'
 import { IMAGE_DARK_FALLBACK, imageDarkLevel } from './darkmatch'
 import { layerAlpha } from './layers'
 import { injectStyles } from './styles'
-import { TextLayer } from './text'
+import { RevealClock, TextLayer } from './text'
 import { isImagePath, isMapPath, isVideoPath, VideoPool, type VideoEntry } from './video'
 
 export interface DirectorOptions {
@@ -104,6 +104,8 @@ export class Director implements Renderer {
   private fxState: FxUniforms = new Effects().sample(0)
   private quality = new QualityController()
   private text!: TextLayer
+  /** write-ons of the text the WebGL backend draws (the DOM text layer keeps its own) */
+  private reveals = new RevealClock()
   private hints!: HintsLayer
   private label!: CctvLabel
   private splitLabels!: CctvSplitLabels
@@ -169,7 +171,7 @@ export class Director implements Renderer {
   private tryBackend(kind: 'webgl2' | 'dom'): Backend | null {
     try {
       const b = this.opts.createBackend(kind)
-      b.init(this.canvas, this.layer, this.pool, { testMode: this.opts.testMode })
+      b.init(this.canvas, this.layer, this.pool, { testMode: this.opts.testMode, hands: this.opts.hands })
       b.onLost = lost => this.onContextLost(lost)
       if (kind === 'dom') this.canvas.style.opacity = '0'
       return b
@@ -199,10 +201,17 @@ export class Director implements Renderer {
     if (!next) return
     this.backend = next
     this.rebindScenes()
+    this.syncDomText()
     if (old) {
       try { old.dispose() } catch { /* ignore */ }
     }
     this.resizeDirty = true
+  }
+
+  /** in-scene text goes in the DOM layer only when the backend does not draw it (the DOM fallback) */
+  private syncDomText(): void {
+    const v = this.current?.view
+    this.text?.set(v && !this.backend?.drawsText ? v.text ?? [] : [], v?.id ?? '')
   }
 
   private rebindScenes(): void {
@@ -365,6 +374,8 @@ export class Director implements Renderer {
       const dark = cur.darkness().mode !== 0
       this.text.update(this.screenFit, map, vis, dark, this.beamState)
     }
+    // text drawn by the backend: its write-ons start once the view is up, as the DOM layer's do
+    if (cur?.view && vis > 0.3 && this.backend?.drawsText) this.reveals.start(cur.view.id, cur.texts(), nowSec())
     this.hints.update(this.screenFit, map, vis, (fx, fy) => this.isLit(fx, fy))
     const cctvVis = this.cctvScene && this.d.a === this.cctvScene ? 1 - fx.fade : 0
     this.label.update(now, cctvVis)
@@ -527,7 +538,7 @@ export class Director implements Renderer {
 
   private setCurrent(s: Scene): void {
     this.current = s
-    this.text.set(s.view?.text ?? [], s.view?.id ?? '')
+    this.syncDomText()
   }
 
   /**
@@ -536,6 +547,7 @@ export class Director implements Renderer {
    */
   private viewScene(view: ResolvedView): Scene {
     const scene = this.makeScene(specFromView(view), view)
+    scene.textReveal = t => this.reveals.progress(scene.view?.id ?? '', t, nowSec())
     const now = nowSec()
     const cur = this.current
     // a clip's last frame is on screen (playClip): it drew no layers, so the old states are stale and the new
@@ -595,7 +607,7 @@ export class Director implements Renderer {
       if (cur && cur.view?.id === view.id && cur.sig === specSignature(spec) && (this.d.a === cur || this.cctvScene)) {
         // same picture: only the text / layers / interactive data changed (updated in place, no dissolve)
         cur.view = view
-        this.text.set(view.text ?? [], view.id)
+        this.syncDomText()
         cur.layers.update(view.layers, nowSec(), false)
         return
       }
@@ -1224,7 +1236,7 @@ export class Director implements Renderer {
     backing: [number, number]
     cctv: { on: boolean; split: number; splitDrawn: boolean; static: number; overlay: boolean; label: string | null; splitLabels: (string | null)[] }
     layers: { id: string; kind: string; alpha: number; active: boolean; removed: boolean }[]
-    text: { revealed: string[] }
+    text: { revealed: string[]; gl: { layers: number; bytes: number; boxes: number; overlays: string[] } | null }
   } {
     const now = performance.now()
     const layers = this.current ? this.current.layers.drawable(now / 1000).map(st => ({
@@ -1248,8 +1260,13 @@ export class Director implements Renderer {
         splitLabels: this.splitLabels?.visible ? this.splitLabels.texts(now) : [],
       },
       layers,
-      text: { revealed: this.text?.revealedKeys() ?? [] },
+      text: { revealed: [...(this.text?.revealedKeys() ?? []), ...this.reveals.keys()], gl: this.glTextStats() },
     }
+  }
+
+  private glTextStats(): { layers: number; bytes: number; boxes: number; overlays: string[] } | null {
+    const b = this.backend as (Backend & { textStats?: () => { layers: number; bytes: number; boxes: number; overlays: string[] } | null }) | null
+    return b?.textStats ? b.textStats() : null
   }
 
   dispose(): void {

@@ -1,10 +1,13 @@
 /**
  * GLSL ES 3.00 sources.
- *  scene pass  one view (still or video base, masked loop + overlay, depth parallax, darkness, flashlight,
- *              procedural layers: light / snow / steam / dust / frost) rendered in SCREEN space into an FBO (A or B).
+ *  scene pass  one view (still or video base, masked loop + overlay, in-scene text, depth parallax, darkness,
+ *              flashlight, procedural layers: light / snow / steam / dust / frost) rendered in SCREEN space into an
+ *              FBO (A or B).
  *              A split CCTV monitor renders up to four feeds into quadrant viewports of target A.
  *  post pass   composites A/B (crossfade, whip-pan slide + directional blur + roll, walk zoom + radial blur),
  *              then CCTV look, effects, flash image, vignette, chroma fringe and film grain → canvas.
+ *  text warp   (gltext.ts) one overlay's box canvas → the frame-space text layer (albedo / emissive / aux, MRT).
+ *  shade       (gltext.ts) a small mipmapped luminance copy of the still: the local light the text sits in.
  * Texture convention: every texture's row 0 is the TOP of the image; uv (0,0) = top-left everywhere.
  */
 
@@ -85,6 +88,15 @@ uniform vec4 uBeam;
 uniform float uTime;
 uniform float uGlow;
 uniform float uNoise;
+
+// in-scene text (gltext.ts): frame-space layers covering uTxtRect; sampled at the parallaxed frame point like the still
+uniform sampler2D uTxtA;   // albedo, premultiplied (ink, paint, paper strips)
+uniform sampler2D uTxtE;   // emissive, premultiplied rgb (effect glow)
+uniform sampler2D uTxtX;   // aux: r relief height (emboss / scratch), g light-only coverage
+uniform sampler2D uShade;  // still luminance, 256 px wide, mipmapped (local light level)
+uniform vec4 uTxtRect;
+uniform vec4 uTxtOn;       // albedo, emissive, aux, shade present
+uniform vec2 uTxtTexel;    // one layer texel in layer uv
 
 // procedural layers (src/render/layers.ts packLayers): rect, tint + alpha, (code, amount, glow | wind, seed)
 uniform int uLCount;
@@ -244,6 +256,40 @@ vec3 beamGrade(vec3 c, float rd) {
   return sqrt(l);
 }
 
+
+// ---- in-scene text --------------------------------------------------------------------------------------------
+// Ink and paint sit ON the surface: the ink's colour is modulated by the light falling there (the still's local
+// luminance against its wider neighbourhood, so a shadow across the wall crosses the paint too) and by the surface's
+// fine texture (paper fibres, plaster grain). Dark ink keeps all of the texture and takes a little of the surface's
+// tint (it multiplies into it); light paint, chalk and paper strips keep less of it (they cover the surface). Both are
+// scaled by a rough estimate of the illumination, so a white card in a dim corridor is not paper-white.
+vec3 inkOn(vec3 s, vec4 ink, float shS, float shL) {
+  if (ink.a <= 0.002) return s;
+  vec3 ic = ink.rgb / ink.a;
+  float ls = lum(s);
+  float L = max(shL, 0.03);
+  float shade = clamp(shS / L, 0.45, 1.5);
+  float tex = clamp(ls / max(shS, 0.03), 0.55, 1.6);
+  float darkInk = 1.0 - smoothstep(-0.08, 0.14, lum(ic) - L);
+  float E = clamp(pow(L / 0.6, 0.6), 0.62, 1.1);
+  vec3 tint = mix(vec3(1.0), s / max(ls, 0.03), 0.3 * darkInk);
+  vec3 p = ic * tint * E * shade * pow(tex, mix(0.45, 1.0, darkInk));
+  return mix(s, clamp(p, 0.0, 1.0), clamp(ink.a, 0.0, 1.0));
+}
+
+// carved letters (emboss / scratch): the groove wall facing away from the light darkens, the far wall catches it
+float reliefShade(vec2 lu, float h0, vec2 dirF, float k) {
+  if (k <= 0.001) return 1.0;
+  vec2 d = dirF * vec2(4.0, 3.0);
+  float n = length(d);
+  if (n < 1e-5) return 1.0;
+  vec2 o = d / n * 1.6 * uTxtTexel;
+  float h1 = textureLod(uTxtX, lu + o, 0.0).r;
+  float h2 = textureLod(uTxtX, lu - o, 0.0).r;
+  float slope = (h1 - h2) * 0.5;
+  return clamp(1.0 - k * slope * 2.2 - 0.1 * k * h0, 0.35, 1.7);
+}
+
 void main() {
   vec2 c = vUv * uFit.xy + uFit.zw;
   vec2 z = 0.5 + (c - 0.5) / uZoom;
@@ -269,6 +315,36 @@ void main() {
     ovm = rectMask(f, uOverRect, uOverFeather) * uOverA;
     if (ovm > 0.0) ovc = textureLod(uOver, (f - uOverMap.xy) / uOverMap.zw, 0.0).rgb;
     if (!ovDark && ovm > 0.0) lit = mix(lit, ovc, ovm);
+  }
+
+  // in-scene text, on the lit surface before snow / steam / frost, the dark grade, the beam and the grain
+  vec3 litPre = lit;
+  bool hasT = false;
+  vec4 tA = vec4(0.0);
+  vec3 tE = vec3(0.0);
+  vec4 tX = vec4(0.0);
+  vec2 tLu = vec2(0.0);
+  float shS = 0.5, shL = 0.5, loF = 0.0;
+  if (uTxtOn.x > 0.5) {
+    tLu = (f - uTxtRect.xy) / (uTxtRect.zw - uTxtRect.xy);
+    if (tLu.x >= 0.0 && tLu.y >= 0.0 && tLu.x <= 1.0 && tLu.y <= 1.0) {
+      tA = textureLod(uTxtA, tLu, 0.0);
+      if (uTxtOn.y > 0.5) tE = textureLod(uTxtE, tLu, 0.0).rgb;
+      if (uTxtOn.z > 0.5) tX = textureLod(uTxtX, tLu, 0.0);
+      hasT = tA.a > 0.002 || tX.r > 0.002 || tX.a > 0.002 || dot(tE, vec3(1.0)) > 0.002;
+    }
+  }
+  if (hasT) {
+    if (uTxtOn.w > 0.5) {
+      shS = textureLod(uShade, f, 0.0).r;
+      shL = textureLod(uShade, f, 3.0).r;
+    } else {
+      shS = shL = lum(still);
+    }
+    loF = clamp(tX.g / max(tA.a, 1e-3), 0.0, 1.0);
+    lit = inkOn(lit, tA * (1.0 - loF), shS, shL);
+    // carved text in the room's light: a soft light from above left
+    if (tX.r > 0.002) lit *= reliefShade(tLu, tX.r, vec2(0.6, 0.8), uDark == 0 ? 0.8 : 0.25);
   }
 
   // layers, before grading: snow, steam and frost change the picture; a dead light darkens its area
@@ -323,6 +399,12 @@ void main() {
     halo = (1.0 - smoothstep(0.7, 2.6, rd)) * uBeam.w;
   }
 
+  // light-only text exists only in the beam (like the light-only edits); carved text rakes under the torch
+  if (hasT) {
+    if (loF > 0.0) detail = inkOn(detail, tA * loF, shS, shL);
+    if (tX.r > 0.002 && beam > 0.001) detail *= reliefShade(tLu, tX.r, f - uBeam.xy, 1.6);
+  }
+
   vec3 col;
   if (uDark == 0) {
     vec3 warm = detail * mix(vec3(1.0), vec3(1.07, 1.02, 0.93), 1.0 - rd * 0.6);
@@ -330,7 +412,10 @@ void main() {
   } else {
     vec3 dk = darkGrade(lit, uDarkLevel);
     if (uDark == 2) {
-      dk = textureLod(uDarkImg, f, 0.0).rgb + (dk - darkGrade(still, uDarkLevel));
+      // the dark edit carries the loop / overlay difference; text darkens or lightens it by its own ratio
+      vec3 dkPre = hasT ? darkGrade(litPre, uDarkLevel) : dk;
+      vec3 di = textureLod(uDarkImg, f, 0.0).rgb + (dkPre - darkGrade(still, uDarkLevel));
+      dk = hasT ? di * clamp((dk + 0.02) / (dkPre + 0.02), 0.0, 4.0) : di;
     }
     if (uHasAmb > 0.5) dk = mix(dk, ambientGrade(lit), textureLod(uAmb, f, 0.0).r);
     // DarkSpec.glow: bright saturated sources (signs, lamps) keep their colour in the dark grade
@@ -352,6 +437,10 @@ void main() {
     col = mix(dk, bl, beam);
     col = mix(col, mix(dk, bl, 0.3), halo * 0.22 * (1.0 - beam));
   }
+
+  // emissive text (photoluminescent plates, lit signs): after the dark grade, so darkness never dims it; in a lit
+  // room it barely shows over its own paint
+  if (hasT && uTxtOn.y > 0.5) col += tE * mix(0.12, 1.0, uDark == 0 ? 0.0 : uDarkMix);
 
   // layers, after the beam: light bloom (and flicker dimming in lit views), dust motes caught by the light
   for (int i = 0; i < 8; i++) {
@@ -546,5 +635,85 @@ void main() {
   float gr = hash2(vUv * uRes, uFrame) + hash2(vUv * uRes + 0.5, uFrame + 3.0) - 1.0;
   col += gr * uPost.x * (0.55 - 0.42 * l) * (1.0 - fade);
   outColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+}
+`
+
+/** one overlay's box canvas → the frame-space text layer (MRT: albedo, emissive, aux); see gltext.ts */
+export const TEXT_WARP_FRAG = /* glsl */ `#version 300 es
+precision highp float;
+precision highp int;
+uniform sampler2D uBox;
+uniform mat3 uInv;      // frame point → homogeneous unit-square coords of the quad
+uniform vec4 uRect;     // frame rect of the layer
+uniform vec2 uSize;     // layer size, px
+uniform vec4 uBoxMap;   // canvas uv = u * xy + zw
+uniform vec2 uBoxPx;    // canvas size, px
+uniform float uEm;      // font size, canvas px
+uniform vec4 uInk;      // straight
+uniform vec4 uBg;       // straight (a 0 = none)
+uniform vec4 uFx;       // effect code, wear, light-only, reveal 0..1
+uniform float uMaxA;
+uniform float uSeed;
+layout(location = 0) out vec4 oAlb;
+layout(location = 1) out vec4 oEmi;
+layout(location = 2) out vec4 oAux;
+
+${COMMON}
+
+void main() {
+  vec2 f = uRect.xy + (gl_FragCoord.xy / uSize) * (uRect.zw - uRect.xy);
+  vec3 hq = uInv * vec3(f, 1.0);
+  if (hq.z <= 1e-6) discard;
+  vec2 u = hq.xy / hq.z;
+  vec2 cuv = u * uBoxMap.xy + uBoxMap.zw;
+  if (cuv.x < 0.0 || cuv.y < 0.0 || cuv.x > 1.0 || cuv.y > 1.0) discard;
+  vec2 px = cuv * uBoxPx;
+  float wear = uFx.y;
+  // ragged edges: the lookup wobbles by a little noise at stroke scale (brush, stencil, ink bleed)
+  float cell = max(uEm * 0.055, 0.9);
+  vec2 jit = vec2(vnoise(px / cell + uSeed), vnoise(px / cell + uSeed + 37.0)) - 0.5;
+  vec3 m = texture(uBox, cuv + jit * (wear * uEm * 0.06) / uBoxPx).rgb;
+  // patchy wear and pin holes
+  float blot = vnoise(px / (uEm * 0.8) + uSeed * 1.3) * 0.6 + vnoise(px / (uEm * 0.21) + uSeed * 2.9) * 0.4;
+  float fade = 1.0 - wear * 0.5 * smoothstep(0.42, 0.88, blot);
+  float speck = vnoise(px / max(uEm * 0.03, 0.75) + uSeed * 5.1);
+  float holes = 1.0 - wear * 0.85 * smoothstep(0.74, 0.92, speck);
+  float tc = m.g * fade * holes;
+  // reveal: a left-to-right write-on in the quad's own space
+  float rv = uFx.w;
+  float wipe = rv >= 0.999 ? 1.0 : 1.0 - smoothstep(rv * 1.04 - 0.04, rv * 1.04, u.x);
+  int fx = int(uFx.x + 0.5);
+  float inkA = uInk.a * uMaxA;
+  float ta;
+  if (fx == 3) ta = clamp(m.b * 1.2, 0.0, 1.0) * inkA * mix(1.0, fade, 0.5);   // fog: a soft smear
+  else if (fx == 4) ta = tc * inkA * 0.5;                                      // glow: pale luminous paint
+  else ta = tc * inkA;
+  ta *= wipe;
+  float ba = m.r * uBg.a * wipe * (1.0 - 0.08 * wear * blot);
+  oAlb = vec4(uInk.rgb * ta, ta) + vec4(uBg.rgb * ba, ba) * (1.0 - ta);
+  vec3 e = fx == 4 ? uInk.rgb * uInk.a * (m.g * fade * 0.85 + m.b * 0.7) * wipe : vec3(0.0);
+  oEmi = vec4(e, 0.0);
+  float relief = (fx == 1 || fx == 2) ? clamp(mix(m.g * fade, m.b, 0.5), 0.0, 1.0) * wipe : 0.0;
+  float lo = uFx.z > 0.5 ? oAlb.a : 0.0;
+  oAux = vec4(relief, lo, 0.0, max(relief, oAlb.a));
+}
+`
+
+/** the still's luminance averaged over each texel of a small target (16 bilinear taps per texel) */
+export const SHADE_FRAG = /* glsl */ `#version 300 es
+precision highp float;
+uniform sampler2D uSrc;
+uniform vec2 uSize;
+out vec4 outColor;
+${COMMON}
+void main() {
+  float s = 0.0;
+  for (int j = 0; j < 4; j++) {
+    for (int i = 0; i < 4; i++) {
+      vec2 p = gl_FragCoord.xy - 0.5 + (vec2(float(i), float(j)) + 0.5) / 4.0;
+      s += lum(textureLod(uSrc, p / uSize, 0.0).rgb);
+    }
+  }
+  outColor = vec4(s / 16.0, 0.0, 0.0, 1.0);
 }
 `
