@@ -26,6 +26,7 @@ describe('polish round 3 asset build (WORLD/ASSET)', () => {
   it('audio cuts: a span with fades; every source raw exists and every span is well formed', () => {
     expect(cutFilter({ src: 'x', start: 1.5, end: 2, fadeOut: 0.1 }, 8)).toBe('atrim=start=1.5:end=2.0000,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.005,afade=t=out:st=0.4000:d=0.1')
     expect(cutFilter({ src: 'x', start: 2.8, fadeIn: 0.01 }, 6.99)).toBe('atrim=start=2.8:end=6.9900,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.01')
+    expect(cutFilter({ src: 'x', start: 0, fadeIn: 0.001, filter: 'highpass=f=140' }, 14)).toBe('atrim=start=0:end=14.0000,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.001,highpass=f=140')
     for (const [web, c] of Object.entries(AUDIO_CUTS)) {
       expect(existsSync(join(ROOT, c.src)), c.src).toBe(true)
       if (c.end !== undefined) expect(c.end, web).toBeGreaterThan(c.start)

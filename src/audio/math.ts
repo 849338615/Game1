@@ -167,8 +167,10 @@ export function heartbeatParams(t: number): { bpm: number; gain: number; rate: n
 /** player's breathing: cycle period (s), loudness and sample playback rate */
 export function breathParams(t: number): { period: number; gain: number; rate: number } {
   const x = clamp01(t)
-  const g = x <= 0.3 ? 0 : Math.pow((x - 0.3) / 0.7, 1.2) * 0.6
-  return { period: 4.6 - 2.4 * x, gain: g, rate: 0.9 + 0.35 * x }
+  // quieter and steadier than before: the breath sits under the scene (max 0.34) and is never pitch-shifted
+  // audibly (rate 0.97–1.03; the old 0.9–1.25 made the panicked loop sound sped up)
+  const g = x <= 0.35 ? 0 : Math.pow((x - 0.35) / 0.65, 1.5) * 0.34
+  return { period: 4.6 - 2.4 * x, gain: g, rate: 0.97 + 0.06 * x }
 }
 
 /** sub-bass drone loudness */
@@ -223,5 +225,15 @@ export function breathSyncOffset(clock: BreathClock, now: number, duration: numb
 
 /** weight of the tense breath sample against the normal one: smoothstep(0.5, 0.8, t) */
 export function tenseBreathMix(t: number): number {
-  return smoothstep(0.5, 0.8, t)
+  // the panicked take only at real peaks; the calm one carries ordinary unease
+  return smoothstep(0.65, 0.92, t)
+}
+
+/**
+ * Habituation: a breath you have heard for a while fades from attention. After 10 s of continuous audible breathing
+ * the layer eases down to 40 % by 30 s; `sustain` falls back at 2× speed while the breath is quiet, so the next
+ * scare starts fresh.
+ */
+export function breathHabituation(sustain: number): number {
+  return 1 - 0.6 * smoothstep(10, 30, sustain)
 }

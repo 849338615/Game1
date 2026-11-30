@@ -10,7 +10,7 @@
  * with `sync: 'breath'` can start in phase with it and follow its rate.
  */
 import { linearTo, rampParam } from './graph'
-import { breathParams, clamp01, droneGain, easeToward, heartbeatParams, tenseBreathMix, type BreathClock } from './math'
+import { breathHabituation, breathParams, clamp01, droneGain, easeToward, heartbeatParams, tenseBreathMix, type BreathClock } from './math'
 import { breathEnvelope, heartbeatSamples, noiseSamples } from './procedural'
 
 export interface TensionHost {
@@ -56,6 +56,8 @@ export class TensionSystem {
   private brPhase = 0
   private brRate = 1
   private tenseMix = 0
+  /** seconds of continuous audible breathing (habituation) */
+  private brSustain = 0
   private beatBuf: AudioBuffer | null = null
   private noiseBuf: AudioBuffer | null = null
   private nextBeat = 0
@@ -133,7 +135,9 @@ export class TensionSystem {
     if (this.hb.mode === 'procedural' && running) this.scheduleBeats(hb.gain, hb.bpm)
 
     // breathing (normal / tense crossfade when the tense sample exists)
-    rampParam(this.ctx, this.brOut.gain, br.gain, 0.3)
+    if (br.gain > 0.04) this.brSustain += Math.max(0, dt)
+    else this.brSustain = Math.max(0, this.brSustain - 2 * Math.max(0, dt))
+    rampParam(this.ctx, this.brOut.gain, br.gain * breathHabituation(this.brSustain), 1.2)
     const k = this.brT.mode === 'sample' ? tenseBreathMix(t) : 0
     this.tenseMix = k
     rampParam(this.ctx, this.brNorm.gain, 1 - k, 0.3)

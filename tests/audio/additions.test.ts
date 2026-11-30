@@ -5,7 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Sound, VoiceLine } from '../../src/content/schema'
-import { breathSyncOffset, glidePolar, soundSendLevel, tenseBreathMix } from '../../src/audio/math'
+import { breathHabituation, breathParams, breathSyncOffset, glidePolar, soundSendLevel, tenseBreathMix } from '../../src/audio/math'
 import { FX_OCCLUSION, voiceRouting } from '../../src/audio/voice'
 import { TensionSystem } from '../../src/audio/tension'
 import { Chain } from '../../src/audio/chain'
@@ -86,10 +86,25 @@ describe('glides, breath sync, tense mix', () => {
     expect(breathSyncOffset(c, 9, 4)).toBeCloseTo(2.8, 9)
     expect(breathSyncOffset(c, 12, 0)).toBe(0)
   })
-  it('tense breath weight is smoothstep(0.5, 0.8, t)', () => {
-    expect(tenseBreathMix(0.4)).toBe(0)
-    expect(tenseBreathMix(0.65)).toBeCloseTo(0.5, 9)
-    expect(tenseBreathMix(0.9)).toBe(1)
+  it('tense breath weight is smoothstep(0.65, 0.92, t): the panicked take only at peaks', () => {
+    expect(tenseBreathMix(0.6)).toBe(0)
+    expect(tenseBreathMix(0.785)).toBeCloseTo(0.5, 9)
+    expect(tenseBreathMix(0.95)).toBe(1)
+  })
+  it('breathing fades from attention after 10 s and is back in full after a quiet spell', () => {
+    expect(breathHabituation(0)).toBe(1)
+    expect(breathHabituation(10)).toBe(1)
+    expect(breathHabituation(20)).toBeCloseTo(0.7, 9)
+    expect(breathHabituation(30)).toBeCloseTo(0.4, 9)
+    expect(breathHabituation(120)).toBeCloseTo(0.4, 9)
+  })
+  it('the breath is never audibly pitch-shifted and stays under the scene', () => {
+    for (let t = 0; t <= 1.0001; t += 0.1) {
+      const b = breathParams(t)
+      expect(b.rate).toBeGreaterThanOrEqual(0.97)
+      expect(b.rate).toBeLessThanOrEqual(1.03 + 1e-9)
+      expect(b.gain).toBeLessThanOrEqual(0.34 + 1e-9)
+    }
   })
 })
 
@@ -272,14 +287,14 @@ describe('tense breath crossfade', () => {
       releaseSounds: () => {},
       running: () => true,
     })
-    t.setTarget(0.65)
+    t.setTarget(0.785)
     t.update(0.1)
     await flush()
     for (let i = 0; i < 120; i++) t.update(0.1)
     const gains = (t as unknown as { brNorm: FakeNode; brTense: FakeNode })
     return { t, norm: (gains.brNorm.gain as FakeParam).target, tense: (gains.brTense.gain as FakeParam).target, ctx }
   }
-  it('crossfades by smoothstep(0.5, 0.8, t) when player_breath_tense exists', async () => {
+  it('crossfades by smoothstep(0.65, 0.92, t) when player_breath_tense exists', async () => {
     const r = await run(true)
     expect(r.t.debug().tenseMode).toBe('sample')
     expect(r.t.debug().tense).toBeCloseTo(0.5, 2)

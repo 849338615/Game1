@@ -24,9 +24,12 @@ export interface AudioCut {
   fadeIn?: number
   /** fade-out seconds at the end of the span (default 0: none) */
   fadeOut?: number
+  /** extra ffmpeg audio filters applied after the trim and fades (clean-up EQ, de-essing, compression) */
+  filter?: string
 }
 
 const A = 'assets/src/assets/audio/'
+const BREATH_CLEAN = 'highpass=f=140,adeclick=w=40:o=75,lowpass=f=4200,lowpass=f=5200,lowpass=f=6500,deesser=i=0.5:m=0.5:f=0.5,acompressor=threshold=-26dB:ratio=2.5:attack=20:release=300:makeup=2.4'
 
 /** Web path (relative to public/) → the cut it is built from. */
 export const AUDIO_CUTS: Record<string, AudioCut> = {
@@ -37,6 +40,11 @@ export const AUDIO_CUTS: Record<string, AudioCut> = {
   'assets/audio/step_snow.m4a': { src: A + 'fs_snow_crunch.wav', start: 1.69, end: 2.2, fadeOut: 0.08 },
   'assets/audio/step_concrete.m4a': { src: A + 'fs_stairs_down.wav', start: 4.64, end: 5.12, fadeOut: 0.08 },
   'assets/audio/vo/a01.m4a': { src: A + 'vo/a01.wav', start: 2.8, fadeIn: 0.01 },
+  // the player's breathing (tension layer): the close-miked generated takes had mouth clicks, hiss and a harsh
+  // 5–8 kHz edge that made the loop tiring. Whole take (the loop stays seamless), cleaned: low cut, high cut,
+  // de-essed, de-clicked, gently compressed so peaks no longer jump out.
+  'assets/audio/br_player_tense.m4a': { src: A + 'br_player_tense.wav', start: 0, fadeIn: 0.001, filter: BREATH_CLEAN },
+  'assets/audio/br_player_calm.m4a': { src: A + 'br_player_calm.wav', start: 0, fadeIn: 0.001, filter: BREATH_CLEAN },
 }
 
 export function audioCutFor(webPath: string): AudioCut | undefined {
@@ -51,6 +59,7 @@ export function cutFilter(c: AudioCut, srcDuration: number): string {
   const len = Math.max(0.01, end - c.start)
   const f = [`atrim=start=${c.start}:end=${end.toFixed(4)}`, 'asetpts=PTS-STARTPTS', `afade=t=in:st=0:d=${c.fadeIn ?? 0.005}`]
   if (c.fadeOut) f.push(`afade=t=out:st=${Math.max(0, len - c.fadeOut).toFixed(4)}:d=${c.fadeOut}`)
+  if (c.filter) f.push(c.filter)
   return f.join(',')
 }
 
