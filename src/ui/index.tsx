@@ -98,6 +98,7 @@ class UIController implements UI {
   private tracePending: Pending<void> | null = null
   private endingPending: Pending<void> | null = null
   private cardPending: Pending<void> | null = null
+  private cardShownAt = 0
   /** ui:pause {paused: true} was sent for the open settings panel */
   private pauseSent = false
   /** a Notes document was tapped and ui:doc sent: waiting for the game to open it */
@@ -506,10 +507,17 @@ class UIController implements UI {
     return new Promise(resolve => {
       const timer = setTimeout(() => this.endCard(key), dur * 1000)
       this.cardPending = { key, resolve, timer }
+      this.cardShownAt = Date.now()
       this.store.set({
         card: { key, text: typeof text === 'string' ? text : '', sub: opts?.sub || undefined, font: opts?.font || undefined, dur },
       })
     })
+  }
+
+  /** a tap on the card: skip it once it has been up for a second (a stray touch at its start does nothing) */
+  private skipCard(key: number): void {
+    if (Date.now() - this.cardShownAt < 1000) return
+    this.endCard(key)
   }
 
   private endCard(key: number): void {
@@ -759,6 +767,7 @@ class UIController implements UI {
         }
       },
       back: () => this.emit('ui:back', undefined),
+      skipCard: key => this.skipCard(key),
     }
   }
 }
@@ -778,7 +787,7 @@ function App({ ui: c }: { ui: UIController }) {
       <HudClock state={s} />
       <Subtitles sub={s.subtitle} />
       <Banners banners={s.banners} actions={a} />
-      {s.card ? <HourCard key={s.card.key} state={s.card} /> : null}
+      {s.card ? <HourCard key={s.card.key} state={s.card} onSkip={() => a.skipCard?.(s.card!.key)} /> : null}
       {s.title ? <Title state={s.title} actions={a} fullscreen={s.fullscreen} settingsOpen={s.settingsOpen} /> : null}
       {s.ending ? <Ending key={s.ending.key} state={s.ending} actions={a} /> : null}
       {s.settingsOpen ? (

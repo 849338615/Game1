@@ -247,6 +247,20 @@ const save = page => page.evaluate(() => {
 })
 
 /** wait until the autosave says the player stands in `id` (written ~1.2 s after a navigation finished) */
+/** the new-game prologue: black title cards that hold the input; a returning player taps through them */
+async function skipPrologue(page, ms = 30000) {
+  const t0 = Date.now()
+  let seen = false
+  while (Date.now() - t0 < ms) {
+    const up = await page.evaluate(() => !!document.querySelector('[data-ui="hour-card"]'))
+    if (up) { seen = true; await sleep(1150); await page.touchscreen.tap(W / 2, H / 2).catch(() => {}) }
+    else if (seen || Date.now() - t0 > 4000) break
+    await sleep(200)
+  }
+  await sleep(600)
+  return seen && !(await page.evaluate(() => !!document.querySelector('[data-ui="hour-card"]')))
+}
+
 async function waitForView(page, id, ms = 20000) {
   const t0 = Date.now()
   while (Date.now() - t0 < ms) {
@@ -384,6 +398,7 @@ async function run(browser, base, m) {
     check(await isFs(), 'the start tap entered fullscreen')
     if (R.startSubtitle) check(await waitVisible(page, '[data-ui="subtitle"]', 9000), 'opening subtitle appears')
     check(await waitForView(page, R.start), `first view ${R.start} entered (autosave written)`)
+    check(await skipPrologue(page), 'the prologue cards show and a tap moves through them')
     if (dev) {
       const st = await page.evaluate(() => ({ unlocked: window.__dorm7?.audio.unlocked, view: window.__dorm7?.view()?.id, stats: window.__dorm7?.rendererStats() }))
       check(st.view === R.start, `game reports view ${st.view}`)
@@ -782,6 +797,7 @@ async function runSlow(browser, base, m) {
     if (check(await waitVisible(page, '[data-ui="loading"]', 2500), 'loading indicator covers the slow first picture')) await shot(page, 'slow-loading')
     check(await waitGone(page, '[data-ui="loading"]', 20000), 'loading indicator leaves')
     check(await waitForView(page, R.start), `first view ${R.start} entered`)
+    await skipPrologue(page)
     await sleep(2600)
     const s = await lum(await fast(page))
     check(s.p99 > VISIBLE_P99, `first view rendered after the slow load (p99 ${s.p99})`)

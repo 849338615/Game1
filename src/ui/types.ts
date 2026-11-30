@@ -150,4 +150,6 @@ export interface UIActions {
   dismissBanner(id: number): void
   tapBanner(id: number): void
   back(): void
+  /** tap on the hour card: move on (after its first second) */
+  skipCard?(key: number): void
 }

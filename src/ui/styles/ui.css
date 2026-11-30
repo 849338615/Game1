@@ -814,9 +814,11 @@
 }
 
 .ui-card-sub {
-  margin: 1.1em 0 0;
-  font-size: clamp(15px, 2.2vmin, 22px);
-  letter-spacing: 0.3em;
-  padding-left: 0.3em;
-  color: rgba(200, 204, 208, 0.6);
+  margin: 1.2em 0 0;
+  /* the second line carries a sentence (the prologue, hour cards): readable size and spacing */
+  font-size: clamp(17px, 2.7vmin, 27px);
+  line-height: 1.7;
+  letter-spacing: 0.12em;
+  padding-left: 0.12em;
+  color: rgba(214, 218, 222, 0.82);
 }

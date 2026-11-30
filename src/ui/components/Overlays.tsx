@@ -107,12 +107,14 @@ export function cardFade(dur: number): number {
  * The full-screen hour card: black, the hour in its hand, an optional second line; fades in, holds, fades out.
  * The controller resolves the promise after `dur`; the card swallows every tap meanwhile.
  */
-export function HourCard({ state }: { state: CardState }) {
+export function HourCard({ state, onSkip }: { state: CardState; onSkip?: () => void }) {
   const fade = cardFade(state.dur)
   const style = { '--card-dur': `${state.dur}s`, '--card-fade': `${fade}s` } as CSSProperties
+  // a tap never reaches the game below; after the first second it moves on to the next card (prologue, hour cards)
   const swallow = (e: Event) => {
     e.stopPropagation()
     if (e.cancelable) e.preventDefault()
+    if (e.type === 'click' || e.type === 'touchend') onSkip?.()
   }
   return (
     <div class="ui-card" role="dialog" data-ui="hour-card" style={style} onClick={swallow} onTouchEnd={swallow} onPointerDown={swallow}>
