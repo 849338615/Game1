@@ -2,7 +2,8 @@
  * Director: the Renderer implementation shared by both backends. It owns the scene graph (current view,
  * incoming view, clip scenes, CCTV), sequences navigation (show / turn / transition / move / playClip /
  * CCTV are serialized; effects, overlays and flash images run concurrently), drives animations from the
- * frame loop with timer safety nets, and keeps the DOM layers (text, hints, CCTV label) in sync.
+ * frame loop with timer safety nets, and keeps the DOM layers (hints, CCTV label, and in-scene text for the DOM
+ * backend: the WebGL backend draws text inside its compositor) in sync.
  * A backend (WebGL2 or DOM) only turns the per-frame state into pixels.
  */
 import type { Area } from '../content/schema'

@@ -146,10 +146,10 @@ export function textMaterial(t: Pick<TextOverlay, 'effect' | 'color' | 'bg' | 'l
   let blur: [number, number][] = []
   if (fx === FX.scratch) { wear = 0.55; blur = [[0.05, 1]] }
   else if (fx === FX.emboss) { wear = 0.3; blur = [[0.06, 1]] }
-  else if (fx === FX.fog) { wear = 0.25; blur = [[0.12, 0.7], [0.32, 0.3]] }
+  else if (fx === FX.fog) { wear = 0.25; blur = [[0.045, 1], [0.14, 0.6]] }
   else if (fx === FX.glow) { wear = 0.12; blur = [[0.18, 0.55], [0.5, 0.3], [1.1, 0.2]] }
   else if (hasBg) wear = 0.12 // printed on a paper strip / card / cloth
-  else if (printed) { wear = 0.42; maxAlpha = 0.93 } // stencil or brush paint straight on the wall
+  else if (printed) { wear = 0.34; maxAlpha = 0.93 } // stencil or brush paint straight on the wall
   else { wear = 0.2; maxAlpha = 0.96 } // pen, marker, chalk
   return { fx, ink, bg, wear, maxAlpha, lightOnly: !!t.lightOnly, blur }
 }
@@ -175,7 +175,8 @@ export function quadSize(q: readonly Pt[], sx: number, sy: number): [number, num
 
 /**
  * Break text into lines that fit `maxW` (as CSS `white-space: pre-wrap` does for CJK text: at any character, but
- * keeping runs of Latin letters / digits together when they fit). `measure` returns a string's advance width.
+ * keeping runs of Latin letters / digits together; an over-long run overflows, as in CSS). `measure` returns a string's
+ * advance width.
  */
 export function wrapLines(text: string, maxW: number, measure: (s: string) => number): string[] {
   const out: string[] = []
@@ -188,14 +189,6 @@ export function wrapLines(text: string, maxW: number, measure: (s: string) => nu
       if (!line || measure(next) <= maxW) { line = next; continue }
       out.push(line)
       line = tok
-      if (measure(line) > maxW && tok.length > 1) {
-        // a single over-long Latin run: break it by character
-        let part = ''
-        for (const ch of tok) {
-          if (part && measure(part + ch) > maxW) { out.push(part); part = ch } else part += ch
-        }
-        line = part
-      }
     }
     out.push(line)
   }
@@ -272,6 +265,8 @@ export interface BoxRaster {
   innerH: number
   /** font size, canvas px */
   em: number
+  /** canvas px per layer texel */
+  texelPx: number
 }
 
 /** box canvases are drawn at this many px per layer texel (mipmapped when warped) */
@@ -333,7 +328,7 @@ export function rasterizeBox(t: TextOverlay, m: TextMaterial, family: string, bo
     g.shadowBlur = 0
     g.shadowOffsetX = 0
   }
-  return { canvas, w, h, padX: pad, padY: pad, innerW, innerH, em }
+  return { canvas, w, h, padX: pad, padY: pad, innerW, innerH, em, texelPx: innerH / Math.max(1, boxH) }
 }
 
 /**
@@ -356,4 +351,34 @@ export function fontsReady(texts: readonly TextOverlay[], hands: Record<string, 
   if (!need.length) return true
   const all = Promise.all(need.map(([spec, chars]) => fonts.load(spec, chars).catch(() => []))).then(() => true)
   return Promise.race([all, new Promise<boolean>(r => setTimeout(() => r(false), ms))])
+}
+
+// ------------------------------------------------------------------------------------------------ blend maths
+
+const smooth = (a: number, b: number, x: number) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t) }
+const maxc = (c: readonly number[]) => Math.max(c[0]!, c[1]!, c[2]!)
+
+/**
+ * The compositor's ink-on-surface blend (shaders.ts `inkOn`, kept in step with it; exported for tests).
+ * `s` the lit surface colour, `ink` premultiplied RGBA, `shS` / `shL` the still's local brightness at a small and a
+ * wide scale. The ink colour is scaled by the light there (shS / shL: a shadow crossing the wall crosses the paint),
+ * by the surface's fine texture (brightness / shS: fibres and grain show through, fully under dark ink, partly under
+ * light paint) and by a rough illumination estimate; dark ink also takes a little of the surface's tint.
+ */
+export function inkBlend(s: readonly [number, number, number], ink: Rgba, shS: number, shL: number): [number, number, number] {
+  if (ink[3] <= 0.002) return [s[0], s[1], s[2]]
+  const ic = [ink[0] / ink[3], ink[1] / ink[3], ink[2] / ink[3]]
+  const ls = maxc(s)
+  const L = Math.max(shL, 0.03)
+  const shade = Math.min(1.5, Math.max(0.45, shS / L))
+  const tex = Math.min(1.6, Math.max(0.55, ls / Math.max(shS, 0.03)))
+  const darkInk = 1 - smooth(-0.08, 0.14, maxc(ic) - L)
+  const E = Math.min(1.1, Math.max(0.62, Math.pow(L / 0.6, 0.6)))
+  const texK = Math.pow(tex, 0.45 + (1 - 0.45) * darkInk)
+  const a = clamp01(ink[3])
+  return [0, 1, 2].map(i => {
+    const tint = 1 + ((s[i]! / Math.max(ls, 0.03)) - 1) * 0.3 * darkInk
+    const p = clamp01(ic[i]! * tint * E * shade * texK)
+    return s[i]! + (p - s[i]!) * a
+  }) as [number, number, number]
 }

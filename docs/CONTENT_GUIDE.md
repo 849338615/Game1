@@ -255,7 +255,7 @@ action looks up `"<id>.<variant>"` first, then `"<id>"`.
     "这件事从来没有被记下来。", "现在记下了。", "七号楼于二〇一九年三月拆除。"] },
   "erased.a": { "heading": "查无此人", "lines": ["二〇一九年一月二十一日　三〇二　应到四人　实到四人", "周宁？", "查无此人。"] },
   "erased.b": { "heading": "查无此人", "lines": ["二〇一九年一月二十一日　三〇二　应到五人　实到五人", "她被点到了。你没有。"],
-    "voice": "X11", "voiceAt": 5 },
+    "voice": "X11", "voiceAt": 8.4 },
   "loop": { "heading": "又是熄灯", "lines": ["应到六人，实到五人。", "又一个大寒。"] }
 }
 ```
@@ -656,10 +656,23 @@ board, the framed rules. Never bake story text into a still.
 | `lightOnly` | Shown only inside the beam (takes precedence over `glow`). |
 | `when` | Shown while it holds. |
 
-In a dark view, ordinary text shows at 12 % opacity outside the beam and fully inside it; `glow` text is always full;
-`lightOnly` text exists only in the beam. Text inside a `light` layer is not lit by it: use `"effect": "glow"` for a lit
-sign. Text is hidden during moves and dissolves and in CCTV mode; a same-view dissolve to a variant that paints exactly
-the same text (the basin falling, frost thawing) keeps it up. Keep quads inside the visible frame (§8).
+Text is part of the picture (WebGL renderer): it is drawn onto the still inside the compositor, so it takes the
+surface's light and shadows, its texture (paper fibres, plaster, cloth folds show through ink), the dark grade, the
+beam, depth parallax, dissolves, turns and film grain exactly as the photo does. Dark ink multiplies into the surface;
+light paint, chalk and `bg` strips cover it but are shaded by it and dimmed in a dim spot (a white card in a dark
+corridor is not paper-white). Painted text without `bg` in the print hand gets ragged stencil edges and patchy wear;
+handwriting a little; print on a `bg` strip almost none. So choose `color` as the ink or paint colour (its albedo),
+not as the colour it should appear on screen.
+
+In a dark view text is exactly as visible as the surface it is on: dark ink on a pale notice can be read faintly in a
+dim room and clearly in the beam; text on a dark wall disappears with the wall. `glow` text is emissive (added after
+the dark grade, with a soft halo; in a lit room it shows as pale paint); `lightOnly` text (and its `bg`) exists only in
+the beam core. `emboss` / `scratch` are carved: shaded relief that rakes under the torch; `fog` is a soft-edged wipe.
+Text inside a `light` layer is not lit by it: use `"effect": "glow"` for a lit sign. Clips and CCTV feeds paint no text;
+a dissolve carries each picture's own text. Keep quads inside the visible frame (§8).
+
+The DOM fallback renderer (`?render=dom`) still overlays text as DOM elements: there, ordinary text in a dark view shows
+at 12 % opacity outside the beam, and text hides during moves, dissolves and CCTV.
 
 Fading a door-card line and replacing it with □□ (erasure feedback) is two upserts of the same id:
 

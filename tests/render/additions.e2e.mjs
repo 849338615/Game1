@@ -198,43 +198,85 @@ async function suite(browser) {
   await page.screenshot({ path: `${SHOTS}/p2-kinds.png` })
 
   // ------------------------------------------------------------ P3: text overlays
+  // In-scene text is drawn inside the WebGL compositor (gltext.ts): checked through the frame's pixels and the
+  // renderer's text-layer stats (the DOM text layer is the ?render=dom fallback's, checked in render.e2e.mjs).
   console.log('P3 text overlays')
-  const text = await page.evaluate(async () => {
+  const FOGQ = [0.4, 0.3, 0.6, 0.4]
+  const BANNER = [0.1, 0.1, 0.3, 0.16]
+  const SIGNQ = [0.7, 0.1, 0.85, 0.15]
+  const text = await page.evaluate(async ({ FOGQ, BANNER, SIGNQ }) => {
     const r = window.__r
     const q = [[0.4, 0.3], [0.6, 0.3], [0.6, 0.4], [0.4, 0.4]]
-    await r.showView({ ...window.__views.A, id: 'V_TEXT', layers: [], text: [
-      { id: 'fog', quad: q, text: '别回头', reveal: 1.2, effect: 'fog', hand: 'hand_a' },
+    const base = { ...window.__views.A, layers: [], lightOnly: [], loop: undefined, overlay: undefined, dark: { mode: 'none' } }
+    const plain = await (async () => {
+      await r.showView({ ...base, id: 'V_PLAIN', text: [] }, 'cut')
+      await window.__wait(500)
+      return { fog: window.__px(FOGQ, 4), banner: window.__px(BANNER), sign: window.__px(SIGNQ) }
+    })()
+    await r.showView({ ...base, id: 'V_TEXT', text: [
+      { id: 'fog', quad: q, text: '■■■', reveal: 1.2, color: '#000', size: 0.9 },
       { id: 'banner', quad: [[0.1, 0.1], [0.3, 0.1], [0.3, 0.16], [0.1, 0.16]], text: '欢迎回家', bg: '#a3201c', color: '#f2e0b0' },
       { id: 'sign', quad: [[0.7, 0.1], [0.85, 0.1], [0.85, 0.15], [0.7, 0.15]], text: '安全出口', effect: 'glow', color: '#3cff8c' },
     ] }, 'cut')
-    const els = () => [...document.querySelectorAll('.r7-text')]
-    const fog = () => els().find(e => e.textContent === '别回头')
-    await window.__wait(300)
-    const start = getComputedStyle(fog()).clipPath
-    await window.__wait(1400)
-    const end = getComputedStyle(fog()).clipPath
-    const banner = els().find(e => e.textContent === '欢迎回家')
-    const sign = els().find(e => e.textContent === '安全出口')
-    const glowGroup = sign.parentElement
-    // turn away and back: no second reveal
+    await window.__wait(450)
+    const mid = { fog: window.__px(FOGQ, 4), gl: r.debug().text.gl }
+    await window.__wait(1500)
+    const end = { fog: window.__px(FOGQ, 4), banner: window.__px(BANNER), sign: window.__px(SIGNQ), gl: r.debug().text.gl }
+    // turn away and back: no second reveal (the text is there at once, no box kept for a write-on)
     await r.showView({ ...window.__views.B }, 'cut')
-    await r.showView({ ...window.__views.A, id: 'V_TEXT', layers: [], text: [{ id: 'fog', quad: q, text: '别回头', reveal: 1.2, effect: 'fog' }] }, 'cut')
-    const again = fog().style.clipPath
-    return {
-      start, end, again, fogClass: fog().className,
-      bannerBg: banner.style.background || getComputedStyle(banner).backgroundColor,
-      signClass: sign.className, glowGroup: glowGroup.className, glowMask: getComputedStyle(glowGroup).maskImage || getComputedStyle(glowGroup).webkitMaskImage,
-      revealed: r.debug().text.revealed,
-    }
-  })
-  const right = Number((/inset\(0px ([\d.]+)%/.exec(text.start) ?? [])[1])
-  check(right > 20 && right < 95, `the reveal wipes left to right (clip ${text.start} at 0.3 s of 1.2 s)`)
-  check(/inset\(0(px)?\)|inset\(0px 0px 0px 0px\)/.test(text.end), `and wipes open (${text.end})`)
-  check(!text.again, `no replay when the view is shown again (${text.again || 'none'})`)
-  check(text.fogClass.includes('r7-fx-fog') && text.signClass.includes('r7-fx-glow'), 'effect classes')
-  check(/a3201c|163, 32, 28/.test(text.bannerBg), `bg paints behind the quad (${text.bannerBg})`)
-  check(text.glowGroup.includes('r7-text-glow') && (!text.glowMask || text.glowMask === 'none'), 'emissive text sits in an unmasked group')
+    await r.showView({ ...base, id: 'V_TEXT', text: [{ id: 'fog', quad: q, text: '■■■', reveal: 1.2, color: '#000', size: 0.9 }] }, 'cut')
+    await window.__wait(250)
+    const again = { fog: window.__px(FOGQ, 4), gl: r.debug().text.gl }
+    return { plain, mid, end, again, revealed: r.debug().text.revealed, dom: document.querySelectorAll('.r7-text').length }
+  }, { FOGQ, BANNER, SIGNQ })
+  const lumOf = c => (c[0] + c[1] + c[2]) / 3
+  // fog quad split 4×4: columns 0..3 left → right; darkening = plain − now
+  const colDark = (now, col) => [0, 1, 2, 3].reduce((s, row) => s + lumOf(text.plain.fog[row * 4 + col]) - lumOf(now[row * 4 + col]), 0) / 4
+  const midL = colDark(text.mid.fog, 0), midR = colDark(text.mid.fog, 3)
+  const endL = colDark(text.end.fog, 0), endR = colDark(text.end.fog, 3)
+  check(text.dom === 0, `no DOM text elements on the WebGL backend (${text.dom})`)
+  check(midL > midR + 4 && text.mid.gl?.boxes > 0, `the reveal wipes left to right (0.45 s of 1.2 s: left ${midL.toFixed(1)} / right ${midR.toFixed(1)}, boxes ${text.mid.gl?.boxes})`)
+  check(endR > 4 && text.end.gl?.boxes === 0, `and wipes open, then frees its boxes (right ${endR.toFixed(1)}, left ${endL.toFixed(1)}, boxes ${text.end.gl?.boxes})`)
+  check(colDark(text.again.fog, 3) > 4 && text.again.gl?.boxes === 0, `no replay when the view is shown again (right ${colDark(text.again.fog, 3).toFixed(1)})`)
+  check(text.revealed.includes('V_TEXT|fog'), `reveal recorded (${text.revealed})`)
+  const bn = text.end.banner
+  check(bn[0] > bn[1] * 1.6 && bn[0] > bn[2] * 1.6, `bg paints the banner cloth red (${bn.map(v => v.toFixed(0))} vs ${text.plain.banner.map(v => v.toFixed(0))})`)
+  const sg = text.end.sign
+  check(sg[1] > sg[0] && sg[1] > sg[2], `glow text is green (${sg.map(v => v.toFixed(0))})`)
   await page.screenshot({ path: `${SHOTS}/p3-text.png` })
+
+  // dark view: emissive text ignores the dark grade, ordinary text is graded with its wall, light-only text only in the beam
+  const dark = await page.evaluate(async ({ SIGNQ, BANNER }) => {
+    const r = window.__r
+    const LOQ = [0.42, 0.62, 0.58, 0.7]
+    const v = (id, text) => ({ ...window.__views.A, id, layers: [], lightOnly: [], loop: undefined, overlay: undefined, dark: { mode: 'shader', level: 0.9 }, text })
+    const texts = [
+      { id: 'banner', quad: [[0.1, 0.1], [0.3, 0.1], [0.3, 0.16], [0.1, 0.16]], text: '欢迎回家', bg: '#f2f2f2', color: '#111' },
+      { id: 'sign', quad: [[0.7, 0.1], [0.85, 0.1], [0.85, 0.15], [0.7, 0.15]], text: '安全出口', effect: 'glow', color: '#3cff8c' },
+      { id: 'lo', quad: [[0.42, 0.62], [0.58, 0.62], [0.58, 0.7], [0.42, 0.7]], text: '她还在', bg: '#ffffff', color: '#6b1013', lightOnly: true },
+    ]
+    r.setFlashlight({ on: false })
+    await r.showView(v('V_DK0', []), 'cut')
+    await window.__wait(500)
+    const p0 = { sign: window.__px(SIGNQ), banner: window.__px(BANNER), lo: window.__px(LOQ) }
+    await r.showView(v('V_DK1', texts), 'cut')
+    await window.__wait(500)
+    const p1 = { sign: window.__px(SIGNQ), banner: window.__px(BANNER), lo: window.__px(LOQ) }
+    r.setFlashlight({ on: true, x: 0.5, y: 0.66 })
+    await window.__wait(900)
+    const p2 = { lo: window.__px(LOQ) }
+    await r.showView(v('V_DK0', []), 'cut')
+    await window.__wait(500)
+    const p3 = { lo: window.__px(LOQ) }
+    r.setFlashlight({ on: false })
+    return { p0, p1, p2, p3 }
+  }, { SIGNQ, BANNER })
+  const L = lumOf
+  check(L(dark.p1.sign) > L(dark.p0.sign) + 12, `glow text stays bright in the dark (${L(dark.p1.sign).toFixed(0)} vs wall ${L(dark.p0.sign).toFixed(0)})`)
+  check(L(dark.p1.banner) < 120, `ordinary text and paper take the dark grade (${L(dark.p1.banner).toFixed(0)})`)
+  check(Math.abs(L(dark.p1.lo) - L(dark.p0.lo)) < 4, `light-only text is absent outside the beam (${L(dark.p1.lo).toFixed(1)} vs ${L(dark.p0.lo).toFixed(1)})`)
+  check(Math.abs(L(dark.p2.lo) - L(dark.p3.lo)) > 6, `and shows in the beam (${L(dark.p2.lo).toFixed(1)} vs bare wall ${L(dark.p3.lo).toFixed(1)})`)
+
 
   // ------------------------------------------------------------ P4: DarkSpec.glow
   console.log('P4 dark glow')

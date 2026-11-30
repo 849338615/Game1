@@ -2232,3 +2232,35 @@ CCTV quadrant labels and timestamps keep clear of the HUD; a recalled chat messa
 時, 韓 and a malformed 敏.
 
 **Tests:** `tests/render/polish-r1.test.ts`, `polish-r2.test.ts` and `polish-r3.test.ts`.
+
+## In-scene text inside the compositor
+
+Text overlays (`TextOverlay`) are drawn by the WebGL2 backend as part of the picture instead of DOM elements above the
+canvas (`render/gltext.ts`, `render/textraster.ts`, `shaders.ts`). The DOM fallback (`?render=dom`) keeps
+`render/text.ts` unchanged; the Director only fills the DOM text layer when the backend does not draw text
+(`Backend.drawsText`).
+
+- **Layer build** (only when a scene's resolved text set changes; key = overlays minus `when` plus their fonts): each
+  overlay is rasterised into a small box canvas (R `bg`, G text, B blurred text) at the still's density ×1.5, then a GPU
+  warp pass maps it into a frame-space layer covering the overlays' bounds through the inverse homography of its quad
+  (projective texture mapping), with mipmapped box sampling. MRT targets: albedo (premultiplied), emissive (only with a
+  `glow` overlay), aux (relief height and light-only coverage, only when needed). Colour, edge wear (noise-jittered
+  lookup at texel scale, patchy fade, pin holes), effect and reveal wipe are applied in the warp. A 256×192 mipmapped
+  brightness copy of the still ("shade") gives the local light level. Canvases wait (≤ 1.5 s) for their fonts.
+- **Compositor** (`SCENE_FRAG`): the layer is sampled at the same parallaxed frame point as the still and applied to the
+  lit colour after the loop / overlay clip and before snow / steam / frost, the dark grade, the beam and grain (`inkOn`:
+  ink colour × illumination estimate × shade ratio (small / wide brightness) × surface texture ratio, full texture and a
+  little surface tint for dark ink, partial texture for light paint). Light-only text goes into the beam-only `detail`
+  path (as light-only edits) and is kept out of the halo spill. Carved relief is shaded from a shifted sample: a soft
+  light from above left in the room, raking from the beam centre under the torch. Emissive text is added after the dark
+  grade. `DarkSpec.glow` is judged on the surface under the text (paint is not a light source). Image-mode dark views
+  scale the dark edit by the text's own dark-grade ratio.
+- **Reveal** (`RevealClock` in `text.ts`): once per (view, overlay) per session, started when the view is up; while it
+  plays the box textures are kept and only the GPU warp re-runs each frame; then they are freed.
+- **Lifetime:** a layer belongs to its scene and is deleted when the scene is forgotten (gc) or swept; context loss
+  drops them and they rebuild lazily. Steady state does no canvas or upload work (a reference check per scene).
+- **Debug:** `renderer.debug().text.gl` → `{ layers, bytes, boxes, overlays }`.
+- **Tests:** `tests/render/text-gl.test.ts` (homography, colours, materials, layout, blend maths, reveal clock);
+  `additions.e2e.mjs` P3 (reveal wipe by pixels, bg, glow in the dark, light-only only in the beam);
+  `render.e2e.mjs` (compositor text on WebGL, DOM text kept on the fallback).
+

@@ -106,8 +106,10 @@ async function webglSuite(browser) {
   check(fl.g.radius > 0.15 && fl.g.radius < 0.25, `beam radius ≈ 0.2 (${fl.g.radius})`)
   check(fl.litIn && !fl.litOut, `isLit inside the beam only (${fl.litIn}/${fl.litOut})`)
   await page.screenshot({ path: `${SHOTS}/02-flashlight.png` })
-  const textMask = await page.evaluate(() => [...document.querySelectorAll('.r7-text-group:not(.r7-text-glow)')].map(g => getComputedStyle(g).webkitMaskImage || getComputedStyle(g).maskImage))
-  check(textMask.every(m => m && m.includes('radial-gradient')), 'text groups are masked to the beam')
+  // in-scene text is part of the WebGL picture (gltext.ts), not DOM elements over it
+  const tx = await page.evaluate(() => ({ dom: document.querySelectorAll('.r7-text').length, gl: window.__r.debug().text.gl }))
+  check(tx.dom === 0 && !!tx.gl && tx.gl.overlays.includes('t_note') && tx.gl.overlays.includes('t_wall') && tx.gl.boxes === 0,
+    `in-scene text drawn inside the compositor (dom ${tx.dom}, gl ${JSON.stringify(tx.gl)})`)
 
   // transition: never a black frame
   const tr = await sampled(page, `r.transition(clips.T_ROOM_COR, views.B, { onStart: t => (window.__onStart = t) })`)
@@ -263,6 +265,13 @@ async function domSuite(browser) {
   await page.evaluate(() => window.__r.setFlashlight({ on: true, x: 0.3, y: 0.42 }))
   await page.waitForTimeout(400)
   await page.screenshot({ path: `${SHOTS}/10-dom-flashlight.png` })
+  const domText = await page.evaluate(() => ({
+    els: [...document.querySelectorAll('.r7-text')].map(e => e.textContent),
+    masks: [...document.querySelectorAll('.r7-text-group:not(.r7-text-glow)')].map(g => getComputedStyle(g).webkitMaskImage || getComputedStyle(g).maskImage),
+    gl: window.__r.debug().text.gl,
+  }))
+  check(domText.els.includes('她还在') && domText.gl === null, `the DOM fallback keeps the DOM text layer (${domText.els.length} elements)`)
+  check(domText.masks.every(m => m && m.includes('radial-gradient')), 'DOM text groups are masked to the beam')
   const tr = page.evaluate(() => window.__r.transition(window.__clips.T_ROOM_COR, window.__views.B))
   await page.waitForTimeout(900)
   await page.screenshot({ path: `${SHOTS}/11-dom-transition-mid.png` })

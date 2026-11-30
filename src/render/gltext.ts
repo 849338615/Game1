@@ -324,6 +324,7 @@ export class TextRenderer {
       p.f4('uBoxMap', r.innerW / r.w, r.innerH / r.h, r.padX / r.w, r.padY / r.h)
       p.f2('uBoxPx', r.w, r.h)
       p.f1('uEm', r.em)
+      p.f1('uTexelPx', r.texelPx)
       p.f4('uInk', mat.ink[0], mat.ink[1], mat.ink[2], mat.ink[3])
       p.f4('uBg', mat.bg[0], mat.bg[1], mat.bg[2], mat.bg[3])
       p.f4('uFx', mat.fx, mat.wear, mat.lightOnly ? 1 : 0, prog)
