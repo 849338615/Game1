@@ -405,6 +405,20 @@ class UIController implements UI {
     return (!!s.doc || !!s.trace) && typeof window !== 'undefined' && isShortScreen(window.innerHeight)
   }
 
+  /** a document or the trace sheet just opened on a phone: banners on screen step aside and come back after it */
+  private holdLiveBanners(): void {
+    if (!this.holdsBanners()) return
+    const live = this.store.get().banners.filter(b => !b.leaving)
+    if (!live.length) return
+    for (const b of live) this.clearBannerTimers(b.id)
+    const ids = new Set(live.map(b => b.id))
+    this.store.set(s => ({ banners: s.banners.filter(b => !ids.has(b.id)) }))
+    const texts = new Set(this.heldBanners.map(b => b.text))
+    this.heldBanners = [...live.filter(b => !texts.has(b.text)).map(b => ({ text: b.text, icon: b.icon })), ...this.heldBanners]
+      .slice(-BANNER_MAX)
+    for (const b of live) this.recentBanners.delete(b.text)
+  }
+
   /** show the banners held while a document was open, one after another, once it has closed */
   private flushHeldBanners(): void {
     if (!this.heldBanners.length) return
@@ -455,6 +469,7 @@ class UIController implements UI {
     return new Promise(resolve => {
       this.docResolvers.set(key, resolve)
       this.store.set({ doc: { key, doc, ctx: safeCtx, reread: false } })
+      this.holdLiveBanners()
     })
   }
 
@@ -516,6 +531,7 @@ class UIController implements UI {
     }
     const key = this.seq++
     this.store.set({ doc: { key, doc: mem.doc, ctx: { ...mem.ctx, marks }, reread: true } })
+    this.holdLiveBanners()
     return true
   }
 
@@ -579,6 +595,7 @@ class UIController implements UI {
     return new Promise(resolve => {
       this.tracePending = { key, resolve }
       this.store.set({ trace: { key, text: typeof text === 'string' ? text : '', prompt: prompt || undefined, fade: !!opts?.fade } })
+      this.holdLiveBanners()
     })
   }
 
