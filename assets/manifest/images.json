@@ -1314,7 +1314,7 @@
       0.69,
       0.98
     ],
-    "notes": "Region patch made as a 4K full-frame edit of the base; after download the edit was registered to the base (affine), colour-matched in a band inside the region edge, and only the region was composited back onto the base raw with a 32 px smoothstep feather inside the region edge. Outside the region the file is pixel-identical to the base. 24 px feather. Six pairs, all with toes toward the door: the base already has its five pairs pointing at the door (base flaw, see V_302_DOOR notes), so this patch only adds the red 1990s pair, frost-rimmed, in the empty slot at the left end (about x 0.345-0.40). Same region as VAR_302_DOOR_SLIP6 (measured slipper row; WORLD planned [0.30,0.80,0.75,0.98]).",
+    "notes": "Region patch made as a 4K full-frame edit of the base; after download the edit was registered to the base (affine), colour-matched in a band inside the region edge, and only the region was composited back onto the base raw with a 32 px smoothstep feather inside the region edge. Outside the region the file is pixel-identical to the base. 24 px feather. Six pairs, all with toes toward the door: the base already has its five pairs pointing at the door (base flaw, see V_302_DOOR notes), so this patch only adds the red 1990s pair, frost-rimmed, in the empty slot at the left end (about x 0.345-0.40). Same region as VAR_302_DOOR_SLIP6 (measured slipper row; WORLD planned [0.30,0.80,0.75,0.98]). Polish round 3: this file keeps the five pairs as at 23:00 and adds the red pair (the 00:00 state), so content uses it for VAR_302_DOOR_SLIP6.",
     "width": 4800,
     "height": 3584,
     "base": "V_302_DOOR",
@@ -1360,7 +1360,7 @@
     "file": "assets/src/assets/img/c_doorcard.png",
     "creation": null,
     "webUrl": null,
-    "model": "engine crop (scripts/crops.ts; npm run assets:crops now runs scripts/build-crops.ts, same crops.json and rect fitting)",
+    "model": "engine crop (npm run assets:crops: scripts/build-crops.ts, assets/crops.json)",
     "credits": 0,
     "prompt": null,
     "refs": [
@@ -1369,18 +1369,18 @@
     "region": null,
     "cropFrom": "V_C_DOOR",
     "cropRect": [
-      0.33,
-      0.135,
-      0.75,
-      0.555
+      0.36,
+      0.27,
+      0.7,
+      0.61
     ],
     "width": 2048,
     "height": 1536,
-    "notes": "Cut from the 4K raw of V_C_DOOR (creation 6AkaCSbiJO) at rect [0.33, 0.135, 0.75, 0.555] (frame fractions, fitted to exact 4:3), upscaled with Lanczos to 2048 px wide. Room plate, curtained pane, red pennant and the card sleeve (engine text and erasure states).",
+    "notes": "Cut from the 4K raw of V_C_DOOR (creation 6AkaCSbiJO) at rect [0.36, 0.27, 0.7, 0.61] (frame fractions, fitted to exact 4:3), upscaled with Lanczos to 2048 px wide. Curtained pane, red pennant and the card sleeve (engine text and erasure states). Re-cut in polish round 3 so the card's six lines sit clear of the back strip on every iPad; the room plate is left out.",
     "depth": {
       "file": "assets/src/assets/depth/c_doorcard.png",
       "creation": null,
-      "model": "engine crop of the parent depth map (npx tsx scripts/crops.ts; build-crops.ts does not cut depth)",
+      "model": "engine crop of the parent depth map (npm run assets:crops cuts it with the image)",
       "credits": 0,
       "source": "V_C_DOOR",
       "width": 2048,
@@ -1616,7 +1616,7 @@
     "file": "assets/src/assets/img/c_bunktags.png",
     "creation": null,
     "webUrl": null,
-    "model": "engine crop (scripts/crops.ts; npm run assets:crops now runs scripts/build-crops.ts, same crops.json and rect fitting)",
+    "model": "engine crop (npm run assets:crops: scripts/build-crops.ts, assets/crops.json)",
     "credits": 0,
     "prompt": null,
     "refs": [
@@ -1625,22 +1625,22 @@
     "region": null,
     "cropFrom": "V_B1_BUNKS",
     "cropRect": [
-      0.17,
-      0.24,
-      0.62,
-      0.69
+      0.13,
+      0.19,
+      0.69,
+      0.75
     ],
-    "width": 2160,
-    "height": 1620,
-    "notes": "Cut from the 4K raw of V_B1_BUNKS (creation yiHIIzrPW9) at rect [0.17, 0.24, 0.62, 0.69] (frame fractions, fitted to exact 4:3), upscaled with Lanczos to 2160 px wide. Nearest bunk stack with its two blank aluminium asset tags (engine text 七-302-n).",
+    "width": 2688,
+    "height": 2016,
+    "notes": "Cut from the 4K raw of V_B1_BUNKS (creation yiHIIzrPW9) at rect [0.13, 0.19, 0.69, 0.75] (frame fractions, fitted to exact 4:3), 2688 px wide. Nearest bunk stack with its two blank aluminium asset tags (engine text 七-302-n). Re-cut in polish round 3 so both tags sit inside the visible frame and clear of the back strip.",
     "depth": {
       "file": "assets/src/assets/depth/c_bunktags.png",
       "creation": null,
       "model": "engine crop of the parent depth map (npx tsx scripts/crops.ts; build-crops.ts does not cut depth)",
       "credits": 0,
       "source": "V_B1_BUNKS",
-      "width": 2160,
-      "height": 1620,
+      "width": 2688,
+      "height": 2016,
       "notes": "Same rect cut from assets/src/assets/depth/v_b1_bunks.png (near = white)."
     }
   },
@@ -2669,7 +2669,7 @@
       0.69,
       0.98
     ],
-    "notes": "Six pairs with their toes pointing INTO the room (toward the camera), including the frost-rimmed red 1990s pair at the left end. Purpose: V_302_DOOR's five pairs already point at the door (base flaw), so this patch turns all six to the 'normal' into-the-room orientation for 00:00-04:44, and VAR_302_DOOR_SLIPDOOR (toes at the door) then reads as the 04:44 change. Attempts 1 and 3 (eINlRV2dqL, jUtT569LD0; 4K full-frame edits of the SLIPDOOR edit) did not turn the slippers. Attempt 2 (used) is a 2K edit of a server-side 3:1 crop of the SLIPDOOR edit (crop px [1440,2944,3360,3584], creation KLXnaEfkqp, 0 credits); the model snapped the output to 21:9 and re-rendered the floor tiles, so the result was stretched back to the crop size and only the slipper strip [0.335,0.878,0.68,0.968] was composited onto VAR_302_DOOR_SLIPDOOR with a 40 px feather and colour matching. FLAW: inside the strip the floor tiles come from the edit, so tile joints bend softly at the strip's edges (visible only at 1:1). The file differs from V_302_DOOR only inside the recorded region (the union with the SLIPDOOR region). Stacking: VAR_302_DOOR_NOPINK over this patch clips about 15 px (4K) of the turned black slipper's right edge. Optional 0-credit follow-up for the engine: the 22:50-00:00 state could use this patch with the red pair masked out [0.335,0.878,0.40,0.968] so the five pairs also face into the room before midnight.",
+    "notes": "Six pairs with their toes pointing INTO the room (toward the camera), including the frost-rimmed red 1990s pair at the left end. Purpose: V_302_DOOR's five pairs already point at the door (base flaw), so this patch turns all six to the 'normal' into-the-room orientation for 00:00-04:44, and VAR_302_DOOR_SLIPDOOR (toes at the door) then reads as the 04:44 change. Attempts 1 and 3 (eINlRV2dqL, jUtT569LD0; 4K full-frame edits of the SLIPDOOR edit) did not turn the slippers. Attempt 2 (used) is a 2K edit of a server-side 3:1 crop of the SLIPDOOR edit (crop px [1440,2944,3360,3584], creation KLXnaEfkqp, 0 credits); the model snapped the output to 21:9 and re-rendered the floor tiles, so the result was stretched back to the crop size and only the slipper strip [0.335,0.878,0.68,0.968] was composited onto VAR_302_DOOR_SLIPDOOR with a 40 px feather and colour matching. FLAW: inside the strip the floor tiles come from the edit, so tile joints bend softly at the strip's edges (visible only at 1:1). The file differs from V_302_DOOR only inside the recorded region (the union with the SLIPDOOR region). Stacking: VAR_302_DOOR_NOPINK over this patch clips about 15 px (4K) of the turned black slipper's right edge. Optional 0-credit follow-up for the engine: the 22:50-00:00 state could use this patch with the red pair masked out [0.335,0.878,0.40,0.968] so the five pairs also face into the room before midnight. Polish round 3: this file shows all six pairs turned round (the 04:44 state), so content uses it for VAR_302_DOOR_SLIPDOOR.",
     "width": 4800,
     "height": 3584,
     "base": "V_302_DOOR",
@@ -2757,7 +2757,7 @@
       "ksBYVWD16B"
     ],
     "region": null,
-    "notes": "Full-frame 4K edit, kept full-frame; registered to the base view's master after download (affine fit of block phase correlation), so it lines up with the master and shares its camera. 02:00 to adapted eyes: the laundry as near-black silhouettes against snow glow, the porch bulb's warm pool lower left, the far gate lamp a point; the snow keeps a fair amount of blue-grey brightness.",
+    "notes": "Full-frame 4K edit, kept full-frame; registered to the base view's master after download (affine fit of block phase correlation), so it lines up with the master and shares its camera. 02:00 to adapted eyes: the laundry as near-black silhouettes against snow glow, the porch bulb's warm pool lower left, the far gate lamp a point; the snow keeps a fair amount of blue-grey brightness. Polish round 3: built from v_bal.png relit to this edit (scripts/lib/retouch.ts relightFrom, sigma 24 px), because this generation hangs other laundry than v_bal, L_BAL_CLOTHES and T_BAL_DOOR.",
     "width": 4800,
     "height": 3584,
     "base": "V_BAL",
@@ -3306,7 +3306,7 @@
       "Bh3UZLeoQR"
     ],
     "region": null,
-    "notes": "Attempt 1 of 3, kept as the best of three. Base FEED_C3 (ch4 is ch2's camera position on 4F, SHOTLIST 2.16) with VAR_4F_WEST as the dressing reference, as SHOTLIST lists; the open door is the second door on the left (302's slot, the 414 door of VAR_4F_DOOR). Near-monochrome infrared look; dead tubes, one hanging; paper seals on the doors; the floor crack and red-and-white barrier tape of VAR_4F_WEST; boxes and a broken chair; the far end dark. Structural lines (walls, ceiling, door frames, exit sign, notice board, far door) coincide with FEED_C3 within about 3 px at 2400 wide. FLAWS: (1) every take put desk 6 in the corridor instead of inside the room. Here the door leaf swings outward into the corridor and the desk stands just beside it against the left wall, its drawer pulled out with the pale tin inside. Attempts 2 (s7hD35Jl8e) and 3 (lJvpZ8Qgv9) also had the desk in the corridor, and put the tin on the desktop with the drawer empty, so this take was kept. (2) A torn slogan strip high on the right wall shows partly formed generic Chinese characters, as in VAR_4F_WEST; no Latin letters, illegible after the engine CCTV pass. (3) Cleaner than a real IR feed; the engine CCTV pass supplies the noise. Exit sign: pictogram and arrow only.",
+    "notes": "Attempt 1 of 3, kept as the best of three. Base FEED_C3 (ch4 is ch2's camera position on 4F, SHOTLIST 2.16) with VAR_4F_WEST as the dressing reference, as SHOTLIST lists; the open door is the second door on the left (302's slot, the 414 door of VAR_4F_DOOR). Near-monochrome infrared look; dead tubes, one hanging; paper seals on the doors; the floor crack and red-and-white barrier tape of VAR_4F_WEST; boxes and a broken chair; the far end dark. Structural lines (walls, ceiling, door frames, exit sign, notice board, far door) coincide with FEED_C3 within about 3 px at 2400 wide. FLAWS: (1) every take put desk 6 in the corridor instead of inside the room. Here the door leaf swings outward into the corridor and the desk stands just beside it against the left wall, its drawer pulled out with the pale tin inside. Attempts 2 (s7hD35Jl8e) and 3 (lJvpZ8Qgv9) also had the desk in the corridor, and put the tin on the desktop with the drawer empty, so this take was kept. (2) A torn slogan strip high on the right wall shows partly formed generic Chinese characters, as in VAR_4F_WEST; no Latin letters, illegible after the engine CCTV pass. (3) Cleaner than a real IR feed; the engine CCTV pass supplies the noise. Exit sign: pictogram and arrow only. Polish round 3: the fake glyphs on the torn banner (top right) are erased at build time (clothFill with darkBelow, scripts/lib/retouch.ts).",
     "width": 2400,
     "height": 1792,
     "attempts": 3,
@@ -3327,11 +3327,111 @@
       "Eb03svIuuO"
     ],
     "region": null,
-    "notes": "Attempt 1 of 1. Edit of the FEED_4F creation: the pulled-out drawer of the desk beside the open door is empty, its inside dark; the pale tin is gone. The prompt says the desk is beside the door (not seen through it) to match FEED_4F. Local composite after download (no credits): only the drawer box (px [600,1080,1000,1330] = fractions [0.25,0.603,0.417,0.742], 40 px feather) was taken from the edit and laid onto the FEED_4F raw, so outside it the file is pixel-identical to FEED_4F and the two feeds swap cleanly; the raw file therefore differs from the creation. FLAW: the model redrew the drawer slightly deeper and longer than in FEED_4F, so on the swap the drawer grows a little (a few px at feed resolution). Otherwise the same flaws as FEED_4F (desk in the corridor, generic slogan glyphs).",
+    "notes": "Attempt 1 of 1. Edit of the FEED_4F creation: the pulled-out drawer of the desk beside the open door is empty, its inside dark; the pale tin is gone. The prompt says the desk is beside the door (not seen through it) to match FEED_4F. Local composite after download (no credits): only the drawer box (px [600,1080,1000,1330] = fractions [0.25,0.603,0.417,0.742], 40 px feather) was taken from the edit and laid onto the FEED_4F raw, so outside it the file is pixel-identical to FEED_4F and the two feeds swap cleanly; the raw file therefore differs from the creation. FLAW: the model redrew the drawer slightly deeper and longer than in FEED_4F, so on the swap the drawer grows a little (a few px at feed resolution). Otherwise the same flaws as FEED_4F (desk in the corridor, generic slogan glyphs). Polish round 3: the fake glyphs on the torn banner (top right) are erased at build time (clothFill with darkBelow, scripts/lib/retouch.ts).",
     "width": 2400,
     "height": 1792,
     "attempts": 1,
     "creditsSpent": 65,
     "hotspotHints": "Fraction rects. Empty drawer [0.294,0.636,0.385,0.706]; area that differs from FEED_4F [0.25,0.603,0.417,0.742]."
+  },
+  "C_BED6_NETDOWN": {
+    "file": "assets/src/assets/img/c_bed6_netdown.png",
+    "creation": null,
+    "webUrl": null,
+    "model": "engine crop (npm run assets:crops: scripts/build-crops.ts, assets/crops.json)",
+    "credits": 0,
+    "prompt": null,
+    "refs": [
+      "VAR_302_RIGHT_NETDOWN"
+    ],
+    "region": null,
+    "cropFrom": "VAR_302_RIGHT_NETDOWN",
+    "cropRect": [
+      0.06,
+      0.12,
+      0.54,
+      0.6
+    ],
+    "width": 2304,
+    "height": 1728,
+    "notes": "Cut from the 4K raw of VAR_302_RIGHT_NETDOWN (creation 3zrC4uKREY) at rect [0.06, 0.12, 0.54, 0.6] (frame fractions, fitted to exact 4:3). C_BED6 once bed 6's net has been pulled down: the net wad on the slats, the straw mat on end and the cases stacked at the far end (as the net-down edit shows them).",
+    "depth": {
+      "file": "assets/src/assets/depth/c_bed6_netdown.png",
+      "creation": null,
+      "model": "engine crop of the parent depth map (crops.json depthFrom)",
+      "credits": 0,
+      "source": "V_302_RIGHT",
+      "width": 2304,
+      "height": 1728,
+      "notes": "Same rect cut from assets/src/assets/depth/v_302_right.png (the net-down edit has no depth map of its own; the bed's geometry is unchanged)."
+    }
+  },
+  "VAR_302_DOOR_SLIP6_NOPINK": {
+    "file": null,
+    "creation": null,
+    "webUrl": null,
+    "model": "composite at build time (scripts/lib/retouch.ts COMPOSITE_BASE + RETOUCH; npm run assets:build)",
+    "credits": 0,
+    "prompt": null,
+    "refs": [
+      "VAR_302_DOOR_SLIPDOOR",
+      "VAR_302_DOOR_NOPINK"
+    ],
+    "region": null,
+    "compositeBase": "assets/src/assets/img/var_302_door_slipdoor.png",
+    "width": 4800,
+    "height": 3584,
+    "notes": "00:00+ at erasure ≥ 1 (D-COMBO): the raw var_302_door_slipdoor.png (the five pairs as at 23:00 plus the red 1999 pair; the generated SLIP6/SLIPDOOR files are swapped in content, see VAR_302_DOOR_SLIP6) with 周宁's pink pair replaced by the bare floor of var_302_door_nopink.png (rect [0.600, 0.885, 0.668, 0.955], 6 px feather, gain-matched), plus the bed-4 cable clean-up."
+  },
+  "VAR_302_DOOR_SLIPDOOR_NOPINK": {
+    "file": null,
+    "creation": null,
+    "webUrl": null,
+    "model": "composite at build time (scripts/lib/retouch.ts COMPOSITE_BASE + RETOUCH; npm run assets:build)",
+    "credits": 0,
+    "prompt": null,
+    "refs": [
+      "VAR_302_DOOR_SLIP6",
+      "VAR_302_DOOR_NOPINK"
+    ],
+    "region": null,
+    "compositeBase": "assets/src/assets/img/var_302_door_slip6.png",
+    "width": 4800,
+    "height": 3584,
+    "notes": "04:44+ at erasure ≥ 1 (D-COMBO): the raw var_302_door_slip6.png (all six pairs turned round) with the pink pair replaced by the bare floor of var_302_door_nopink.png (same rect), plus the bed-4 cable clean-up."
+  },
+  "VAR_302_RIGHT_BOTTLE_PRINTS": {
+    "file": null,
+    "creation": null,
+    "webUrl": null,
+    "model": "composite at build time (scripts/lib/retouch.ts COMPOSITE_BASE + RETOUCH; npm run assets:build)",
+    "credits": 0,
+    "prompt": null,
+    "refs": [
+      "VAR_302_RIGHT_BOTTLE",
+      "VAR_302_RIGHT_PRINTS"
+    ],
+    "region": null,
+    "compositeBase": "assets/src/assets/img/var_302_right_bottle.png",
+    "width": 4800,
+    "height": 3584,
+    "notes": "03:00–05:29 with the hot-water bottle (D-COMBO): the raw var_302_right_bottle.png (net and bottle) with the wet prints pasted from var_302_right_prints.png (floor rect [0, 0.83, 0.78, 1.0], 10 px feather), plus the bed-4 cable clean-up."
+  },
+  "VAR_302_RIGHT_NETDOWN_PRINTS": {
+    "file": null,
+    "creation": null,
+    "webUrl": null,
+    "model": "composite at build time (scripts/lib/retouch.ts COMPOSITE_BASE + RETOUCH; npm run assets:build)",
+    "credits": 0,
+    "prompt": null,
+    "refs": [
+      "VAR_302_RIGHT_NETDOWN",
+      "VAR_302_RIGHT_PRINTS"
+    ],
+    "region": null,
+    "compositeBase": "assets/src/assets/img/var_302_right_netdown.png",
+    "width": 4800,
+    "height": 3584,
+    "notes": "03:00–05:29 after the net was pulled (D-COMBO): the raw var_302_right_netdown.png with the wet prints pasted from var_302_right_prints.png (same floor rect), plus the bed-4 cable clean-up."
   }
 }

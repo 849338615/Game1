@@ -108,6 +108,8 @@ export class Director implements Renderer {
   private label!: CctvLabel
   private splitLabels!: CctvSplitLabels
   private textVis = 0
+  /** the incoming picture of a same-view dissolve whose painted text is unchanged: the text stays up meanwhile */
+  private textHold: Scene | null = null
   private raf = 0
   private startT = 0
   private lastT = 0
@@ -351,7 +353,9 @@ export class Director implements Renderer {
 
   private updateDom(now: number, dt: number): void {
     const fx = this.fxState
-    const resting = !!this.current && this.d.a === this.current && !this.d.b && !this.cctvScene && !this.flash
+    // a same-view dissolve to a variant with the same text (the basin falls, frost thaws) keeps the painted text up
+    const held = !!this.d.b && this.d.b === this.textHold && !this.d.slide
+    const resting = !!this.current && this.d.a === this.current && (!this.d.b || held) && !this.cctvScene && !this.flash
     this.textVis += ((resting ? 1 : 0) - this.textVis) * smoothK(dt, resting ? 0.09 : 0.04)
     if (Math.abs(this.textVis - (resting ? 1 : 0)) < 0.01) this.textVis = resting ? 1 : 0
     const vis = this.textVis * (1 - fx.fade) * this.d.bright * (1 - fx.white)
@@ -625,6 +629,7 @@ export class Director implements Renderer {
    * opts.fadeMs: 'fade' length (default 450); opts.focus: frame point the 'walk' zoom heads for (default centre)
    */
   private async swapTo(scene: Scene, style: 'cut' | 'fade' | 'black' | 'walk', opts?: { fadeMs?: number; focus?: [number, number] }): Promise<void> {
+    this.carryOverlay(this.current, scene)
     if (style === 'cut' || !this.d.a) {
       this.setCurrent(scene)
       this.resetDisplay(scene)
@@ -661,9 +666,11 @@ export class Director implements Renderer {
     } else {
       this.d.b = scene
       this.d.slide = false
+      this.textHold = sameText(this.d.a, scene) ? scene : null
       this.syncPlayback()
       await this.animate(fadeMsOf(opts?.fadeMs), t => { this.d.mix = easeInOutSine(t) })
     }
+    this.textHold = null
     this.setCurrent(scene)
     this.resetDisplay(scene)
     this.syncPlayback()
@@ -829,11 +836,11 @@ export class Director implements Renderer {
   }
 
   /** call onStart once the clip's first frame is actually on screen; t0 is when clip time 0 was shown */
-  private notifyStart(scene: Scene, entry: VideoEntry, opts?: ClipPlayOptions): void {
+  private notifyStart(scene: Scene, entry: VideoEntry, opts?: ClipPlayOptions, alive?: () => boolean): void {
     const cb = opts?.onStart
     if (!cb) return
     const wait = () => {
-      if (scene.disposed) return
+      if (alive ? !alive() : scene.disposed) return
       const b = this.backend
       if (b && !b.videoReady(entry)) { this.presentCbs.push(wait); return }
       const mt = b ? b.videoMediaTime(entry) : 0
@@ -923,45 +930,91 @@ export class Director implements Renderer {
     if (!scene || scene.disposed) return
     const entry = this.pool.acquire(clip.file)
     if (!entry) return
-    let attached = false
+    let ov: OverlayOverride | null = null
     try {
       if (!(await this.pool.whenLoaded(entry, FIRST_FRAME_TIMEOUT))) {
         warnOnce('overlay-skip:' + clip.file, `overlay clip ${clip.id} skipped (not loaded)`)
         return
       }
-      if (scene.disposed) return
-      if (scene.overlayOverride) {
-        const prev = scene.overlayOverride.entry
-        scene.overlayOverride = null
+      // the view may have been replaced by another picture of it while the clip loaded (a variant dissolve): the
+      // overlay goes on every live picture of the view, so it survives the swap
+      const targets = this.overlayTargets(scene)
+      if (!targets.length) return
+      for (const s of targets) {
+        if (!s.overlayOverride) continue
+        const prev = s.overlayOverride.entry
+        s.overlayOverride = null
         this.pool.pause(prev)
         this.pool.unpin(prev)
       }
       this.pool.rewind(entry)
       this.pool.setLoop(entry, false)
-      const ov = { entry, region: clip.region, fade: 0, ...(clip.dark ? { dark: true } : {}) }
-      scene.overlayOverride = ov
-      scene.overlayAlpha = 0
-      attached = true
+      const o: OverlayOverride = { entry, region: clip.region, fade: 0, ...(clip.dark ? { dark: true } : {}) }
+      ov = o
+      // one pin per scene holding it (the acquire above is the first); dropOverlay / Scene.dispose release them
+      targets.forEach((s, i) => {
+        if (i > 0) this.pool.acquire(clip.file)
+        s.overlayOverride = o
+        s.overlayAlpha = 0
+      })
       const serial = entry.frameSerial
       if (!(await this.pool.play(entry))) return
       const mt = await this.pool.nextFrame(entry, serial, FIRST_FRAME_TIMEOUT)
       if (mt == null) return
-      this.notifyStart(scene, entry, opts)
-      await this.animate(120, t => { ov.fade = t })
+      this.notifyStart(targets[targets.length - 1]!, entry, opts, () => this.overlayHeld(o))
+      await this.animate(120, t => { o.fade = t })
       const el = entry.el
       const dur = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : clip.duration
       await this.pool.whenEnded(entry, Math.max(0, dur - el.currentTime) * 1000 + 4000)
-      await this.animate(160, t => { ov.fade = 1 - t })
+      await this.animate(160, t => { o.fade = 1 - t })
     } finally {
-      if (!attached) {
-        this.pool.unpin(entry)
-      } else if (scene.overlayOverride?.entry === entry) {
-        scene.overlayOverride = null
-        this.pool.pause(entry)
-        this.pool.unpin(entry)
-        this.syncPlayback()
-      }
-      // otherwise it was replaced or the scene was disposed, and that path already unpinned it
+      if (!ov) this.pool.unpin(entry)
+      else this.dropOverlay(ov)
+      // a scene that no longer holds it was given another overlay or was disposed, and that path unpinned it
+    }
+  }
+
+  /** the live scenes an overlay started on `scene` goes on: it, and a newer picture of the same view */
+  private overlayTargets(scene: Scene): Scene[] {
+    const out: Scene[] = scene.disposed ? [] : [scene]
+    if (this.cctvScene) return out
+    for (const s of [this.d.b, this.current]) {
+      if (s && !s.disposed && !out.includes(s) && samePicturedView(scene, s)) out.push(s)
+    }
+    return out
+  }
+
+  /**
+   * A view replaced by another picture of itself (a variant dissolve, e.g. the basin landing while S_BASIN plays)
+   * keeps a running playClip overlay: the new scene shares the same overlay (its fade and the video) with its own pin.
+   */
+  private carryOverlay(from: Scene | null, to: Scene): void {
+    const ov = from?.overlayOverride
+    if (!from || !ov || from === to || from.disposed || to.overlayOverride || !samePicturedView(from, to)) return
+    const e = this.pool.acquire(ov.entry.path)
+    if (e !== ov.entry) { this.pool.unpin(e); return }
+    to.overlayOverride = ov
+    to.overlayAlpha = from.overlayAlpha
+  }
+
+  /** some live scene still draws this overlay */
+  private overlayHeld(ov: OverlayOverride): boolean {
+    for (const s of this.scenes) if (!s.disposed && s.overlayOverride === ov) return true
+    return false
+  }
+
+  /** an overlay ended: take it off every scene still holding it (one pin each) */
+  private dropOverlay(ov: OverlayOverride): void {
+    let held = 0
+    for (const s of this.scenes) {
+      if (s.overlayOverride !== ov) continue
+      s.overlayOverride = null
+      this.pool.unpin(ov.entry)
+      held++
+    }
+    if (held) {
+      this.pool.pause(ov.entry)
+      this.syncPlayback()
     }
   }
 
@@ -1212,6 +1265,25 @@ export class Director implements Renderer {
 /** CctvFeedView → split label */
 function labelFeed(f: CctvFeedView): LabelFeed {
   return { name: f.name ?? '', time: f.time ?? '', timeAlt: f.timeAlt, altEvery: f.altEvery, noSignal: f.noSignal }
+}
+
+type OverlayOverride = NonNullable<Scene['overlayOverride']>
+
+/** two view scenes (not clips) that picture the same view */
+function samePicturedView(a: Scene, b: Scene): boolean {
+  return !!a.view && !!b.view && a.view.id === b.view.id && !a.baseVideo && !b.baseVideo
+}
+
+/**
+ * Two pictures of the same view that paint the same text: a dissolve between them (a variant change) keeps the text
+ * on screen instead of blinking it off and on. A changed text set still hides during the dissolve and comes back
+ * with the new picture.
+ */
+export function sameText(a: { view: ResolvedView | null } | null | undefined, b: { view: ResolvedView | null } | null | undefined): boolean {
+  const va = a?.view, vb = b?.view
+  if (!va || !vb || va.id !== vb.id) return false
+  const ta = va.text ?? [], tb = vb.text ?? []
+  return ta.length === tb.length && ta.every((t, i) => t === tb[i] || JSON.stringify(t) === JSON.stringify(tb[i]))
 }
 
 /** the final crossfade of a transition clip into its target view (ms): Clip.endFade seconds, default 130 ms */

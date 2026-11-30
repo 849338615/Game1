@@ -42,7 +42,7 @@
           "id": "x_4f_west_lap",
           "to": "V_4F_WEST",
           "area": [0.3, 0.55, 0.7, 0.85],
-          "clip": "T_C_WALK_W_4F",
+          "style": "black",
           "when": {"all": [{"not": {"flag": "loop4f_broken"}}, {"not": {"flag": "loop4f_straight"}}]},
           "actions": [{"do": "inc", "flag": "loop4f_lap"}],
           "minutes": 1
@@ -94,12 +94,12 @@
               "id": "x_4f_west_turnback",
               "to": "V_4F_EAST",
               "area": [0, 0.8, 1, 1],
-              "clip": "S_TURN_G",
+              "style": "fade",
               "actions": [{"do": "set", "flag": "loop4f_broken", "value": true}],
               "minutes": 0
             }
           ],
-          "addPreload": ["S_TURN_G", "GS_KNOCK_XU_WOOD"]
+          "addPreload": ["GS_KNOCK_XU_WOOD"]
         },
         {
           "id": "ST_4F_WEST_PRE0444",
@@ -145,7 +145,6 @@
           ]
         }
       ],
-      "preload": ["T_C_WALK_W_4F"],
       "parallax": 1
     },
     {
@@ -161,17 +160,17 @@
           "id": "x_4f_east_gate",
           "to": "V_ST_DOWN",
           "area": [0.37, 0.23, 0.65, 0.73],
-          "clip": "T_C_TO_ST_G",
+          "style": "walk",
           "when": {"hour": {"lt": "04:44"}},
-          "actions": [{"do": "set", "flag": "floor", "value": 4}]
+          "actions": [{"do": "set", "flag": "floor", "value": 4}, {"do": "sound", "sound": "DR_GATE_IRON", "at": {"az": 0, "dist": 1.5}}]
         },
         {
           "id": "x_4f_east_gate_fast",
           "to": "V_ST_DOWN",
           "area": [0.37, 0.23, 0.65, 0.73],
-          "clip": "T_C_TO_ST_G_FAST",
+          "style": "walk",
           "when": {"hour": {"gte": "04:44"}},
-          "actions": [{"do": "set", "flag": "floor", "value": 4}]
+          "actions": [{"do": "set", "flag": "floor", "value": 4}, {"do": "sound", "sound": "DR_GATE_IRON", "at": {"az": 0, "dist": 1.5}}]
         },
         {
           "id": "x_4f_east_414",
@@ -246,7 +245,7 @@
           ]
         }
       ],
-      "preload": ["M_EXERCISE", "VX01", "EL_PA_CRACKLE", "OS_TUBE_CLUNK_ON"],
+      "preload": ["M_EXERCISE", "VX01", "EL_PA_CRACKLE", "OS_TUBE_CLUNK_ON", "DR_GATE_IRON"],
       "parallax": 1
     },
     {
@@ -261,7 +260,7 @@
         {
           "id": "x_4f_door_in",
           "to": "V_414_WINDOW",
-          "area": [0.37, 0.12, 0.62, 0.85],
+          "area": [0.37, 0.12, 0.65, 0.85],
           "style": "walk",
           "actions": [{"do": "sound", "sound": "DR_DORM_OPEN", "at": {"az": 0, "el": 0, "dist": 1.2}}],
           "minutes": 2

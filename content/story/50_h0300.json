@@ -658,6 +658,15 @@
             "dist": 6
           },
           "gain": 0.7
+        },
+        {
+          "do": "wait",
+          "sec": 1.5
+        },
+        {
+          "do": "subtitle",
+          "text": "门开着。",
+          "dur": 2.5
         }
       ]
     },
@@ -672,7 +681,7 @@
           },
           {
             "hour": {
-              "eq": "03:00"
+              "lt": "04:44"
             }
           }
         ]
@@ -735,26 +744,17 @@
               "do": "playClip",
               "clip": "S_BASIN",
               "layer": "overlay",
-              "wait": false
+              "wait": false,
+              "region": [
+                0.4749,
+                0.1525,
+                0.9172,
+                0.9507
+              ]
             },
             {
               "do": "wait",
-              "sec": 1.75
-            },
-            {
-              "do": "sound",
-              "sound": "OB_ENAMEL_BASIN",
-              "at": {
-                "az": 90,
-                "el": 30,
-                "dist": 2.5
-              },
-              "gain": 0.5,
-              "occlusion": 0.2
-            },
-            {
-              "do": "wait",
-              "sec": 0.45
+              "sec": 2.2
             }
           ],
           "else": [

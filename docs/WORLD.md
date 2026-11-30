@@ -28,16 +28,16 @@ DESIGN.md's working codes (M01, T06, S01, X01 and so on) are mapped to these IDs
 **Directions.** All sound placements use one compass for the whole building: az 0° = building north, 90° = east, 180° = south, 270° = west; el in degrees (+ up); dist in metres from the location's origin (the player's standing point, shared by all views of a location). The engine rotates them by the current view's heading. "Occ." gives the occluder (door, wall, glass, floor, curtain).
 
 **Zero-credit techniques used throughout (DECISIONS §3, TECH_PLAN §2):**
-- **Procedural turn**: whip pan with directional blur between two views of one location, plus `MV_CLOTH_TURN`. All turns are procedural except `S_TURN` (the loop turn-back, JS1 and the 4F reveal).
+- **Procedural turn**: whip pan with directional blur between two views of one location, plus `MV_CLOTH_TURN`. All turns are procedural except `S_TURN` (the 3F loop turn-back and JS1). The 4F turn-back is a fade: 3F footage is never reused on 4F.
 - **Push-step**: a depth-parallax push plus crossfade plus foley, for short hops that DESIGN §13.3 accepts without a clip: 302↔balcony, 水房↔厕所, hall↔laundry, stairwell 6F↔rooftop, office back-room curtain.
 - **Dark layer from the shader** (crushed blacks, cold tint, per-view ambient mask). A `DRK_` edit exists only where the dark must contain something the lit master doesn't.
-- **Darkness handoff**: a clip into an unlit place (4F, 414, basement) is graded to near-black over its last 0.6 s, and the destination fades up under the flashlight. This lets one clip serve geometrically similar destinations whose stills differ in dressing.
+- **Darkness handoff**: a clip whose arrival should come up darker or differently dressed than its last frame (302 once bed 6's net is up, the corridor once the floor gate hangs open, the 1F landing above the basement flight, the 3F loop lap) is graded to black over its last 0.4–0.6 s, and the destination fades up under the flashlight. Where no clip fits (4F, 414, the roof, the balcony once the net is up), the move is a procedural walk with door foley instead of reused footage.
 - **Patch variants**: most `VAR_` edits are applied by the engine as a feathered rectangle over the base still (like masked loop regions). Independent states stack (slipper row, door, bed 6) without making an edit for every combination. Each patch row below gives its region.
 - **Crop close-up**: the engine zooms into a region of a 4K still (at most 2×, so at least 1,366 px wide) for objects already in frame: notice board, door card, key board, framed rules, the 414 wall. 0 credits.
 - **Engine text and light**: door cards, floor numbers, exit-sign states (lit / flickering / dead via an emissive mask), banners, the 1999 notice board, CCTV timestamps, all documents and chat, the 23:30 beam, the frost-under-door creep, palm prints melting, the fog writing "楼下", steam, snow, breath, tube flicker, the PA mic's red light, lamp glow behind a curtain.
-- **Clip derivations**: reversed, ping-pong and retimed versions are built with ffmpeg. A clip is "graded" when it is reused with a darker colour grade for 4F, 414 or the basement.
+- **Clip derivations**: retimed, trimmed, ping-pong and graded versions are built with ffmpeg (`derive` in clips.json). The game uses no reversed clip (a reversed walk reads as walking backwards; POLISH_TODO 1) and only one ping-pong (`L_BED6_NET_PP`: breathing reads both ways). A "graded" clip is a reuse with a fade to black or a colour match (`T_DOOR_OUT_N`, `T_ST_DOWN_1F`, the CCTV `_M` grades).
 
-**Global layers.** The tension system's `GS_DRONE_LOW`, `GS_DRONE_HIGH`, `BR_HEARTBEAT`, `BR_PLAYER_CALM` and `BR_PLAYER_TENSE` play everywhere and are not repeated per location. Footsteps follow the floor surface (`FS_SLIPPER_TILE` on tile and terrazzo, `FS_STAIRS_UP` / `FS_STAIRS_DOWN`, `FS_WET_TILE` in the 水房, `FS_DUST_STEP` on 4F and in 414, `FS_SNOW_CRUNCH` outside); every transition clip carries its door, latch and step cues from the CC0 `DR_` and `FS_` sets as timestamps in clips.json.
+**Global layers.** The tension system's `GS_DRONE_LOW`, `GS_DRONE_HIGH`, `BR_HEARTBEAT`, `BR_PLAYER_CALM` and `BR_PLAYER_TENSE` play everywhere and are not repeated per location. Footsteps follow the location's floor `surface`: the engine plays `step_tile` (tile and terrazzo), `step_stairs` (the stairwell), `step_wet` (水房), `step_dust` (4F, 414), `step_concrete` (the basement) and `step_snow` (balcony, roof, outside) for turns, walks and exit clips. Each is one step cut at build time out of the generated sequences `FS_SLIPPER_TILE`, `FS_STAIRS_UP`, `FS_WET_TILE`, `FS_DUST_STEP`, `FS_STAIRS_DOWN` and `FS_SNOW_CRUNCH`. Transition clips carry their door and latch cues from the CC0 `DR_` set as timestamps in clips.json.
 
 **Reading a view entry.** Camera · In frame · Light (lit master; dark layer) · Motion (loop or depth parallax) · Hotspots (name → result, asset) · Exits (target view, clip, how derived) · Turns (procedural neighbours) · Variants (when → asset, region, change).
 
@@ -144,7 +144,7 @@ Tier-3 nudges (DESIGN §6.2) only ever open things early; they never close anyth
 
 ## 3. Navigation graph
 
-Arrows are exits (clips); `~` is a procedural turn; `>>` is a push-step. `(g)` = graded dark reuse, `(r)` = reversed, `(t)` = retimed.
+Arrows are exits (clips unless marked walk, fade or black dip); `~` is a procedural turn; `>>` is a push-step or walk. `(t)` = retimed. The game uses no reversed clips.
 
 ```
                                   V_BAL
@@ -162,20 +162,20 @@ Arrows are exits (clips); `~` is a procedural turn; `>>` is a push-step. `(g)` =
 
  Stairs: V_ST_DOWN --T_ST_DOWN--> V_ST_DOWN (one floor down, any floor; (t) for 3-2-1)
          V_ST_UP   --T_ST_UP----> V_ST_UP   (one floor up, any floor)
- 4F:     V_ST_GATE@4F --T_ST_TO_C (g)--> V_4F_WEST ~ V_4F_EAST ~ V_4F_DOOR
-         V_4F_WEST --T_C_WALK_W (g, cut at blackout)--> V_4F_WEST (next lap)
-         V_4F_WEST --S_TURN (g)--> V_4F_EAST          V_4F_EAST --T_C_TO_ST (g)--> V_ST_DOWN@4F
-         V_4F_DOOR --T_DOOR_IN (g)--> V_414_WINDOW ~ V_414_RIGHT ~ V_414_DOOR ~ V_414_LEFT
-         V_414_DOOR --T_DOOR_OUT (g)--> V_4F_EAST
+ 4F:     V_ST_GATE@4F --T_GATE_4F (unlock) / walk (gate open)--> V_4F_WEST ~ V_4F_EAST ~ V_4F_DOOR
+         V_4F_WEST --black dip--> V_4F_WEST (next lap)
+         V_4F_WEST --fade (turn back)--> V_4F_EAST          V_4F_EAST --walk + DR_GATE_IRON--> V_ST_DOWN@4F
+         V_4F_DOOR --walk + DR_DORM_OPEN--> V_414_WINDOW ~ V_414_RIGHT ~ V_414_DOOR ~ V_414_LEFT
+         V_414_DOOR --walk + DR_DORM_OPEN--> V_4F_EAST
  1F:     V_ST_DOWN@1F ~ V_HALL_DOORS ~ V_HALL_WINDOW ~ V_ST_UP@1F   (stair foot = hall, turns only)
-         V_HALL_WINDOW --T_HALL_OFFICE--> V_OFF_BACK ~ V_OFF_DESK ; back out: T_HALL_OFFICE (r)
+         V_HALL_WINDOW --T_HALL_OFFICE--> V_OFF_BACK ~ V_OFF_DESK ; back out: walk + DR_DORM_OPEN
          V_HALL_WINDOW >> V_LAUNDRY >> V_HALL_DOORS
- B1:     V_ST_DOWN@1F --T_ST_DOWN (g)--> V_B1_BUNKS ~ V_B1_STAIRS --T_ST_UP (g)--> V_ST_UP@1F
- Roof:   V_ST_UP@6F >> V_ROOF >> V_ST_DOWN@6F
+ B1:     V_ST_DOWN@1F --T_B1_DESCENT--> V_B1_BUNKS ~ V_B1_STAIRS --T_ST_UP_G (fades in from black)--> V_ST_UP@1F
+ Roof:   V_ST_UP@6F >> V_ROOF >> V_ST_DOWN@6F (walks)
  Ending: V_HALL_DOORS --SC_FRONTDOOR--> VAR_HALL_DOORS_OPEN --cut--> V_EXT_PORCH (dawn)
 ```
 
-**Generated transition clips in the whole graph: 9 Essential** (`T_DOOR_IN`, `T_DOOR_OUT`, `T_C_WALK_W`, `T_C_WALK_E`, `T_C_TO_ST`, `T_ST_TO_C`, `T_ST_DOWN`, `T_ST_UP`, `T_HALL_OFFICE`) serving 26 navigation edges, plus 8 push-steps and 2 story-turn uses (§7).
+**Generated transition clips in the whole graph: 9 Essential** (`T_DOOR_IN`, `T_DOOR_OUT`, `T_C_WALK_W`, `T_C_WALK_E`, `T_C_TO_ST`, `T_ST_TO_C`, `T_ST_DOWN`, `T_ST_UP`, `T_HALL_OFFICE`) and 3 Nice (`T_GATE_4F`, `T_BAL_DOOR`, `T_B1_DESCENT`), plus their derived copies, the push-steps and walks, and one story turn (`S_TURN`, 3F) (§7). `T_ROOF_DOOR` was never made: the roof door is a walk.
 
 ---
 
@@ -218,9 +218,9 @@ Breath positions (origin = room centre): bed 1 az 45 · bed 2 az 90 · bed 3 az 
 - **Camera:** mid-room just past beds 1 and 4, eye height 1.55 m, facing south.
 - **In frame:** both rows of iron 上床下桌 foreshortened toward the window: bed 3's closed curtain upper left; bed 6's bare slats upper right with a rolled straw mat and two suitcases; desks below with thermoses and basins; a wide window with frost in its lower corners and a bare tree outside; the glass balcony door to the right of the window; a cast-iron radiator under the sill; a clothes wire with hangers.
 - **Light:** lit master = 22:50, ceiling tube on, window blue-black. Dark: shader; ambient mask = window (snow glow, porch light from below left).
-- **Motion:** `L_302_TREE`, masked to the window [0.30, 0.12, 0.72, 0.55], 23:00–00:59. From 01:00 the loop holds its first frame (the tree freezes) and engine snow falls straight in the same region. Depth parallax elsewhere.
+- **Motion:** `L_302_TREE_SLOW` (a seamless forward loop, `L_302_TREE` slowed 1.5× to 6 s; no ping-pong), region [0.3752, 0.2668, 0.6052, 0.6833], 23:00–00:59. From 01:00 the loop is removed and the still (its first frame) holds: the tree freezes, and engine snow falls straight in the window. Depth parallax elsewhere.
 - **Hotspots:** window → look (the tree; at 03:00 the basketball stops); radiator → touch (warm), pipes; balcony door → exit; bed 6 corner → `C_BED6` (23:00 only, see V_302_RIGHT).
-- **Exits:** balcony door → `V_BAL`, push-step with `DR_SLIDING_DOOR` (Nice: `T_BAL_DOOR`).
+- **Exits:** balcony door → `V_BAL` via Nice `T_BAL_DOOR`; once bed 6's net is up (the clip's frame 0 shows the bare bed), a walk with `DR_SLIDING_DOOR`.
 - **Turns:** left → `V_302_LEFT`, right → `V_302_RIGHT`, back → `V_302_DOOR`.
 - **Variants (bed-6 region patches; the bed is at frame right):**
   - `VAR_302_WIN_NET` (00:00+; from 22:50 in loops): a yellowed 1999 蚊帐 hung on bed 6, closed.
@@ -248,7 +248,7 @@ Breath positions (origin = room centre): bed 1 az 45 · bed 2 az 90 · bed 3 az 
 - **In frame:** three upper bunks with closed 床帘 (bed 1 李佳怡 at left, bed 2 王小雨 middle, bed 3 孙婷 right); desks below with stacked textbooks, thermoses, a towel; metal ladders; basins and buckets.
 - **Light:** lit; dark: shader, ambient mask = phone glow behind bed 3's curtain (engine glow until about 01:00).
 - **Motion:** depth parallax. Nice: `L_302_CURTAINS` masked to the three curtains (cloth breathing in the window draft).
-- **Hotspots:** curtains 1–3 → listen (fingerprint logged to Notes 呼吸); long-press → pull (程一; rustle plus R09 or a groan; Nice `I_CURTAIN_PULL` into `VAR_302_LEFT_PULLED`).
+- **Hotspots:** curtains 1–3 → listen (fingerprint logged to Notes 呼吸); long-press → pull (程一; rustle plus R09 or a groan; a dissolve into `VAR_302_LEFT_PULLED`; `I_CURTAIN_PULL` was never made).
 - **Exits:** none. **Turns:** left → `V_302_DOOR`, right → `V_302_WINDOW`.
 - **Variants:** `VAR_302_LEFT_XY_OUT` (03:00, the real invitation; region [0.36, 0.08, 0.66, 0.60]): bed 2's curtain open, the quilt thrown back, the bed empty.
 
@@ -256,21 +256,21 @@ Breath positions (origin = room centre): bed 1 az 45 · bed 2 az 90 · bed 3 az 
 - **Camera:** mid-room, facing west.
 - **In frame:** bed 4 at right (周宁's; curtain tied open, quilt, charger; below it her desk with a thermos, a 暖水袋, a 错题本, the red scarf on the chair); bed 5 middle (马晓蕾, curtain closed); bed 6 at left by the window: bare slats, the rolled straw mat, two suitcases, frost along the slat ends; desk 6 below, empty, with tape over a crack in the wall; the floor in front of bed 6.
 - **Light:** lit; dark: shader, ambient mask = the window edge at far left.
-- **Motion:** `L_BED6_NET` from 00:00, masked to the net [0.02, 0.05, 0.34, 0.62], ping-pong. Before 00:00, depth parallax only.
+- **Motion:** the net breathing from 00:00: `L_BED6_NET_PP` (a ping-pong of `L_BED6_NET`), region [0.06, 0.06, 0.54, 0.5421] as measured on the accepted still. Before 00:00, depth parallax only.
 - **Hotspots:** bed 4 ladder → `躺下` (and in loops `躺下，等到下一个整点`); 周宁's desk → fill the 暖水袋 from the thermos (`OB_THERMOS_POUR`, `OB_HOTWATER_BOTTLE`); bed 5 → listen; bed 6 → `C_BED6` (23:00); from 00:00 bed 6 → listen (shiver) / pull (程一 break) / slide the 暖水袋 under the net (`bed6_warmed`).
 - **Exits:** none. **Turns:** left → `V_302_WINDOW`, right → `V_302_DOOR`.
 - **Variants:**
   - `VAR_302_RIGHT_NET` (00:00+; bed-6 region): the 1999 net hung and closed.
   - `DRK_302_RIGHT_SIL` (01:00–02:59, dark layer only): the knees-up silhouette inside the net.
   - `VAR_302_RIGHT_PRINTS` (03:00+, or 01:00+ if a 水房 tap was left running; floor region [0.00, 0.70, 0.60, 1.00]): small wet cotton-shoe prints that stop at the foot of bed 6.
-  - `VAR_302_RIGHT_NETDOWN` (`bed6_curtain_pulled`): the net collapsed on frosted slats. Essential: a hard cut with `OB_NET_RUSTLE`; Nice: `I_NET_PULL`. Nice `S_NET_SIL` (masked to the net, dark layer only) lets the silhouette shift once while watched.
+  - `VAR_302_RIGHT_NETDOWN` (`bed6_curtain_pulled`): the net collapsed on frosted slats. A cut with `OB_NET_RUSTLE` (`I_NET_PULL` was never made). Nice `S_NET_SIL` (masked to the net, dark layer only) lets the silhouette shift once while watched.
   - `VAR_302_RIGHT_BED4SHUT` (`toilet_fake = followed`, until opened; bed-4 region): 周宁's own curtain drawn shut, breathing behind it. Opening it crossfades to the base (an empty pillow).
   - `VAR_302_RIGHT_DAWN` (ending 1 coda; full frame, dawn, tubes on): the net gone; on bed 6's bare slats the thermos from the step, cap off, steaming (engine steam). Nice `VAR_302_RIGHT_DAWN_BOTTLE` adds the 暖水袋 when `bed6_warmed`.
   - `VAR_302_RIGHT_END2A` (ending 2a, morning): bed 4 bare slats, no curtain, an empty desk.
   - `VAR_302_RIGHT_END2B` (ending 2b, an edit of END2A): as 2a, and bed 6 made up with a faded blue quilt.
   - Nice `VAR_302_RIGHT_BOTTLE` (`bed6_warmed`): the corner of the 暖水袋 under the net's hem.
 
-**Close-ups in 302:** `C_LOCKER` (inside 周宁's locker door: a blank laminated A4 sheet with masking-tape strips around it, a towel hook; the engine renders every hand of the 守则 on it; back out with `I_LOCKER` reversed, the door swinging shut) · `C_BED6` (bed 6 from its ladder: frosted slat ends, straw mat, suitcases; 23:00 only) · Nice `C_BED6_NET`, `C_DESK4`.
+**Close-ups in 302:** `C_LOCKER` (inside 周宁's locker door: a blank laminated A4 sheet with masking-tape strips around it, a towel hook; the engine renders every hand of the 守则 on it; back out with a crossfade to `V_302_DOOR` and the `DR_LOCKER` door sound; no reversed clip) · `C_BED6` (bed 6 from its ladder: frosted slat ends, straw mat, suitcases; 23:00 only) · Nice `C_BED6_NET`, `C_DESK4`.
 
 ### 4.2 Balcony (阳台)
 
@@ -295,8 +295,8 @@ Breath positions (origin = room centre): bed 1 az 45 · bed 2 az 90 · bed 3 az 
 #### V_BAL — over the entrance yard (DESIGN M05)
 - **Camera:** at the balcony rail, facing south-east and slightly down.
 - **In frame:** two lines of hanging laundry in the foreground (dark padded jackets, school tracksuits, long trousers, hanging like standing people); a rusted rail with snow on it; below, the snowed entrance yard, the porch roof and the yellow porch light at lower left, the thermos on the step as a small glint; the dark 操场 and the far school-gate lamp at right.
-- **Light:** lit master = the near laundry as if under the phone torch, the yard lit by snow glow and the porch lamp. Dark: shader; ambient mask = porch light pool, gate lamp, snow surfaces (held at 60%). Nice `DRK_BAL` if the shader's dark reads flat.
-- **Motion:** `L_BAL_CLOTHES` masked to the laundry [0.00, 0.00, 0.70, 0.65], 23:00–00:59. From 01:00 the still holds. `S_BAL_ONESHIRT` (derived, 0 credits): the same loop masked to a single shirt, played once per visit after 01:00, in dead air.
+- **Light:** lit master = the near laundry as if under the phone torch, the yard lit by snow glow and the porch lamp. Dark: shader; ambient mask = porch light pool, gate lamp, snow surfaces (held at 60%). `DRK_BAL` (dark: image) is rebuilt from `v_bal` relit to the generated dark edit, so the dark still, the loop and `T_BAL_DOOR` hang the same laundry.
+- **Motion:** `L_BAL_CLOTHES` masked to the laundry [0.00, 0.00, 0.70, 0.65], 23:00–00:59. From 01:00 the still holds (`S_BAL_ONESHIRT`, a single shirt moving once in dead air, was never built).
 - **Hotspots:** porch light and thermos → look (Notes: 楼下门口的灯亮着，台阶上有个暖壶); laundry → touch (frozen stiff after 01:00). Entering triggers queued signal-2 chat.
 - **Exits:** back in → `V_302_DOOR`, push-step with `DR_SLIDING_DOOR` (stepping in from the balcony faces the door).
 - **Turns:** none. **Variants:** none (dawn by shader).
@@ -347,7 +347,7 @@ Breath positions (origin = room centre): bed 1 az 45 · bed 2 az 90 · bed 3 az 
 - **Motion:** depth parallax; tube flicker.
 - **Hotspots:** notice board → crop close-up `C_BOARD` with engine text: the 守则 photocopy and the timetable (班主任查寝22:40 · 宿管点名23:00 · 宿管查寝23:30, 年级主任 马卫东); 302's door edge → turn to `V_C_DOOR`.
 - **Exits:** walk west → `V_WR_TAPS` via `T_C_WALK_W` (23:00; at 00:00 only once the loop is broken; 01:00+).
-- **The 00:00 loop (`loop3f_broken = false`).** Walking west plays `T_C_WALK_W`; at 1.6 s the tubes black out (`OS_TUBE_CLUNK_ON` reversed as a ballast thunk, engine black for 0.8 s) and the view returns to `V_C_WEST` in the next lap state:
+- **The 00:00 loop (`loop3f_broken = false`).** Walking west plays `T_C_WALK_W_LAP` (the first 1.6 s of `T_C_WALK_W`): a tube flickers, the clip fades to black over its last 0.4 s, 0.8 s of black, and the view returns to `V_C_WEST` in the next lap state:
   - **Lap 1:** base still; X2 lit; the board carries the 1999 量化考核表 ("一九九九年一月　三〇二：扣2分　事由：夜不归宿1人").
   - **Lap 2:** base still; X2 flickering; a draft 通报批评 taped over 302's 流动红旗 (engine paper quad on the door edge); three echo-less footstep sets begin behind. Nice: `S_FIGURE_FAR`, a small figure crossing the corridor's far end (masked region).
   - **Lap 3:** `VAR_C_WEST_1999`; X2 dead; the footsteps at your back; the pipes stop and the view drifts, inviting the turn. Turning plays `S_TURN` to `V_C_EAST`: JS1 (engine flare into the lens, `GS_FLARE_STINGER`, D01), darkness, then the empty 2019 corridor with X1 lit behind. `loop3f_broken` is set. With jump scares off, the engine replaces the flare with slow far beams and D01 passes through at talking distance.
@@ -447,7 +447,7 @@ Breath positions (origin = room centre): bed 1 az 45 · bed 2 az 90 · bed 3 az 
 - **Light:** lit master = stair tube on (22:50). Dark: shader; ambient mask = the half-landing window (snow light) and the exit arrow.
 - **Motion:** depth parallax.
 - **Hotspots:** flight → down; half-landing window → look (signal 2 on the 3F and 2F windows).
-- **Exits:** down → `V_ST_DOWN` one floor lower via `T_ST_DOWN`. Compressed descents (the first 01:00 descent, which shows "3" twice before 2 and 1; the 04:44 late route 4·3·2·1) retime it to 2.2 s per floor with engine floor-number flashes. At 1F, down → `V_B1_BUNKS` via `T_ST_DOWN` (graded, darkness handoff; Nice `T_B1_DESCENT`).
+- **Exits:** down → `V_ST_DOWN` one floor lower via `T_ST_DOWN`. Compressed descents (the first 01:00 descent, which shows "3" twice before 2 and 1; the 04:44 late route 4·3·2·1) retime it to 2.2 s per floor with engine floor-number flashes. Arriving at 1F uses `T_ST_DOWN_1F` / `T_ST_DOWN_FAST_1F` (fading to black onto the basement-flight landing). At 1F, down → `V_B1_BUNKS` via Nice `T_B1_DESCENT`.
 - **Turns:** back → `V_ST_UP`, side → `V_ST_GATE` (at 1F the turns go to the hall views instead, §4.6).
 - **Variants:**
   - `VAR_ST_DOWN_PRINTS` (03:00+ on every flight from 1F to 3F; at 02:00 the engine reveals them a few at a time): small wet cotton-shoe prints coming up the steps.
@@ -456,19 +456,19 @@ Breath positions (origin = room centre): bed 1 az 45 · bed 2 az 90 · bed 3 az 
 #### V_ST_UP — a landing, looking up the next flight (DESIGN M13); start and arrival of `T_ST_UP`
 - **Camera:** at the foot of the up flight, facing up. **In frame:** the flight rising to the half-landing and its window; rail; blank stencil panel.
 - **Light / motion:** as `V_ST_DOWN`.
-- **Hotspots:** flight → up. **Exits:** up → `V_ST_UP` one floor higher via `T_ST_UP` (3F→6F retimed 2.2 s per floor); at 6F, the roof door → `V_ROOF`, push-step (03:00+; Nice `T_ROOF_DOOR`).
+- **Hotspots:** flight → up. **Exits:** up → `V_ST_UP` one floor higher via `T_ST_UP` (3F→6F retimed 2.2 s per floor); at 6F, the roof door → `V_ROOF`, a walk (03:00+; `T_ROOF_DOOR` was never made).
 - **Turns:** back → `V_ST_DOWN`, side → `V_ST_GATE`.
 - **Variants:**
   - `VAR_ST_UP_6F` (6F): the last flight ends at a steel roof door with a hasp and padlock; snow dust under the door.
   - `VAR_ST_UP_6F_OPEN` (03:00+): the padlock hanging open, the door a finger's width ajar, a line of blown snow on the top step.
-  - At 1F: the base still with the hall banner as an engine-text red quad across the top of the frame ("冲刺高考　决胜六月"; during 1999 intrusions "热烈欢迎省教育厅评估验收组莅临我校").
+  - At 1F: the base still with the hall banner as an engine-text red quad across the top of the frame ("冲刺高考　决胜六月"; during 1999 intrusions "热烈欢迎省教委评估验收组莅临我校", the 1999 name of the provincial office).
 
 #### V_ST_GATE — the floor gate from the landing
 - **Camera:** on the landing, facing the corridor mouth.
 - **In frame:** an iron grille gate with a chain and padlock; the corridor beyond receding dark; X1 above it on the corridor side; the blank floor-number panel beside it.
 - **Light:** lit; dark: shader, ambient mask = X1 and (3F only) the corridor tube pool.
 - **Hotspots:** gate → through (open) or rattle (chained); 4F padlock → key.
-- **Exits:** 3F: through → `V_C_WEST` via `T_ST_TO_C`. 4F (open): through → `V_4F_WEST` via `T_ST_TO_C` graded (darkness handoff; Nice `T_GATE_4F`).
+- **Exits:** 3F: through → `V_C_WEST` via `T_ST_TO_C`. 4F: unlocking with the key plays Nice `T_GATE_4F` into `V_4F_WEST`; once the gate is open (or dropped by the fallback), a walk with `DR_GATE_IRON`.
 - **Turns:** → `V_ST_DOWN`, `V_ST_UP`.
 - **Variants:**
   - Base: chained (2F, 5F, 6F all night).
@@ -548,7 +548,7 @@ Breath positions (origin = room centre): bed 1 az 45 · bed 2 az 90 · bed 3 az 
 - **Light:** lit master = desk lamp on (01:00). Dark: shader; ambient mask = heater glow, the CCTV spill from the left, and from 04:44 a lamp glow behind the curtain (engine).
 - **Motion:** depth parallax; heater-glow flicker (engine).
 - **Hotspots:** key board → crop close-up (engine tags, the 四楼 tag worn shiny); 四楼 key → take (02:00+, `key_4f = taken`); coat → touch; back-room curtain → (04:44+) listen or speak: V13, split at [三〇二的]. It never opens.
-- **Exits:** door → `V_HALL_WINDOW` via `T_HALL_OFFICE` reversed (stepping back out of the door).
+- **Exits:** door → `V_HALL_WINDOW`, a forward procedural walk with `DR_DORM_OPEN` (no reversed clip; the exit area keeps clear of the coat).
 - **Turns:** back → `V_OFF_DESK`.
 - **Variants:** base = key on its hook (02:00+). `VAR_OFF_BACK_NOKEY` (01:00, and after the key is taken; hook region): the 四楼 hook empty.
 
@@ -610,7 +610,7 @@ Breath positions (origin = room centre): bed 1 az 45 · bed 2 az 90 · bed 3 az 
 | `OS_PIPE_KNOCK` (louder here) | all | az 90, el 30, 4 m | 20–40 | — |
 | `MV_BED_CREAK` (a stacked bunk settling) | all | az 240–300, 4–10 m | 60–180 | — |
 
-#### V_B1_BUNKS — the storage (DESIGN M19); arrival of `T_ST_DOWN` (graded)
+#### V_B1_BUNKS — the storage (DESIGN M19); arrival of `T_B1_DESCENT`
 - **Camera:** at the foot of the basement stairs, facing west into the storage.
 - **In frame:** rows of iron bunks stacked three high, rust on the frames; aluminium asset tags (blank, engine text) on the nearest stack; cardboard archive boxes on a lower bunk; a wooden ladder leaning on a stack (a bare area for the carving); cobwebs; a dead bulb on a cord; pipes along the ceiling; the boiler room's iron door at left.
 - **Light:** the space is unlit, so the lit master is the torch-lit look. Dark: near-black shader; ambient mask = the line of light under the boiler door (engine, 01:00–01:40) and the hall light falling from the stairs behind.
@@ -621,7 +621,7 @@ Breath positions (origin = room centre): bed 1 az 45 · bed 2 az 90 · bed 3 az 
 #### V_B1_STAIRS — the basement flight, looking up (DESIGN M18); backed by `VAR_B1_STAIRS`, an edit of `V_ST_UP`
 - **Camera:** at the foot of the basement flight, facing up. **In frame:** rough concrete steps, lagged pipes on the ceiling, the open iron gate at the top with warm hall light spilling down; no window.
 - **Light:** dark shader with the hall spill as ambient mask. **Motion:** depth parallax (own depth map).
-- **Exits:** up → `V_ST_UP@1F` via `T_ST_UP` (graded start). **Turns:** back → `V_B1_BUNKS`.
+- **Exits:** up → `V_ST_UP@1F` via `T_ST_UP_G` (`T_ST_UP` fading in from black). **Turns:** back → `V_B1_BUNKS`.
 
 **Close-up:** `C_BUNKTAG` (the carved ladder rung beside a bunk-frame tag, 2K).
 
@@ -642,28 +642,28 @@ Breath positions (origin = room centre): bed 1 az 45 · bed 2 az 90 · bed 3 az 
 | `DR_CHAIN_RATTLE` (the gate behind you) | 03:00+ | az 90, 15 m | 120–300 | — |
 | `OS_TUBE_FLICKER` (a dead tube trying) | lap 2 | overhead, 3 m | 10–30 | — |
 
-#### V_4F_WEST — backed by `VAR_4F_WEST` (an edit of `V_C_WEST`); arrival of `T_ST_TO_C` (graded)
+#### V_4F_WEST — backed by `VAR_4F_WEST` (an edit of `V_C_WEST`); arrival of `T_GATE_4F` (unlocking) or a walk through the open gate
 - **Camera:** as `V_C_WEST`.
 - **In frame:** the same corridor, dead: tubes dark or hanging; battery 安全出口 signs; a 封条 pasted across every door (aged; engine text "封"); a 危房 tape barrier across a long crack in the floor and wall; a faded slogan strip high on the wall, "苦战一百天" (generated text, nothing depends on it); dust drifts, cardboard boxes, a broken chair.
 - **Light:** unlit space, so the lit master is the torch-lit look; dark: near-black; ambient mask = the exit signs.
 - **Motion:** depth parallax; dust motes in the beam (engine).
-- **The 03:00 loop.** Walking west plays `T_C_WALK_W` graded and cut at a blackout, returning to this view:
+- **The 03:00 loop.** Walking west is a dip to black (no footage: the 3F walk would show lit 3F dressing under the torch), returning to this view:
   - Lap 1: `VAR_4F_WEST`, X2 lit.
   - Lap 2: `VAR_4F_WEST_TORN` (one door's 封条 torn and hanging), X2 flickering.
-  - Lap 3: `VAR_4F_WEST_TORN`, X2 dead, silence, the knock from behind. Turning plays `S_TURN` graded (Nice: `S_TURN_4F`) to `V_4F_EAST` with `VAR_4F_EAST_AJAR`.
+  - Lap 3: `VAR_4F_WEST_TORN`, X2 dead, silence, the knock from behind. Turning back is a fade to `V_4F_EAST` with `VAR_4F_EAST_AJAR` (`S_TURN_4F` was never made).
   - With `bed6_warmed`, the turn is offered after lap 1 and the door is already open (Notes: "门开着。").
   - Tier 3 or 04:44: straightened; walking west is blocked by the 危房 barrier.
 - **Turns:** back → `V_4F_EAST`; left → `V_4F_DOOR` only once the loop is broken (before that, turns go west↔east only).
 
-#### V_4F_EAST — backed by `VAR_4F_EAST` (an edit of `V_C_EAST`); arrival of `S_TURN` (graded) and `T_DOOR_OUT` (graded)
+#### V_4F_EAST — backed by `VAR_4F_EAST` (an edit of `V_C_EAST`); arrival of the turn-back fade and the walk out of 414
 - **In frame:** the 4F dressing looking back east to the gate (chains piled on the floor, gate ajar), the battery X1, and the nearest south door (414) sealed with 封条 at the right.
-- **Exits:** gate → `V_ST_DOWN@4F` via `T_C_TO_ST` graded (retimed to 1.5 s on the 04:44 late route, when the corridor is short).
+- **Exits:** gate → `V_ST_DOWN@4F`, a walk with `DR_GATE_IRON` (the same on the 04:44 late route).
 - **Turns:** back → `V_4F_WEST`; right → `V_4F_DOOR` (after the loop).
 - **Variants:** `VAR_4F_EAST_AJAR` (after the loop; door region): 414's door ajar, its 封条 torn, cold black beyond, small cotton-shoe prints in the dust leading in. JS3 at 04:44: the lit master flashes full-frame for three frames, twice (the tubes come on for the first time in years and die).
 
 #### V_4F_DOOR — backed by `VAR_4F_DOOR` (an edit of `V_C_DOOR`)
 - **In frame:** 414's door straight on: blank plate (engine "414"), the 封条 torn down the middle, the door open a hand's width onto black, dust, prints.
-- **Exits:** door → `V_414_WINDOW` via `T_DOOR_IN` graded (darkness handoff).
+- **Exits:** door → `V_414_WINDOW`, a walk with `DR_DORM_OPEN`.
 - **Turns:** left → `V_4F_EAST`, right → `V_4F_WEST`.
 
 ### 4.11 Room 414 (四一四): edits of 302's shell in its 1999 state
@@ -682,7 +682,7 @@ Breath positions (origin = room centre): bed 1 az 45 · bed 2 az 90 · bed 3 az 
 | `OS_SETTLE_CREAK` | 03:00+ | any az, 3–6 m | 90–200 | — |
 | `OS_SNOW_SLIDE` | 03:00+ | az 180, 4 m | 120–240 | glass |
 
-#### V_414_WINDOW — backed by `VAR_414_WINDOW` (an edit of `V_302_WINDOW`); arrival of `T_DOOR_IN` (graded)
+#### V_414_WINDOW — backed by `VAR_414_WINDOW` (an edit of `V_302_WINDOW`); arrival of the walk in from `V_4F_DOOR`
 - **In frame:** 302's shell in 1999: iron 上下铺 double bunks without curtains along both walls, boxes and rolled bedding piled on them; wooden desks with peeling yellow paint; the window furred with thick ice ferns, the dead tree beyond; a 1999 wall calendar (blank grid; engine crosses it off to the 20th); a small countdown card on a desk (engine text "距高考还有168天"); the radiator cold and dusty.
 - **Light:** unlit; torch-lit lit master; dark: near-black, ambient mask = the frosted window.
 - **Motion:** depth parallax (own depth map); dust in the beam.
@@ -701,9 +701,9 @@ Breath positions (origin = room centre): bed 1 az 45 · bed 2 az 90 · bed 3 az 
 - **Turns:** left → `V_414_DOOR`, right → `V_414_WINDOW`.
 - **Variants:** `VAR_414_LEFT_BASINDOWN` (after the 03:20 fall; basin region): the basin upside down on the floor. Nice: `S_BASIN` shows the slide if the player is looking.
 
-#### V_414_DOOR — backed by `VAR_414_DOOR` (an edit of `V_302_DOOR`); start of `T_DOOR_OUT` (graded)
+#### V_414_DOOR — backed by `VAR_414_DOOR` (an edit of `V_302_DOOR`); start of the walk out
 - **In frame:** the door from inside, open on the black corridor; no slippers; a blank 1999 duty-roster frame; a broom.
-- **Exits:** door → `V_4F_EAST` via `T_DOOR_OUT` graded. Stepping out holding the tin jumps the clock from 03:3x to 04:44, runs the 10-s drop, and fires JS3 on arrival.
+- **Exits:** door → `V_4F_EAST`, a walk with `DR_DORM_OPEN`. Stepping out holding the tin jumps the clock from 03:3x to 04:44, runs the 10-s drop, and fires JS3 on arrival.
 - **Turns:** left → `V_414_RIGHT`, right → `V_414_LEFT`, back → `V_414_WINDOW`.
 
 **Close-ups in 414:** `C_414_DESK6` (desk 6's front at seated height: the drawer and its small brass pull, the frozen mug's base, the chair edge, prints in the dust) · `C_TIN` (the drawer pulled out and the biscuit tin open, its contents laid flat: a card, a folded page, a note, an envelope, a red notebook, a clipping; every surface blank for the engine's documents) · `C_TEXTBOX` (a cardboard box of old textbooks, a rectangle cut out of every cover where the name label was).
@@ -793,22 +793,25 @@ Textures for the document reader and overlays: `TX_LAMINATE` (守则), `TX_LEDGE
 
 ## 7. Clip reuse
 
-Every generated transition and the number of graph edges it serves. Push-steps (8 edges: 302↔balcony, 水房↔厕所, hall↔laundry, 6F↔rooftop) and procedural turns cost nothing.
+Every generated transition and the graph edges it serves, as built. Push-steps and walks (302↔balcony once the net is up, 水房↔厕所, hall↔laundry, 6F↔rooftop, the office exit, 4F and 414) and procedural turns cost nothing. 3F footage is never reused on 4F or in 414.
 
-| Clip | Start → end still | Edges served | Derivations |
+| Clip | Start → end still | Edges served | Derived copies |
 |---|---|---|---|
-| `T_DOOR_IN` | `V_C_DOOR` → `V_302_WINDOW` | 302 entry; 414 entry (`V_4F_DOOR` → `V_414_WINDOW`) | graded for 414 |
-| `T_DOOR_OUT` | `V_302_DOOR` → `V_C_EAST` | leave 302; leave 414 (→ `V_4F_EAST`, then JS3) | graded for 414 |
-| `T_C_WALK_W` | `V_C_WEST` → `V_WR_TAPS` | to the 水房; every 3F loop lap; every 4F loop lap | cut at 1.6 s into the blackout for laps; graded for 4F |
-| `T_C_WALK_E` | `V_WR_OUT` → `V_C_DOOR` | 水房 back to 302's door | retimed 3 s |
-| `T_C_TO_ST` | `V_C_EAST` → `V_ST_DOWN` | 3F → stairs; 4F → stairs | graded for 4F; retimed 1.5 s on the late route |
-| `T_ST_TO_C` | `V_ST_GATE` → `V_C_WEST` | stairs → 3F; stairs → 4F | graded for 4F |
-| `T_ST_DOWN` | `V_ST_DOWN` → `V_ST_DOWN` | 6→5, 5→4, 4→3, 3→2, 2→1 (hall), 1→B1 | retimed 2.2 s per floor for compressed descents; graded for B1 |
-| `T_ST_UP` | `V_ST_UP` → `V_ST_UP` | B1→1, 1→2, 2→3, 3→4, 4→5, 5→6 | retimed 2.2 s per floor; graded start from B1 |
-| `T_HALL_OFFICE` | `V_HALL_WINDOW` → `V_OFF_BACK` | into the office; out of the office | reversed for the exit |
-| `S_TURN` (story) | `VAR_C_WEST_1999` → `V_C_EAST` | JS1 turn on 3F; the 4F turn | graded for 4F |
+| `T_DOOR_IN` | `V_C_DOOR` → `V_302_WINDOW` | 302 entry | `T_DOOR_IN_N` (fades to black: arrival at bed 6's net states) |
+| `T_DOOR_OUT` | `V_302_DOOR` → `V_C_EAST` | leave 302 | `T_DOOR_OUT_N` (fades to black: arrival at the open floor gate from 01:00) |
+| `T_C_WALK_W` | `V_C_WEST` → `V_WR_TAPS` | to the 水房; every 3F loop lap | `T_C_WALK_W_LAP` (first 1.6 s, fade to black) |
+| `T_C_WALK_E` | `V_WR_OUT` → `V_C_DOOR` | 水房 back to 302's door | retimed 3 s by the normal build |
+| `T_C_TO_ST` | `V_C_EAST` → `V_ST_DOWN` | 3F → stairs | — |
+| `T_ST_TO_C` | `V_ST_GATE` → `V_C_WEST` | stairs → 3F | — |
+| `T_ST_DOWN` | `V_ST_DOWN` → `V_ST_DOWN` | 6→5, 5→4, 4→3, 3→2, 2→1 (hall) | `T_ST_DOWN_FAST` (2.2 s, compressed descents); `T_ST_DOWN_1F` / `T_ST_DOWN_FAST_1F` (fade to black onto the 1F landing) |
+| `T_ST_UP` | `V_ST_UP` → `V_ST_UP` | 1→2, 2→3, 3→4, 4→5, 5→6 | `T_ST_UP_FAST` (2.2 s); `T_ST_UP_G` (fades in from black: B1→1) |
+| `T_HALL_OFFICE` | `V_HALL_WINDOW` → `V_OFF_BACK` | into the office (out is a walk) | — |
+| Nice `T_GATE_4F` | `VAR_ST_GATE_4F` → `VAR_4F_WEST` | unlocking the 4F gate (once open, a walk) | — |
+| Nice `T_BAL_DOOR` | `V_302_WINDOW` → `V_BAL` | 302 → balcony before the net is up | — |
+| Nice `T_B1_DESCENT` | `VAR_ST_DOWN_1F` → `V_B1_BUNKS` | 1F → basement | — |
+| `S_TURN` (story) | `VAR_C_WEST_1999` → `V_C_EAST` | the JS1 turn on 3F | — |
 
-**Total: 9 transition clips serve 26 navigation edges** (plus 2 story-turn uses and 8 push-steps). Floors 2, 5 and 6 never need a still of their own: they are the same landing stills with an engine floor number, and their corridors are only glimpsed through chained gates.
+Floors 2, 5 and 6 never need a still of their own: they are the same landing stills with an engine floor number, and their corridors are only glimpsed through chained gates.
 
 ---
 
@@ -831,10 +834,10 @@ Every generated transition and the number of graph edges it serves. Push-steps (
 | M24 / M25 | `FEED_HALL` / `FEED_C3` |
 | T01 / T02 / T03 / T04 | `T_DOOR_IN` / `T_DOOR_OUT` / `T_C_WALK_W` / `T_C_WALK_E` |
 | T05 / T06 | `T_ST_UP` / `T_ST_DOWN` |
-| T07 | `T_ST_TO_C` (and its partner `T_C_TO_ST`). DESIGN §6.1's "414 → stairwell (T07 reversed)" becomes `T_DOOR_OUT` (graded) + `T_C_TO_ST` (graded, retimed 1.5 s): four short clips from 414 to the office instead of three, still about 10 s of clip time against 12.3 real minutes. |
+| T07 | `T_ST_TO_C` (and its partner `T_C_TO_ST`). DESIGN §6.1's "414 → stairwell (T07 reversed)" becomes two walks (414 → `V_4F_EAST` → the gate), then `T_ST_DOWN_FAST` floor by floor and `T_HALL_OFFICE`: well under a minute against 12.3 real minutes. |
 | T08 | `T_HALL_OFFICE` |
-| T09 / T10 | Nice `T_GATE_4F` / Nice `T_ROOF_DOOR` (Essential: crossfade with chain foley / push-step) |
+| T09 / T10 | Nice `T_GATE_4F` (unlocking; a walk once open) / a walk to the roof (`T_ROOF_DOOR` was never made) |
 | S01 / S04 / S06 | `S_TURN` / `S_HANDLE` / `S_CCTV_1999` |
-| L01 / L02 / L03 | `L_302_TREE` / `L_BAL_CLOTHES` / `L_BED6_NET` |
+| L01 / L02 / L03 | `L_302_TREE_SLOW` (a 1.5× slower retime of `L_302_TREE`) / `L_BAL_CLOTHES` / `L_BED6_NET_PP` |
 | I01 / I02 | `I_LOCKER` / `I_DRAWER_414` |
 | X01 (the ending clip) | `SC_FRONTDOOR` |

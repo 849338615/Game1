@@ -1150,32 +1150,32 @@
     "timingSource": "estimated from speech segments (phrase level)"
   },
   "V17": {
-    "durationSec": 6.43,
+    "durationSec": 12.43,
     "words": [
       {
         "text": "〔呼吸〕",
-        "start": 0.06,
-        "end": 0.29,
+        "start": 6.06,
+        "end": 6.29,
         "event": true
       },
       {
         "text": "……六号床。",
-        "start": 1.89,
-        "end": 3.01
+        "start": 7.89,
+        "end": 9.01
       },
       {
         "text": "〔呼吸〕",
-        "start": 4.33,
-        "end": 4.67,
+        "start": 10.33,
+        "end": 10.67,
         "event": true
       },
       {
         "text": "……许静。",
-        "start": 5.55,
-        "end": 6.35
+        "start": 11.55,
+        "end": 12.35
       }
     ],
-    "timingSource": "estimated from speech segments (phrase level)"
+    "timingSource": "estimated from speech segments (phrase level); the game file has a built 6.0 s pre-roll (scripts/lib/derived-audio.ts AUDIO_PREROLLS), times shifted by +6.0 s"
   },
   "V19": {
     "durationSec": 5.29,
@@ -2660,90 +2660,60 @@
     "timingSource": "ElevenLabs alignment (word level)"
   },
   "A01": {
-    "durationSec": 6.99,
+    "durationSec": 4.19,
     "words": [
       {
-        "text": "今天",
-        "start": 0.1,
-        "end": 0.5
-      },
-      {
-        "text": "夜间",
-        "start": 0.5,
-        "end": 0.9
-      },
-      {
-        "text": "到",
-        "start": 0.9,
-        "end": 1.14
-      },
-      {
-        "text": "明天",
-        "start": 1.14,
-        "end": 1.54
-      },
-      {
-        "text": "白天，",
-        "start": 1.54,
-        "end": 2.34
-      },
-      {
-        "text": "晴，",
-        "start": 2.34,
-        "end": 2.9
-      },
-      {
         "text": "后",
-        "start": 2.9,
-        "end": 3.14
+        "start": 0.1,
+        "end": 0.34
       },
       {
         "text": "半夜",
-        "start": 3.14,
-        "end": 3.54
+        "start": 0.34,
+        "end": 0.74
       },
       {
         "text": "风力",
-        "start": 3.54,
-        "end": 3.94
+        "start": 0.74,
+        "end": 1.14
       },
       {
         "text": "减弱，",
-        "start": 3.94,
-        "end": 4.5
+        "start": 1.14,
+        "end": 1.7
       },
       {
         "text": "无",
-        "start": 4.5,
-        "end": 4.66
+        "start": 1.7,
+        "end": 1.86
       },
       {
         "text": "风，",
-        "start": 4.66,
-        "end": 5.22
+        "start": 1.86,
+        "end": 2.42
       },
       {
         "text": "最低气温",
-        "start": 5.22,
-        "end": 6.02
+        "start": 2.42,
+        "end": 3.22
       },
       {
         "text": "零下",
-        "start": 6.02,
-        "end": 6.42
+        "start": 3.22,
+        "end": 3.62
       },
       {
         "text": "二十",
-        "start": 6.42,
-        "end": 6.66
+        "start": 3.62,
+        "end": 3.86
       },
       {
         "text": "二度……",
-        "start": 6.66,
-        "end": 6.98
+        "start": 3.86,
+        "end": 4.18
       }
     ],
-    "timingSource": "ElevenLabs alignment (word level)"
+    "timingSource": "ElevenLabs alignment (word level); trimmed by the asset build to start at 2.80 s of the raw (scripts/lib/derived-audio.ts), times shifted by −2.80 s"
   },
   "A02": {
     "durationSec": 6.06,

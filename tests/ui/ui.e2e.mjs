@@ -127,7 +127,7 @@ async function landscape(browser) {
   const convo = await page.evaluate(() => document.querySelector('.ui-convo')?.innerText ?? '')
   check(convo.includes('（已注销）'), 'deleted account carries the marker')
   check(await has(page, '.ui-msg.ghost .ui-avatar.deleted'), 'deleted account has the grey placeholder avatar')
-  check(convo.includes('许静撤回了一条消息'), 'recalled message shown as a system line')
+  check(convo.includes('“许静”撤回了一条消息'), 'recalled message shown as a system line')
   check(await has(page, '[data-ui=msg-system]'), 'system message line')
   check(await has(page, '.ui-chat-img img'), 'image message')
   await page.evaluate(() => window.__t.chat(7))

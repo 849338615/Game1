@@ -5,13 +5,14 @@
  *   video  → 1440x1080 (or region size) 30 fps H.264 High CRF 20, retimed to clip.duration, loop seam fix
  *   audio  → AAC 48 kHz, two-pass EBU R128 loudness normalization, mono when positional, loop crossfade
  */
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, renameSync, unlinkSync } from 'node:fs'
 import { dirname } from 'node:path'
 import sharp from 'sharp'
 import type { Rect } from '../../src/content/schema'
 import { FPS, VIDEO_H, VIDEO_W, audioEncodeArgs, isRegion, regionSize, x264Args } from './ffmpeg'
 import { writeImage } from './ph-images'
 import { applyRetouch, type Retouch } from './retouch'
+import { cutFilter, resolveCutSrc, type AudioCut } from './derived-audio'
 import { extOf } from './paths'
 import { probeAudio, probeDuration, probeVideo, run, runBuffer, runOk } from './proc'
 import type { AssetRole } from './refs'
@@ -181,4 +182,78 @@ export async function buildAudio(raw: string, out: string, opts: { target: numbe
     await runOk('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', raw, '-vn', '-af', filter, '-ar', String(SR), '-ac', String(channels), ...audioEncodeArgs(ext, channels), out], { timeoutMs: 600000 })
   }
   return { lufs }
+}
+
+// ------------------------------------------------------------------ audio cut from a longer raw (scripts/lib/derived-audio.ts)
+
+/**
+ * Build a span of a raw: the span gets the gain the whole raw would get from the loudness normalization (so a footstep
+ * cut from a step sequence sits at the level of the sequence), limited to a −1.5 dB peak.
+ */
+export async function buildCutAudio(cut: AudioCut, out: string, opts: { target: number; mono: boolean }): Promise<void> {
+  const src = resolveCutSrc(cut.src)
+  const info = await probeAudio(src)
+  if (!info) throw new Error('no audio stream')
+  const channels = opts.mono ? 1 : Math.min(2, info.channels)
+  const dur = info.duration > 0 ? info.duration : (await probeDuration(src)) ?? 0
+  const p1 = await run('ffmpeg', ['-hide_banner', '-nostats', '-i', src, '-vn', '-ac', String(channels), '-af', `loudnorm=I=${opts.target}:TP=-1.5:LRA=11:print_format=json`, '-f', 'null', '-'], { timeoutMs: 600000 })
+  const m = dur >= 1 ? parseLoudnorm(p1.stderr) : null
+  const span = cutFilter(cut, dur)
+  const vd = await run('ffmpeg', ['-hide_banner', '-nostats', '-i', src, '-vn', '-ac', String(channels), '-af', `${span},volumedetect`, '-f', 'null', '-'], { timeoutMs: 300000 })
+  const peak = parseFloat(/max_volume:\s*(-?[0-9.]+) dB/.exec(vd.stderr)?.[1] ?? 'NaN')
+  let gain = m && parseFloat(m.input_i) > -70 ? opts.target - parseFloat(m.input_i) : Number.isFinite(peak) ? (opts.target <= -18 ? -4 : -3) - peak : 0
+  if (Number.isFinite(peak)) gain = Math.min(gain, -1.5 - peak)
+  mkdirSync(dirname(out), { recursive: true })
+  await runOk('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', src, '-vn', '-af', `${span},volume=${gain.toFixed(2)}dB`, '-ar', String(SR), '-ac', String(channels), ...audioEncodeArgs(extOf(out), channels), out], { timeoutMs: 600000 })
+}
+
+// ------------------------------------------------------------------ loop brightness match
+
+/** Per-channel mean of an RGB buffer, skipping a border of `m` pixels (pure; unit-tested). */
+export function channelMeans(data: Buffer | Uint8Array, w: number, h: number, m = 8): [number, number, number] {
+  const s = [0, 0, 0]
+  let n = 0
+  for (let y = m; y < h - m; y++) {
+    for (let x = m; x < w - m; x++) {
+      const i = (y * w + x) * 3
+      s[0] += data[i]!; s[1] += data[i + 1]!; s[2] += data[i + 2]!
+      n++
+    }
+  }
+  return n ? [s[0]! / n, s[1]! / n, s[2]! / n] : [0, 0, 0]
+}
+
+/** Gains that bring a loop's frame 0 to its still, or null when every channel is within `tol` (pure; unit-tested). */
+export function loopGains(frame: [number, number, number], still: [number, number, number], tol = 0.015): [number, number, number] | null {
+  const g = frame.map((f, c) => (f > 1 ? Math.min(1.25, Math.max(0.8, still[c]! / f)) : 1)) as [number, number, number]
+  return g.some(v => Math.abs(v - 1) > tol) ? g : null
+}
+
+/**
+ * Generated loops drift a few percent in brightness from the still they are blended over (the bed-6 net loop was 7 %
+ * darker, so the net dimmed each time the loop faded in). Measure frame 0 against the still's region and, when off,
+ * re-encode the clip with a per-channel gain. Returns the gains applied (null: already matched).
+ */
+export async function matchLoopToStill(clipFile: string, stillFile: string, region: Rect | null): Promise<[number, number, number] | null> {
+  const info = await probeVideo(clipFile)
+  if (!info) throw new Error('not a readable video')
+  const { width: w, height: h } = info
+  const f0 = await runBuffer('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', clipFile, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1'], { timeoutMs: 120000 })
+  if (f0.code !== 0 || f0.stdout.length < w * h * 3) throw new Error('could not decode frame 0')
+  const meta = await sharp(stillFile).metadata()
+  const W = meta.width ?? 0, H = meta.height ?? 0
+  const r = region && isRegion(region) ? region : [0, 0, 1, 1]
+  const left = Math.round(r[0]! * W), top = Math.round(r[1]! * H)
+  const still = await sharp(stillFile).removeAlpha().extract({ left, top, width: Math.max(1, Math.round(r[2]! * W) - left), height: Math.max(1, Math.round(r[3]! * H) - top) })
+    .resize(w, h, { fit: 'fill' }).raw().toBuffer()
+  const g = loopGains(channelMeans(f0.stdout, w, h), channelMeans(still, w, h))
+  if (!g) return null
+  const tmp = clipFile.replace(/(\.[a-z0-9]+)$/i, '.gain$1')
+  try {
+    await runOk('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', clipFile, '-vf', `colorchannelmixer=rr=${g[0].toFixed(4)}:gg=${g[1].toFixed(4)}:bb=${g[2].toFixed(4)},format=yuv420p`, ...x264Args({ crf: 18, preset: 'medium' }), tmp], { timeoutMs: 1800000 })
+    renameSync(tmp, clipFile)
+  } finally {
+    try { unlinkSync(tmp) } catch { /* renamed */ }
+  }
+  return g
 }

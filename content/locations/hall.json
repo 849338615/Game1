@@ -134,8 +134,9 @@
           "when": {"any": [{"all": [{"hour": {"eq": "01:00"}}, {"minute": {"lt": 161}}]}, {"hour": {"eq": "04:44"}}]}
         },
         {"id": "snow", "kind": "snow", "rect": [0.41, 0.29, 0.63, 0.66], "wind": 0.7},
-        {"id": "frost", "kind": "frost", "rect": [0.28, 0.12, 0.475, 0.84], "strength": 0.4, "from": "all"},
-        {"id": "frost2", "kind": "frost", "rect": [0.555, 0.12, 0.74, 0.84], "strength": 0.4, "from": "all"}
+        {"id": "frost", "kind": "frost", "rect": [0.28, 0.12, 0.475, 0.84], "strength": 0.4, "from": "left"},
+        {"id": "frost2", "kind": "frost", "rect": [0.555, 0.12, 0.74, 0.84], "strength": 0.4, "from": "right"},
+        {"id": "hum", "kind": "light", "rect": [0.361, 0.031, 0.662, 0.053], "pattern": "hum", "glow": 0.3, "when": {"flag": "dawn"}}
       ],
       "variants": [
         {
@@ -151,7 +152,7 @@
         {
           "id": "ST_HALL_DOORS_F03",
           "when": {"hour": {"gte": "03:00"}},
-          "addLayers": [{"id": "frost", "kind": "frost", "strength": 0.75}, {"id": "frost2", "kind": "frost", "strength": 0.75}]
+          "addLayers": [{"id": "frost", "kind": "frost", "strength": 0.85}, {"id": "frost2", "kind": "frost", "strength": 0.85}]
         },
         {
           "id": "ST_HALL_DOORS_DAWNGRADE",
@@ -279,7 +280,8 @@
           "color": "#9fc4ff",
           "strength": 0.3,
           "when": {"any": [{"hour": {"eq": "02:00"}}, {"hour": {"eq": "03:00"}}]}
-        }
+        },
+        {"id": "hum", "kind": "light", "rect": [0.694, 0.0, 0.859, 0.074], "pattern": "hum", "glow": 0.3, "when": {"flag": "dawn"}}
       ],
       "variants": [
         {"id": "ST_HALL_WIN_DAWN", "when": {"flag": "dawn"}, "dark": {"mode": "none"}, "fade": 0},
@@ -361,7 +363,8 @@
           "hand": "print",
           "color": "#f3e6c4",
           "size": 0.76,
-          "bg": "#a3201c"
+          "bg": "#a3201c",
+          "lightOnly": true
         },
         {
           "id": "t_floornum1",
@@ -395,11 +398,28 @@
               "hand": "print",
               "color": "#f3e6c4",
               "size": 0.738,
+              "bg": "#a3201c",
+              "lightOnly": true
+            }
+          ]
+        },
+        {
+          "id": "ST_HALL_ST_UP_DAWN",
+          "when": {"flag": "dawn"},
+          "dark": {"mode": "none"},
+          "fade": 0,
+          "addText": [
+            {
+              "id": "t_banner",
+              "quad": [[0.18, 0.095], [0.94, 0.095], [0.94, 0.165], [0.18, 0.165]],
+              "text": "冲刺高考　决胜六月",
+              "hand": "print",
+              "color": "#f3e6c4",
+              "size": 0.76,
               "bg": "#a3201c"
             }
           ]
         },
-        {"id": "ST_HALL_ST_UP_DAWN", "when": {"flag": "dawn"}, "dark": {"mode": "none"}, "fade": 0},
         {
           "id": "ST_HALL_ST_UP_PRE0444",
           "when": {"hour": {"gte": "04:44"}},
@@ -535,6 +555,11 @@
       ],
       "variants": [
         {
+          "id": "ST_GLASS_DAWNGRADE",
+          "when": {"all": [{"flag": "end1_door"}, {"not": {"flag": "chain_off"}}]},
+          "dark": {"mode": "shader", "level": 0.35, "glow": 0.3}
+        },
+        {
           "id": "C_GLASS_PALMS",
           "when": {"any": [{"flag": "palms_bloom"}, {"flag": "palms_melt"}]},
           "still": "assets/img/c_glass_palms.webp",
@@ -571,6 +596,14 @@
           "text": "七号宿舍楼学生宿舍守则",
           "hand": "print",
           "size": 0.5
+        },
+        {
+          "id": "t_rh_body",
+          "quad": [[0.32, 0.37], [0.525, 0.37], [0.525, 0.6], [0.32, 0.6]],
+          "text": "（二〇〇三年九月修订）\n一、严格遵守作息时间。二十三时整熄灯。\n熄灯后不得下床走动，不得说话，\n不得使用手机等电器。\n二、宿舍楼大门每晚二十三时上锁，\n次日五时三十分开启，锁门后任何人\n不得进出。夜不归宿者一经查实，\n全校通报批评，记入量化考核。\n三、宿管员每晚二十三时广播点名，\n二十三时三十分查寝。点名时须本人\n答“到”；查寝时须在本人床位，\n宿舍长如实报告人数。\n四、四楼为危房，已封闭，严禁进入。\n县第一中学政教处　校长　杜建国",
+          "hand": "print",
+          "color": "rgba(29, 27, 24, 0.85)",
+          "size": 0.052
         },
         {
           "id": "t_rh_footer",
@@ -697,7 +730,26 @@
           "when": {"any": [{"hour": {"eq": "02:00"}}, {"hour": {"eq": "03:00"}}]}
         }
       ],
-      "variants": [{"id": "ST_SLIP_DAWN", "when": {"flag": "dawn"}, "dark": {"mode": "none"}, "fade": 0}],
+      "variants": [
+        {
+          "id": "ST_SLIP_LAMP",
+          "when": {"any": [{"all": [{"hour": {"eq": "01:00"}}, {"minute": {"lt": 161}}]}, {"hour": {"eq": "04:44"}}]},
+          "fade": 0,
+          "dark": {"mode": "none"},
+          "addLayers": [
+            {"id": "window", "kind": "light", "when": false},
+            {
+              "id": "hallside",
+              "kind": "light",
+              "rect": [0.69, 0, 1, 1],
+              "pattern": "dead",
+              "strength": 1.2,
+              "when": {"any": [{"all": [{"hour": {"eq": "01:00"}}, {"minute": {"lt": 161}}]}, {"hour": {"eq": "04:44"}}]}
+            }
+          ]
+        },
+        {"id": "ST_SLIP_DAWN", "when": {"flag": "dawn"}, "dark": {"mode": "none"}, "fade": 0}
+      ],
       "back": "V_HALL_WINDOW",
       "parallax": 0.6
     }

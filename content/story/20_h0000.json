@@ -93,6 +93,8 @@
                 {"do": "wait", "sec": 3},
                 {"do": "say", "line": "R10"},
                 {"do": "wait", "sec": 2},
+                {"do": "subtitle", "text": "……那我自己去了。", "dur": 2.5},
+                {"do": "wait", "sec": 2},
                 {"do": "sound", "sound": "FS_SLIPPERS_PASS", "at": {"az": 0, "el": 0, "dist": 3}},
                 {"do": "sound", "sound": "DR_DORM_CLOSE", "at": {"az": 0, "el": 0, "dist": 3}},
                 {"do": "subtitle", "text": "〔拖鞋声出了门，门轻轻带上了〕", "dur": 3}
@@ -105,6 +107,8 @@
             {"do": "say", "line": "R10"},
             {"do": "wait", "sec": 3},
             {"do": "say", "line": "R10"},
+            {"do": "wait", "sec": 2},
+            {"do": "subtitle", "text": "……那我自己去了。", "dur": 2.5},
             {"do": "wait", "sec": 2},
             {"do": "sound", "sound": "FS_SLIPPERS_PASS", "at": {"az": 0, "el": 0, "dist": 3}},
             {"do": "sound", "sound": "DR_DORM_CLOSE", "at": {"az": 0, "el": 0, "dist": 3}},
@@ -278,19 +282,38 @@
         {"do": "set", "flag": "js1_armed", "value": false},
         {"do": "stopSound", "sound": "AMB_TAPE_HISS"},
         {
-          "do": "jumpScare",
-          "id": "JS1",
-          "sound": "GS_FLARE_STINGER",
-          "fallback": [
+          "do": "if",
+          "when": {"remembered": "JS1"},
+          "then": [
             {"do": "set", "flag": "js1_beams", "value": true},
             {"do": "wait", "sec": 3},
             {"do": "say", "line": "D01_PASS"},
             {"do": "set", "flag": "js1_beams", "value": false}
+          ],
+          "else": [
+            {
+              "do": "jumpScare",
+              "id": "JS1",
+              "sound": "GS_FLARE_STINGER",
+              "fallback": [
+                {"do": "set", "flag": "js1_beams", "value": true},
+                {"do": "wait", "sec": 3},
+                {"do": "say", "line": "D01_PASS"},
+                {"do": "set", "flag": "js1_beams", "value": false}
+              ]
+            }
           ]
         },
-        {"do": "if", "when": {"setting": "jumpScares", "eq": true}, "then": [{"do": "say", "line": "D01"}]},
-        {"do": "effect", "kind": "blackout", "dur": 1.2},
-        {"do": "wait", "sec": 1.2},
+        {
+          "do": "if",
+          "when": {"all": [{"setting": "jumpScares", "eq": true}, {"not": {"remembered": "JS1"}}]},
+          "then": [{"do": "say", "line": "D01"}, {"do": "effect", "kind": "blackout", "dur": 1.2}, {"do": "wait", "sec": 1.2}],
+          "else": [
+            {"do": "effect", "kind": "fadeOut", "dur": 0.6},
+            {"do": "wait", "sec": 0.8},
+            {"do": "effect", "kind": "fadeIn", "dur": 0.8}
+          ]
+        },
         {"do": "set", "flag": "pipes_off", "value": false},
         {"do": "tension", "set": 0.5}
       ]
@@ -301,6 +324,7 @@
       "target": "loop3f_broken",
       "when": {"flag": "loop3f_broken"},
       "actions": [
+        {"do": "timer", "id": "loopdone"},
         {"do": "stopSound", "sound": "AMB_TAPE_HISS", "fade": 2},
         {
           "do": "if",
@@ -344,7 +368,7 @@
             {"do": "set", "flag": "mirror", "value": "stayed"},
             {"do": "set", "flag": "cup_gone", "value": true},
             {"do": "sound", "sound": "OB_ENAMEL_CUP", "at": {"az": 0, "el": 0, "dist": 1.5}},
-            {"do": "subtitle", "text": "那个影子一直在裂缝里，没有走。", "dur": 3.5}
+            {"do": "subtitle", "text": "镜子里，门口那个影子一直站着，没有走。", "dur": 3.5}
           ]
         },
         {"do": "set", "flag": "drip_off", "value": false},
@@ -380,7 +404,7 @@
             {
               "do": "if",
               "when": {"flag": "mirror_two"},
-              "then": [{"do": "subtitle", "text": "镜子里，还是两个人影。", "dur": 3}],
+              "then": [{"do": "subtitle", "text": "镜子里，身后门口那个影子还在。", "dur": 3}],
               "else": [
                 {
                   "do": "if",
@@ -402,7 +426,7 @@
           {"hour": {"eq": "00:00"}},
           {"flag": "loop3f_broken"},
           {"not": {"flag": "js1_armed"}},
-          {"any": [{"at": "c3"}, {"at": "302"}]},
+          {"any": [{"at": "302"}, {"all": [{"at": "c3"}, {"timer": "loopdone", "gte": 120}]}]},
           {"any": [{"timer": "chapter", "gte": 480}, {"loop": {"gte": 1}}]},
           {"any": [{"flag": "toilet_fake", "ne": "none"}, {"timer": "chapter", "gte": 660}, {"loop": {"gte": 1}}]},
           {"any": [{"not": {"any": [{"loop": {"eq": 1}}, {"loop": {"gte": 3}}]}}, {"timer": "echo1", "gte": 11}]}
@@ -445,7 +469,24 @@
       {
         "do": "if",
         "when": {"not": {"flag": "loop3f_broken"}},
-        "then": [{"do": "set", "flag": "beacon_loud", "value": true}]
+        "then": [
+          {"do": "set", "flag": "beacon_loud", "value": true},
+          {
+            "do": "if",
+            "when": {"at": "302"},
+            "then": [
+              {
+                "do": "sound",
+                "sound": "FS_1999_SLIPPERS",
+                "at": {"az": 0, "el": 0, "dist": 4},
+                "to": {"az": 300, "el": 0, "dist": 16},
+                "move": 6,
+                "reverb": 0,
+                "occlusion": 0.5
+              }
+            ]
+          }
+        ]
       }
     ],
     "nudge2_0000": [

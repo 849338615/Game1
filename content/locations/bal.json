@@ -94,7 +94,7 @@
           "kind": "light",
           "rect": [0.51, 0.42, 0.55, 0.47],
           "shape": "ellipse",
-          "color": "#ffe3a8",
+          "color": "#e6ecf5",
           "glow": 0.4
         },
         {"id": "snow", "kind": "snow", "wind": 0.8}

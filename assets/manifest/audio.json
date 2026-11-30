@@ -1220,7 +1220,7 @@
     "credits": 12,
     "text": "<breath> ……六号床。<breath> ……许静。",
     "durationSec": 6.43,
-    "notes": "2019 韩 aging chain applied. Breath before 六号床 is in the take; the build still extends the pre-roll to ~8 s. Alternate v17_t2 in takes/. Chosen v17_t1.wav of takes [v17_t1, v17_t2]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -25.4 LUFS, true peak -9.9 dBTP. 1 provider-clipped samples repaired by cubic interpolation before processing. systemInstruction: Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, audible unsteady breathing before speaking, very quiet, trembling, saying a name she has not said in twenty years"
+    "notes": "2019 韩 aging chain applied. Breath before 六号床 is in the take; the build still extends the pre-roll to ~8 s. Alternate v17_t2 in takes/. Chosen v17_t1.wav of takes [v17_t1, v17_t2]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -25.4 LUFS, true peak -9.9 dBTP. 1 provider-clipped samples repaired by cubic interpolation before processing. systemInstruction: Woman aged 54, northern mainland Mandarin, clipped county accent, low raspy smoker's voice, flat, tired, unhurried, close dry microphone, audible unsteady breathing before speaking, very quiet, trembling, saying a name she has not said in twenty years Polish round 3: the game file is this take after a built 6.0 s pre-roll of its own breaths (A = 0–0.5 s, B = 4.25–4.85 s) over its room tone (0.55–1.55 s, ping-ponged) — scripts/lib/derived-audio.ts AUDIO_PREROLLS; 12.43 s, 六号床 at 7.9 s."
   },
   "V19": {
     "file": "assets/src/assets/audio/vo/v19.wav",
@@ -1713,7 +1713,7 @@
     "credits": 12,
     "text": "[calm radio announcer] ……今天夜间到明天白天，晴，后半夜风力减弱，无风，最低气温零下二十二度……",
     "durationSec": 6.99,
-    "notes": "Chosen a01_t1.mp3 of takes [a01_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -18.8 LUFS, true peak -2.7 dBTP."
+    "notes": "Chosen a01_t1.mp3 of takes [a01_t1]; trimmed to ~50 ms head/tail; 48 kHz 24-bit mono WAV; loudness -18.8 LUFS, true peak -2.7 dBTP. Polish round 3: the game file starts at 2.80 s of this take (「后半夜…」; the dropped 今天夜间到明天白天，晴 contradicted the snow), cut by the asset build (scripts/lib/derived-audio.ts AUDIO_CUTS, 10 ms fade-in); 4.19 s."
   },
   "A02": {
     "file": "assets/src/assets/audio/vo/a02.wav",
@@ -2198,5 +2198,95 @@
     "prompt": "Quiet solo piano piece for a winter sunrise, about 90 seconds. One upright piano, close and intimate, soft felt touch, a little natural room air and no reverb wash. Slow and rubato around 60 BPM, sparse: a simple singable right-hand melody with a gentle pentatonic colour, over open fifths and slow broken chords. Mood: wistful and tender at first, slowly brightening into quiet hope, like the first sunlight on fresh snow. It begins from near silence, never rises above mezzo-piano, and ends on a sustained major chord left to ring out. No strings, no pads, no percussion, no vocals, no well-known melody.",
     "durationSec": 89.574,
     "notes": "Lyria 3 Pro (title 'The Pianist's Winter Embrace'), copied unchanged as MP3 (44.1 kHz stereo). The first call with the AUDIOLIST prompt was blocked by moderation (creation iG1f1RM3uK, failed, no file); the prompt actually used replaced 'dawn after a long winter night' and 'grief turning into relief' with 'a winter sunrise' and 'wistful and tender at first, slowly brightening into quiet hope, like the first sunlight on fresh snow' (otherwise identical: solo upright piano, 60 BPM rubato, pentatonic melody over open fifths, ends on a held major chord). Length 89.6 s. Energy sits at 120-1000 Hz (piano only, nothing above 4 kHz of note). Dynamic arc: opens at about -21 dB, grows to a climax near 56-64 s (-11 dB), and rings out to -30 dB at the end, so it rises above the requested mezzo-piano in the middle and does not start from near silence. Mastered hot behind a limiter (pile-up of samples at 0.95-0.98 full scale, 2 samples over 0 dBFS, no long flat tops); the build's loudnorm to -18 LUFS lowers it about 6.5 dB; raw checks: I -11.5 LUFS, TP 0.1 dBTP, sample peak 0.04 dBFS, LRA 9.3"
+  },
+  "step_tile": {
+    "file": null,
+    "creation": null,
+    "webUrl": null,
+    "model": "cut at build time (scripts/lib/derived-audio.ts AUDIO_CUTS; npm run assets:build)",
+    "credits": 0,
+    "prompt": null,
+    "durationSec": 0.6,
+    "cutFrom": "FS_SLIPPER_TILE",
+    "cutSpan": [
+      5.9,
+      6.5
+    ],
+    "notes": "One footstep cut from assets/src/assets/audio/fs_slipper_tile.wav at 5.9–6.5 s (an onset with a quiet lead-in and its whole decay), 5 ms fade-in and an 80–100 ms fade-out, at the gain the whole sequence gets from the loudness normalization (peak ≤ −1.5 dB). The engine plays step_<surface> for turns, clipless walks and exit clips (D-STEPS)."
+  },
+  "step_stairs": {
+    "file": null,
+    "creation": null,
+    "webUrl": null,
+    "model": "cut at build time (scripts/lib/derived-audio.ts AUDIO_CUTS; npm run assets:build)",
+    "credits": 0,
+    "prompt": null,
+    "durationSec": 0.55,
+    "cutFrom": "FS_STAIRS_UP",
+    "cutSpan": [
+      1.55,
+      2.1
+    ],
+    "notes": "One footstep cut from assets/src/assets/audio/fs_stairs_up.wav at 1.55–2.1 s (an onset with a quiet lead-in and its whole decay), 5 ms fade-in and an 80–100 ms fade-out, at the gain the whole sequence gets from the loudness normalization (peak ≤ −1.5 dB). The engine plays step_<surface> for turns, clipless walks and exit clips (D-STEPS)."
+  },
+  "step_wet": {
+    "file": null,
+    "creation": null,
+    "webUrl": null,
+    "model": "cut at build time (scripts/lib/derived-audio.ts AUDIO_CUTS; npm run assets:build)",
+    "credits": 0,
+    "prompt": null,
+    "durationSec": 0.53,
+    "cutFrom": "FS_WET_TILE",
+    "cutSpan": [
+      0.07,
+      0.6
+    ],
+    "notes": "One footstep cut from assets/src/assets/audio/fs_wet_tile.wav at 0.07–0.6 s (an onset with a quiet lead-in and its whole decay), 5 ms fade-in and an 80–100 ms fade-out, at the gain the whole sequence gets from the loudness normalization (peak ≤ −1.5 dB). The engine plays step_<surface> for turns, clipless walks and exit clips (D-STEPS)."
+  },
+  "step_dust": {
+    "file": null,
+    "creation": null,
+    "webUrl": null,
+    "model": "cut at build time (scripts/lib/derived-audio.ts AUDIO_CUTS; npm run assets:build)",
+    "credits": 0,
+    "prompt": null,
+    "durationSec": 0.6,
+    "cutFrom": "FS_DUST_STEP",
+    "cutSpan": [
+      2.7,
+      3.3
+    ],
+    "notes": "One footstep cut from assets/src/assets/audio/fs_dust_step.wav at 2.7–3.3 s (an onset with a quiet lead-in and its whole decay), 5 ms fade-in and an 80–100 ms fade-out, at the gain the whole sequence gets from the loudness normalization (peak ≤ −1.5 dB). The engine plays step_<surface> for turns, clipless walks and exit clips (D-STEPS)."
+  },
+  "step_snow": {
+    "file": null,
+    "creation": null,
+    "webUrl": null,
+    "model": "cut at build time (scripts/lib/derived-audio.ts AUDIO_CUTS; npm run assets:build)",
+    "credits": 0,
+    "prompt": null,
+    "durationSec": 0.51,
+    "cutFrom": "FS_SNOW_CRUNCH",
+    "cutSpan": [
+      1.69,
+      2.2
+    ],
+    "notes": "One footstep cut from assets/src/assets/audio/fs_snow_crunch.wav at 1.69–2.2 s (an onset with a quiet lead-in and its whole decay), 5 ms fade-in and an 80–100 ms fade-out, at the gain the whole sequence gets from the loudness normalization (peak ≤ −1.5 dB). The engine plays step_<surface> for turns, clipless walks and exit clips (D-STEPS)."
+  },
+  "step_concrete": {
+    "file": null,
+    "creation": null,
+    "webUrl": null,
+    "model": "cut at build time (scripts/lib/derived-audio.ts AUDIO_CUTS; npm run assets:build)",
+    "credits": 0,
+    "prompt": null,
+    "durationSec": 0.48,
+    "cutFrom": "FS_STAIRS_DOWN",
+    "cutSpan": [
+      4.64,
+      5.12
+    ],
+    "notes": "One footstep cut from assets/src/assets/audio/fs_stairs_down.wav at 4.64–5.12 s (an onset with a quiet lead-in and its whole decay), 5 ms fade-in and an 80–100 ms fade-out, at the gain the whole sequence gets from the loudness normalization (peak ≤ −1.5 dB). The engine plays step_<surface> for turns, clipless walks and exit clips (D-STEPS)."
   }
 }

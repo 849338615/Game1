@@ -93,7 +93,8 @@ export function mergeThreads(threads: readonly ChatThread[] | null | undefined):
 export function recalledLine(msg: ChatMessage, thread: ChatThread | undefined, t: T, selfId?: string): string {
   if (isSelf(msg.from, selfId)) return t('chat.recalledSelf')
   const m = findMember(thread, msg.from)
-  return `${m?.name ?? ''}${t('chat.recalled')}`
+  // mainland chat apps quote the name: “刘红霞”撤回了一条消息 (the same as the “该用户已注销”加入了群聊 join line)
+  return m?.name ? `“${m.name}”${t('chat.recalled')}` : t('chat.recalled')
 }
 
 /** one-line preview for the thread list */

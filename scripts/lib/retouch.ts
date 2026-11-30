@@ -13,9 +13,17 @@
  *              of a `window` neighbourhood by `thresh`, grown by `grow`, replaced by a normalized convolution of the
  *              other pixels (`sigma`) plus grain
  *   pasteFrom  copy another raw of the same framing (`src`) inside a polygon feathered inwards; with `match`, each
- *              channel of the source is first fitted (gain and offset, trimmed least squares) to this image on a ring
- *              that wide around the polygon, so a lit edit can patch a relit or dark one
+ *              channel of the source is first fitted (gain and offset, trimmed least squares) to this image, inside the
+ *              polygon (`true`: the part to remove is thin) or on a 24-px ring around it (`'ring'`: the part to remove
+ *              fills the polygon), so a lit edit can patch a relit or dark one; with `offset`, the source is read that far
+ *              away (a clone of the same image's own floor, one tile along)
  *   blurMix    blur inside a polygon feathered inwards and mix the result toward `src` (default: this image) by `mix`
+ *   relightFrom replace the whole image by another raw of the same framing (`src`) relit to this one: per channel, in
+ *              linear light, src × blur(this) / blur(src) with a Gaussian of `sigma`, so a separately generated dark
+ *              edit keeps its light (lamp pools, dark silhouettes) but takes the lit still's objects
+ *
+ * COMPOSITE_BASE lists built stills that have no raw of their own: they are built from another raw plus their RETOUCH
+ * ops (two disjoint patch edits shown together, D-COMBO).
  *
  * Polygons are frame fractions of the built 4:3 still (after the centre cover crop); radii are pixels at 2048 width
  * of the full frame. The raw is edited in memory before it is resized, so the files in assets/src stay untouched.
@@ -45,6 +53,9 @@ export interface ClothFill {
   envelope: number
   /** blur sigma of the cloth-colour fill (px at 2048) */
   sigma: number
+  /** greyscale footage (CCTV): cloth is every pixel darker than this luminance (0..255) instead of the red test, and
+   *  only the closing rule marks strokes (without a tint, a stroke and the pale wall in a tear look the same) */
+  darkBelow?: number
 }
 
 export interface StrokeFill {
@@ -73,9 +84,12 @@ export interface PasteFrom {
   poly: Poly
   /** inward feather (px at 2048) */
   feather: number
-  /** first fit each channel of the source to this image (gain and offset, trimmed least squares over the polygon:
-   *  whatever differs, such as the thing being removed, falls in the trimmed 30 %); absent = straight copy */
-  match?: boolean
+  /** first fit each channel of the source to this image (gain and offset, trimmed least squares): `true` over the
+   *  polygon (whatever differs, such as a thin cable being removed, falls in the trimmed 30 %), `'ring'` over a 24-px
+   *  ring outside it (when the thing being removed fills the polygon); absent = straight copy */
+  match?: boolean | 'ring'
+  /** read the source shifted by this much (frame fractions): pixel p takes the source's p + offset */
+  offset?: [number, number]
 }
 
 export interface BlurMix {
@@ -90,7 +104,17 @@ export interface BlurMix {
   src?: string
 }
 
-export type Retouch = ClothFill | StrokeFill | PasteFrom | BlurMix
+export interface RelightFrom {
+  op: 'relightFrom'
+  /** raw still of the same framing whose objects replace this image's, relative to the repo root */
+  src: string
+  /** documentation only: the op always works on the whole frame */
+  poly: Poly
+  /** blur sigma of the local light ratio (px at 2048) */
+  sigma: number
+}
+
+export type Retouch = ClothFill | StrokeFill | PasteFrom | BlurMix | RelightFrom
 
 /**
  * A keyframe: frame index; one polygon (`poly`, interpolated to the next key when both have the same vertex count) or
@@ -113,6 +137,18 @@ const BANNER_4F: Retouch = {
   op: 'clothFill', close: 9.5, envelope: 22, sigma: 9,
   poly: [[0.725, 0.16], [0.80, 0.105], [0.85, 0.025], [0.868, 0.0], [1.0, 0.0], [1.0, 0.09], [0.92, 0.135], [0.80, 0.24], [0.725, 0.30]],
 }
+
+/**
+ * The same torn banner on the 4F CCTV feed (greyscale infrared), top right: the near piece is mid-grey cloth with white
+ * glyphs, the far pieces are dark cloth with grey glyphs, so each gets its own cloth threshold and a tight polygon (the
+ * shadowed wall around them is as dark as the far glyphs).
+ */
+const BANNER_4F_FEED: Retouch[] = [
+  { op: 'clothFill', close: 20, envelope: 22, sigma: 9, darkBelow: 100,
+    poly: [[0.744, 0.166], [0.808, 0.098], [0.822, 0.098], [0.822, 0.212], [0.744, 0.288]] },
+  { op: 'clothFill', close: 20, envelope: 22, sigma: 9, darkBelow: 60,
+    poly: [[0.812, 0.11], [0.85, 0.0], [1.0, 0.0], [1.0, 0.11], [0.94, 0.115], [0.905, 0.15], [0.895, 0.19], [0.84, 0.215], [0.812, 0.215]] },
+]
 
 /**
  * 302: the phone-charger cable hanging from bed 4's rail in a closed loop (it reads as a noose). Below the rail it hangs
@@ -167,18 +203,66 @@ const MIRROR_BODY: Retouch = {
   poly: [[0.505, 0.452], [0.625, 0.452], [0.662, 0.53], [0.662, 0.676], [0.498, 0.676], [0.498, 0.452]],
 }
 
+/**
+ * 302 door, erasure ≥ 1 with the sixth pair: 周宁's pink pair (x 0.608–0.660, y 0.899–0.943 in every slipper edit) is
+ * replaced by the bare floor of var_302_door_nopink. The floor there is the same in all three edits.
+ */
+const PINK_GONE: Retouch = {
+  op: 'pasteFrom', src: 'assets/src/assets/img/var_302_door_nopink.png', feather: 6, match: 'ring',
+  poly: [[0.6, 0.885], [0.668, 0.885], [0.668, 0.955], [0.6, 0.955]],
+}
+/** the same on the turned row (var_302_door_slip6): the black pair ends where the pink one starts (x 0.608), so the
+ *  patch starts there with a short feather; that edit's floor is a different render, so the patch's other three edges
+ *  are softened */
+const PINK_GONE_TURNED: Retouch[] = [
+  { op: 'pasteFrom', src: 'assets/src/assets/img/var_302_door_slip6.png', feather: 3, offset: [0.0633, 0.0181],
+    poly: [[0.6075, 0.889], [0.6665, 0.889], [0.6665, 0.95], [0.6075, 0.95]] },
+]
+/** 302 bed-4 side, 03:00: the wet prints on the floor (y 0.84–1.0, x < 0.76), pasted into the bottle and net-down edits */
+const PRINTS_FLOOR: Retouch = {
+  op: 'pasteFrom', src: 'assets/src/assets/img/var_302_right_prints.png', feather: 10,
+  poly: [[0.0, 0.83], [0.78, 0.83], [0.78, 1.0], [0.0, 1.0]],
+}
+/**
+ * The balcony's dark edit was generated separately and hangs other laundry than v_bal, L_BAL_CLOTHES and T_BAL_DOOR.
+ * It is rebuilt from v_bal, relit to the dark edit's light (porch lamp pool, black silhouettes).
+ */
+const BAL_DARK: Retouch = {
+  op: 'relightFrom', src: 'assets/src/assets/img/v_bal.png', sigma: 24,
+  poly: [[0, 0], [1, 0], [1, 1], [0, 1]],
+}
+
+/** Composite stills (no raw of their own): web path → the raw they are built from; their RETOUCH ops add the rest. */
+export const COMPOSITE_BASE: Record<string, string> = {
+  'assets/img/var_302_door_slip6_nopink.webp': 'assets/src/assets/img/var_302_door_slipdoor.png',
+  'assets/img/var_302_door_slipdoor_nopink.webp': 'assets/src/assets/img/var_302_door_slip6.png',
+  'assets/img/var_302_right_bottle_prints.webp': 'assets/src/assets/img/var_302_right_bottle.png',
+  'assets/img/var_302_right_netdown_prints.webp': 'assets/src/assets/img/var_302_right_netdown.png',
+}
+
+export function compositeBaseFor(webPath: string): string | undefined {
+  return COMPOSITE_BASE[webPath.replace(/^\/+/, '')]
+}
+
 /** Web path (relative to public/) → clean-ups, applied in order. */
 export const RETOUCH: Record<string, Retouch[]> = {
   'assets/img/var_4f_west.webp': [BANNER_4F],
   'assets/img/var_4f_west_torn.webp': [BANNER_4F],
+  'assets/img/feed_4f.webp': BANNER_4F_FEED,
+  'assets/img/feed_4f_empty.webp': BANNER_4F_FEED,
+  'assets/img/drk_bal.webp': [BAL_DARK],
   'assets/img/v_302_door.webp': CABLE_DOOR,
   'assets/img/var_302_door_nopink.webp': CABLE_DOOR,
   'assets/img/var_302_door_slip6.webp': CABLE_DOOR,
   'assets/img/var_302_door_slipdoor.webp': CABLE_DOOR,
+  'assets/img/var_302_door_slip6_nopink.webp': [...CABLE_DOOR, PINK_GONE],
+  'assets/img/var_302_door_slipdoor_nopink.webp': [...CABLE_DOOR, ...PINK_GONE_TURNED],
   'assets/img/v_302_right.webp': CABLE_RIGHT,
   'assets/img/var_302_right_net.webp': CABLE_RIGHT,
   'assets/img/var_302_right_netdown.webp': CABLE_RIGHT,
   'assets/img/var_302_right_bottle.webp': CABLE_RIGHT,
+  'assets/img/var_302_right_bottle_prints.webp': [PRINTS_FLOOR, ...CABLE_RIGHT],
+  'assets/img/var_302_right_netdown_prints.webp': [PRINTS_FLOOR, ...CABLE_RIGHT],
   'assets/img/var_302_right_prints.webp': [BED6_NET, ...CABLE_RIGHT],
   'assets/img/var_302_right_bed4shut.webp': [BED6_NET],
   'assets/img/var_302_right_dawn.webp': CABLE_RIGHT_RELIT,
@@ -353,7 +437,8 @@ async function applyOp(img: Img, grid: Grid, r: Retouch, poly: Poly, seed: numbe
   const pts = poly.map(grid.toPx)
   const reach = r.op === 'clothFill' ? Math.max(r.envelope, r.sigma * 3)
     : r.op === 'strokeFill' ? Math.max(r.window, r.sigma * 3 + r.grow)
-    : r.op === 'pasteFrom' ? r.feather
+    : r.op === 'pasteFrom' ? (r.match === 'ring' ? Math.max(r.feather, 24) : r.feather)
+    : r.op === 'relightFrom' ? 0
     : r.sigma * 3 + r.feather
   const pad = Math.ceil(reach * k) + 2
   const x0 = Math.max(0, Math.floor(Math.min(...pts.map(p => p[0])) - pad))
@@ -370,14 +455,18 @@ async function applyOp(img: Img, grid: Grid, r: Retouch, poly: Poly, seed: numbe
 
   if (r.op === 'clothFill') {
     const red = Buffer.alloc(n)
-    for (let i = 0; i < n; i++) red[i] = isCloth(rgb[3 * i]!, rgb[3 * i + 1]!, rgb[3 * i + 2]!) ? 255 : 0
+    const dark = r.darkBelow
+    for (let i = 0; i < n; i++) {
+      const R = rgb[3 * i]!, G = rgb[3 * i + 1]!, B = rgb[3 * i + 2]!
+      red[i] = (dark !== undefined ? 0.299 * R + 0.587 * G + 0.114 * B < dark : isCloth(R, G, B)) ? 255 : 0
+    }
     const closed = await shrinkG(await growG(red, w, h, r.close * k), w, h, r.close * k)
-    const envelope = await shrinkG(await growG(red, w, h, r.envelope * k), w, h, r.envelope * k)
+    const envelope = dark !== undefined ? null : await shrinkG(await growG(red, w, h, r.envelope * k), w, h, r.envelope * k)
     const stroke = Buffer.alloc(n)
     for (let i = 0; i < n; i++) {
       if (red[i] || inPoly[i]! <= 127) continue
       const warm = rgb[3 * i]! - rgb[3 * i + 2]! > 5
-      if (closed[i] || (envelope[i] && warm)) stroke[i] = 255
+      if (closed[i] || (envelope && envelope[i] && warm)) stroke[i] = 255
     }
     const soft = await blurG(await growG(stroke, w, h, 1.5 * k), w, h, 1.2 * k)
     // normalized convolution of the cloth colour
@@ -439,15 +528,23 @@ async function applyOp(img: Img, grid: Grid, r: Retouch, poly: Poly, seed: numbe
       const grain = (rnd() - 0.5) * amp
       for (let c = 0; c < 3; c++) out[3 * i + c] = clamp8(rgb[3 * i + c]! * (1 - a) + clamp8((bp[3 * i + c]! * 255) / m + grain) * a)
     }
+  } else if (r.op === 'relightFrom') {
+    throw new Error('relightFrom works on the whole image (applyRetouch), not on a patch')
   } else {
     const alpha = await featherMask(inPoly, w, h, r.feather * k)
     let target: Buffer
     if (r.op === 'pasteFrom') {
       const src = await grid.source(r.src)
-      target = extract(src, x0, y0, w, h)
+      if (r.offset) {
+        const [ax, ay] = grid.toPx([0, 0]), [bx, by] = grid.toPx(r.offset)
+        const ox = Math.round(bx - ax), oy = Math.round(by - ay)
+        const sx = Math.min(Math.max(0, x0 + ox), src.w - w), sy = Math.min(Math.max(0, y0 + oy), src.h - h)
+        target = extract(src, sx, sy, w, h)
+      } else target = extract(src, x0, y0, w, h)
       if (r.match) {
         const idx: number[] = []
-        for (let i = 0; i < n; i++) if (alpha[i]! > 250) idx.push(i)
+        if (r.match === 'ring') { for (let i = 0; i < n; i++) if (inPoly[i]! < 8) idx.push(i) }
+        else for (let i = 0; i < n; i++) if (alpha[i]! > 250) idx.push(i)
         for (let c = 0; c < 3; c++) {
           const sv = idx.map(i => target[3 * i + c]!)
           const dv = idx.map(i => rgb[3 * i + c]!)
@@ -507,8 +604,74 @@ export async function applyRetouch(raw: Buffer | string, list: Retouch[], outW =
   }
   const grid: Grid = { toPx, k, source }
   let seed = 7
-  for (const r of list) await applyOp(img, grid, r, r.poly, seed++)
+  for (const r of list) {
+    if (r.op === 'relightFrom') await relight(img, await source(r.src), r.sigma * k)
+    else await applyOp(img, grid, r, r.poly, seed++)
+  }
   return sharp(img.data, { raw: { width: W, height: H, channels: 3 } }).png({ compressionLevel: 1 }).toBuffer()
+}
+
+/** separable Gaussian blur of one float plane in place (edges clamped) */
+function blurPlane(a: Float32Array, w: number, h: number, sig: number): Float32Array {
+  const r = Math.max(1, Math.ceil(sig * 3))
+  const ker = Array.from({ length: 2 * r + 1 }, (_, i) => Math.exp(-((i - r) ** 2) / (2 * sig * sig)))
+  const sum = ker.reduce((p, q) => p + q, 0)
+  for (let i = 0; i < ker.length; i++) ker[i]! /= sum
+  const tmp = new Float32Array(a.length)
+  for (let y = 0; y < h; y++) {
+    const row = y * w
+    for (let x = 0; x < w; x++) {
+      let v = 0
+      for (let j = -r; j <= r; j++) v += ker[j + r]! * a[row + Math.min(w - 1, Math.max(0, x + j))]!
+      tmp[row + x] = v
+    }
+  }
+  const out = new Float32Array(a.length)
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let v = 0
+      for (let j = -r; j <= r; j++) v += ker[j + r]! * tmp[Math.min(h - 1, Math.max(0, y + j)) * w + x]!
+      out[y * w + x] = v
+    }
+  }
+  return out
+}
+
+/**
+ * relightFrom: img ← src × blur(img) / blur(src) per channel in linear light. The ratio is low-frequency, so it is worked
+ * out on a quarter-size grid and upsampled bilinearly. Pure apart from the sharp resize; unit-tested through applyRetouch.
+ */
+async function relight(img: Img, src: Img, sigma: number): Promise<void> {
+  const { w: W, h: H } = img
+  const toLin = Float32Array.from({ length: 256 }, (_, v) => (v / 255) ** 2.2)
+  const f = 4
+  const sw = Math.max(8, Math.round(W / f)), sh = Math.max(8, Math.round(H / f))
+  const small = async (m: Img) => (await sharp(m.data, { raw: { width: m.w, height: m.h, channels: 3 } }).resize(sw, sh, { fit: 'fill' }).raw().toBuffer())
+  const [a, b] = await Promise.all([small(img), small(src)])
+  const ratio: Float32Array[] = []
+  for (let c = 0; c < 3; c++) {
+    const la = new Float32Array(sw * sh), lb = new Float32Array(sw * sh)
+    for (let i = 0; i < sw * sh; i++) { la[i] = toLin[a[3 * i + c]!]!; lb[i] = toLin[b[3 * i + c]!]! }
+    const ba = blurPlane(la, sw, sh, Math.max(0.5, sigma / f)), bb = blurPlane(lb, sw, sh, Math.max(0.5, sigma / f))
+    const rt = new Float32Array(sw * sh)
+    for (let i = 0; i < sw * sh; i++) rt[i] = Math.min(2, ba[i]! / Math.max(1e-4, bb[i]!))
+    ratio.push(rt)
+  }
+  const enc = (v: number) => clamp8(Math.pow(Math.max(0, v), 1 / 2.2) * 255)
+  for (let y = 0; y < H; y++) {
+    const fy = Math.min(sh - 1, Math.max(0, (y + 0.5) / f - 0.5))
+    const y0 = Math.floor(fy), y1 = Math.min(sh - 1, y0 + 1), ty = fy - y0
+    for (let x = 0; x < W; x++) {
+      const fx = Math.min(sw - 1, Math.max(0, (x + 0.5) / f - 0.5))
+      const x0 = Math.floor(fx), x1 = Math.min(sw - 1, x0 + 1), tx = fx - x0
+      const i = y * W + x
+      for (let c = 0; c < 3; c++) {
+        const r = ratio[c]!
+        const g = (r[y0 * sw + x0]! * (1 - tx) + r[y0 * sw + x1]! * tx) * (1 - ty) + (r[y1 * sw + x0]! * (1 - tx) + r[y1 * sw + x1]! * tx) * ty
+        img.data[3 * i + c] = enc(toLin[src.data[3 * i + c]!]! * g)
+      }
+    }
+  }
 }
 
 /** A raw still placed on a clip's pixel grid (centre cover crop to the 4:3 frame, then the clip's region). */

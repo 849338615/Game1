@@ -199,6 +199,18 @@
   transition: bottom 0.3s ease;
 }
 
+/* a document is open: the paper fills the stage down to the 放下 bar, so the subtitle sits on the paper's bottom margin,
+   just above the button, on a dark backing (light text with only a shadow is hard to read over pale paper) */
+.ui-doc ~ .ui-subs {
+  bottom: calc(max(16px, var(--sab)) + 66px);
+}
+
+.ui-doc ~ .ui-subs .ui-sub {
+  padding: 0.12em 0.9em;
+  border-radius: 8px;
+  background: rgba(10, 11, 13, 0.8);
+}
+
 /* a choice is open: the subtitle sits just above its panel (prompt, timer, options), not on its lower button.
    --choice-h is the panel's height, written by the Choice component */
 .ui-choice ~ .ui-subs {

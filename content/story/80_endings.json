@@ -212,7 +212,7 @@
       },
       {
         "do": "silence",
-        "dur": 8
+        "dur": 1
       },
       {
         "do": "say",
@@ -358,8 +358,58 @@
         "move": 6
       },
       {
+        "do": "set",
+        "flag": "end1_p1",
+        "value": true
+      },
+      {
         "do": "wait",
-        "sec": 6
+        "sec": 1
+      },
+      {
+        "do": "set",
+        "flag": "end1_p2",
+        "value": true
+      },
+      {
+        "do": "wait",
+        "sec": 1
+      },
+      {
+        "do": "set",
+        "flag": "end1_p3",
+        "value": true
+      },
+      {
+        "do": "wait",
+        "sec": 1
+      },
+      {
+        "do": "set",
+        "flag": "end1_p4",
+        "value": true
+      },
+      {
+        "do": "wait",
+        "sec": 1
+      },
+      {
+        "do": "set",
+        "flag": "end1_p5",
+        "value": true
+      },
+      {
+        "do": "wait",
+        "sec": 1
+      },
+      {
+        "do": "set",
+        "flag": "end1_p6",
+        "value": true
+      },
+      {
+        "do": "wait",
+        "sec": 1
       },
       {
         "do": "set",
@@ -613,7 +663,7 @@
           },
           {
             "do": "silence",
-            "dur": 8
+            "dur": 1
           },
           {
             "do": "say",

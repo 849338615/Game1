@@ -105,7 +105,7 @@ async function main() {
     const ov = dir === 'img' ? p.overlay : null
     if (ov && !fileStat(ov)) { errors.push(`${where}: overlay texture not found (${rel(ov)})`); continue }
     // the matching depth map of an image crop
-    const depth = dir === 'img' && !noDepth ? cropPaths(ROOT, { ...c, dir: 'depth' }) : null
+    const depth = dir === 'img' && !noDepth ? cropPaths(ROOT, { ...c, from: c.depthFrom ?? c.from, dir: 'depth' }) : null
     const depthSrc = depth && fileStat(depth.raw) ? depth.raw : null
     const st = (f: string | null) => { const s = f ? fileStat(f) : null; return s ? `${s.size}:${s.mtimeMs}` : '' }
     const sig = signature({ v: 2, entry: c, src: rel(src), srcStat: st(src), overlay: st(ov), depth: st(depthSrc) })
@@ -114,7 +114,7 @@ async function main() {
       const aspect = parseAspect(c.aspect)
       const info = await cut(c, src, p.out, dir, aspect, ov, w => warnings.push(`${where}: ${w}`))
       console.log(`crop  ${c.id.padEnd(16)} ← ${c.from.padEnd(14)} ${info}${ov ? ` + ${c.overlay}` : ''}`)
-      if (depthSrc) console.log(`depth ${c.id.padEnd(16)} ← ${c.from.padEnd(14)} ${await cut(c, depthSrc, depth!.out, 'depth', aspect, null)}`)
+      if (depthSrc) console.log(`depth ${c.id.padEnd(16)} ← ${(c.depthFrom ?? c.from).padEnd(14)} ${await cut(c, depthSrc, depth!.out, 'depth', aspect, null)}`)
       state[c.id] = sig
       built++
     } catch (e) {

@@ -27,10 +27,24 @@
           "value": true
         },
         {
+          "do": "set",
+          "flag": "xy_out",
+          "value": false
+        },
+        {
           "do": "if",
           "when": {
-            "setting": "jumpScares",
-            "eq": true
+            "all": [
+              {
+                "setting": "jumpScares",
+                "eq": true
+              },
+              {
+                "not": {
+                  "remembered": "JS3"
+                }
+              }
+            ]
           },
           "then": [
             {
@@ -46,10 +60,11 @@
           ]
         },
         {
-          "do": "jumpScare",
-          "id": "JS3",
-          "sound": "M_EXERCISE",
-          "fallback": [
+          "do": "if",
+          "when": {
+            "remembered": "JS3"
+          },
+          "then": [
             {
               "do": "set",
               "flag": "js3_pulse",
@@ -65,13 +80,46 @@
               "do": "wait",
               "sec": 8
             }
+          ],
+          "else": [
+            {
+              "do": "jumpScare",
+              "id": "JS3",
+              "sound": "M_EXERCISE",
+              "fallback": [
+                {
+                  "do": "set",
+                  "flag": "js3_pulse",
+                  "value": true
+                },
+                {
+                  "do": "sound",
+                  "sound": "M_EXERCISE",
+                  "pa": true,
+                  "fadeIn": 8
+                },
+                {
+                  "do": "wait",
+                  "sec": 8
+                }
+              ]
+            }
           ]
         },
         {
           "do": "if",
           "when": {
-            "setting": "jumpScares",
-            "eq": true
+            "all": [
+              {
+                "setting": "jumpScares",
+                "eq": true
+              },
+              {
+                "not": {
+                  "remembered": "JS3"
+                }
+              }
+            ]
           },
           "then": [
             {
@@ -979,10 +1027,21 @@
           {
             "any": [
               {
-                "flag": "v13_done"
-              },
-              {
-                "flag": "writing_closed"
+                "all": [
+                  {
+                    "flag": "true_silence"
+                  },
+                  {
+                    "any": [
+                      {
+                        "flag": "v13_done"
+                      },
+                      {
+                        "flag": "writing_closed"
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "hour": {
@@ -998,6 +1057,48 @@
         {
           "do": "subtitle",
           "text": "帘子后面没有声音了。",
+          "dur": 2.5
+        }
+      ]
+    },
+    {
+      "id": "h44_curtain_radio",
+      "on": "hotspot",
+      "target": "h_off_curtain",
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "04:44"
+            }
+          },
+          {
+            "not": {
+              "flag": "v13_playing"
+            }
+          },
+          {
+            "not": {
+              "flag": "true_silence"
+            }
+          },
+          {
+            "any": [
+              {
+                "flag": "v13_done"
+              },
+              {
+                "flag": "writing_closed"
+              }
+            ]
+          }
+        ]
+      },
+      "once": false,
+      "actions": [
+        {
+          "do": "subtitle",
+          "text": "帘子后面，收音机还沙沙地响着。",
           "dur": 2.5
         }
       ]
@@ -1523,7 +1624,7 @@
           },
           {
             "do": "stopSound",
-            "sound": "AMB_RADIO_COUNTY",
+            "sound": "EL_RADIO_STATIC",
             "fade": 0.1
           },
           {
@@ -1535,6 +1636,11 @@
               "dist": 3
             },
             "occlusion": 0.3
+          },
+          {
+            "do": "subtitle",
+            "text": "〔帘子后面，咳嗽停了，收音机咔哒一声关了〕",
+            "dur": 3
           },
           {
             "do": "set",

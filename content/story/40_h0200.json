@@ -427,6 +427,56 @@
       ]
     },
     {
+      "id": "h02_hall_leave_pipes",
+      "on": "leaveLocation",
+      "target": "hall",
+      "once": false,
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "02:00"
+            }
+          },
+          {
+            "flag": "glass_ready"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "do": "set",
+          "flag": "pipes_off",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "h02_hall_return_pipes",
+      "on": "enterLocation",
+      "target": "hall",
+      "once": false,
+      "when": {
+        "all": [
+          {
+            "hour": {
+              "eq": "02:00"
+            }
+          },
+          {
+            "flag": "glass_ready"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "do": "set",
+          "flag": "pipes_off",
+          "value": true
+        }
+      ]
+    },
+    {
       "id": "h02_glass",
       "on": "enterView",
       "target": "C_GLASS",
@@ -1296,11 +1346,11 @@
         "dur": 6
       },
       {
-        "do": "jumpScare",
-        "id": "JS2",
-        "image": "assets/img/c_glass_palms.webp",
-        "sound": "GS_PALM_SLAM",
-        "fallback": [
+        "do": "if",
+        "when": {
+          "remembered": "JS2"
+        },
+        "then": [
           {
             "do": "set",
             "flag": "palms_bloom",
@@ -1314,11 +1364,96 @@
               "el": 0,
               "dist": 1
             },
-            "fadeIn": 10
+            "gain": 0.15
           },
           {
             "do": "wait",
-            "sec": 10
+            "sec": 3
+          },
+          {
+            "do": "sound",
+            "sound": "GS_KNOCK_XU_GLASS",
+            "at": {
+              "az": 180,
+              "el": 0,
+              "dist": 1
+            },
+            "gain": 0.3
+          },
+          {
+            "do": "wait",
+            "sec": 3
+          },
+          {
+            "do": "sound",
+            "sound": "GS_KNOCK_XU_GLASS",
+            "at": {
+              "az": 180,
+              "el": 0,
+              "dist": 1
+            },
+            "gain": 0.5
+          },
+          {
+            "do": "wait",
+            "sec": 4
+          }
+        ],
+        "else": [
+          {
+            "do": "jumpScare",
+            "id": "JS2",
+            "image": "assets/img/c_glass_palms.webp",
+            "sound": "GS_PALM_SLAM",
+            "fallback": [
+              {
+                "do": "set",
+                "flag": "palms_bloom",
+                "value": true
+              },
+              {
+                "do": "sound",
+                "sound": "GS_KNOCK_XU_GLASS",
+                "at": {
+                  "az": 180,
+                  "el": 0,
+                  "dist": 1
+                },
+                "gain": 0.15
+              },
+              {
+                "do": "wait",
+                "sec": 3
+              },
+              {
+                "do": "sound",
+                "sound": "GS_KNOCK_XU_GLASS",
+                "at": {
+                  "az": 180,
+                  "el": 0,
+                  "dist": 1
+                },
+                "gain": 0.3
+              },
+              {
+                "do": "wait",
+                "sec": 3
+              },
+              {
+                "do": "sound",
+                "sound": "GS_KNOCK_XU_GLASS",
+                "at": {
+                  "az": 180,
+                  "el": 0,
+                  "dist": 1
+                },
+                "gain": 0.5
+              },
+              {
+                "do": "wait",
+                "sec": 4
+              }
+            ]
           }
         ]
       },
@@ -1329,8 +1464,17 @@
       {
         "do": "if",
         "when": {
-          "setting": "jumpScares",
-          "eq": true
+          "all": [
+            {
+              "setting": "jumpScares",
+              "eq": true
+            },
+            {
+              "not": {
+                "remembered": "JS2"
+              }
+            }
+          ]
         },
         "then": [
           {

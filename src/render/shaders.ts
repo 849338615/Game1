@@ -168,7 +168,9 @@ float steamField(vec2 p, vec4 r, float t, float wind, float seed) {
 }
 
 // steam in dark views: gain of the wisps added after the dark grade (strength 0.5 peaks near +0.12)
-const float STEAM_DARK = 0.45;
+const float STEAM_DARK = 0.75;
+// steam in lit views: the most a wisp mixes the picture toward the steam colour
+const float STEAM_LIT = 0.9;
 
 // dust motes: small, slow, twinkling; the caller multiplies them by the light reaching them
 float dustField(vec2 p, float t, float wind, float dens, float seed) {
@@ -201,6 +203,13 @@ float frostField(vec2 p, vec4 r, float from, float cov, float seed) {
   else if (from < 3.5) g = u.x;
   else if (from < 4.5) g = 1.0 - u.x;
   else g = clamp(length(u - 0.5) * 1.414, 0.0, 1.0);
+  if (from > 0.5 && from < 4.5) {
+    // edge origin: a slight fan from the middle of the edge and a slow wobble along it, so the front is not a
+    // straight line (a strong fan opens an hourglass of clear glass and loses coverage; a reversed one bares the
+    // rect's far edge)
+    float along = from < 2.5 ? u.x : u.y;
+    g = clamp(g + 0.15 * pow(abs(along - 0.5) * 2.0, 2.0) + 0.42 * (vnoise(vec2(along * 2.6, seed * 0.29 + 5.0)) - 0.5), 0.0, 1.0);
+  }
   float n = fbm(u * 7.0 + seed * 0.13);
   float v = clamp(g * 0.75 + n * 0.35 - 0.05, 0.0, 1.0);
   return 1.0 - smoothstep(cov * 1.1 - 0.1, cov * 1.1, v);
@@ -281,7 +290,8 @@ void main() {
       lit = mix(lit, uLCol[i].rgb, sn * m);
     } else if (kind == 2) {
       float st = steamField(f, lr, uTime, lp.z, lp.w);
-      lit = mix(lit, uLCol[i].rgb, st * m * min(1.0, lp.y) * 0.6);
+      // capped at 0.9 (was 0.6): pale wisps over a pale wall (the ending-1 thermos) still read
+      lit = mix(lit, uLCol[i].rgb, st * m * min(1.0, lp.y) * STEAM_LIT);
     } else if (kind == 4) {
       float fr = frostField(f, lr, sub, min(1.0, uLCol[i].a * lp.y), lp.w);
       // fine rime grain: two octaves of rotated value noise in frame space, low contrast (rect-scaled,
@@ -493,7 +503,9 @@ void main() {
     float shape = 1.0 - smoothstep(0.15, 1.0, dsh);
     float n = fbm(q * 3.4 + vec2(0.0, t * 1.6) + vec2(uTime * 0.07, 0.0));
     float dens = shape * smoothstep(0.32, 0.82, n) * uFx2.z;
-    col += vec3(0.52, 0.58, 0.64) * dens * (0.3 + 0.6 * lum(col));
+    // lit by the picture: it fades out with it on black frames (lap blackouts, fade-to-black clips, 'black' swaps)
+    float pl = lum(col);
+    col += vec3(0.52, 0.58, 0.64) * dens * (0.3 + 0.6 * pl) * smoothstep(0.006, 0.05, pl);
   }
 
   if (uCctv > 0.5) {

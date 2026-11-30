@@ -6,6 +6,10 @@ story question, DESIGN wins and the author records the deviation in `docs/CONTEN
 CONTENT_GUIDE.md or `src/content/schema.ts` on a technical question, the schema wins. Anything this plan does not name
 may be added by the file's owner, but only with an id that follows §0.2 and only inside the owner's own file.
 
+**As built (synced after polish round 3).** This plan was written before the content. Ids, texts and clips that the
+polish rounds changed are synced here and marked "polish round N" (removed clips are struck through in §9.2a). Where a
+detail here and the content files still differ, `content/**.json` and docs/CONTENT_ISSUES.md describe the game.
+
 Read first: DESIGN.md, WORLD.md, CONTENT_GUIDE.md (§20 recipes), ENGINE_ADDITIONS.md §8, `src/content/schema.ts`,
 assets/manifest/*.json, assets/voice_timings.json. Run `npm run check:content`, `npx tsc --noEmit` and `npm test`
 after every substantial change.
@@ -60,7 +64,7 @@ Contents:
 | Text overlay | `t_<thing>` (unique per view) | `t_floornum`, `t_card_4` |
 | Scene layer | short noun (unique per view, ≤ 8 per view) | `x1`, `x2`, `porch`, `beam`, `snow`, `frost` |
 | One-shot pool | short noun (unique per location) | `pipes`, `creak` |
-| Clip | asset id; derived = source id + `_R` `_PP` `_G` `_FAST` `_LAP` `_4F` `_LOOP` | `T_DOOR_IN_G` |
+| Clip | asset id; derived = source id + `_R` `_PP` `_G` `_N` `_1F` `_M` `_FAST` `_LAP` `_SLOW` `_LOOP` | `T_DOOR_IN_N` |
 | Sound | AUDIOLIST id; engine ids lower case | `GS_TALLY_CLICK`, `heartbeat` |
 | Voice line | DESIGN §12 id; aliases `<id>_<SUFFIX>` | `V09`, `D01_PASS`, `X01_FAINT` |
 | Trigger | `<file prefix>_<what>`: `sys_` (00), `h23_` (10), `h00_` (20), `h01_` (30), `h02_` (40), `h03_` (50), `h44_` (60), `h53_` (70), `end_` (80), `loop_` (90) | `h00_js1` |
@@ -201,6 +205,9 @@ starts unset (reads `false` / `0` / `""`). **P** = in `game.persistentFlags`.
 | `memory` ★ P | engine `state.memory` (`{ "remembered": id }`) + `mem_2300`, `mem_0000`, `mem_0100`, `mem_0200` (P) | bool | gates in 10/20/30/40 | 00 skip choice |
 | `tension` | engine (`tension` action) | — | every story file | — |
 | `stuck_t` | timer `stuck` | — | 00 (start, progress), hc_* | 00 nudges |
+| `loopdone` | timer `loopdone` | — | 20 `h00_loop_broken` | 20 `h00_gate` (in c3 the gate waits 120 s after the loop breaks) |
+| `echo1` | timer `echo1` | — | 90 (the loop-1 / loop-3+ echo, once the pipes stop) | 20 `h00_gate` (waits 11 s for the echo on those loop nights) |
+| `han_door` | timer `han_door` | — | 60 `h44_han_door` (stopped by `h44_han_early`, `h44_han_door_end`) | 60 `h44_han_door_end` (≥ 37 s) |
 | `hour_t` | built-in timer `chapter` | — | engine | gates, caps |
 | `signal` | location/view/variant `signal` (§3) | — | WORLD | chat, `{ "signal": … }` |
 | `settings.jumpscares` | `{ "setting": "jumpScares", "eq": … }` | — | player | JS1–3 |
@@ -406,7 +413,7 @@ starts unset (reads `false` / `0` / `""`). **P** = in `game.persistentFlags`.
 #### V_302_WINDOW (WORLD M04; arrival of T_DOOR_IN)
 - `yaw` 180 · still v_302_window.webp · depth v_302_window.png · dark DK
 - turns: left `V_302_LEFT`, right `V_302_RIGHT`, back `V_302_DOOR`
-- loop (base): `L_302_TREE_PP` region [0.3725,0.2651,0.6075,0.6847]
+- loop (base): `L_302_TREE_SLOW` region [0.3752,0.2668,0.6052,0.6833] (polish round 1: a slowed forward loop replaces the ping-pong, which visibly rewound)
 - layers: `snow` snow rect [0.3725,0.2651,0.6075,0.6847] wind 0.7; `porch` light rect [0.40,0.56,0.50,0.67]
   color #ffcf7a strength 0.3 (porch light from below); `handprint` frost rect [0.44,0.40,0.51,0.52] from center
   strength 0.8 `in` 0, when loop ≥ 1 (the loop frost handprint)
@@ -425,7 +432,7 @@ starts unset (reads `false` / `0` / `""`). **P** = in `game.persistentFlags`.
 #### V_302_LYING (close-up: lying in bed 4; reached only by `goto` from `sys_bed4`)
 - `kind` closeup · `yaw` 200 · still **assets/img/v_302_window.webp** (reuse, D-LYING) · depth v_302_window.png ·
   dark `{ "mode": "shader", "level": 0.93, "glow": 0.4 }` · `back` `V_302_RIGHT`
-- loop (base): `L_302_TREE_PP` region [0.3725,0.2651,0.6075,0.6847]
+- loop (base): `L_302_TREE_SLOW` region [0.3752,0.2668,0.6052,0.6833] (polish round 1: a slowed forward loop replaces the ping-pong, which visibly rewound)
 - layers: `curtainL` light pattern `dead` rect [0.00,0.00,0.34,1.00] strength 1.3 (the curtain edge);
   `curtainB` light pattern `dead` rect [0.00,0.88,1.00,1.00] strength 1.0 (quilt); `beam` light ellipse rect
   [0.36,0.30,0.50,0.75] → `to` [0.69,0.12,0.99,0.53] dur 6 color #fff2d8 glow 0.15, when `check2330` = "sweep";
@@ -651,7 +658,7 @@ dist [1,1] not `pipes_off` · `chainstir` DR_CHAIN_RATTLE 120–300 az [0,360] e
 |---|---|---|---|---|
 | x_st_gate_c3 | V_C_WEST | T_ST_TO_C | `floor` = 3, hour ≥ 01:00 | — |
 | x_st_gate_4f_unlock | V_4F_WEST | T_GATE_4F | `floor` = 4, `key_4f` = taken, not `gate_4f_open` | `[{ "do": "sound", "sound": "DR_KEY_LOCK", "at": { "az": 270, "dist": 1 } }, { "do": "sound", "sound": "DR_PADLOCK", "at": { "az": 270, "dist": 1 } }, { "do": "sound", "sound": "DR_CHAIN_RATTLE", "at": { "az": 270, "dist": 1 } }, { "do": "set", "flag": "gate_4f_open", "value": true }]` |
-| x_st_gate_4f | V_4F_WEST | T_ST_TO_C_G | `floor` = 4, `gate_4f_open` | — |
+| x_st_gate_4f | V_4F_WEST | style walk (no clip since polish round 1) | `floor` = 4, `gate_4f_open` | `[{ "do": "sound", "sound": "DR_GATE_IRON", "at": { "az": 270, "dist": 1.5 } }]`, `minutes` 2 |
 
 - variants: `ST_ST_GATE_F2` … `F6` (text; F3 has none of the 4F items) · `VAR_ST_GATE_OPEN` (`floor` = 3, hour ≥ 01:00)
   still var_st_gate_open.webp · `VAR_ST_GATE_4F` (`floor` = 4) still var_st_gate_4f.webp, `lightOnly
@@ -709,7 +716,7 @@ occ 0.6 when (hour = 01:00, minute < 161) or (hour = 04:44, not `true_silence`) 
 - text: `t_banner` quad [[0.02,0.01],[0.98,0.01],[0.98,0.10],[0.02,0.10]] text "冲刺高考　决胜六月" hand print color
   #f3e6c4 bg #a3201c · `t_floornum1` quad [[0.04,0.20],[0.16,0.20],[0.16,0.45],[0.04,0.45]] "1"
 - exits: `x_hall_st_up` → `V_ST_UP` clip `T_ST_UP` area [0.25,0.57,0.64,0.85], actions set `floor` 2
-- variants: `ST_HALL_ST_UP_1999` (`cctv_1999`) upserts `t_banner` text "热烈欢迎省教育厅评估验收组莅临我校" · `ST_HALL_ST_UP_DAWN` (`dawn`) dark LIT
+- variants: `ST_HALL_ST_UP_1999` (`cctv_1999`) upserts `t_banner` text "热烈欢迎省教委评估验收组莅临我校" · `ST_HALL_ST_UP_DAWN` (`dawn`) dark LIT
 
 #### V_HALL_ST_DOWN (the basement flight; = WORLD `V_ST_DOWN@1F`)
 - `yaw` 90 · still var_st_down_1f.webp · depth var_st_down_1f.png · dark DK
@@ -755,7 +762,7 @@ not `true_silence` · `drawer` GS_KNOCK_XU_WOOD 20–20 az [85,95] el [−30,−
 | h_off_coat | [0.74,0.14,0.86,0.71] | — | — | 军大衣 | 30 |
 | h_off_heater | [0.135,0.69,0.22,0.86] | — | — | 小太阳 | 30 |
 
-- exits: `x_off_out` → `V_HALL_WINDOW` clip `T_HALL_OFFICE_R` area [0.88,0.05,1.00,0.95] (§13)
+- exits: `x_off_out` → `V_HALL_WINDOW` style walk with `DR_DORM_OPEN` area [0.925,0.05,1.00,0.86] (polish round 1: no reversed clip; the area keeps clear of the coat) (§13)
 - variants: `ST_OFF_BACK_DARK` (hour = 02:00 or 03:00) dark `{ shader, level 0.93, glow 0.5 }` · `VAR_OFF_BACK_NOKEY`
   (hour = 01:00 or `key_4f` = taken) still var_off_back_nokey.webp · `ST_OFF_BACK_0444` (hour = 04:44) dark
   `{ shader, level 0.85, glow 0.5 }`
@@ -872,25 +879,27 @@ Pools: `settle` OS_SETTLE_CREAK 60–180 az [0,360] dist [4,15] · `chain` DR_CH
 - **V_4F_WEST**: `yaw` 270 · still var_4f_west.webp · depth **v_c_west.png** · dark DK2 (`glow` 0.5) · turns back
   `V_4F_EAST` · layers `x2` light [0.46,0.15,0.54,0.20] green glow 0.35; `x3` light [0.49,0.39,0.51,0.41] green glow
   0.25; `dust` dust · hotspot `h_4f_barrier` [0.30,0.45,0.70,0.70] when `loop4f_broken` or `loop4f_straight` · R 50
-  (危房 tape: 过不去) · exits `x_4f_west_lap` → `V_4F_WEST` clip `T_C_WALK_W_4F` area [0.30,0.55,0.70,0.85] when not
+  (危房 tape: 过不去) · exits `x_4f_west_lap` → `V_4F_WEST` style black (no clip) area [0.30,0.55,0.70,0.85] when not
   `loop4f_broken`, not `loop4f_straight`, actions `[{ "do": "inc", "flag": "loop4f_lap" }]`, `minutes` 1 · variants:
   `VAR_4F_WEST_TORN` (`loop4f_lap` ≥ 2, not broken) still var_4f_west_torn.webp · `ST_4F_WEST_LAP2` (`loop4f_lap` = 2)
   addLayers x2 flicker rate 7 · `ST_4F_WEST_LAP3` (`loop4f_lap` ≥ 3) addLayers x2 dead · `ST_4F_WEST_FINAL`
   (not broken and (`loop4f_lap` ≥ 3 or (`bed6_warmed` and `loop4f_lap` ≥ 1))) addExits `[{ "id": "x_4f_west_turnback",
-  "to": "V_4F_EAST", "area": [0, 0.86, 1, 1], "clip": "S_TURN_G", "minutes": 0, "actions": [{ "do": "set", "flag":
-  "loop4f_broken", "value": true }] }]`, addPreload `["S_TURN_G","GS_KNOCK_XU_WOOD"]` · preload `["T_C_WALK_W_4F"]`
+  "to": "V_4F_EAST", "area": [0, 0.80, 1, 1], "style": "fade", "minutes": 0, "actions": [{ "do": "set", "flag":
+  "loop4f_broken", "value": true }] }]`, addPreload `["GS_KNOCK_XU_WOOD"]`
+  (Polish round 3: the 4F moves no longer reuse 3F footage: `T_C_WALK_W_4F`, `S_TURN_G`, `T_C_TO_ST_G` and
+  `T_C_TO_ST_G_FAST` are removed; the lap is a black dip, the turn-back a fade, the gate a walk.)
   (Laps beyond 3 keep the lap-3 state; the turn stays offered.)
 - **V_4F_EAST**: `yaw` 90 · still var_4f_east.webp · depth **v_c_east.png** · dark DK2 · turns back `V_4F_WEST` · layers
   `x1` light [0.48,0.24,0.54,0.28] green strength 0.6 glow 0.3; `strobe` light (full frame) pattern strobe rate 10
   strength 1.4 `in` 0 `out` 0 when `js3_strobe`; `pulse` light (full) pattern pulse rate 0.6 strength 0.5 when
-  `js3_pulse`; `dust` dust · exits: `x_4f_east_gate` → `V_ST_DOWN` clip `T_C_TO_ST_G` area [0.37,0.23,0.65,0.73] when
-  hour < 04:44, actions set `floor` 4 · `x_4f_east_gate_fast` same target and area, clip `T_C_TO_ST_G_FAST`, when hour ≥
+  `js3_pulse`; `dust` dust · exits: `x_4f_east_gate` → `V_ST_DOWN` style walk + `sound DR_GATE_IRON` area [0.37,0.23,0.65,0.73] when
+  hour < 04:44, actions set `floor` 4 · `x_4f_east_gate_fast` same target, area and walk, when hour ≥
   04:44, actions set `floor` 4 · `x_4f_east_414` → `V_4F_DOOR` style walk area [0.80,0.28,0.866,0.85] when
   `loop4f_broken`, `minutes` 1 · variant `VAR_4F_EAST_AJAR` (`loop4f_broken`) still var_4f_east_ajar.webp · preload
   `["M_EXERCISE","VX01","EL_PA_CRACKLE"]`
 - **V_4F_DOOR**: `yaw` 180 · still var_4f_door.webp · depth **v_c_door.png** · dark DK2 · turns left `V_4F_EAST`, right
-  `V_4F_WEST` · text `t_plate414` quad on [0.47,0.14,0.54,0.17] "四一四" · exit `x_4f_door_in` → `V_414_WINDOW` clip
-  `T_DOOR_IN_G` area [0.37,0.12,0.62,0.85]
+  `V_4F_WEST` · text `t_plate414` quad on [0.47,0.14,0.54,0.17] "四一四" · exit `x_4f_door_in` → `V_414_WINDOW`,
+  a walk + `sound DR_DORM_OPEN` (no clip since polish round 1) area [0.37,0.12,0.65,0.85]
 
 ### 3.11 Location `414` (`414.json`)
 
@@ -909,7 +918,7 @@ occ 0.6 · `knock414` GS_KNOCK_XU_WOOD 15–15 az [225,225] el [−20,−20] dis
 
 All dark DK2 with layer `dust` (and V_414_WINDOW a `window` light [0.38,0.27,0.61,0.67] color #9fb4d6 strength 0.3).
 V_414_DOOR text `t_roster` quad on [0.40,0.39,0.47,0.50] "值日表" print size 0.4 color rgba(29,27,24,0.5).
-V_414_DOOR exit `x_414_out` → `V_4F_EAST` clip `T_DOOR_OUT_G` area [0.50,0.21,0.66,0.85], actions
+V_414_DOOR exit `x_414_out` → `V_4F_EAST` style walk + `sound DR_DORM_OPEN` area [0.50,0.21,0.66,0.85], actions
 `[{ "do": "if", "when": { "all": [{ "flag": "record_held" }, { "hour": { "eq": "03:00" } }] }, "then": [{ "do": "set", "flag": "js3_pending", "value": true }] }]`.
 V_414_LEFT preload `["S_BASIN","OB_ENAMEL_BASIN"]`.
 
@@ -1071,8 +1080,11 @@ DESIGN ÷ 10.
 | sys_nudge1 | condition | ∞ bg | `timer stuck` ≥ 240, hour < 05:30 | by hour: `run nudge1_<hh>` (an `if` per chapter) |
 | sys_nudge2 | condition | ∞ bg | `timer stuck` ≥ 480, hour < 05:30 | `run nudge2_<hh>` |
 | sys_nudge3 | condition | ∞ bg | `timer stuck` ≥ 720, hour < 05:30 | `run nudge3_<hh>` |
-| sys_prog_<flag> | flag <flag> | ∞ | | `timer stuck`; `set beacon_loud false`. One trigger per progress flag: `rules_photo`, `rollcall_2300`, `check_done`, `loop3f_lap`, `loop3f_broken`, `mirror`, `bed6_warmed`, `call_0110`, `log_read`, `key_4f`, `door_0200`, `frontdoor_0200`, `gate_4f_open`, `loop4f_lap`, `loop4f_broken`, `record_found`, `name_written` (ids `sys_prog_rules_photo` …) |
+| sys_prog_<flag> | flag <flag> | ∞ | | `timer stuck`; `set beacon_loud false`. One trigger per progress flag: `rules_photo`, `rollcall_2300`, `check_done`, `loop3f_broken`, `mirror`, `bed6_warmed`, `call_0110`, `log_read`, `key_4f`, `door_0200`, `frontdoor_0200`, `gate_4f_open`, `loop4f_broken`, `record_found`, `name_written` (ids `sys_prog_rules_photo` …). **Removed (polish round 2):** `sys_prog_loop3f_lap`, `sys_prog_loop4f_lap`: laps are not progress, so a lapping player still gets the Tier 1–3 nudges (the corridor straightens near 720 s) |
 | sys_cmp_* | compare `<block>\|<sample>` | | | §6.3 table: set flag + note |
+| sys_cmp_xu1n, sys_cmp_xu2n, sys_cmp_xu3n | compare `r_xu1` / `r_xu2` / `r_xu3` \| `D_NOTE` | | | `note N_CMP_XU_NOTE` (polish round 2: every 许 line matches the note) |
+| sys_cmp_xu1x, sys_cmp_xu2x, sys_cmp_xu3x | compare `r_xu1` / `r_xu2` / `r_xu3` \| `D_XUEJI` | | | `note N_CMP_XU_XUEJI` (polish round 2: and the 学籍卡 signature) |
+| sys_locker_close | leaveView C_LOCKER | ∞ bg | | `sound DR_LOCKER at {340,−10,0.8}` (polish round 2: `C_LOCKER` has no `backClip`, so the door closes over the crossfade) |
 
 ### 5.2 `10_h2300.json` (STORY-EARLY): prologue and 23:00
 
@@ -1124,7 +1136,8 @@ answered: `silence 4`, `say X01` → `say V08` → `set pipes_off false`.
 | h00_mirror | dwell V_WR_MIRROR after 7 | | hour = 00:00, `mirror` = "none" | `set drip_off true`; `wait 3`; `set mirror_two true`; `sound GS_TALLY_DOUBLE at {270,0,2}`; `playClip S_WR_SHAPE layer overlay wait false`; `tension set 0.6`; `choice` timeout 20 [离开 → `run mirror_leave`] [回头看 → `set mirror "turned"`, `goto V_WR_OUT style cut`, `set cup_gone true`, `sound OB_ENAMEL_CUP at {0,0,1.5}`] onTimeout → `set mirror "stayed"`, `set cup_gone true`, `sound OB_ENAMEL_CUP`; finally `set drip_off false` |
 | h00_cups | hotspot h_wr_cups_note | ∞ | hour ≥ 00:00 | not `cup_gone` → `subtitle` six cups + `note N_CUP6`; `cup_gone` → subtitle (a wet ring) |
 | h00_mirror_look | hotspot h_wr_mirror | ∞ | | subtitle by state |
-| h00_gate | condition | cs | hour = 00:00, `loop3f_broken`, (`{at: c3}` or `{at: 302}`), (`timer chapter` ≥ 480 or loop ≥ 1) | `set mem_0000 true`; `run hc_0100` |
+| h00_loop_broken | flag loop3f_broken | | `loop3f_broken` | `timer loopdone`; `stopSound AMB_TAPE_HISS fade 2`; if not `js1_armed` → pipes back on, `tension set 0.5` (polish round 3: the timer gives the corridor a grace period) |
+| h00_gate | condition | cs | hour = 00:00, `loop3f_broken`, not `js1_armed`, (`{at: 302}` or (`{at: c3}` and `timer loopdone` ≥ 120)), (`timer chapter` ≥ 480 or loop ≥ 1), (`toilet_fake` ≠ "none" or `timer chapter` ≥ 660 or loop ≥ 1), and on loop 1 and loop ≥ 3 `timer echo1` ≥ 11 | `set mem_0000 true`; `run hc_0100` |
 | h00_cap | condition | cs | hour = 00:00, `timer chapter` ≥ 840 | `run hc_0100` |
 | nudge*_0000, toilet_follow, mirror_leave, dev.00:00 | (sequences) | | | §4.4 |
 
@@ -1161,6 +1174,8 @@ answered: `silence 4`, `say X01` → `say V08` → `set pipes_off false`.
 | h02_knock | condition | cs | hour = 02:00, `{at: 302}`, not `knock_done` | `run knock_0200` |
 | h02_knock_loop | condition | ∞ bg | `knock_below`, `timer knock` ≥ 12 | `timer knock`; per location: 302 / c3 → `sound GS_KNOCK_XU_GLASS at {0,−70,12} occlusion 0.8` (with `beacon_loud`: occlusion 0.4, gain 1.4); st floor ≥ 3 → el −70; floor 2 → el −45 occlusion 0.5 plus `sound DR_GLASS_DOOR_RATTLE` and `effect shake dur 0.4 strength 0.2`; hall views → nothing (the arrival trigger stops it) |
 | h02_hall_arrive | enterLocation hall | | hour = 02:00, `knock_below`, `frontdoor_0200` = "heard" | `set knock_below false`; `set glass_ready true`; `set pipes_off true` |
+| h02_hall_leave_pipes | leaveLocation hall | ∞ | hour = 02:00, `glass_ready` | `set pipes_off false` (polish round 3: the pipes come back while the glass is still waiting and the player is elsewhere) |
+| h02_hall_return_pipes | enterLocation hall | ∞ | hour = 02:00, `glass_ready` | `set pipes_off true` |
 | h02_glass | enterView C_GLASS | cs | hour = 02:00, `glass_ready` | `set glass_ready false`; `run glass_0200` |
 | h02_reenact | cctvFeed ch1_live | bg | hour = 02:00, not `reenact_done` | `set reenact_done true`; `set cctv_1999 true`; `wait 1.5`; `say X08`; `wait 2`; `set cctv_1999 false` |
 | h02_key | hotspot h_off_key4f | | hour ≥ 02:00, `key_4f` = "board" | `set key_4f "taken"`; `sound DR_KEYS_JINGLE at {270,0,1}`; `subtitle "四楼。钥匙牌磨得发亮。"` |
@@ -1173,7 +1188,9 @@ answered: `silence 4`, `say X01` → `say V08` → `set pipes_off false`.
 
 `knock_0200`: `set pipes_off true` → `tension set 0.8` → the drain: `set hold_1 true`, `wait 2`, `set hold_2 true`,
 `wait 2`, `set hold_3 true`, `wait 2`, `set hold_5 true`, `wait 2` (8 s; only the shiver, the player's breath and
-heart remain) → `set frost_creep true`, `sound GS_FROST_CREEP at {0,−30,3}` → `set knock_active true` →
+heart remain) → `set frost_creep true`, `sound GS_FROST_CREEP at {0,−30,3}` → (polish round 2) 6 s of `AMB_TAPE_HISS`
+and echo-less `FS_1999_COTTON` steps approaching the door, with 「门缝底下的光整整齐齐。没有影子，没有脚。」 for a player on
+`V_302_DOOR` / `C_DOORGAP` → `set knock_active true` →
 `sound GS_KNOCK_CHECK at {0,0,2} occlusion 0.5` → `say Y01` → if `{at: V_302_DOOR}` `playClip S_HANDLE layer overlay`
 else `sound DR_HANDLE_TURN at {0,0,2}` → `say R13` → `chat G3_0200_A`, `chat G3_0200_B` → `choice` timeout 20 [开门 →
 `set knock_active false`, `run erase_door0200`, `set glimpse_1999 true`, `goto V_C_WEST style cut`, `say Y03`, `wait 4`,
@@ -1233,8 +1250,9 @@ style fade`, `set xy_in_stall true`, `wait 2`, `say R12`, `set xu_name_heard tru
 | id | on / target / after | flags | when | does |
 |---|---|---|---|---|
 | h44_chapter | chapter 04:44 | cs | | `clock mode realtime rate 3.3333`; `set gate_4f_open true`; `set loop4f_straight true`; `set loop4f_broken true`; `jumpScare id JS3 sound M_EXERCISE` (no image → white flash) with `fallback [set js3_pulse true, sound M_EXERCISE pa fadeIn 8, wait 8]`; `if scares on → sound M_EXERCISE pa gain 0.6, set js3_strobe true, wait 0.4, set js3_strobe false, wait 0.6, set js3_strobe true, wait 0.4, set js3_strobe false`; `say VX01 wait false`; `wait 10`; `stopSound M_EXERCISE fade 3`; `set js3_pulse false`; `tension set 0.9`; if not `record_held` → `set late_route true`, then `{signal ≥ 2}` ? `chat GC_DEL_0444_414` : `note N_Q_414`; `set confession_forced true`; `chat PL_CONF_01 … _11 force` (each); `chat GC_DEL_0444` (queued) |
-| h44_han_door | minute 345 / 04:44 | bg | | `set han_at_door true`; per location: st/c3/302 → `sound DR_CHAIN_RATTLE at {0,−80,15} occlusion 0.8` + `DR_KEYS_JINGLE`; `wait 18`; again; `wait 18`; `set han_at_door false` |
-| h44_han_early | enterLocation hall | | `han_at_door` | `set han_at_door false`; `sound DR_CHAIN_RATTLE at {180,0,4}`; `effect shake dur 0.5 strength 0.15`; `subtitle "链子还在晃。"` |
+| h44_han_door | minute 345 / 04:44 | bg | | in the hall or office → nothing (no encounter); else `set han_at_door true`; `timer han_door`; `run han_rattle_0444` (per location: st/c3/302 → `DR_CHAIN_RATTLE at {0,−80,15} occlusion 0.8` + `DR_KEYS_JINGLE`); `wait 18`; again while `han_at_door`; `wait 18`; `set han_at_door false`; stop `timer han_door` |
+| h44_han_door_end | condition | | `han_at_door`, `timer han_door` ≥ 37 | `set han_at_door false`; stop `timer han_door` (polish round 2: a save and continue inside the 36 s, which drops the running waits, cannot leave her at the door) |
+| h44_han_early | enterLocation hall | | `han_at_door` | `cancel h44_han_door`; `set han_at_door false`; stop `timer han_door`; `sound DR_CHAIN_RATTLE at {180,0,4} gain 0.45`; `DR_CURTAIN_RINGS` far, occluded; `subtitle "链子还在晃。"` (no shake since polish round 2) |
 | h44_chat_0445 | minute 345 / 04:44 | | erasure < 3 | `chat G3_0445_A`; `wait 1`; `chat G3_0445_B` |
 | h44_chat_0446 | minute 346 / 04:44 | | erasure < 3 | `chat G3_0446` |
 | h44_sunting | condition | | hour = 04:44, erasure ≥ 2, erasure < 3 | `chat PS_0444 force` |
@@ -1242,7 +1260,8 @@ style fade`, `set xy_in_stall true`, `wait 2`, `say R12`, `set xu_name_heard tru
 | h44_row6 | hotspot h_book_row6 | ∞ | hour = 04:44, not `name_written`, not `writing_closed` | `choice` timeout 20 [照着写 → `record_held` ? `run write_name` : `run write_from_memory`] [放回去 → `[]`] |
 | h44_row6_closed | hotspot h_book_row6 | ∞ | hour = 04:44, (`name_written` or `writing_closed`) | subtitle |
 | h44_curtain | hotspot h_off_curtain | ∞ | hour = 04:44, not `v13_done`, not `writing_closed` | `say V13 wait false`; `choice` timeout 3.6 [三〇二的 → `set v13_done true`] onTimeout → `stopSound V13` |
-| h44_curtain_after | hotspot h_off_curtain | ∞ | hour = 04:44, (`v13_done` or `writing_closed`) | subtitle "帘子后面没有声音了。" |
+| h44_curtain_after | hotspot h_off_curtain | ∞ | hour ≥ 04:44, not `v13_playing`, ((`true_silence` and (`v13_done` or `writing_closed`)) or hour = 05:30) | subtitle "帘子后面没有声音了。" |
+| h44_curtain_radio | hotspot h_off_curtain | ∞ | hour = 04:44, not `v13_playing`, not `true_silence`, (`v13_done` or `writing_closed`) | subtitle "帘子后面，收音机还沙沙地响着。" (polish round 3: the radio plays until the name is written) |
 | h44_window / h44_mic / h44_drawer | hotspot h_hall_window / h_off_mic / h_off_drawer | ∞ | hour = 04:44 | subtitles (the empty chair and the red light; the knock comes from inside the drawer) |
 | h44_close | minute 385 / 04:44 | | | `set writing_closed true`; if `{at: office}` → `sound DR_CURTAIN_RINGS at {270,0,3}`, and if `name_written` → `say V15` |
 | nudge*_0444, book_choice, write_name, write_from_memory, dev.04:44 | (sequences) | | | §4.4 |
@@ -1334,7 +1353,7 @@ The far 01:10 ring for loop ≥ 3 is inside 30's `h01_ring` (one place for the r
 | D_RULES_PHOTO | 宿舍守则（二十三点拍的） | photo | print han cheng book xu zn | (Notes via note id D_RULES_PHOTO, D-PHOTO) / rules | — | Notes | DESIGN §4.1 (the 23:00 photo) |
 | D_BOARD_RULES | 走廊公告栏：宿舍守则（复印件） | plain | print | keep / rules | — | C_BOARD | §4.1 clean copy |
 | D_RULES_HALL | 门厅：宿舍守则 | plain | print, han (coda strike) | keep / rules | — | C_RULES_HALL | §4.1, §8.1 coda |
-| D_TIMETABLE | 补课作息时间表 | plain | print | keep / files | — | C_BOARD | §4.4 evidence (班主任查寝22:40 · 宿管点名23:00 · 宿管查寝23:30; 年级主任 马卫东) |
+| D_TIMETABLE | 补课作息时间表 | plain | print | keep / files | — | C_BOARD | §4.4 evidence (班主任查寝22:40 · 宿管点名23:00 · 宿管查寝23:30; 年级主任 马卫东). As built: 补课 runs 一月十四日至一月二十一日, issued 二〇一九年一月十二日; the day starts "5:30　起床　宿管点名 / 6:00—6:30　早操" |
 | D_BOARD_1999 | 量化考核表 | ledger | print, du | no | — | C_BOARD (lap 1) | §7.2 lap 1 |
 | D_NOTICE_1999 | 通报批评（草稿） | old | print | no | — | V_C_DOOR (lap ≥ 2) | §7.2 lap 2 |
 | D_LEADERS | 历任校领导 | plain | print | keep / files | — | C_LEADERS | §4.4 韩A ⑤ |
@@ -1343,7 +1362,7 @@ The far 01:10 ring for loop ≥ 3 is inside 30's `h01_ring` (one place for the r
 | D_BOOK | 点名册 | ledger | han, zn | keep / files | — | C_BOOK `h_book_page` | §7.3 (row 6 "六　（空）", 实到五 pre-written); `when name_written` blocks add the correction in zn |
 | D_ARCHIVE_JAN99 | 一九九九年一月查寝记录（重抄） | ledger | han | keep / files | — | C_ARCHIVE | §1.4 ③, §7.3 (one pen, 302 lists five) |
 | D_DEC98 | 一九九八年十二月查寝记录 | ledger | han | keep / files | — | C_ARCHIVE | §7.3 (line 6 scraped; a `lightOnly` block "言" faint) |
-| D_TRANSFER | 转学申请 | form | print, du | keep / files | — | C_ARCHIVE | §1.4 ① (signed 徐静, 一九九八年十二月) |
+| D_TRANSFER | 转学申请 | form | print, du | keep / files | — | C_ARCHIVE | §1.4 ① (signed 徐静, 一九九八年十二月); the 学校意见 stamp is 县第一中学教务处 (学籍 and transfers), the rules are signed by the 政教处 |
 | D_XUEJI | 学籍卡 | card | print, girls (clerk), xu (本人签名), print red stamp | keep / files | xu | C_TIN | §7.5 |
 | D_PAGE99 | 撕下来的一页 | ledger | han, du (red), han faded (later lines) | keep / files | — | C_TIN | §7.5 |
 | D_NOTE | 纸条 | old | xu | keep / files | xu | C_TIN | §7.5 |
@@ -1351,7 +1370,7 @@ The far 01:10 ring for loop ≥ 3 is inside 30's `h01_ring` (one place for the r
 | D_REDNOTE | 红本子 | old | han | keep / files | — | C_TIN | §7.5 (21 pages: 1999, 2000–2018 one page each with six names and 许静 struck (`strike: true`), the 2001/2003/2005/2012 lines, last page 2019) |
 | D_CLIPPING | 县报剪报 | old | print | keep / files | — | C_TIN | §1.4 ⑦ (21 January 1999: the school passed the inspection) |
 | D_ESSAY | 作文本《我的名字》 | lined | xu (graphite) | keep / files | xu | C_TEXTBOX | §7.5 |
-| D_LETTER | 妈的信 | old | girls | keep / files | — | C_TEXTBOX | §7.5 |
+| D_LETTER | 许静妈妈的信 (not 妈的信, which reads as the curse 妈的) | old | girls | keep / files | — | C_TEXTBOX | §7.5; ends "（村小学王老师代笔）" |
 | D_FORUM | 【七号楼】给以后住302的学妹 | screen | print | keep / files | cheng | chat G3_0020_DOC | §7.2 forum post |
 | D_CUOTI | 错题本 | lined | zn | keep / files | zn | C_DESK4 | §4.3 (a few physics corrections in her hand) |
 | D_WALL | 四一四的墙 | plain | girls | keep / files | — | C_414_WALL | §7.5 wall lines |
@@ -1366,7 +1385,7 @@ Every kept doc's first page starts with `{ "text": "记得", "hand": "zn", "alig
 | r_title, r_rev | title, （二〇〇三年九月修订） | print | — | no |
 | r_p1 … r_p4 | 印一 … 印四 | print | — | yes |
 | r_pnote | 以上各条…扣分。 | print | — | no |
-| r_sign1, r_sign2 | 县第一中学学生处 / 校长　杜建国 | print, right | — | no |
+| r_sign1, r_sign2 | 县第一中学政教处 / 校长　杜建国 | print, right | — | no |
 | r_footer | 【红色页脚】 | print #b0302a | — | yes |
 | r_hanA, r_hanB, r_hanC | 韩A, 韩B (with a second positioned block `r_hanB_ul` "══════" under it), 韩C | han | — | yes (not `r_hanB_ul`) |
 | r_hanA_emb, r_hanC_emb | embossed echo of the first clause | han rgba(39,64,139,0.25), fx emboss | `lightOnly` | no |
@@ -1388,7 +1407,8 @@ D_RULES_HALL's footer block has a twin with `strike: true` and `when end1_coda` 
 | sys_cmp_xu1 | r_xu1\|D_ESSAY | `note N_CMP_XU` |
 | sys_cmp_xu2 | r_xu2\|D_ESSAY | `note N_CMP_XU` |
 | sys_cmp_xu3 | r_xu3\|D_ESSAY | `note N_CMP_XU` |
-| sys_cmp_xu1n | r_xu1\|D_NOTE | `note N_CMP_XU` |
+| sys_cmp_xu1n, sys_cmp_xu2n, sys_cmp_xu3n | r_xu1 / r_xu2 / r_xu3 \| D_NOTE | `note N_CMP_XU_NOTE` |
+| sys_cmp_xu1x, sys_cmp_xu2x, sys_cmp_xu3x | r_xu1 / r_xu2 / r_xu3 \| D_XUEJI | `note N_CMP_XU_XUEJI` |
 | sys_cmp_hanA | r_hanA\|D_DUTYLOG | `note N_CMP_HAN` |
 | sys_cmp_hanC | r_hanC\|D_DUTYLOG | `note N_CMP_HAN` |
 | sys_cmp_cheng4 | r_cheng4\|D_FORUM | `note N_CMP_CHENG` |
@@ -1487,7 +1507,7 @@ Every scripted message carries an explicit `time` (DESIGN's time; 1999 stamps fo
 | GC_DEL_N3_0100 / _0200 / _0300 / _0444 | G_CLASS · del | 1999 stamps | 门口 / 门口 / 四一四 / 把我写上 (Tier 3, `force`) |
 | GC_DEL_DAO_END | G_CLASS · del | 1999年1月21日 05:30 | 到 |
 | GC_DEL_LEFT | G_CLASS · del, system | 05:31 | “该用户已注销”退出了群聊 |
-| GC_0532_A | G_CLASS · lhx | 05:32 | 三〇二的同学，都在吧？ |
+| GC_0532_A | G_CLASS · lhx | 05:32 | 302的同学，都在吧？ (a teacher typing writes 302; the ghost account keeps 三〇二) |
 | GC_0532_B | G_CLASS · ljy | 05:32 | 在 都在 |
 | GC_0533 | G_CLASS · lhx | 05:33 | ……都在就好。 |
 | GC_0602_A | G_CLASS · lhx | 06:02 | 同学们，今天早读前，我想跟大家讲一个人。 |
@@ -1524,14 +1544,16 @@ Every scripted message carries an explicit `time` (DESIGN's time; 1999 stamps fo
 | N_ROOF_RECT | files | 台阶上 | 暖壶旁边有一小块地方，雪落不上去 |
 | N_Q_2300 | q | 问题 | 快查寝了，我是不是该躺回床上？ |
 | N_Q_0000 | q | 问题 | 走廊怎么走不到头？程露写过安全出口的事 |
-| N_Q_0100 | q | 问题 | 楼下值班室，刚才是电话在响吗？ |
-| N_Q_0200 | q | 问题 | 两点那个声音，为什么没有脚步？ |
-| N_Q_0300 | q | 问题 | 宿管阿姨半夜上四楼干什么？ |
+| N_Q_0100 | q | 问题 | 楼梯口的铁门开了……楼下值班室，现在有人吗？ |
+| N_Q_0200 | q | 问题 | 两点敲门的那个，门缝底下怎么没有脚？脚步声也一点回声都没有。 |
+| N_Q_0300 | q | 问题 | 韩姨半夜上四楼干什么？ |
 | N_Q_COPY | q | 问题 | 名字写不上去……是不是得照着她的档案写？ |
-| N_Q_414 | q | 四一四 | 四一四 |
+| N_Q_414 | q | 问题 | 四楼的四一四……那间屋里，我是不是漏了什么？ |
 | N_Q_NAME | q | 问题 | 她的名字是哪个字？ |
-| N_Q_LOG | q | 问题 | 一时十分，来电（打错）……还没到一点，她怎么就写好了？ |
+| N_Q_LOG | q | 问题 | 五点半　开门……天还没亮，这一条就写好了。一点十分那个电话，她怎么知道是打错的？ |
 | N_CMP_XU | compare | 许静的字 | 守则上那几行淡淡的铅笔字，和她作文本上的字是一个人写的 |
+| N_CMP_XU_NOTE | compare | 许静的字 | 守则上那几行淡淡的铅笔字，和她留给韩姨的纸条是一个人写的 |
+| N_CMP_XU_XUEJI | compare | 许静的字 | 守则上那几行淡淡的铅笔字，和她学籍卡上的本人签名是一个人写的 |
 | N_CMP_HAN | compare | 韩姨的字 | 圆珠笔那几条是韩姨写的。她把“停”写成“仃” |
 | N_CMP_CHENG | compare | 程露的字 | 胶带上的铅笔字是程露写的 |
 | N_CMP_BOOK | compare | 印的字 | 后来冒出来的那几条不是谁写的，是印的 |
@@ -1706,27 +1728,32 @@ derive grade; HANDOFF-OUT = `"fadeOut": 0.6` + clip `"endFade": 0.6`; HANDOFF-IN
 
 | Id | kind | duration | derive | region | other | VIDEOLIST |
 |---|---|---|---|---|---|---|
-| L_302_TREE_PP | loop | 8.0 | `pingpongOf` L_302_TREE | [0.3725,0.2651,0.6075,0.6847] | | §3.6 |
+| L_302_TREE_SLOW | loop | 6.0 | `retimeOf` L_302_TREE (×1.5, frame-blended, seam-blended) | [0.3725,0.2651,0.6075,0.6847] (views use [0.3752,0.2668,0.6052,0.6833]) | replaces the removed `L_302_TREE_PP` | §3.6 |
 | L_BED6_NET_PP | loop | 8.0 | `pingpongOf` L_BED6_NET | [0.06,0.06,0.54,0.5421] | | §3.6 |
 | L_WR_TAPRUN_LOOP | loop | 3.0 | `retimeOf` L_WR_TAPRUN, `trim` [1.0, 4.0] | [0.205,0.5499,0.435,0.858] | | §5 note 10 (the 1.0–4.0 s loop) |
-| I_LOCKER_R | interaction | 1.8 | `reverseOf` I_LOCKER | — | from C_LOCKER to V_302_DOOR | §3.6 |
-| T_HALL_OFFICE_R | transition | 2.2 | `reverseOf` T_HALL_OFFICE | — | from V_OFF_BACK to V_HALL_WINDOW | §3.6 |
+| ~~I_LOCKER_R~~ | — | — | removed (polish round 1): backing out of C_LOCKER is a crossfade + `sys_locker_close` | | | |
+| ~~T_HALL_OFFICE_R~~ | — | — | removed (polish round 1): `x_off_out` is a forward walk | | | |
 | T_ST_DOWN_FAST | transition | 2.2 | `retimeOf` T_ST_DOWN | — | | §3.6 |
 | T_ST_UP_FAST | transition | 2.2 | `retimeOf` T_ST_UP | — | | §3.6 |
 | T_C_WALK_W_LAP | transition | 1.6 | `retimeOf` T_C_WALK_W, `trim` [0, 1.6], `grade { "fadeOut": 0.4 }` | — | `endFade` 0.8 (the lap blackout); cue OS_TUBE_FLICKER t 1.2 | §3.6 |
-| T_C_WALK_W_4F | transition | 1.6 | `retimeOf` T_C_WALK_W, `trim` [0, 1.6], grade G + `fadeOut` 0.4 | — | `endFade` 0.8 | §3.6 |
-| T_DOOR_IN_G | transition | 2.6 | `gradeOf` T_DOOR_IN, grade G + `fadeOut` 0.6 | — | `endFade` 0.6 | §3.6 |
-| T_DOOR_OUT_G | transition | 2.6 | `gradeOf` T_DOOR_OUT, grade G + `fadeOut` 0.6 | — | `endFade` 0.6 | §3.6 |
-| T_C_TO_ST_G | transition | 2.6 | `gradeOf` T_C_TO_ST, grade G | — | | §3.6 |
-| T_C_TO_ST_G_FAST | transition | 1.5 | `retimeOf` T_C_TO_ST_G | — | | §3.6 |
-| T_ST_TO_C_G | transition | 2.4 | `gradeOf` T_ST_TO_C, grade G + `fadeOut` 0.6 | — | `endFade` 0.6 | §3.6 |
-| T_ST_UP_G | transition | 2.8 | `gradeOf` T_ST_UP, grade `{ "fadeIn": 0.6 }` | — | | §3.6 |
-| S_TURN_G | story | 2.0 | `gradeOf` S_TURN, grade G | — | | §3.6 |
+| ~~T_C_WALK_W_4F, T_DOOR_IN_G, T_DOOR_OUT_G, T_C_TO_ST_G, T_C_TO_ST_G_FAST, T_ST_TO_C_G, S_TURN_G~~ | — | — | removed (polish rounds 1 and 3): 3F footage under the torch read as 3F; the 4F lap is a black dip, the turn-back a fade, the gate, the 414 door and the 4F entry with an open gate are walks with door foley | | | |
+| T_ST_UP_G | transition | 2.8 | `gradeOf` T_ST_UP, grade `{ "fadeIn": 0.6 }` | — | `startFade` 0.4 (frame 0 is black) | §3.6 |
+| T_DOOR_IN_N | transition | 2.6 | `gradeOf` T_DOOR_IN, grade `{ "fadeOut": 0.5 }` | — | `endFade` 0.6; once bed 6's net is up | §3.6 |
+| T_DOOR_OUT_N | transition | 2.6 | `gradeOf` T_DOOR_OUT, grade `{ "fadeOut": 0.5 }` | — | `endFade` 0.6; from 01:00 (open floor gate) | §3.6 |
+| T_ST_DOWN_1F | transition | 2.8 | `gradeOf` T_ST_DOWN, grade `{ "fadeOut": 0.5 }` | — | `endFade` 0.6; onto the 1F landing | §3.6 |
+| T_ST_DOWN_FAST_1F | transition | 2.2 | `gradeOf` T_ST_DOWN_FAST, grade `{ "fadeOut": 0.45 }` | — | `endFade` 0.6; the first descents | §3.6 |
+| S_CCTV_1999_M, S_CCTV_DOUBLE_M, S_CCTV_END2_M | story | 5.0 | `gradeOf` the source, a tint / saturation match to its feed still | — | | §3.6 |
 
 Not defined: `T_ST_DOWN_G` (the generated `T_B1_DESCENT` covers 1F → B1), `S_BAL_ONESHIRT` (a derived clip cannot change
 its region: D-ONESHIRT). Not generated (WORLD fallbacks): `T_ROOF_DOOR` (push-step `x_st_roof` / `x_roof_door` with
 DR_STEEL_DOOR), `I_NET_PULL` (hard cut `fade: 0` + OB_NET_RUSTLE), `I_CURTAIN_PULL` (hard cut + MV_DUVET_RUSTLE), and
-the Nice `S_TURN_4F` (→ `S_TURN_G`) and `S_JS2_PALMS` (→ the `C_GLASS_PALMS` jump-scare image).
+the Nice `S_TURN_4F` (→ a fade) and `S_JS2_PALMS` (→ the `C_GLASS_PALMS` jump-scare image).
+
+Engine clip fields in use (CONTENT_GUIDE §12): `startZoom` (frame 0 framed tighter than the still) on `T_C_TO_ST` 1.032,
+`T_ST_TO_C` 1.026, `T_HALL_OFFICE` and `I_LOCKER` 1.018, `T_GATE_4F` 1.012, `T_DOOR_IN` / `T_DOOR_IN_N` 1.01, `T_ST_UP` /
+`T_ST_UP_FAST` 1.008, `T_BAL_DOOR` and the `T_ST_DOWN` family 1.006; `startFade` 0.35 on the corridor and stair walks
+(0.4 on `T_ST_UP_G`); `endFade` 0.3 on `T_DOOR_IN`, `T_GATE_4F`, `S_TURN`, `I_LOCKER` (0.5 on `T_BAL_DOOR`); `dark` on
+`S_NET_SIL`.
 
 **9.2b Clip cues** (seconds after the first frame; REGISTRY may tune ±0.2 s against the real clips):
 T_DOOR_OUT: DR_HANDLE_TURN 0.3 {0,0,1}, DR_DORM_OPEN 0.7 {0,0,1.2}, DR_DORM_CLOSE 2.2 {180,0,1.5} · T_DOOR_IN: DR_HANDLE_TURN
@@ -1870,11 +1897,11 @@ GS_SHIVER_BREATH: the manifest pool takes live in `takes/`, outside the game pat
 
 ### 9.4 Voice lines (`content/voice.json`, REGISTRY)
 
-Path `assets/audio/vo/<id lower>.m4a`. `text` = the DESIGN §12 subtitle exactly (AUDIOLIST §3.6 column "Text"), with stage cues removed: V01 starts at 喂，喂。 (no （电流声）); Y02 is 一、二、三、四、五……六号，许静——缺。 (no （笔声）); P01 is DESIGN §7.3 in full. `subs` for every line longer than one phrase, `t` = the phrase start in assets/voice_timings.json (round to 0.05 s). `label`: 韩姨（广播） on the real roll-call PA lines only; `""` on every other line (DESIGN §12: labels only on real roll calls). `speaker` is Chinese (it is linted). `duration` = the timing file's `durationSec` (used if a file fails to load).
+Path `assets/audio/vo/<id lower>.m4a`. `text` = the DESIGN §12 subtitle exactly (AUDIOLIST §3.6 column "Text"), with stage cues removed: V01 starts at 喂，喂。 (no （电流声）); Y02 is 一、二、三、四、五……六号，许静——缺。 (no （笔声）; the pen scratch is a `subs` cue at t 6.3: 〔门外，钢笔沙沙地写字〕); P01 is DESIGN §7.3 in full. `subs` for every line longer than one phrase, `t` = the phrase start in assets/voice_timings.json (round to 0.05 s). `label`: 韩姨（广播） on the real roll-call PA lines only; `""` on every other line (DESIGN §12: labels only on real roll calls). `speaker` is Chinese (it is linted). `duration` = the timing file's `durationSec` (used if a file fails to load).
 
 | Id | speaker | label | routing | extras | dur (s) |
 |---|---|---|---|---|---|
-| A01 | 播音员 | "" | at {0,-70,6}, fx muffled | through the floor | 6.99 |
+| A01 | 播音员 | "" | at {0,-70,6}, fx muffled | through the floor; the built file starts at 后半夜 (cut at 2.80 s of the raw, `derived-audio.ts`), text 「……后半夜风力减弱，无风，最低气温零下二十二度……」, second sub at 2.35 s | 4.19 |
 | A02 | 播音员 | "" | at {0,-70,6}, fx muffled |  | 6.06 |
 | C01 | 点名册 | "" | at "pa" | occlusion 0.5 (less filtered each time) | 2.41 |
 | C02 | 点名册 | "" | at "pa" | occlusion 0.4 (less filtered each time) | 1.06 |
@@ -1921,7 +1948,7 @@ Path `assets/audio/vo/<id lower>.m4a`. `text` = the DESIGN §12 subtitle exactly
 | V13 | 韩桂芝 | "" | at {270,0,3}, fx curtain | subs from timings; part a 0–1.79 s, part b 3.79 s–end (D-V13) | 31.93 |
 | V15 | 韩桂芝 | "" | at {270,0,3}, fx curtain |  | 7.43 |
 | V16 | 韩桂芝 | 韩姨（广播） | at "pa" |  | 3.93 |
-| V17 | 韩桂芝 | 韩姨（广播） | at "pa" |  | 6.43 |
+| V17 | 韩桂芝 | 韩姨（广播） | at "pa" | the built file has a 6.0 s breath pre-roll (`AUDIO_PREROLLS`); 六号床 at 7.9 s; the endings' silence before it is 1 s | 12.43 |
 | V19 | 韩桂芝 | 韩姨（广播） | at "pa" |  | 5.29 |
 | V20 | 韩桂芝 | "" | at {270,0,1}, fx none | reverb 0.2 (the only unfiltered 2019 line) | 3.35 |
 | V21 | 韩桂芝 | 韩姨（广播） | at "pa" |  | 2.9 |
@@ -2097,7 +2124,8 @@ lap-3 variant (VAR_C_WEST_1999) adds `x_c_west_turnback` over the back zone with
 dark). Tier 3 sets `loop3f_straight`: the walk plays `T_C_WALK_W` in full to the 水房 and breaks the loop (JS1 skipped).
 The toilet-follow branch drops the player into lap 1.
 
-**D-LOOP4F.** Same pattern on V_4F_WEST with `T_C_WALK_W_4F` and `S_TURN_G`; the final lap is 3, or 1 with
+**D-LOOP4F.** Same pattern on V_4F_WEST, but with no footage: each lap is a dip to black (`style: "black"`) and the
+turn-back a fade (polish round 3); the final lap is 3, or 1 with
 `bed6_warmed`. Turns cannot change by state, so 414's door is reached by the exit `x_4f_east_414` on V_4F_EAST
 (present once `loop4f_broken`), not by a turn. 04:44 / Tier 3 straighten it (`loop4f_straight`, `loop4f_broken`).
 
@@ -2183,7 +2211,7 @@ stairs; 302's own prints still wait for 03:00 (D-COMBO keeps the 01:00–02:59 s
 **D-BREATH.** Breath puffs every 7 s while erasure < 2, everywhere except the heated office.
 
 **D-LATE.** At 04:44 without the tin: the 4F corridor is straight, 414's drawer stands open (VAR_414_RIGHT_DRAWER),
-"四一四" posts at once (or N_Q_414 at < 2 bars); 414 → V_4F_EAST (`T_DOOR_OUT_G`) → V_ST_DOWN@4 (`T_C_TO_ST_G_FAST`) →
+"四一四" posts at once (or N_Q_414 at < 2 bars); 414 → V_4F_EAST (walk) → V_ST_DOWN@4 (walk through the gate) →
 fast chain to 1F → V_HALL_WINDOW → office (`T_HALL_OFFICE`).
 
 **D-SKIP.** Loop nights offer 躺下，等到下一个整点 in the bed choice when `mem_<hour>` is set (persistent, set by each

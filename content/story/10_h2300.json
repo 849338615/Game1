@@ -40,10 +40,11 @@
     {
       "id": "h23_chat_after",
       "on": "flag",
-      "target": "rollcall_2300",
-      "when": {"flag": "rollcall_2300", "ne": ""},
+      "target": "rc2300_over",
+      "when": {"flag": "rc2300_over"},
       "background": true,
       "actions": [
+        {"do": "wait", "sec": 12.5},
         {"do": "set", "flag": "del_joined", "value": true},
         {"do": "chat", "message": "GC_2300_DELJOIN"},
         {"do": "wait", "sec": 1.5},
@@ -501,7 +502,7 @@
       "actions": [
         {
           "do": "if",
-          "when": {"all": [{"flag": "lights_out"}, {"not": {"flag": "bottle_filled"}}]},
+          "when": {"all": [{"flag": "lights_out"}, {"not": {"flag": "bottle_filled"}}, {"not": {"flag": "bed6_warmed"}}]},
           "then": [{"do": "run", "seq": "fill_bottle"}],
           "else": [
             {
@@ -522,7 +523,7 @@
       "actions": [
         {
           "do": "if",
-          "when": {"all": [{"flag": "lights_out"}, {"not": {"flag": "bottle_filled"}}]},
+          "when": {"all": [{"flag": "lights_out"}, {"not": {"flag": "bottle_filled"}}, {"not": {"flag": "bed6_warmed"}}]},
           "then": [{"do": "run", "seq": "fill_bottle"}],
           "else": [
             {
@@ -570,7 +571,7 @@
             {
               "do": "if",
               "when": {"hour": {"gte": "04:44"}},
-              "then": [{"do": "subtitle", "text": "六双拖鞋，鞋尖全都冲着门。", "dur": 3.5}, {"do": "note", "note": "N_SLIP6"}],
+              "then": [{"do": "subtitle", "text": "六双拖鞋，全都掉了个头。", "dur": 3.5}, {"do": "note", "note": "N_SLIP6"}],
               "else": [{"do": "subtitle", "text": "门口六双拖鞋。多出来一双红的，鞋边结着霜。", "dur": 4}, {"do": "note", "note": "N_SLIP6"}]
             }
           ]

@@ -14,8 +14,9 @@ import { clipContexts, deriveOrder, deriveSource } from './lib/clips'
 import { loadContent } from './lib/content'
 import { x264Args } from './lib/ffmpeg'
 import { frameMatch, frameMatchMarkdown } from './lib/framematch'
-import { IMAGE_CROP_POSITION, buildAudio, buildImage, buildVideo, loudnessTarget } from './lib/build-media'
-import { RETOUCH_VERSION, retouchFor, retouchVideo, videoRetouchFor } from './lib/retouch'
+import { IMAGE_CROP_POSITION, buildAudio, buildCutAudio, buildImage, buildVideo, loudnessTarget, matchLoopToStill } from './lib/build-media'
+import { audioCutFor, audioPrerollFor, renderPreroll, resolveCutSrc } from './lib/derived-audio'
+import { RETOUCH_VERSION, compositeBaseFor, retouchFor, retouchVideo, videoRetouchFor } from './lib/retouch'
 import { isPlaceholder, readManifest, writeManifest } from './lib/manifest'
 import { isMono, positionalSoundIds } from './lib/ph-audio'
 import { renderDerived } from './lib/ph-video'
@@ -24,6 +25,8 @@ import { createLimiter, defaultConcurrency, hasCommand, signature } from './lib/
 import { categoryOf, collectAssetRefs, groupAssetRefs, type AssetGroup } from './lib/refs'
 
 const BUILD_VERSION = 1
+/** Bump when the loop brightness match changes, so every loop is rebuilt and matched again. */
+const LOOP_MATCH_VERSION = 1
 const STATE_FILE = join(RAW_DIR, '.build-state.json')
 
 const argv = process.argv.slice(2)
@@ -95,7 +98,13 @@ async function main() {
       const t = mediaTypeOf(f)
       return cat === 'video' ? t === 'video' : cat === 'audio' ? t === 'audio' || t === 'video' : t === 'image'
     })
-    if (!cands.length) return null
+    if (!cands.length) {
+      // a composite still (two patch edits shown together) is built from another raw plus its retouch ops
+      const base = cat === 'image' ? compositeBaseFor(g.path) : undefined
+      const abs = base ? resolveCutSrc(base) : null
+      if (abs && fileStat(abs)) { usedRaw.add(abs); return abs }
+      return null
+    }
     cands.sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)
     usedRaw.add(cands[0]!)
     return cands[0]!
@@ -142,6 +151,50 @@ async function main() {
     for (const g of groups) {
       const cat = categoryOf(g.primary.role)
       if (cat === 'video') continue
+      const cut = cat === 'audio' ? audioCutFor(g.path) : undefined
+      if (cut) {
+        // cut from a longer raw (scripts/lib/derived-audio.ts): footsteps, the trimmed A01
+        if (!wanted('audio') || !ffmpegOk) continue
+        const src = resolveCutSrc(cut.src)
+        if (!fileStat(src)) { stats.warnings.push(`${g.path}: cut source ${cut.src} is missing`); continue }
+        usedRaw.add(src)
+        const s = g.primary.sound
+        const isVoice = g.primary.role === 'voice'
+        const mono = isVoice ? true : s ? isMono(s, positional) : true
+        const target = loudnessTarget(s?.bus ?? 'voice', isVoice)
+        const sig = signature({ v: BUILD_VERSION, raw: rawSig(src), cut, mono, target })
+        if (!needsBuild(g.path, sig)) continue
+        tasks.push(limit(async () => {
+          if (await commit(g.path, src, sig, out => buildCutAudio(cut, out, { target, mono }))) stats.built.audio++
+        }))
+        continue
+      }
+      const pre = cat === 'audio' ? audioPrerollFor(g.path) : undefined
+      if (pre) {
+        // a raw with a built pre-roll (scripts/lib/derived-audio.ts): V17's breath
+        if (!wanted('audio') || !ffmpegOk) continue
+        const src = resolveCutSrc(pre.src)
+        if (!fileStat(src)) { stats.warnings.push(`${g.path}: pre-roll source ${pre.src} is missing`); continue }
+        usedRaw.add(src)
+        const isVoice = g.primary.role === 'voice'
+        const s = g.primary.sound
+        const mono = isVoice ? true : s ? isMono(s, positional) : true
+        const target = loudnessTarget(s?.bus ?? 'voice', isVoice)
+        const sig = signature({ v: BUILD_VERSION, raw: rawSig(src), pre, mono, target })
+        if (!needsBuild(g.path, sig)) continue
+        tasks.push(limit(async () => {
+          if (await commit(g.path, src, sig, async out => {
+            const wav = out.replace(/(\.[a-z0-9]+)$/i, '.pre.wav')
+            try {
+              await renderPreroll(pre, wav)
+              await buildAudio(wav, out, { target, mono, loop: false })
+            } finally {
+              try { unlinkSync(wav) } catch { /* not written */ }
+            }
+          })) stats.built.audio++
+        }))
+        continue
+      }
       const raw = findRaw(g)
       if (!raw) continue
       if (cat === 'audio') {
@@ -168,6 +221,16 @@ async function main() {
     }
 
     // ---------------------------------------------------------------- videos (sources first, then derived)
+    // stills first: loops are matched to their built still
+    await Promise.all(tasks)
+    /** match a built loop's frame 0 to its still (see matchLoopToStill) */
+    const matchLoop = async (clipId: string, out: string) => {
+      const ctx = contexts.get(clipId)
+      const still = ctx?.baseStill ? publicFile(ctx.baseStill) : null
+      if (!still || !fileStat(still)) return
+      const g = await matchLoopToStill(out, still, ctx!.region)
+      if (g) stats.warnings.push(`${clipId}: loop brightness matched to its still (×${g.map(v => v.toFixed(3)).join(' / ')})`)
+    }
     if (wanted('video') && ffmpegOk) {
       const { order } = deriveOrder(bundle.clips)
       const regionCrops = regionCropIds()
@@ -184,7 +247,7 @@ async function main() {
         if (raw) {
           const rawCrop = regionCrops.has(clip.id)
           const vRetouch = videoRetouchFor(path)
-          const sig = signature({ v: BUILD_VERSION, raw: rawSig(raw), dur: clip.duration, region: ctx.region, loop: clip.kind === 'loop', ...(rawCrop ? { rawCrop } : {}), ...(vRetouch ? { retouch: vRetouch, rv: RETOUCH_VERSION } : {}) })
+          const sig = signature({ v: BUILD_VERSION, raw: rawSig(raw), dur: clip.duration, region: ctx.region, loop: clip.kind === 'loop', ...(rawCrop ? { rawCrop } : {}), ...(vRetouch ? { retouch: vRetouch, rv: RETOUCH_VERSION } : {}), ...(clip.kind === 'loop' ? { match: LOOP_MATCH_VERSION } : {}) })
           if (!needsBuild(path, sig)) continue
           videoDone.set(path, limit(async () => {
             const ok = await commit(path, raw, sig, async out => {
@@ -200,6 +263,7 @@ async function main() {
                   try { unlinkSync(cleaned) } catch { /* renamed */ }
                 }
               }
+              if (clip.kind === 'loop') await matchLoop(clip.id, out)
             })
             if (ok) stats.built.video++
             return ok
@@ -221,10 +285,13 @@ async function main() {
           const grade = clip.derive?.grade
           const trim = clip.derive?.trim
           const loop = clip.kind === 'loop'
-          const sig = signature({ v: BUILD_VERSION, src: `${st.size}:${st.mtimeMs}`, op: d.op, dur: clip.duration, ...(grade ? { grade } : {}), ...(trim ? { trim } : {}), ...(loop ? { loop, fit: 3 } : {}) })
+          const sig = signature({ v: BUILD_VERSION, src: `${st.size}:${st.mtimeMs}`, op: d.op, dur: clip.duration, ...(grade ? { grade } : {}), ...(trim ? { trim } : {}), ...(loop ? { loop, fit: 3, match: LOOP_MATCH_VERSION } : {}) })
           if (!needsBuild(path, sig)) return true
           return limit(async () => {
-            const ok = await commit(path, publicFile(srcPath), sig, out => renderDerived({ op: d.op, src: publicFile(srcPath), out, duration: clip.duration, grade, trim, loop, enc: x264Args({ crf: 20, preset: 'medium' }) }))
+            const ok = await commit(path, publicFile(srcPath), sig, async out => {
+              await renderDerived({ op: d.op, src: publicFile(srcPath), out, duration: clip.duration, grade, trim, loop, enc: x264Args({ crf: 20, preset: 'medium' }) })
+              if (loop) await matchLoop(clip.id, out)
+            })
             if (ok) stats.built.derived++
             return ok
           })

@@ -1,7 +1,7 @@
 {
  "id": "D_SLIP",
  "title": "窗上的纸条",
- "paper": "plain",
+ "paper": "slip",
  "keep": true,
  "section": "files",
  "sample": "han",

@@ -96,7 +96,7 @@
       "depth": "assets/depth/var_b1_stairs.png",
       "dark": {"mode": "shader", "level": 0.95, "glow": 0.3},
       "turns": {"back": "V_B1_BUNKS"},
-      "exits": [{"id": "x_b1_up", "to": "V_HALL_ST_UP", "area": [0.25, 0.5, 0.7, 0.85], "clip": "T_ST_UP_G"}],
+      "exits": [{"id": "x_b1_up", "to": "V_HALL_ST_UP", "area": [0.25, 0.5, 0.7, 0.85], "clip": "T_ST_UP"}],
       "layers": [
         {
           "id": "hallspill",
@@ -118,18 +118,18 @@
       "still": "assets/img/c_bunktags.webp",
       "depth": "assets/depth/c_bunktags.png",
       "dark": {"mode": "shader", "level": 0.95, "glow": 0.3},
-      "hotspots": [{"id": "h_bunktags_read", "area": [0.2, 0.03, 0.5, 0.98]}],
+      "hotspots": [{"id": "h_bunktags_read", "area": [0.18, 0.06, 0.61, 0.86]}],
       "text": [
         {
           "id": "t_bt_a",
-          "quad": [[0.311, 0.044], [0.4, 0.044], [0.4, 0.111], [0.311, 0.111]],
+          "quad": [[0.327, 0.128], [0.392, 0.128], [0.392, 0.177], [0.327, 0.177]],
           "text": "七-302-5",
           "hand": "print",
           "size": 0.37
         },
         {
           "id": "t_bt_b",
-          "quad": [[0.333, 0.911], [0.422, 0.911], [0.422, 0.978], [0.333, 0.978]],
+          "quad": [[0.338, 0.797], [0.4, 0.797], [0.4, 0.842], [0.338, 0.842]],
           "text": "七-302-6",
           "hand": "print",
           "size": 0.37

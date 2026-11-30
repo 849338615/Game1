@@ -253,13 +253,23 @@
       "when": {
         "all": [
           {"hour": {"eq": "01:00"}},
-          {"any": [{"flag": "call_0110", "eq": "heard"}, {"timer": "chapter", "gte": 600}]},
+          {
+            "any": [
+              {"all": [{"flag": "call_0110", "eq": "heard"}, {"any": [{"timer": "chapter", "gte": 420}, {"loop": {"gte": 1}}]}]},
+              {"timer": "chapter", "gte": 600}
+            ]
+          },
           {"not": {"flag": "sleeptalk_done"}}
         ]
       },
       "once": false,
       "background": true,
       "actions": [
+        {
+          "do": "if",
+          "when": {"all": [{"flag": "call_0110", "eq": "heard"}, {"minute": {"lt": 175}}]},
+          "then": [{"do": "time", "minute": 175}]
+        },
         {"do": "set", "flag": "pipes_off", "value": true},
         {"do": "tension", "set": 0.6},
         {"do": "say", "line": "R14"},
@@ -278,6 +288,21 @@
         {"do": "set", "flag": "pipes_off", "value": false},
         {"do": "set", "flag": "sleeptalk_done", "value": true}
       ]
+    },
+    {
+      "id": "h01_net_sil",
+      "on": "dwell",
+      "target": "V_302_RIGHT",
+      "after": 8,
+      "when": {
+        "all": [
+          {"hour": {"gte": "01:00"}},
+          {"hour": {"lt": "03:00"}},
+          {"not": {"flag": "bed6_curtain_pulled"}},
+          {"not": {"flag": "bed6_warmed"}}
+        ]
+      },
+      "actions": [{"do": "playClip", "clip": "S_NET_SIL", "layer": "overlay", "wait": false}]
     },
     {
       "id": "h01_gate",
@@ -378,7 +403,10 @@
             {
               "do": "if",
               "when": {"flag": "han_in_office"},
-              "then": [{"do": "subtitle", "text": "值班室的玻璃后面，有个人影在倒热水。", "dur": 3.5}],
+              "then": [
+                {"do": "sound", "sound": "OB_THERMOS_POUR", "at": {"az": 270, "el": 0, "dist": 4}, "occlusion": 0.7},
+                {"do": "subtitle", "text": "椅子上还是没人。里屋传出倒热水的声音。", "dur": 3.5}
+              ],
               "else": [{"do": "subtitle", "text": "值班室的台灯亮着，椅子上没人。收音机还开着。", "dur": 3.5}]
             }
           ],
@@ -465,7 +493,14 @@
             {
               "do": "if",
               "when": {"hour": {"gte": "04:44"}},
-              "then": [{"do": "subtitle", "text": "桌上的收音机关着。帘子后面，还有一台在响。", "dur": 3.5}],
+              "then": [
+                {
+                  "do": "if",
+                  "when": {"flag": "true_silence"},
+                  "then": [{"do": "subtitle", "text": "桌上的收音机关着。帘子后面那台也不响了。", "dur": 3}],
+                  "else": [{"do": "subtitle", "text": "桌上的收音机关着。帘子后面，还有一台在响。", "dur": 3.5}]
+                }
+              ],
               "else": [{"do": "subtitle", "text": "收音机没关，一直沙沙地响。", "dur": 3}]
             }
           ]
@@ -571,7 +606,18 @@
       {"do": "wait", "sec": 1},
       {"do": "sound", "sound": "BR_COUGH_OLD", "at": {"az": 200, "el": 0, "dist": 6}, "occlusion": 0.85}
     ],
-    "nudge1_0100": [{"do": "set", "flag": "beacon_loud", "value": true}],
+    "nudge1_0100": [
+      {"do": "set", "flag": "beacon_loud", "value": true},
+      {
+        "do": "if",
+        "when": {"all": [{"at": "302"}, {"minute": {"lt": 161}}, {"flag": "call_0110", "eq": "none"}]},
+        "then": [
+          {"do": "sound", "sound": "EL_RADIO_STATIC", "at": {"az": 0, "el": -70, "dist": 15}, "gain": 0.25, "occlusion": 0.85, "fadeIn": 2},
+          {"do": "wait", "sec": 12},
+          {"do": "if", "when": {"at": "302"}, "then": [{"do": "stopSound", "sound": "EL_RADIO_STATIC", "fade": 3}]}
+        ]
+      }
+    ],
     "nudge2_0100": [
       {
         "do": "if",

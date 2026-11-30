@@ -63,25 +63,25 @@ She went out **with permission, on an errand of care**, to fetch medicine and ho
 
 ### 1.4 The erasure (21 January – March 1999)
 A student dead outside a dorm locked on the school's own order, during inspection week, would fail the veto item. So the school made sure she had never been its student:
-1. Her 学籍 was stamped **"已转学　一九九八年十二月"**, backdated, and a **转学申请** was forged in 杜's neat hand and signed **"徐静"**. The man forging it did not know or care which 许 she was. The death was reported as that of a former student "in town".
+1. Her 学籍 was stamped **"已转学　一九九八年十二月"**, backdated, and a **转学申请** was forged in 杜's neat hand and signed **"徐静"** (stamped 县第一中学教务处, the office for 学籍 and transfers). The man forging it did not know or care which 许 she was. The death was reported as that of a former student "in town".
 2. The family received 3,000 元 of "人道主义慰问金". 李秀兰 could not read, and put her thumbprint on a statement.
 3. 韩桂芝 was ordered to recopy January's 查寝记录 without 许静 and burn the original page. She recopied the month in one pen and **kept the page**.
 4. The 花名册 and 点名册 were reprinted with 49 names. Her face was cut out of the archive copy of the 高二 class photo, and the name-label rectangle was cut from the cover of every textbook she owned.
 5. 302's girls were moved to room 414 for the rest of the break and told: "她转学了。谁乱说，影响高考。" Each signed a statement.
 6. A rumour that she had run off with someone from town (跟社会上的人跑了) went round, and nobody stopped it. The ghost story that grew from it calls her **徐静**, so even the rumour repeats the forger's misspelling.
-7. On 21 January the 县报 reported that the school had passed the inspection. In March 韩桂芝 received her 编制, and in June she was named 优秀宿管员. 杜建国 became 校长 in 2003 and signed the revised 宿舍守则 taped inside 周宁's locker.
+7. On 22 January the 县报 reported that the school had passed the inspection. In March 韩桂芝 received her 编制, and in June she was named 优秀宿管员. 杜建国 became 校长 in 2003 and signed the revised 宿舍守则 taped inside 周宁's locker.
 
 ### 1.5 韩桂芝's twenty years
 - She never asked for a transfer. Every year she put only five girls in 302 and kept bed 6 "放行李". The girls think it has always been that way.
 - She did not burn the page. In a biscuit tin she keeps the page, 许静's 学籍卡, the note, 庞大夫's envelope with the tablets still in it, and her own **red notebook**. 许静's boxed belongings went to 414, which became her storeroom. In 2003 she kept reporting a crack on the fourth floor until it was sealed as 危房, and she kept the key. The tin is in the drawer of the sixth desk in 414.
 - Every winter night she leaves the porch light on and a thermos of hot water on the outside step. The girls think it is for stray cats.
-- Every 大寒 she works the night shift and keeps the same ritual. At 22:00 she pre-writes the duty log: 23:00 roll call 应到五 实到五, "一时十分 来电（打错）", "两点 巡查 正常". After the 23:30 check she climbs to 414 with the 四楼 key and sits at the sixth desk with a mug of tea. At 01:00 she goes down to the boiler room so that she will not hear the phone ring at 01:10. At 05:30 she unchains the door without looking at it.
-- Over the years she wrote three rules onto the sheet before it was re-laminated in 2005. Each is a response to something that happened, and each is recorded in her red notebook:
+- Every 大寒 she works the night shift and keeps the same ritual. At 22:00 she pre-writes the duty log: "二十三点　广播点名　三〇二　应到五　实到五", "一点十分　来电（打错）", "两点　巡查　正常", "五点半　开门" (she writes times as 二十三点 / 一点十分, never with 时). After the 23:30 check she climbs to 414 with the 四楼 key and sits at the sixth desk with a mug of tea. At 01:00 she goes down to the boiler room so that she will not hear the phone ring at 01:10. At 05:30 she unchains the door without looking at it.
+- Over the years she wrote three rules onto the sheet before it was re-laminated in 2005. Each is a response to something that happened, and each is recorded in her red notebook. The 2001 and 2003 rules predate the September 2003 reprint, so in 2004 she wrote both onto the new print again (red notebook, 2004: "守则换了新印的。／两点那条，四楼那条，我都又写上了。"):
   - 2001: a girl opened her door to the 02:00 knock and was found at dawn sitting on the stairs, unable to say her own name for a day. 韩桂芝 wrote the two-o'clock rule. It is true.
   - 2003: when 4F was sealed she wrote "不要去四楼" so that nobody would find 414. It is false.
   - 2005: a girl came down at 2 a.m. and asked her who was knocking at the door. She wrote "是风刮的". It is false.
 - The red notebook holds one page per 大寒 from 1999 to 2018. Each page lists 302 with six names, and each time she has crossed out 许静 before morning. In 2012 the 200 元 she mailed every 春节 to 柳河乡 without a name came back marked **收款人已故**.
-- Building 7 is condemned. She asked to stay as its last 宿管, and she retires in February. Tonight is the twentieth anniversary and her last shift. Her last entry, already written: **"今年我不划了。可我也不敢往那本上写。"**
+- Building 7 is condemned. She asked to stay as its last 宿管, and she retires in February. Tonight is the twentieth anniversary and her last shift. Her last entry, already written: "最后一年了。楼要拆了，开春我也退休了。" and **"今年我不划了。可我也不敢往那本上写。"** (An earlier "我也该走了" read as a death hint and was cut: she is retiring, nothing more.)
 
 ### 1.6 What 许静 wants
 She doesn't want revenge, and she doesn't want a substitute. She wants **to be counted**: to answer "到", to have her name, with the right 许, written down and read aloud, and to be let in. Then she wants to go to her mother at the gate, who came with the coat. She answers every roll call because answering is what she was denied. She points toward 414 because the paper is there, and only paper can undo paper.
@@ -187,7 +187,7 @@ A yellowed A4 sheet taped inside 周宁's locker door (close-up, interaction cli
 - **On masking-tape strips stuck around the edge:** 程露's pencil (2009).
 - **In loops only:** 周宁's own pencil, also on tape.
 
-The game auto-photographs the sheet on first view ("已拍下：宿舍守则"). That 23:00 photo works as a diff. Two clean copies exist for comparison: a photocopy pinned on the 3F corridor notice board, reachable from 23:00, and the framed copy in the 1F hall, reachable from 01:00.
+The game auto-photographs the sheet on first view ("已拍下：宿舍守则"), or at the start of the 23:00 roll call if the player has not opened it by then, so the photo always shows the true 23:00 sheet. That 23:00 photo works as a diff. Two clean copies exist for comparison: a photocopy pinned on the 3F corridor notice board, reachable from 23:00, and the framed copy in the 1F hall, reachable from 01:00.
 
 | Hand | Font (OFL, subset) | Look | Layer |
 |---|---|---|---|
@@ -213,7 +213,7 @@ The game auto-photographs the sheet on first view ("已拍下：宿舍守则"). 
 四、四楼为危房，已封闭，严禁进入。
 
 以上各条由宿管员监督执行，违者按《学生量化考核细则》扣分。
-                                县第一中学学生处
+                                县第一中学政教处
                                 校长　杜建国
 【红色页脚】安全无小事　七号楼建楼以来未发生一起安全责任事故
 ```
@@ -273,7 +273,7 @@ Abbreviations: **E+1** = one erasure event (§5). "Photo" = the 23:00 auto-photo
 | **韩B** 不要去四楼 | **FALSE** | 韩, 2003, so nobody finds 414. | ① The print already bans 4F, so why repeat it by hand and underline it twice? (23:00) ② 23:40–00:30: cotton shoes, a limp and keys cross the sealed 4F (302). ③ 01:00: the 四楼 hook on the key board is empty and its tag worn shiny; at 02:00 the key is back (office). ④ Under the flashlight only, cotton-shoe prints in the dust of the 4F landing, seen through the gate (stairwell, 01:00+). ⑤ 程五 shows 程露 walked 4F and came back. ⑥ 王小雨's real toilet talk: "韩姨每年这天半夜都上四楼" (03:00). ⑦ 许二 (03:00). | The record is never found → ending 3. | The critical path. | 许二, 程五 |
 | **韩C** 楼下大门响是风刮的，响仃了也不要下楼 | **FALSE** | 韩, 2005, after a girl asked her who was knocking. Her own 1999 conduct, turned into a rule. | ① 许一 (01:00). ② The radio at 23:50 forecasts "后半夜风力减弱，无风"; after 01:00 the tree freezes and snow falls straight (window, balcony). ③ The knock is a rhythm, 咚、咚咚; wind does not knock in threes (02:00). ④ HRTF places it at the entrance, below, not at the windows (02:00). ⑤ The 01:55 sleep-talk: "是许静，在楼下喊呢" (302). ⑥ "仃" matches the duty log ("仃热水"), in the hand already caught lying about the phone (01:10). | 02:00 plays thin. You never hear her name and reason in her voice. The path stays open (the documents carry the reason). | The front-door beat, JS2, and her name and reason through the glass. | 许一 |
 | **程一** 熄灯后不要拉开任何人的床帘 | **CONDITIONAL**: true for bed 6 once it has a curtain; harmless for roommates | 程露, 2009. | ① Forum post: "尤其是6号床……你要是看见它有帘子了，就更别拉" (00:20). ② Bed 6's "curtain" is a yellowed 1999 蚊帐; nobody hangs a mosquito net in January (00:00). ③ Pulling a roommate's curtain only wakes her: 孙婷 "要死啊……干嘛？" | Bed 6 stays closed; its silhouette (dark layer only) is as close as you get. | Roommate: a grumble and a small clue. Bed 6: no mark, but the net drops away on frosted slats in a curled outline, the shivering moves behind *周宁's own* curtain until 03:00, and 许二 appears only as a smear (the other 414 pointers remain). | 程二 (count without looking, so count by ear) |
-| **程二** 室友叫你去厕所，先数床上有几个人。数人头，别数床帘 | **TRUE** | 程露, from her own 2009 night. | ① Forum post ("那天晚上我听见小敏叫我，一回头，小敏在床上睡得呼呼的"). ② By ear at 00:20: four sleeping fingerprints + you + the inviter = **6**, more than five girls, so false. At 03:00: 王小雨's bed is silent and her curtain open, so 3 + 1 + 1 = **5**, real. ③ At 00:21 王小雨 is typing in chat. ④ The false voice says "周宁"; the real 王小雨 says "宁宁". | Refuse the false one: it calls twice more, then "……那我自己去了。" Slippers, the door clicks. No mark. | Follow the false one: E+1. The corridor stretches into the loop. Back in 302, 周宁's curtain is closed with breathing behind it; it opens on an empty, damp pillow. *Going with the real one gives a clue (§7).* | — |
+| **程二** 室友叫你去厕所，先数床上有几个人。数人头，别数床帘 | **TRUE** | 程露, from her own 2009 night. | ① Forum post ("那天晚上我听见小敏叫我，一回头，小敏在床上睡得呼呼的"). ② By ear at 00:20: four sleeping fingerprints + you + the inviter = **6**, more than five girls, so false. At 03:00: 王小雨's bed is silent and her curtain open, so 3 + 1 + 1 = **5**, real. ③ At 00:21 王小雨 is typing in chat. ④ The false voice says "周宁"; the real 王小雨 says "宁宁". | Refuse the false one: it calls twice more, then "……那我自己去了。" (a subtitle only; there is no voice file for it). Slippers, the door clicks. No mark. | Follow the false one: E+1. The corridor stretches into the loop. Back in 302, 周宁's curtain is closed with breathing behind it; it opens on an empty, damp pillow. *Going with the real one gives a clue (§7).* | — |
 | **程三** 镜子里只能有一个人。多一个，别回头，直接走 | **TRUE** | 程露. | ① Forum post. ② 插八 contradicts it, and 插八 is missing from the photo and the board copy (00:00). ③ When the second shape appears, two clicks: counted twice. ④ The sixth enamel cup, marked with a red "6". | Walk away without turning: as you go, the glass fogs and a finger writes "楼下" (a pointer for 韩C). | Turn round, or stay as 插八 says: nothing is behind you; the mirror keeps two for the rest of the hour; the sixth cup tips into the drain; no clue. **No mark.** | 插八 |
 | **程四** 听到有人叫你的全名，不要答应 | **CONDITIONAL**: true for every call except the real roll calls (23:00, 05:30) | 程露, from rumour; she admits it ("这条我自己也说不太准"). The rumour began as 韩's 1999 order to the roommates: "谁叫你们都别答应". | ① Nobody who knows 周宁 uses her full name (prologue). ② 印三 demands an answer at roll call. ③ Real calls carry the signature (§3.1 #3); the 00:20 voice and the 04:44 calls carry none. ④ At 04:44 the office chair is empty and the mic's red light is on. ⑤ 插六 orders you to answer, and it is a book line. ⑥ The origin of the order, from 刘红霞's confession (03:00+) and the red notebook (03:00). | At real calls, silence is E+1. At book calls, silence is safe; it is the default on timeout. | At real calls, answering is correct. At 04:44, the first answer leaves erasure at 2 (loud); a second answer sets it to 3. | 印三, 插六 |
 | **程五** 四楼的走廊没有头。数安全出口，第三个灭了，就回头 | **TRUE** (applies to every loop) | 程露, who walked 4F. | ① 3F at 00:00: each lap the exit sign is lit, then flickering, then dead. ② Turning back early just starts another lap, with no cost and something changed. | Loop broken. | Endless laps until the Tier 3 fallback straightens the corridor (no cost). | 韩B |
@@ -322,7 +322,7 @@ Everything that drives the story, named as in the data files. Autosave writes th
 | `erasure_log` | list | Which events fired, for the ending text and the dev inspector. | Dev, ending 2 |
 | `rollcall_2300` ★ | enum `answered, silent` | Set at the 23:00 roll call. `silent` also suppresses the sixth "到". | Chat, 23:00 audio |
 | `in_bed_2330` ★ | bool | True if lying down when the check reaches 302. | `erasure` |
-| `rules_photo` | bool | The 23:00 auto-photo exists (set on first view). | Notes diff |
+| `rules_photo` | bool | The 23:00 auto-photo exists (set on first view, or at the start of the 23:00 roll call). | Notes diff |
 | `lines_visible` | set | `count8` (≥00:00), `count7` (≥01:00), `count6` (≥03:00), `xu1` (≥01:00), `xu2` (≥03:00, smeared if `bed6_curtain_pulled` this hour block), `xu3` (≥04:44), `zn_loop_n`. | Sheet renderer |
 | `breath_known` | set of bed ids | Fingerprints heard by tapping curtains. | Notes 呼吸, nudge text |
 | `toilet_fake` ★ | enum `none, refused, followed` | 00:20 invitation. | `erasure`, chat |
@@ -401,8 +401,8 @@ Everything that drives the story, named as in the data files. Autosave writes th
 
 ### 6.2 Nudging a stuck player (diegetic only)
 - **Tier 0, always: follow 韩.** Her keys, her limp, doors she just unlocked, and tea still steaming lead along her ritual route: 4F at 23:40, the boiler room at 01:00, asleep at 02:00. 许静's knock 咚、咚咚 sounds only where she wants you.
-- **Tier 1 (240 s stuck):** the hour's beacon gets louder and less occluded, coming from the right direction (the knock, keys, the drawer).
-- **Tier 2 (480 s):** 周宁 writes a question in Notes, never an answer, for example "宿管阿姨半夜上四楼干什么？" / "两点那个声音，为什么没有脚步？" / "名字写不上去……是不是得照着她的档案写？". Where there is signal, a deleted-account fragment arrives: "门口", "四一四".
+- **Tier 1 (240 s stuck):** the hour's beacon gets louder and less occluded, coming from the right direction (the knock, keys, the drawer). At 00:00 a player still in 302 hears echo-less slippers pass the door heading west; at 01:00 a player who has not gone down hears the radio static from below for 12 s.
+- **Tier 2 (480 s):** 周宁 writes a question in Notes, never an answer, for example "韩姨半夜上四楼干什么？" / "两点敲门的那个，门缝底下怎么没有脚？脚步声也一点回声都没有。" / "四楼的四一四……那间屋里，我是不是漏了什么？" / "名字写不上去……是不是得照着她的档案写？". Where there is signal, a deleted-account fragment arrives: "门口", "四一四".
 - **Tier 3 (720 s):** the building opens a shortcut: the loop straightens, the chain drops, the drawer stands half open, the floor-gate chain hangs loose. At 840 s the hour fires wherever you are.
 - The hotspot hint toggle (交互提示) only outlines hotspots. It never points anywhere.
 
@@ -446,7 +446,7 @@ Everything that drives the story, named as in the data files. Autosave writes th
 | **Chat** | 「302小窝」 00:11 王小雨：你们谁醒着 · 00:12 孙婷：我 打游戏呢 · 00:12 王小雨：我想上厕所 不敢去 · 00:13 孙婷：叫老周陪你 · 00:14 王小雨：算了我憋着吧 不去了 太冷 · 00:20 王小雨：〔图片：程露的帖子截图〕我表姐给我的 说是她们那届学姐写的 · 00:21 王小雨：你们谁在说话？？我好像听见有人叫老周 · 00:22 孙婷：你能不能别大半夜发这个 |
 | | Class group, at signal ≥ 2: 该用户已注销 (stamped 1999 23:3x)：三〇二 · 冷 · 门口 |
 | **CCTV** | — (the office is unreachable) |
-| **Gate** | Loop broken and back toward 302; the hour turns in the corridor. |
+| **Gate** | Loop broken and back toward 302; the hour turns in 302 at once, or in the corridor 2 minutes after the loop breaks (time for the 水房 mirror, the 楼下 fog clue and the running tap). |
 
 **程露's forum post** (the screenshot; the authentication sample for her rules):
 ```
@@ -468,22 +468,23 @@ Everything that drives the story, named as in the data files. Autosave writes th
 | | |
 |---|---|
 | **Building** | **The wind stops.** The tree freezes and snow falls straight. **The floor-gate chain hangs open.** Bed 6's net shows a seated silhouette with knees up (dark layer only; the flashlight turns the net opaque). 许一 and 插七 appear. 1F is open; the office is **empty from 01:00 to 01:40** (tea warm, radio low, coat on its hook); the laundry and the basement are unlocked. 2F, 5F, 6F and the 4F gate are chained. **01:00 radio sign-off** through the stairwell (A02): "……本台今天的节目全部播送完毕，感谢您的收听，明天早上五点三十分再见。" Static. |
-| **Beats** | **First descent:** the landing reads "3" once more before 2 and 1 (engine text). **Hall:** the chained inner doors, the porch light, the thermos on the step, the **framed rules** (diff), the **历任校领导** board (杜建国), and the 2019 banner "冲刺高考　决胜六月". **Office:** the key board (四楼 hook empty, tag worn shiny); the duty log, pre-written (below); tonight's book (row 6 "六　（空）", 实到五 already written); the window slip. **01:10, clock held until present:** the pipes stop, then **the phone rings** (soft onset: a tick of the bell, then a normal ring). Pick up: P01, then in the earpiece a young woman's voice says "……到了。" (Y04), then dial tone. **Basement (optional):** stacked old bunks with asset tags 七-302-1…6; a ladder carved "302　一个不能少　96.9" and six names (许 written correctly); the archive box (January 1999 recopied in a single pen; the December 1998 page with line 6 scraped, and under the flashlight the 言 radical shows); the forged **转学申请** signed 徐静. Through the boiler-room door, 韩's monologue (V10). **Laundry (optional):** the 失物招领 cabinet holds a hand-sewn blue-flowered 棉袄 in a 化肥袋, tagged "三〇二　许　待领" in 韩's hand. **01:40:** her keys come up from the basement; she fills her thermos in the 1F 水房 and enters the office only after the player has left the hall (no encounter is possible). **Back in 302 (from 01:50): the sleep-talk replay** (R14–R17). |
+| **Beats** | **First descent:** the landing reads "3" once more before 2 and 1 (engine text). **Hall:** the chained inner doors, the porch light, the thermos on the step, the **framed rules** (diff), the **历任校领导** board (杜建国), and the 2019 banner "冲刺高考　决胜六月". **Office:** the key board (四楼 hook empty, tag worn shiny); the duty log, pre-written (below); tonight's book (row 6 "六　（空）", 实到五 already written); the window slip. **01:10, clock held until present:** the pipes stop, then **the phone rings** (soft onset: a tick of the bell, then a normal ring). Pick up: P01, then in the earpiece a young woman's voice says "……到了。" (Y04), then dial tone. **Basement (optional):** stacked old bunks with asset tags 七-302-1…6; a ladder carved "302　一个不能少　96.9" and six names (许 written correctly); the archive box (January 1999 recopied in a single pen; the December 1998 page with line 6 scraped, and under the flashlight the 言 radical shows); the forged **转学申请** signed 徐静. Through the boiler-room door, 韩's monologue (V10). **Laundry (optional):** the 失物招领 cabinet holds a hand-sewn blue-flowered 棉袄 in a 化肥袋, tagged "三〇二　许　待领" in 韩's hand. **01:40:** her keys come up from the basement; she fills her thermos in the 1F 水房 and enters the office only after the player has left the hall (no encounter is possible). **Back in 302, at 01:55: the sleep-talk replay** (R14–R17; it waits until the call is over and at least 420 s of the hour have passed, then sets the clock to 01:55, just before the 02:00 drain). |
 | **Goals** | Reach 1F; take the call; compare the rules; read the log and the book. |
 | **Rule tests** | 印一 (broken, free); 韩B (the empty hook); 韩C (the windless forecast). |
 | **Chat** | 「302小窝」 01:02 孙婷：老周 宿舍门咋开着 你出去了？ · 01:03 孙婷：冷死了 回来关门 · Class group 01:30 赵一鸣：有人醒着吗 男生楼暖气停了 冻死 · 01:31 张浩：七号楼那个看门的阿姨还在吗 我哥说她在那干了二十多年 · (stairwell window) 该用户已注销：阿姨说给我留门的 |
 | **CCTV** | §11 #1–2. |
 | **Gate** | Call heard (or cap), then back in 302. |
 
-**Tonight's duty log** (韩's hand, all in one ink, pre-written at 22:00):
+**Tonight's duty log** (韩's hand, all in one ink, pre-written at 22:00; the weather is 小雪, since it is snowing):
 ```
-二〇一九年一月二十日　星期日　晴　大寒　最低气温零下二十二度
+七号楼值班记录
+二〇一九年一月二十日　星期日　小雪　大寒　最低气温零下二十二度
 二十二点半　仃热水
-二十三时　广播点名　三〇二　应到五　实到五
-二十三时三十分　查寝　正常
-一时十分　来电（打错）
+二十三点　广播点名　三〇二　应到五　实到五
+二十三点半　查寝　正常
+一点十分　来电（打错）
 两点　巡查　正常
-五时三十分　开门
+五点半　开门
 ```
 In the margin, very small: **又是六个**. Earlier logs (flip back): every 一月二十日 since 1999 has "六个" in its margin.
 
@@ -492,14 +493,14 @@ In the margin, very small: **又是六个**. Earlier logs (flip back): every 一
 ### 7.4 02:00 · 查寝: "No feet under the door" (tension 6→9; 12–15 min)
 | | |
 |---|---|
-| **Pre-beat** | **The drain:** the pipes stop; each roommate's breathing stops in turn (all four holding their breath), and only the bed-6 shiver remains, with your own breath and heartbeat. 8 s. Frost creeps under the door. **Knock knock knock** (moderate, even, not a scare). Y01: "查寝。三〇二，开门。杜主任让查的。" The light under the door shows **no feet**. The handle turns halfway (S04). 李佳怡 sits up half asleep: "……查寝？开门啊……" (R13). |
+| **Pre-beat** | **The drain:** the pipes stop; each roommate's breathing stops in turn (all four holding their breath), and only the bed-6 shiver remains, with your own breath and heartbeat. 8 s. Frost creeps in from the door gap. Then, for 6 s, faint tape hiss and **echo-less** cotton-shoe steps come along the corridor to the door; a player watching the door sees "门缝底下的光整整齐齐。没有影子，没有脚。" **Knock knock knock** (moderate, even, not a scare). Y01: "查寝。三〇二，开门。杜主任让查的。" The light under the door shows **no feet**. The handle turns halfway (S04). 李佳怡 sits up half asleep: "……查寝？开门啊……" (R13). |
 | **If refused** | Y02 counts through the door: "一、二、三、四、五……六号，许静——" a pen scratches: "缺。" Echo-less steps move along the empty corridor (303… 304…), knocking at rooms nobody lives in, fainter each time. Silence. Then, almost below hearing (el −70°, occluded): **咚、咚咚**. |
 | **If opened** | E+1. A 4-second 1999 corridor (green paint, a beam); Y03 "三〇二，缺一人。"; your door-card line fades. Then the same 咚、咚咚 from below. |
 | **Descent** | The corridor runs straight. The knocking grows clearer floor by floor; the hall doors rattle against the chain (procedural shake). It stops as you arrive. 6 s of silence. You lean into the frost: **JS2**. Then through the glass: X03 "……三〇二的？" → [嗯，三〇二的] → X04 "……我叫许静。" X05 "我去给晓燕拿药了。阿姨说给我留门的。" X06 "……门锁了。" *(Silent: only her breathing, then nothing.)* Optional: [把手贴在玻璃上]: the frost melts in a hand shape on both sides. |
 | **Office** | The door stands ajar; lamp off; snoring behind the back-room curtain; the heater ticks; radio static. **The 四楼 key is back on its hook.** CCTV (§11 #3). The book row 6: with no record, "你知道她叫什么，可笔尖落不下去。" |
 | **Building** | Wet cotton-shoe prints begin to form on the stairs behind you (they are complete at 03:00). |
 | **Rule tests** | 韩A / 插七 (open?); 韩C / 许一 (go down?). |
-| **Chat** | 「302小窝」 02:00 孙婷：别开！！！ · 02:00 孙婷：韩姨从来不敲门 都是从小窗户照一下 · 02:01 孙婷：你看看几点了 两点 查什么寝 · Class group 02:17 〔系统〕刘红霞 撤回了一条消息 · 该用户已注销 (signal ≥ 2)：阿姨 |
+| **Chat** | 「302小窝」 02:00 孙婷：别开！！！ · 02:00 孙婷：韩姨从来不敲门 都是从小窗户照一下 · 02:01 孙婷：你看看几点了 两点 查什么寝 · Class group 02:17 〔系统〕“刘红霞”撤回了一条消息 · 该用户已注销 (signal ≥ 2)：阿姨 |
 | **Gate** | The key taken (or the exchange done) and back in 302; lie down. |
 
 ### 7.5 03:00: "The floor nobody counts" (tension 6→8, a grief dip to 5 in 414; 12–15 min)
@@ -507,7 +508,7 @@ In the margin, very small: **又是六个**. Earlier logs (flip back): every 一
 |---|---|
 | **Building** | **Wet small cotton-shoe prints** run from the stairwell along the corridor (M06) and into 302, stopping at the foot of bed 6 (M03). *(If a 水房 tap was left running at 00:00, they appear at 01:00.)* A basketball bounces on the empty court (far, slow) and rolls to a stop when you look. 许二 and 插六 appear. All 3F doors stand a crack open (engine shading on M08). 孙婷 grinds her teeth. **4F loop active.** The rooftop padlock hangs open. **03:33:** the phone rings below if `call_0110 = missed`. |
 | **Beats in 302** | **The real invitation:** 王小雨's curtain is open and her bed silent: "宁宁……你醒着没……我真憋不住了，陪我去趟厕所呗。" (R11). Count: 3 + 1 + 1 = 5. Go: through the stall wall, R12 (the 徐 rumour, "跟社会上的人跑了", "韩姨每年这天半夜都上四楼"). **If erasure ≥ 1:** 孙婷 whispers "老周？……是你吗？" (R18) → [是我] → −1. 马晓蕾's sleep-talk R20. |
-| **4F** | The chain (T09, key or fallback). Dead tubes, battery exit signs, 封条 on every door, 危房 tape over a crack, a faded slogan "苦战一百天". Laps: lit → one 封条 torn and the sign flickering → dead. Turn (S01, graded dark): **414's door** stands open behind you. *(One lap if `bed6_warmed`: "门开着。")* |
+| **4F** | The chain (key or fallback; a walk through the gate with the iron gate sound). Dead tubes, battery exit signs, 封条 on every door, 危房 tape over a crack, a faded slogan "苦战一百天". Laps: lit → one 封条 torn and the sign flickering → dead. Turn back (a fade: the 3F turn footage is never reused on 4F, and each lap is a dip to black): **414's door** stands open behind you. *(One lap if `bed6_warmed`: "门开着。")* |
 | **414** | The 1999 storeroom, an edit of 302's shell: iron 上下铺, wooden desks, a 1999 calendar crossed off to the 20th, a countdown card "距高考还有168天", fresh cotton-shoe prints round the sixth chair, and on desk 6 a 搪瓷缸 of tonight's tea frozen to a skin of ice. **The wall** (written June 1999): "一个不能少。——302全体　96.9" / "许静，对不起。——红霞" / "我们没下去。" / "你的名字我们记着：许静，言午许。" / "天冷，你多穿点。" / "我们毕业了。你也算。" **The textbook box (九九届):** a name-shaped rectangle cut out of every cover; the 作文本 with 《我的名字》; her mother's letter. **Desk 6's drawer knocks 咚、咚咚** → I02 → **the tin** (the 学籍卡, the torn page, the note, the envelope, the red notebook, the 县报 clipping). An enamel basin with a red "6" slides off a top bunk (dread, not a scare). |
 | **Rooftop (optional)** | Full signal; twenty "到" and "四一四" (§10); 刘红霞's confession if it hasn't arrived yet. From the edge: the porch light, the thermos, and beside it one small rectangle where the snow doesn't settle. |
 | **Rule tests** | 程二 (real); 韩B / 许二 / 程五. |
@@ -517,17 +518,17 @@ In the margin, very small: **又是六个**. Earlier logs (flip back): every 一
 
 **Documents in the tin** (engine text):
 - **学籍卡:** 县第一中学学生学籍卡／姓名：许静／性别：女／出生年月：一九八一年三月／籍贯：本县柳河乡／入学时间：一九九六年九月／学号：960417／班级：高三（2）班／住宿：七号楼三〇二室六号床／家长：李秀兰（母）／本人签名：许静. The photo box is empty, with old glue marks. A red diagonal stamp: **已转学　一九九八年十二月**.
-- **The torn page:** 一九九九年一月二十日　星期三　大寒　最低气温零下二十四度／二十三时点名　二十三时三十分查寝／三〇二　应到六人　实到五人／一号　赵　丽　到　二号　刘红霞（宿舍长）到　三号　陈秋菊　到／四号　张亚楠　到　五号　孟晓燕　到（发烧）／六号　许　静　（红笔）缺　夜不归宿　锁门，不得开。杜／查寝人：韩桂芝. Below, in a later, shaking pen: "二十三点二十六，她回来了，敲门。我没开。" / "一时十分老庞来电话，问到了没有。我说到了。" / "两点她冲我招手，叫我给她记上。我记的是正常。" / "门是我锁的。"
+- **The torn page:** 一九九九年一月二十日　星期三　大寒　最低气温零下二十四度／二十三点整点名　二十三点半查寝／三〇二　应到六人　实到五人／一号　赵　丽　到　二号　刘红霞（宿舍长）到　三号　陈秋菊　到／四号　张亚楠　到　五号　孟晓燕　到（发烧）／六号　许　静　（红笔）缺　夜不归宿　锁门，不得开。杜／查寝人：韩桂芝. Below, in a later, shaking pen: "二十三点二十六，她回来了，敲门。我没开。" / "一点十分老庞来电话，问到了没有。我说到了。" / "两点她冲我招手，叫我给她记上。我记的是正常。" / "门是我锁的。"
 - **The note:** 韩阿姨：我们宿舍孟晓燕发高烧，烧得说胡话，医务室放假锁门了。我去家属院找庞大夫拿点退烧药，再打两壶开水，马上回来。您说给我留门，谢谢阿姨。三〇二　许静　晚十点三十五
 - **The envelope:** 退烧药　一次一片　烧退了就停　孟晓燕 (the tablets are still inside).
-- **The red notebook, first page:** 一九九九年一月二十日　大寒　夜／三〇二　应到六人　实到五人　缺：许静／是我让她去的。主任问，我说不知道。／十一点二十我上的链子。她回来敲门，说阿姨您说给我留门的。／我听着呢。我把收音机开大了。／两点我拿手电照了照，她冲我招手，说阿姨查寝了吗，我在这儿，您给我记上。／我记的是：正常。／四点四十四我到门口看了一眼。我又回去了。／五点半开门。她坐在门斗里，手贴着玻璃，怀里还抱着两个暖壶。／六点四十她妈来了，在大门口，把棉袄交给我，叫我捎给她。／我接了。我没说。 Then twenty pages, one per 大寒, each listing six names with 许静 struck out. 2001: "有个丫头两点开了门，早上坐在楼梯上，问她叫啥，说不上来。我在守则上写了一条。" 2003: "四楼封了。钥匙我留着。" 2005: "有个丫头半夜下楼，问我谁在敲门。我说是风。" 2012: a money-order stub, 收款人已故. **Last page:** 二〇一九年一月二十日　大寒／三〇二：李佳怡　王小雨　孙婷　周宁　马晓蕾　许静／最后一年了。楼要拆了，我也该走了。／今年我不划了。／可我也不敢往那本上写。
-- **The mother's letter (textbook box):** 静静：天要大冷了，妈给你絮了件新棉袄，用的咱家今年的新棉花。二十一号一早，妈搭头班车给你送去。旧的那件袖子短了，你先将就两天，别冻着手。妈
+- **The red notebook, first page:** 一九九九年一月二十日　大寒　夜／三〇二　应到六人　实到五人　缺：许静／是我让她去的。主任问，我说不知道。／十一点二十我上的链子。她回来敲门，说阿姨您说给我留门的。／我听着呢。我把收音机开大了。／两点我拿手电照了照，她冲我招手，说阿姨查寝了吗，我在这儿，您给我记上。／我记的是：正常。／四点四十四我到门口看了一眼。我又回去了。／五点半开门。她坐在门斗里，手贴着玻璃，怀里还抱着两个暖壶。／六点四十她妈来了，在大门口，把棉袄交给我，叫我捎给她。／我接了。我没说。 Then twenty pages, one per 大寒, each listing six names with 许静 struck out. 2001: "有个丫头两点开了门，早上坐在楼梯上，问她叫啥，说不上来。我在守则上写了一条。" 2003: "四楼封了。钥匙我留着。" 2004: "守则换了新印的。／两点那条，四楼那条，我都又写上了。" 2005: "有个丫头半夜下楼，问我谁在敲门。我说是风。" 2012: a money-order stub, 收款人已故. **Last page:** 二〇一九年一月二十日　大寒／三〇二：李佳怡　王小雨　孙婷　周宁　马晓蕾　许静／最后一年了。楼要拆了，开春我也退休了。／今年我不划了。／可我也不敢往那本上写。
+- **The mother's letter (textbook box; titled 许静妈妈的信 in the reader, since 妈的信 alone reads as the curse 妈的):** 静静：天要大冷了，妈给你絮了件新棉袄，用的咱家今年的新棉花。二十一号一早，妈搭头班车给你送去。旧的那件袖子短了，你先将就两天，别冻着手。妈／（村小学王老师代笔） (李秀兰 could not read, §1.4, so the village teacher wrote it for her)
 - **《我的名字》:** 我叫许静。言午许，不是双人徐。小学老师总写错，我就一回一回地改。我妈不识字，可她会写我的名字，是我教的。她说，许就是说话算数。
 
 ### 7.6 04:44: "Don't answer" (tension 9→10; real time, about 13.8 min)
 | | |
 |---|---|
-| **Building** | **JS3.** The tubes on 4F flash on for the first time in years and die. 许三 appears. Downstairs, 韩 wakes. For 2 min from 04:45 she stands at the inner door with her hand on the chain (the chain shivers; keys), then goes back to the office's **back room** and stays behind its curtain (cough, radio). The office chair is empty; the PA mic's red light is on. In 302 every pair of slippers is lined up pointing at the door (M01). **The 4F loop is straightened. The front door stays chained. The wind stays dead.** |
+| **Building** | **JS3.** The tubes on 4F flash on for the first time in years and die. 许三 appears. Downstairs, 韩 wakes. For 2 min from 04:45 she stands at the inner door with her hand on the chain (the chain shivers; keys), then goes back to the office's **back room** and stays behind its curtain (cough, radio). The office chair is empty; the PA mic's red light is on. In 302 every pair of slippers has turned round in the row (M01). **The 4F loop is straightened. The front door stays chained. The wind stays dead.** |
 | **The book's calls** | Every 60–90 s from the nearest PA speaker, without chime or radio, flat, unlabelled subtitle: C01 "三〇二，周宁。" → C02 "周宁。" → C03 "周宁，到我这儿来一趟。" → C04 "周宁，你在哪个屋？" → C05 "周宁，答到。" Each shows 答到 / 不出声 for 6 s; **a timeout counts as 不出声**. **First 答到:** erasure set to 2. Your door-card line blanks to "□□", your breath stops fogging, and your phone rings, auto-answering: 孙婷 (R19) "老周！别答应！那不是韩姨！" **Second 答到:** erasure 3. |
 | **Beats** | Go down (3 transitions from 414). **Office:** the desk drawer knocks 咚、咚咚 under the open book. Tap row 6 → **照着写**: stroke by stroke 周宁 writes "六　许静　960417", crosses out 应到 五 and writes 六, and signs **修改人：周宁**. **Behind the curtain the coughing stops, and the radio clicks off.** The PA calls stop mid-word and the music never returns. Real silence. **Optional: tap the back-room curtain** (it does not open): V13 "……谁在那儿？" → [三〇二的] → the rest of V13, her confession, through cloth. **05:25:** the curtain rings slide. If you are still in the office: V15. Writing is closed. |
 | **Late route** | If `record_held` is false: "四一四" posts at once, 414's drawer stands open, and the route is §6.1. |
@@ -549,13 +550,13 @@ The electric bell rings (clapper; with scares off it fades up over 2 s). The tub
 
 ### 8.1 Ending 1: 应到六人
 Three movements and a short coda. Nothing else is added.
-1. **The roll.** After 马晓蕾's "到", the pipes are silent and, for the first time all night, the radio is switched off. Eight seconds of her breathing on the mic. V17: "……六号床。……许静。" Then **"到。"** (X09): clear, close, not hoarse, from right beside the player wherever she stands. V19: "……三〇二，应到六人，实到六人。" Her voice breaks on 六.
+1. **The roll.** After 马晓蕾's "到", the pipes are silent and, for the first time all night, the radio is switched off. V17 (it carries her breath itself): about eight seconds of her breathing on the mic, then "……六号床。……许静。" Then **"到。"** (X09): clear, close, not hoarse, from right beside the player wherever she stands. V19: "……三〇二，应到六人，实到六人。" Her voice breaks on 六.
 2. **The door.** A cut to the 1F hall. The office's service window slides open a hand's width, keys are pushed onto the ledge, and her voice comes **unfiltered for the first time**. V20: "……我开不了。你开吧。" The player taps the padlock and draws the chain out through the handles. **X01**, the single hero clip: the chain hisses, links clatter on the tile, and the inner doors swing out. **The first wind since 01:00** comes in with the snow.
 3. **The mother.** Built from engine-composited stills (M23 plus edits) with the snow shader. Small footprints form one by one in the fresh snow from the 门斗 toward the school-gate lamp. Under the lamp stands a far, blurred woman holding a bundle. M01: "静静……妈来了。快，穿上。" X10, very small: "嗯。" Behind the player the floors light up one by one.
 
 **Coda (about 20 s).**
-- 302 at dawn (M03): the net is gone. On bed 6's bare slats stands the thermos from the step, cap off and steaming, with the 暖水袋 beside it if `bed6_warmed`. 马晓蕾 (R23): "……6号床那边，不冷了。"
-- Phone: 该用户已注销：到 → 〔系统〕"该用户已注销"退出了群聊 → 群成员（48）. 05:32 刘红霞：三〇二的同学，都在吧？ · 05:32 李佳怡：在 都在 · 05:33 刘红霞：……都在就好。 · 06:02 刘红霞：同学们，今天早读前，我想跟大家讲一个人。 · 06:02 刘红霞：她叫许静。言午许。
+- 302 at dawn (M03): the net is gone. On bed 6's bare slats stands the thermos from the step, cap off and steaming, with the 暖水袋 beside it if `bed6_warmed`. 马晓蕾 (R23): "……六号床那边，不冷了。"
+- Phone: 该用户已注销：到 → 〔系统〕"该用户已注销"退出了群聊 → 群成员（48）. 05:32 刘红霞：302的同学，都在吧？ · 05:32 李佳怡：在 都在 · 05:33 刘红霞：……都在就好。 · 06:02 刘红霞：同学们，今天早读前，我想跟大家讲一个人。 · 06:02 刘红霞：她叫许静。言午许。
 - The framed 守则 in the hall: the red footer is crossed out with a single blue ballpoint line.
 
 **Final text** (blue ballpoint written stroke by stroke as if into the book, then print on black):
@@ -603,17 +604,18 @@ The bell doesn't ring. V24, tired: "三〇二，应到五人，实到……" She
   - Loop 1, about 00:40, from the stairwell: young 刘红霞 shouts (E01) "阿姨！许静在外面！", and young 韩 answers from below (E02) "回去睡觉！再闹扣分！谁叫你们都别答应，答应了就是串通夜不归宿！"
   - Loop 2, at 03:00: the PA plays 许静 reading 《我的名字》 (X12) instead of the 03:00 silence.
   - Loop 3 and after: all echoes are available, and the 01:10 call rings even if the player is upstairs (it is heard far below).
+- Each jump scare fires at most once per playthrough: a loop night that has already seen JS1, JS2 or JS3 plays that scare's non-startle fallback instead (§9.1).
 - The ending is never framed as failure. There is no "game over" card.
 
 ---
 
 ## 9. Scare schedule
 
-### 9.1 Jump scares (exactly three)
+### 9.1 Jump scares (exactly three, each at most once per playthrough; loop nights use the fallback)
 | # | When / where | Setup | Payoff | Jump scares OFF |
 |---|---|---|---|---|
 | **JS1** | About 00:40, 3F loop, the turn on lap 3 | Each lap is quieter and older (the 1999 board, the blank-name notice). Then three sets of **echo-less** footsteps approach from behind, one of them a man's leather shoes in a girls' dorm. The pipes stop and the view drifts, inviting the turn that 程五 asks for. | The turn clip (S01). A flashlight flares straight into the lens (engine flare) and a man barks (D01) **"三〇二！人呢？！记上——夜不归宿！锁门！"** Darkness, then the empty 2019 corridor with the sign lit behind. **The system is the monster.** No penalty follows. | Beams appear far down the corridor and sweep slowly closer. The voice is at talking distance and passes *through* the player. |
-| **JS2** | 02:00, 1F hall, at the frosted inner glass | Ten minutes of faint knocking leading you down. It stops as you arrive, then 6 s of silence. You lean in. | **Two palms slam the glass from outside at face height.** The chain jumps. Silence. The prints slowly melt. Then, pleading, never menacing: "……三〇二的？" | Two palm prints bloom slowly through the frost, with a soft 咚、咚咚 building over 10 s, then the whisper. |
+| **JS2** | 02:00, 1F hall, at the frosted inner glass | Ten minutes of faint knocking leading you down. It stops as you arrive, then 6 s of silence. You lean in. | **Two palms slam the glass from outside at face height.** The chain jumps. Silence. The prints slowly melt. Then, pleading, never menacing: "……三〇二的？" | Two palm prints bloom slowly through the frost while three soft 咚、咚咚 knocks rise over 10 s, then the whisper. |
 | **JS3** | 04:44, stepping out of 414 | The longest silence of the game (about 10 s) and the clock jumping from 03:3x to 04:44 | **The broadcast-exercise music blasts from every PA at once.** Its counting voice sticks: "一、二、三、四、五……五……五……" and never reaches six. The 4F tubes flash and die. The first book call follows 60 s later, never during the blast. | The music swells up from far below, floor by floor, over 8 s, slightly too slow. The lights pulse softly. |
 
 **Startle budget (loud moments that are not jump scares, all kept soft):**
@@ -690,7 +692,7 @@ There is no PA bark, no flashlight flare outside JS1, and no 宿管 encounter.
 - **刘红霞's confession** (private; the content of the 02:17 recall; arrives at signal ≥ 2 after 03:10; pushed anywhere at 04:44):
 ```
 周宁，有件事我憋了二十年。
-我高中就住三〇二，二号床，那年我是宿舍长。
+我高中就住302，二号床，那年我是宿舍长。
 九九年一月二十号，大寒。晓燕发高烧，许静去家属院给她拿药。言午许。是韩阿姨让她去的，说给她留门。
 十一点多杜主任来查寝，问许静去哪了。我说拿药去了，阿姨知道。阿姨说她不知道。
 后来楼下有人敲门，一直敲。许静在下面喊我名字。我趴窗户上看见她了，怀里抱着两个暖壶。
@@ -712,7 +714,7 @@ There is no PA bark, no flashlight flare outside JS1, and no 宿管 encounter.
 
 ## 11. CCTV
 
-The monitor is a 4-way split: 通道1 大门 (from above the office door, across the hall to the inner glass doors and the 门斗 beyond) · 通道2 三楼走廊 (302's door) · 通道3 楼梯间 · 通道4 四楼 (无信号 until 04:44). **The feeds are live 2019 by default**, with a timestamp of 2019-01-21. 1999 intrudes only at the beats below, and when it does, the timestamp and the hall banner change too ("热烈欢迎省教育厅评估验收组莅临我校" replaces "冲刺高考　决胜六月").
+The monitor is a 4-way split: 通道1 大门 (from above the office door, across the hall to the inner glass doors and the 门斗 beyond) · 通道2 三楼走廊 (302's door) · 通道3 楼梯间 · 通道4 四楼 (无信号 until 04:44). **The feeds are live 2019 by default**, with a timestamp of 2019-01-21. 1999 intrudes only at the beats below, and when it does, the timestamp and the hall banner change too ("热烈欢迎省教委评估验收组莅临我校" replaces "冲刺高考　决胜六月"; in January 1999 the provincial office was still the 教育委员会, as the 县报 clipping says).
 
 | # | When | Feed | What's wrong |
 |---|---|---|---|
@@ -745,7 +747,7 @@ All lines carry timed subtitles. Speaker labels appear only on real roll calls (
 | V13 | 韩 | ……谁在那儿？……三〇二的。那天黑夜，是我让她出去的，我说给她留门。主任来了，我说不知道。她敲门，我听见了。我寻思等主任走远了，十二点就给她开……后来就没敢。……二十年了。 | 04:44+, through the back-room curtain; split at the chip [三〇二的] |
 | V15 | 韩 | ……写上了？……许静。……回去吧，要点名了。 | 05:25, if the player is in the office; she sees the book |
 | V16 | 韩 (PA) | 起床了。各宿舍点名。三〇二。 | 05:30, after the bell |
-| V17 | 韩 (PA) | ……六号床。……许静。 | Endings 1 and 2b; 8 s of breath first, the radio off |
+| V17 | 韩 (PA) | ……六号床。……许静。 | Endings 1 and 2b; about 8 s of breath first (built into the file: 六号床 starts at 7.9 s), the radio off |
 | V19 | 韩 (PA) | ……三〇二，应到六人，实到六人。 | Ending 1; breaks on 六 |
 | V20 | 韩 | ……我开不了。你开吧。 | Ending 1; **unfiltered**, close, through the open service window |
 | V21 | 韩 (PA) | 四号床……空床。 | Ending 2; puzzled, then certain |
@@ -791,9 +793,9 @@ All lines carry timed subtitles. Speaker labels appear only on real roll calls (
 | R20 | 马晓蕾 (sleep) | ……静静，你冷不冷……把我被子拿去…… | 03:00 |
 | R21 | 马晓蕾 (sleep) | ……六号床，回来了？ | Erasure 2, as you pass |
 | R22 | 李佳怡 | 宁宁！答到啊！ | 05:30 if hesitating |
-| R23 | 马晓蕾 | ……6号床那边，不冷了。 | Ending 1 coda |
+| R23 | 马晓蕾 | ……六号床那边，不冷了。 | Ending 1 coda |
 | R25 | 李佳怡 | 咱屋一直四个人啊。 | Ending 2 |
-| A01 | Radio announcer | ……今天夜间到明天白天，晴，后半夜风力减弱，无风，最低气温零下二十二度…… | 23:50, through the floor |
+| A01 | Radio announcer | ……后半夜风力减弱，无风，最低气温零下二十二度…… | 23:50, through the floor (the take's opening "今天夜间到明天白天，晴，" is cut: it is snowing) |
 | A02 | Radio announcer | ……本台今天的节目全部播送完毕，感谢您的收听，明天早上五点三十分再见。 | 01:00; reused in ending 3 |
 
 *(The gaps in numbering are intentional: cut lines were not renumbered. Total: 70 recorded clips, about 1,350 characters.)* The exercise music's counting voice is part of the music cue.

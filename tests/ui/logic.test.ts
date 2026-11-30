@@ -127,7 +127,7 @@ describe('chat model', () => {
     expect(previewText(m('1', 'D', 'a', { text: '在吗' }), dm, t)).toBe('在吗')
     expect(previewText(m('1', 'G', 'me', { text: '在' }), group, t)).toBe('在')
     expect(previewText(m('1', 'G', 'a', { image: 'x.webp' }), group, t)).toBe('林悦：[图片]')
-    expect(previewText(m('1', 'G', 'xj', { recalled: true }), group, t)).toBe('许静撤回了一条消息')
+    expect(previewText(m('1', 'G', 'xj', { recalled: true }), group, t)).toBe('“许静”撤回了一条消息')
     expect(previewText(m('1', 'G', 'sys', { system: true, text: '群聊已解散' }), group, t)).toBe('群聊已解散')
     expect(previewText(undefined, group, t)).toBe('')
   })
@@ -136,6 +136,8 @@ describe('chat model', () => {
     expect(isSelf('zn', 'zn')).toBe(true)
     expect(isSelf('a')).toBe(false)
     expect(recalledLine(m('1', 'G', 'me', { recalled: true }), group, makeT({}))).toBe('你撤回了一条消息')
+    expect(recalledLine(m('1', 'G', 'xj', { recalled: true }), group, t)).toBe('“许静”撤回了一条消息')
+    expect(recalledLine(m('1', 'G', 'nobody', { recalled: true }), group, t)).toBe('撤回了一条消息')
   })
   it('orders threads by latest activity and counts unread', () => {
     const list = [m('1', 'G', 'a'), m('2', 'D', 'a'), m('3', 'G', 'xj')]

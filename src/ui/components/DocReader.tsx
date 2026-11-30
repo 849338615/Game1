@@ -29,7 +29,7 @@ interface Props {
 
 /** base font size per paper, in hundredths of the paper width */
 const BASE_FS: Record<string, number> = {
-  laminated: 3.5, lined: 3.4, ledger: 1.95, plain: 3.5, form: 3.1, old: 3.4, photo: 2.6, card: 3.3, screen: 2.7,
+  laminated: 3.5, lined: 3.4, ledger: 1.95, plain: 3.5, form: 3.1, old: 3.4, photo: 2.6, card: 3.3, screen: 2.7, slip: 3.5,
 }
 
 const MARK_HAND = 'LXGWWenKai'

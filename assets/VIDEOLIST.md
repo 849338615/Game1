@@ -3,7 +3,7 @@
 The production brief for every clip in ASSET_PLAN §4 and WORLD §7: ambient loops, transitions, interactions, story clips, CCTV clips, and the derived clips built from them at no cost. Stills are in `assets/SHOTLIST.md` (start and end frames, regions, composites).
 
 - **Sources (binding):** `docs/ASSET_CONVENTIONS.md` (paths, manifests, region rules, transitions), `docs/WORLD.md` (§3 graph, §4 views, §7 clip reuse), `docs/ASSET_PLAN.md` §4 (inventory, E/N, models, credits), `docs/DECISIONS.md` §2–3 (prices, free techniques).
-- **Status:** nothing generated yet. A clip can only be generated once its start and end stills are accepted.
+- **Status (polish round 3):** generation is finished and the asset budget is closed. 30 generated clips and 14 derived clips are in the game (`assets:check`: 44 / 44 real). Seven planned clips were never made and have content fallbacks (§3.7). Later fixes are build-time only: derived clips, loop seam blends and brightness matching, and frame-by-frame clean-ups of `T_DOOR_OUT`, `I_LOCKER` and `S_WR_SHAPE` (docs/ASSET_CONVENTIONS.md, "Build-time processing"). *Original status:* nothing generated yet; a clip can only be generated once its start and end stills are accepted.
 
 ## 0. How to generate
 
@@ -53,16 +53,16 @@ Fixed security camera: no camera movement at all. Analog low-resolution footage 
 
 | Operation | Definition |
 |---|---|
-| reverse | `derive.reverseOf`: frames in reverse order. |
-| ping-pong | `derive.pingpongOf`: forward then reversed (double length), for loops that must breathe without a seam. |
-| retime | `derive.retimeOf` (+ `speed`): played faster or slower to a new game duration. |
+| reverse | `derive.reverseOf`: frames in reverse order. *The game uses none: a reversed walk reads as walking backwards (POLISH_TODO 1).* |
+| ping-pong | `derive.pingpongOf`: forward then reversed (double length), for loops that must breathe without a seam. *Only `L_BED6_NET_PP`: anything else visibly rewinds.* |
+| retime | `derive.retimeOf`: played faster or slower to the clip's game duration (`speed` is ignored). Slow-downs over 10 % are frame-blended, and a retimed or trimmed loop gets the 8-frame seam blend. |
 | G-DARK | Graded dark reuse for 4F, 414 and B1: brightness −0.35, contrast ×1.15, saturation 0.5, about 800 K cooler, a radial flashlight vignette (full level in a centred ellipse 60 % × 50 % of the frame, 15 % at the corners), +2 % grain. ffmpeg sketch: `eq=brightness=-0.35:contrast=1.15:saturation=0.5,colortemperature=temperature=5500,vignette=angle=PI/3.2,noise=alls=6:allf=t`. |
 | HANDOFF-OUT | Darkness handoff into an unlit place: the last 0.6 s fades linearly to black (`fade=t=out:st=<D−0.6>:d=0.6`); the destination still fades up under the flashlight. |
 | HANDOFF-IN | Graded start out of an unlit place: the first 0.6 s rises from black, and G-DARK eases out to no grade by 60 % of the clip. |
 | TRIM-LAP | Keep 0–1.6 s of the retimed clip; the engine holds black for 0.8 s after it (the loop-lap blackout, WORLD §4.3). |
 | SUB-REGION | Use a smaller rect inside a region clip, played once (the one-shirt beat). |
 
-**Build gap (for the engine/tools agent):** the content schema's `derive` supports only `reverseOf`, `pingpongOf`, `retimeOf` and `speed`. G-DARK, HANDOFF-OUT/IN, TRIM-LAP and SUB-REGION need new build operations (for example `derive.grade`, `derive.fade`, `derive.trim`, a derived `region`) in `assets:build`, or the engine must apply them at playback. Until then the engine can play the source clip with a playback grade. This list does not edit `src/` or `scripts/`.
+**As built:** `derive` gained `gradeOf` (an identity op for graded copies), `grade` (`exposure`, `saturation`, `tint`, `fadeIn`, `fadeOut`) and `trim` (CONTENT_GUIDE §12.1), which cover HANDOFF-OUT / HANDOFF-IN and TRIM-LAP. G-DARK reuses are gone (3F footage under the torch read as 3F, so 4F, 414 and the 4F gate use walks), and SUB-REGION was never built (a derived clip cannot change its region). Every built loop's frame 0 is also brightness-matched to its still.
 
 ---
 
@@ -74,7 +74,7 @@ Start / end frames are SHOTLIST IDs; "A + B" = the composite of still A with pat
 
 | ID | File | E/N | Model | Start frame | End frame | Gen length | Game duration | Region | Credits |
 |---|---|---|---|---|---|---|---|---|---|
-| L_302_TREE | assets/video/l_302_tree.mp4 | E | Seedance 2.5 720p | crop of V_302_WINDOW | same crop | 4 s | 4 s (played as L_302_TREE_PP, 8 s) | region [0.3725, 0.2651, 0.6075, 0.6847], 3:4 (1128x1504 px of the 4K raw, measured on the accepted still); the window panes with the tree (WORLD rect missed the lower panes) | 1,760 |
+| L_302_TREE | assets/video/l_302_tree.mp4 | E | Seedance 2.5 720p | crop of V_302_WINDOW | same crop | 4 s | 4 s (played as L_302_TREE_SLOW, 6 s) | region [0.3725, 0.2651, 0.6075, 0.6847], 3:4 (1128x1504 px of the 4K raw, measured on the accepted still); the window panes with the tree (WORLD rect missed the lower panes) | 1,760 |
 | L_BAL_CLOTHES | assets/video/l_bal_clothes.mp4 | E | Seedance 2.5 720p | crop of V_BAL | same crop | 4 s | 4 s loop | region [0.0, 0.0, 1.0, 0.7533], 16:9 (4800x2700 px of the 4K raw, measured on the accepted still); full width so only the bottom edge needs a feather | 1,760 |
 | L_BED6_NET | assets/video/l_bed6_net.mp4 | E | Seedance 2.5 720p | crop of V_302_RIGHT + VAR_302_RIGHT_NET | same crop | 4 s | 4 s (played as L_BED6_NET_PP, 8 s) | region [0.06, 0.06, 0.54, 0.5421], 4:3 (2304x1728 px of the 4K raw, measured on the accepted still); bed 6's net (the net is wider than tall on the master) | 1,760 |
 | L_302_CURTAINS | assets/video/l_302_curtains.mp4 | N | Seedance 2.5 720p | crop of V_302_LEFT | same crop | 4 s | 4 s loop | region [0.0, 0.0, 1.0, 0.5739], 21:9 (4800x2057 px of the 4K raw, measured on the accepted still); stops above the desk-2 snack bags | 1,760 |
@@ -95,7 +95,6 @@ Start / end frames are SHOTLIST IDs; "A + B" = the composite of still A with pat
 | T_ST_UP | assets/video/t_st_up.mp4 | E | Seedance 2.5 1080p | V_ST_UP | V_ST_UP | 4 s | 2.8 s | full frame | 3,160 |
 | T_HALL_OFFICE | assets/video/t_hall_office.mp4 | E | Seedance 2.5 1080p | V_HALL_WINDOW | V_OFF_BACK | 4 s | 2.2 s | full frame | 3,160 |
 | T_GATE_4F | assets/video/t_gate_4f.mp4 | N | Seedance 2.5 1080p | VAR_ST_GATE_4F | VAR_4F_WEST | 4 s | 2.6 s | full frame | 3,160 |
-| T_ROOF_DOOR | assets/video/t_roof_door.mp4 | N | Seedance 2.5 1080p | VAR_ST_UP_6F + VAR_ST_UP_6F_OPEN | V_ROOF | 4 s | 2.6 s | full frame | 3,160 |
 | T_BAL_DOOR | assets/video/t_bal_door.mp4 | N | Seedance 2.5 1080p | V_302_WINDOW | V_BAL | 4 s | 2.4 s | full frame | 3,160 |
 | T_B1_DESCENT | assets/video/t_b1_descent.mp4 | N | Seedance 2.5 1080p | VAR_ST_DOWN_1F | V_B1_BUNKS | 4 s | 2.8 s | full frame | 3,160 |
 
@@ -105,8 +104,6 @@ Start / end frames are SHOTLIST IDs; "A + B" = the composite of still A with pat
 |---|---|---|---|---|---|---|---|---|---|
 | I_LOCKER | assets/video/i_locker.mp4 | E | Seedance 2.5 1080p | V_302_DOOR | C_LOCKER | 4 s | 2.0 s | full frame | 3,160 |
 | I_DRAWER_414 | assets/video/i_drawer_414.mp4 | E | Seedance 2.5 1080p | C_414_DESK6 | C_TIN | 4 s | 2.4 s | full frame | 3,160 |
-| I_NET_PULL | assets/video/i_net_pull.mp4 | N | Seedance 2.5 1080p | V_302_RIGHT + VAR_302_RIGHT_NET | V_302_RIGHT + VAR_302_RIGHT_NETDOWN | 4 s | 2.0 s | full frame | 3,160 |
-| I_CURTAIN_PULL | assets/video/i_curtain_pull.mp4 | N | Seedance 2.5 1080p | V_302_LEFT | V_302_LEFT + VAR_302_LEFT_PULLED | 4 s | 2.0 s | full frame | 3,160 |
 
 ### 3.4 Story clips (ASSET_PLAN §4.4, without the CCTV clips)
 
@@ -115,8 +112,6 @@ Start / end frames are SHOTLIST IDs; "A + B" = the composite of still A with pat
 | S_TURN | assets/video/s_turn.mp4 | E | Seedance 2.5 1080p | VAR_C_WEST_1999 | V_C_EAST | 4 s | 2.0 s | full frame | 3,160 |
 | S_HANDLE | assets/video/s_handle.mp4 | E | Seedance 2.5 720p | crop of V_302_DOOR | same crop | 4 s | 4.0 s | region [0.45, 0.4799, 0.585, 0.6607], 1:1 (648x648 px of the 4K raw, measured on the accepted still); lever, lock plate and bolt | 1,760 |
 | SC_FRONTDOOR | assets/video/sc_frontdoor.mp4 | E | Seedance 2.5 1080p | VAR_HALL_DOORS_DAWN | VAR_HALL_DOORS_OPEN | 5 s | 5.0 s | full frame | 3,950 |
-| S_TURN_4F | assets/video/s_turn_4f.mp4 | N | Seedance 2.5 1080p | VAR_4F_WEST + VAR_4F_WEST_TORN | VAR_4F_EAST + VAR_4F_EAST_AJAR | 4 s | 2.0 s | full frame | 3,160 |
-| S_JS2_PALMS | assets/video/s_js2_palms.mp4 | N | Seedance 2.5 1080p | C_GLASS | C_GLASS_PALMS | 4 s | 4.0 s (slam at 2.4 s) | full frame | 3,160 |
 | S_FIGURE_FAR | assets/video/s_figure_far.mp4 | N | Seedance 2.5 720p | crop of V_C_WEST | same crop | 4 s | 4.0 s | region [0.41, 0.3301, 0.59, 0.5711], 1:1 (864x864 px of the 4K raw, measured on the accepted still); far end incl. the whole wash-room doorway | 1,760 |
 | S_NET_SIL | assets/video/s_net_sil.mp4 | N | Seedance 2.5 720p | crop of V_302_RIGHT + DRK_302_RIGHT_SIL (dark layer) | same crop | 4 s | 4.0 s | region [0.06, 0.06, 0.54, 0.5421], 4:3 (2304x1728 px of the 4K raw, measured on the accepted still); same rect as L_BED6_NET | 1,760 |
 | S_WR_SHAPE | assets/video/s_wr_shape.mp4 | N | Seedance 2.5 720p | crop of V_WR_MIRROR + VAR_WR_MIRROR_TWO | same crop | 4 s | 4.0 s | region [0.42, 0.25, 0.72, 0.6518], 1:1 (1440x1440 px of the 4K raw, measured on the accepted still); the reflected doorway with the frosted shape and the crack | 1,760 |
@@ -136,16 +131,11 @@ Start / end frames are SHOTLIST IDs; "A + B" = the composite of still A with pat
 |---|---|---|---|---|---|---|---|---|---|
 | L_302_TREE_SLOW | assets/video/l_302_tree_slow.mp4 | E | derived: retime of L_302_TREE (×1.5 slower, frame-blended; keeps the forward seam, no rewinding) | crop of V_302_WINDOW | same | — | 6.0 s loop | as L_302_TREE | 0 |
 | L_BED6_NET_PP | assets/video/l_bed6_net_pp.mp4 | E | derived: ping-pong of L_BED6_NET | crop of V_302_RIGHT + VAR_302_RIGHT_NET | same | — | 8.0 s loop | as L_BED6_NET | 0 |
-| S_BAL_ONESHIRT | assets/video/s_bal_oneshirt.mp4 | E | derived: SUB-REGION of L_BAL_CLOTHES (one shirt), retimed to 5 s (speed 0.8), played once | V_BAL | V_BAL | — | 5.0 s | region (proposal): the single right-hand tracksuit jacket (with its hanger) at about [0.68, 0.17, 0.79, 0.48] of the full frame, inside L_BAL_CLOTHES [0.0, 0.0, 1.0, 0.7533] | 0 |
+| L_WR_TAPRUN_LOOP | assets/video/l_wr_taprun_loop.mp4 | N | derived: trim 1.0–4.0 s of L_WR_TAPRUN (the steady stream, §5 note 10), seam-blended | crop of V_WR_TAPS | same | — | 3.0 s loop | as L_WR_TAPRUN | 0 |
 | T_ST_DOWN_FAST | assets/video/t_st_down_fast.mp4 | E | derived: retime of T_ST_DOWN | V_ST_DOWN | V_ST_DOWN | — | 2.2 s per floor | full frame | 0 |
 | T_ST_UP_FAST | assets/video/t_st_up_fast.mp4 | E | derived: retime of T_ST_UP | V_ST_UP | V_ST_UP | — | 2.2 s per floor | full frame | 0 |
 | T_C_WALK_W_LAP | assets/video/t_c_walk_w_lap.mp4 | E | derived: TRIM-LAP of T_C_WALK_W (3F loop laps) | V_C_WEST | black (engine) | — | 1.6 s | full frame | 0 |
-| T_C_WALK_W_4F | assets/video/t_c_walk_w_4f.mp4 | E | derived: G-DARK + TRIM-LAP of T_C_WALK_W (4F loop laps) | VAR_4F_WEST | black (engine) | — | 1.6 s | full frame | 0 |
-| T_C_TO_ST_G | assets/video/t_c_to_st_g.mp4 | E | derived: G-DARK (−1.2 EV) of T_C_TO_ST (4F to the stairs) | VAR_4F_EAST | V_ST_DOWN (4F, dark layer) | — | 2.6 s | full frame | 0 |
-| T_C_TO_ST_G_FAST | assets/video/t_c_to_st_g_fast.mp4 | E | derived: retime of T_C_TO_ST_G (04:44 late route) | VAR_4F_EAST | V_ST_DOWN (4F) | — | 1.5 s | full frame | 0 |
-| T_ST_DOWN_G | assets/video/t_st_down_g.mp4 | E | derived: G-DARK ramped in over the second half + HANDOFF-OUT, of T_ST_DOWN (1F to B1) | VAR_ST_DOWN_1F | V_B1_BUNKS | — | 2.8 s | full frame | 0 |
 | T_ST_UP_G | assets/video/t_st_up_g.mp4 | E | derived: HANDOFF-IN of T_ST_UP (B1 to 1F) | VAR_B1_STAIRS | V_ST_UP (1F) | — | 2.8 s | full frame | 0 |
-| S_TURN_G | assets/video/s_turn_g.mp4 | E | derived: G-DARK (−1.2 EV) of S_TURN (the 4F turn) | VAR_4F_WEST + VAR_4F_WEST_TORN | VAR_4F_EAST + VAR_4F_EAST_AJAR | — | 2.0 s | full frame | 0 |
 | S_CCTV_1999_M | assets/video/s_cctv_1999_m.mp4 | E | derived: colour-matched grade of S_CCTV_1999 (to feed_hall_1999) | FEED_HALL_1999 | same | — | 5.0 s | full feed | 0 |
 | S_CCTV_DOUBLE_M | assets/video/s_cctv_double_m.mp4 | E | derived: colour-matched grade of S_CCTV_DOUBLE (to feed_c3) | FEED_C3 | same | — | 5.0 s | full feed | 0 |
 | S_CCTV_END2_M | assets/video/s_cctv_end2_m.mp4 | N | derived: colour-matched grade of S_CCTV_END2 (to feed_c3_morning) | FEED_C3_MORNING | same | — | 5.0 s | full feed | 0 |
@@ -154,9 +144,21 @@ Start / end frames are SHOTLIST IDs; "A + B" = the composite of still A with pat
 | T_ST_DOWN_1F | assets/video/t_st_down_1f.mp4 | E | derived: HANDOFF-OUT (dark tail) of T_ST_DOWN, for the 1F landing (basement flight) | V_ST_DOWN | VAR_ST_DOWN_1F | — | 2.8 s | full frame | 0 |
 | T_ST_DOWN_FAST_1F | assets/video/t_st_down_fast_1f.mp4 | E | derived: HANDOFF-OUT (dark tail) of T_ST_DOWN_FAST, for the 1F landing | V_ST_DOWN | VAR_ST_DOWN_1F | — | 2.2 s | full frame | 0 |
 
-`T_C_WALK_E` is retimed to 3 s by the normal build retime (its game duration); it needs no derived ID. The 414 door (both ways) and the open 4F gate are procedural walks with door foley, so the reused 3F footage never shows under the torch. Engine-only effects that are not clips: the JS1 flare, the JS3 tube flashes on `V_4F_EAST`, the frozen first frame of `L_302_TREE` from 01:00, procedural turns, push-steps, door shakes, snow, steam and breath.
+`T_C_WALK_E` is retimed to 3 s by the normal build retime (its game duration); it needs no derived ID. `T_C_WALK_W_LAP` is the first 1.6 s of `T_C_WALK_W` with a 0.4 s fade to black (`endFade` 0.8 in content). The derived clips are built from the built source file, so they inherit its clean-ups. The 414 door (both ways) and the open 4F gate are procedural walks with door foley, so the reused 3F footage never shows under the torch. Engine-only effects that are not clips: the JS1 flare, the JS3 tube flashes on `V_4F_EAST`, the frozen first frame of `L_302_TREE` from 01:00, procedural turns, push-steps, door shakes, snow, steam and breath.
 
 ---
+
+### 3.7 Planned, never made (content fallbacks)
+
+These rows were removed from the tables above when the asset budget closed; their prompts stay in §6 for reference.
+
+- **T_ROOF_DOOR** (Nice transition, 6F → roof): the roof door is a walk (`x_st_roof` / `x_roof_door`).
+- **I_NET_PULL** (Nice): pulling bed 6's net is a cut to `VAR_302_RIGHT_NETDOWN` with `OB_NET_RUSTLE`.
+- **I_CURTAIN_PULL** (Nice): pulling a roommate's curtain is a dissolve to `VAR_302_LEFT_PULLED` with a rustle.
+- **S_TURN_4F** (Nice): the 4F turn-back is a fade (no 3F footage on 4F).
+- **S_JS2_PALMS** (Nice): JS2 is the `C_GLASS_PALMS` jump-scare image with a shake (scares off: the prints bloom slowly).
+- **S_BAL_ONESHIRT** (derived SUB-REGION): never built; the balcony holds still after 01:00.
+- **T_ST_DOWN_G** (derived): not needed; the generated `T_B1_DESCENT` covers 1F → B1.
 
 ## 4. Totals
 
@@ -173,13 +175,13 @@ Start / end frames are SHOTLIST IDs; "A + B" = the composite of still A with pat
 | Retake contingency (20 % of video finals) | | | 9,942 | 7,120 |
 | **Video total** | | | **66,452** | **47,920** |
 
-These agree with ASSET_PLAN §4 and §6: loops 5,280 / 2,880; transitions 28,440 / 12,640; interactions 6,320 / 6,320; story + CCTV 9,670 / 13,760 (ASSET_PLAN counts the CCTV clips as story clips); drafts 6,800 / 5,200. With SHOTLIST's images (11,928 / 1,062 with contingency) the visual total is 78,380 Essential and 48,982 Nice; adding ASSET_PLAN's audio (6,759 / 3,750) gives its grand totals of 85,139 and 52,732.
+*(Planning totals, kept as written; §3.7 lists what was not made.)* These agree with ASSET_PLAN §4 and §6: loops 5,280 / 2,880; transitions 28,440 / 12,640; interactions 6,320 / 6,320; story + CCTV 9,670 / 13,760 (ASSET_PLAN counts the CCTV clips as story clips); drafts 6,800 / 5,200. With SHOTLIST's images (11,928 / 1,062 with contingency) the visual total is 78,380 Essential and 48,982 Nice; adding ASSET_PLAN's audio (6,759 / 3,750) gives its grand totals of 85,139 and 52,732.
 
 ---
 
 ## 5. Deviations and notes
 
-1. **Ping-pong IDs.** WORLD marks `L_302_TREE` and `L_BED6_NET` as ping-pong. The generated 4-s clips keep those IDs; the ping-pong game loops are the derived `L_302_TREE_PP` and `L_BED6_NET_PP`, which the views' `loop.clip` should reference.
+1. **Ping-pong IDs.** WORLD marks `L_302_TREE` and `L_BED6_NET` as ping-pong. The generated 4-s clips keep those IDs; the game loops are derived: `L_BED6_NET_PP` (ping-pong) and, since polish round 1, `L_302_TREE_SLOW` (a 1.5× slower forward retime with a seam blend; `L_302_TREE_PP` visibly rewound and was removed).
 2. **Derived clips added.** WORLD §3/§7 name the graded, reversed and retimed uses but give them no IDs. The 16 derived IDs besides `S_BAL_ONESHIRT` are proposed here; the asset check will list them as unknown until content uses them.
 3. **Composite start frames.** `T_C_TO_ST` and `T_ST_TO_C` can only play once the gate is open (01:00+), so their start frames are the masters with the gate-open patches applied; ASSET_PLAN names the bare masters. Likewise `L_BED6_NET` starts on the net composite, and the Nice clips start on their patch composites.
 4. **Region snaps.** WORLD's regions for `L_302_TREE` (1.30:1), `L_BAL_CLOTHES` (1.44:1) and `S_HANDLE` (1.11:1) are not supported aspects; the snapped rects above are proposals. `L_BED6_NET` is already 3:4.

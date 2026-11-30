@@ -627,7 +627,7 @@ export const DocBlock = z.object({
 export interface Doc {
   id: string
   title: string
-  paper: 'laminated' | 'lined' | 'ledger' | 'plain' | 'form' | 'old' | 'photo' | 'card' | 'screen'
+  paper: 'laminated' | 'lined' | 'ledger' | 'plain' | 'form' | 'old' | 'photo' | 'card' | 'screen' | 'slip'
   pages: { blocks: DocBlock[]; image?: string }[]
   /** add to the notes app when first read */
   keep?: boolean
@@ -636,7 +636,7 @@ export interface Doc {
 }
 export const Doc = z.object({
   id: z.string(), title: z.string(),
-  paper: z.enum(['laminated', 'lined', 'ledger', 'plain', 'form', 'old', 'photo', 'card', 'screen']),
+  paper: z.enum(['laminated', 'lined', 'ledger', 'plain', 'form', 'old', 'photo', 'card', 'screen', 'slip']),
   pages: z.array(z.object({ blocks: z.array(DocBlock), image: z.string().optional() }).strict()).min(1),
   keep: z.boolean().optional(),
   section: z.string().optional(), sample: z.string().optional(),

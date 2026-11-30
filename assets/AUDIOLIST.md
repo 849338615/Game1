@@ -2,7 +2,7 @@
 
 Companion to ASSET_PLAN §5 (inventory), DESIGN §3, §9 and §12 (haunting logic, scares, the 70 lines), WORLD §4 (what plays where) and TECH_PLAN §5 (the audio engine). Paths and manifests follow ASSET_CONVENTIONS.md, which is binding.
 
-**Status: the production list is complete. Writing it generated nothing.** Generation by the asset agents began on 2026-11-28. Their takes land in `assets/src/assets/audio/takes/` and `assets/src/assets/audio/vo/takes/`, with a take ledger at `vo/takes/ledger.jsonl`. An ID counts as done only when it has an entry in `assets/manifest/audio.json` **and** a valid raw file (§1.6). Prices were checked with `simulate_cost` on 2026-11-28 and re-checked at 23:45 UTC that day, when the balance was 462,314 credits: a 30 s SFX costs 150, a 5 s SFX × 3 takes costs 75, a 23-character Gemini line costs 6 and a Lyria 3 Pro piece costs 160. The catalogue was re-read with `audio_voices_list` at the same time and the casting in §3 still holds. Each batch still needs the user's OK before it runs (DECISIONS §1.4).
+**Status (polish round 3): generation is finished and the asset budget is closed.** Everything below was generated as listed except where a row says otherwise; later fixes are build-time cuts and pre-rolls of existing raws (§2.5, §3.3, `scripts/lib/derived-audio.ts`), never new generation. *Original status:* **the production list is complete. Writing it generated nothing.** Generation by the asset agents began on 2026-11-28. Their takes land in `assets/src/assets/audio/takes/` and `assets/src/assets/audio/vo/takes/`, with a take ledger at `vo/takes/ledger.jsonl`. An ID counts as done only when it has an entry in `assets/manifest/audio.json` **and** a valid raw file (§1.6). Prices were checked with `simulate_cost` on 2026-11-28 and re-checked at 23:45 UTC that day, when the balance was 462,314 credits: a 30 s SFX costs 150, a 5 s SFX × 3 takes costs 75, a 23-character Gemini line costs 6 and a Lyria 3 Pro piece costs 160. The catalogue was re-read with `audio_voices_list` at the same time and the casting in §3 still holds. Each batch still needs the user's OK before it runs (DECISIONS §1.4).
 
 **What changed from ASSET_PLAN §5:**
 - The 106 "CC0" sounds of §5.1 are **generated with Magnific SFX** instead, because this environment cannot reach CC0 libraries. All are Essential, one take each, priced at the SFX rate (5 credits per second; 25 per 5 s). Beds are 30 s, the generator's maximum.
@@ -125,7 +125,7 @@ A human listening pass is still required for accent (mainland, not Taiwanese) an
 
 ## 2. Sounds
 
-File = `assets/audio/<id lower>.m4a`; raw = `assets/src/assets/audio/<id lower>.<wav/mp3>`. Credits = one take at 5 credits per second, except the `GS_` set (3 takes). **Sequence** sounds (footsteps, drips, knocks) are generated as one take holding several events. The build slices them at silencedetect boundaries into `<id lower>_01.m4a`, `_02`… for the scheduler's random pools, and keeps the whole file at the ID's path.
+File = `assets/audio/<id lower>.m4a`; raw = `assets/src/assets/audio/<id lower>.<wav/mp3>`. Credits = one take at 5 credits per second, except the `GS_` set (3 takes). **Sequence** sounds (footsteps, drips, knocks) are generated as one take holding several events, and the whole file is kept at the ID's path. The planned silencedetect slicing into `_01`, `_02`… was not built; the engine's footsteps use single steps cut from the sequences at fixed spans instead (§2.5).
 
 By kind (former CC0 set + 2 additions): bed 19 (2,850 credits), one-shot 76 (1,635 credits), loop 13 (1,005 credits).
 
@@ -1048,6 +1048,19 @@ Each entry gives the `audio_sfx_generate` parameters, then the prompt verbatim, 
 
 *Use:* 3F and 4F loops, rises each lap (engine gain).
 
+### 2.5 Derived footsteps (0 credits; cut by `npm run assets:build`)
+
+The engine plays `step_<surface>` for turns, walks and exit clips (CONTENT_GUIDE §13.6), one step at a time, so each file must hold exactly one step. They are cut from the generated sequences (`scripts/lib/derived-audio.ts` › `AUDIO_CUTS`: a span picked at an onset with a quiet lead-in and the step's whole decay, a short fade-out, then the normal loudness and mono build). The source sequences stay in §2.1 as raws; `assets:check` lists `FS_SLIPPER_TILE`, `FS_STAIRS_UP`, `FS_STAIRS_DOWN`, `FS_WET_TILE` and `FS_DUST_STEP` as "not in content" because content uses only their cuts.
+
+| ID | File | Cut from | Span (s of the raw) | Surface |
+|---|---|---|---|---|
+| `step_tile` | `assets/audio/step_tile.m4a` | `FS_SLIPPER_TILE` | 5.90–6.50 | tile and terrazzo (302, corridor, hall, office, laundry) |
+| `step_stairs` | `assets/audio/step_stairs.m4a` | `FS_STAIRS_UP` | 1.55–2.10 | the stairwell |
+| `step_wet` | `assets/audio/step_wet.m4a` | `FS_WET_TILE` | 0.07–0.60 | 水房 |
+| `step_dust` | `assets/audio/step_dust.m4a` | `FS_DUST_STEP` | 2.70–3.30 | 4F, 414 |
+| `step_snow` | `assets/audio/step_snow.m4a` | `FS_SNOW_CRUNCH` | 1.69–2.20 | balcony, roof, outside |
+| `step_concrete` | `assets/audio/step_concrete.m4a` | `FS_STAIRS_DOWN` | 4.64–5.12 | the basement |
+
 ## 3. Voice
 
 ### 3.1 What the catalogue offers (from `audio_voices_list`, 2026-11-28)
@@ -1109,7 +1122,7 @@ ffmpeg -i assets/src/assets/audio/vo/takes/y01_t1.mp3 -af "highpass=f=90,equaliz
 
 **X02 (许静 in 周宁's slot, "almost her voice").** Generate the line in 周宁's voice (Yuhan Zhang 964, `[hoarse] 到。`). Re-speak it with `audio_voice_change` into 许静's voice (Qingyu Chen 934) at `similarityBoost: 0.5`, so it lands between the two voices. Cost: 4 TTS + about 4 for the change.
 
-**V17's 8 s of breath on the mic.** The Gemini direction asks for audible unsteady breathing, and the line starts with `<breath>`. The build extends the pre-roll by looping the breath segment at the head of the take. If that sounds mechanical, the contingency is a 10 s SFX generation: "a woman in her fifties breathing unsteadily close to a desk microphone, trying not to cry, dry" (50 credits).
+**V17's 8 s of breath on the mic.** The Gemini direction asks for audible unsteady breathing, and the line starts with `<breath>`. *As built (polish round 3):* the build puts a 6.0 s pre-roll in front of the 6.43 s take (`scripts/lib/derived-audio.ts` › `AUDIO_PREROLLS`), made only from the take itself: its room tone (0.55–1.55 s, ping-ponged so the bed has no seam) with its two breaths placed over it (breath A = 0–0.5 s, B = 4.25–4.85 s: A×0.7 at 0.35 s, B×0.4 at 1.95 s, A×0.8 at 3.25 s at 0.95 speed, A×0.6 at 4.55 s at 1.04, B×0.22 at 5.30 s at 0.97), then the untouched take. The built `v17.m4a` is 12.43 s and 六号床 starts at 7.9 s; `assets/voice_timings.json` › V17 is shifted by +6.0 s. The 50-credit SFX contingency was not used.
 
 **V13 split at the chip.** Generate part a and part b as two calls, each with its own `systemInstruction` (two `V13` rows with `"part"` in §3.7). The build joins them with 2.0 s of silence into `v13.m4a` and records two cue ranges, so the engine can play part a, wait for [三〇二的], then play part b.
 
@@ -1122,7 +1135,7 @@ ffmpeg -i assets/src/assets/audio/vo/takes/y01_t1.mp3 -af "highpass=f=90,equaliz
 
 ### 3.5 Text normalisation and pronunciation
 
-- **TTS input differs from the subtitle in these ways only:** 〇 becomes 零 (三〇二 is read sān líng èr, digit by digit, never 三百零二); the digit 6 becomes 六 (R23); stage cues in （） are removed; tags or events are added. Subtitles keep the DESIGN text exactly.
+- **TTS input differs from the subtitle in these ways only:** 〇 becomes 零 (三〇二 is read sān líng èr, digit by digit, never 三百零二); stage cues in （） are removed; tags or events are added. Subtitles keep the DESIGN text exactly.
 - **Check these readings** in the timing words or by ear, and fix with IPA in slashes (both models accept `/…/`) if wrong:
   - 应到 = yīng dào (V08, V19, V22–V24), not yìng;
   - 处分 = chǔfèn (R15, R17);
@@ -1152,7 +1165,7 @@ Credits = per take × takes. Direction gives the performance; for ElevenLabs lin
 | V13 | `assets/audio/vo/v13.m4a` | 韩 | ……谁在那儿？……三〇二的。那天黑夜，是我让她出去的，我说给她留门。主任来了，我说不知道。她敲门，我听见了。我寻思等主任走远了，十二点就给她开……后来就没敢。……二十年了。 | 04:44+, through the back-room curtain. Generate as two calls split at the chip [三〇二的] (part a = ……谁在那儿？); the build joins them with 2.0 s of silence into one file and records the cue offsets. **sys+** part a: startled, wary; part b: confessing, ashamed, slow, voice breaking. Voice: Gacrux 707. | 18 |
 | V15 | `assets/audio/vo/v15.m4a` | 韩 | ……写上了？……许静。……回去吧，要点名了。 | 05:25 if the player is in the office; she sees the book. **sys+** stunned, very quiet, then gentle and tired. Voice: Gacrux 707. | 6 |
 | V16 | `assets/audio/vo/v16.m4a` | 韩 (PA) | 起床了。各宿舍点名。三〇二。 | 05:30, after the bell; chime and throat-clear sequenced by the build. **sys+** morning routine announcement, flat, tired. Voice: Gacrux 707. | 4 |
-| V17 | `assets/audio/vo/v17.m4a` | 韩 (PA) | ……六号床。……许静。 | Endings 1 and 2b; 8 s of breath on the mic first (see note), radio off. Hero line. **sys+** audible unsteady breathing before speaking, very quiet, trembling, saying a name she has not said in twenty years. **events** `<breath>` `<breath>`. Voice: Gacrux 707. | 12 (2 × 6) |
+| V17 | `assets/audio/vo/v17.m4a` | 韩 (PA) | ……六号床。……许静。 | Endings 1 and 2b; 8 s of breath on the mic first (built: a 6.0 s pre-roll from the take's own breaths, §3.3; file 12.43 s, 六号床 at 7.9 s), radio off. Hero line. **sys+** audible unsteady breathing before speaking, very quiet, trembling, saying a name she has not said in twenty years. **events** `<breath>` `<breath>`. Voice: Gacrux 707. | 12 (2 × 6) |
 | V19 | `assets/audio/vo/v19.m4a` | 韩 (PA) | ……三〇二，应到六人，实到六人。 | Ending 1; her voice breaks on the last 六. Hero line. **sys+** voice cracking and breaking on the last word, holding back tears. Voice: Gacrux 707. | 8 (2 × 4) |
 | V20 | `assets/audio/vo/v20.m4a` | 韩 | ……我开不了。你开吧。 | Ending 1; UNFILTERED, close, through the open service window: the only clean 2019 韩 line. Hero line. **sys+** close, exhausted, ashamed, very quiet, simple. Voice: Gacrux 707. | 8 (2 × 4) |
 | V21 | `assets/audio/vo/v21.m4a` | 韩 (PA) | 四号床……空床。 | Ending 2; puzzled, then certain. **sys+** puzzled, then certain, flat. Voice: Gacrux 707. | 2 |
@@ -1205,9 +1218,9 @@ Credits = per take × takes. Direction gives the performance; for ElevenLabs lin
 | R20 | `assets/audio/vo/r20.m4a` | 马晓蕾 (sleep) | ……静静，你冷不冷……把我被子拿去…… | 03:00. **tags** `[sleep-talking, barely audible, worried]`. Voice: Wei Zhang 110. | 12 |
 | R21 | `assets/audio/vo/r21.m4a` | 马晓蕾 (sleep) | ……六号床，回来了？ | Erasure 2, as you pass. **tags** `[sleep-talking, barely audible]`. Voice: Wei Zhang 110. | 10 |
 | R22 | `assets/audio/vo/r22.m4a` | 李佳怡 | 宁宁！答到啊！ | 05:30 if hesitating; a hiss. **tags** `[urgent whisper]`. Voice: Jiayi Liang 1218. | 6 |
-| R23 | `assets/audio/vo/r23.m4a` | 马晓蕾 | ……6号床那边，不冷了。 | Ending 1 coda. **tags** `[soft, relieved]`. Voice: Wei Zhang 110. | 6 |
+| R23 | `assets/audio/vo/r23.m4a` | 马晓蕾 | ……六号床那边，不冷了。 | Ending 1 coda. **tags** `[soft, relieved]`. Voice: Wei Zhang 110. | 6 |
 | R25 | `assets/audio/vo/r25.m4a` | 李佳怡 | 咱屋一直四个人啊。 | Ending 2. **tags** `[puzzled, matter-of-fact]`. Voice: Jiayi Liang 1218. | 8 |
-| A01 | `assets/audio/vo/a01.m4a` | 播音员 | ……今天夜间到明天白天，晴，后半夜风力减弱，无风，最低气温零下二十二度…… | 23:50, through the floor (radio filter at runtime). **tags** `[calm radio announcer]`. Voice: Haoran Chen 1358. | 12 |
+| A01 | `assets/audio/vo/a01.m4a` | 播音员 | ……后半夜风力减弱，无风，最低气温零下二十二度…… | 23:50, through the floor (radio filter at runtime). Generated with the full forecast 「……今天夜间到明天白天，晴，后半夜……」; the build cuts the raw at 2.80 s, in the silence before 后 (`AUDIO_CUTS`, 10 ms fade-in), because 晴 contradicted the snow: the game file is 4.19 s and `voice_timings.json` starts at 后. **tags** `[calm radio announcer]`. Voice: Haoran Chen 1358. | 12 |
 | A02 | `assets/audio/vo/a02.m4a` | 播音员 | ……本台今天的节目全部播送完毕，感谢您的收听，明天早上五点三十分再见。 | 01:00; reused in ending 3. **tags** `[calm radio announcer, warm]`. Voice: Haoran Chen 1358. | 14 |
 | VX01 | `assets/audio/vo/vx01.m4a` | 播音员 (exercise count) | 一、二、三、四、五……五……五…… | M_EXERCISE count, PA chain. Even beats, then 五 sticks with growing gaps and flattening pitch; never reaches 六. The build re-times each number onto the music's beat grid from audio_timing_get. Two takes. **tags** `[crisp, rhythmic count]`. Voice: Haoran Chen 1358. | 20 (2 × 10) |
 | | | | | **TTS subtotal** | **536** |

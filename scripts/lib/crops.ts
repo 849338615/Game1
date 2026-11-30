@@ -22,6 +22,9 @@ export interface CropEntry {
   overlay?: string
   /** "W:H": fit the pixel rect to exactly this aspect */
   aspect?: string
+  /** view or variant whose depth map the matching depth crop is cut from (default `from`): an edit without its own depth
+   *  map (VAR_302_RIGHT_NETDOWN) borrows its base view's */
+  depthFrom?: string
   notes?: string
 }
 
@@ -60,6 +63,7 @@ export function checkCrop(c: unknown): CropCheck {
   if (typeof e.from !== 'string' || !e.from) errors.push('missing "from"')
   if (e.dir !== undefined && e.dir !== 'img' && e.dir !== 'depth') errors.push(`"dir" must be "img" or "depth" (got ${JSON.stringify(e.dir)})`)
   if (e.overlay !== undefined && (typeof e.overlay !== 'string' || !e.overlay)) errors.push('"overlay" must be a texture id')
+  if (e.depthFrom !== undefined && (typeof e.depthFrom !== 'string' || !e.depthFrom)) errors.push('"depthFrom" must be a view id')
   const aspect = parseAspect(e.aspect)
   if (aspect !== null && !(aspect > 0)) errors.push(`bad "aspect" ${JSON.stringify(e.aspect)} (expected "W:H")`)
   const r = e.rect

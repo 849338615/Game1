@@ -172,7 +172,8 @@ try {
   if (existing) {
     await page.tap('[data-tool="select"]')
     const a = existing.area
-    const c = a.length === 4 && typeof a[0] === 'number' ? [(a[0] + a[2]) / 2, (a[1] + a[3]) / 2] : a[0]
+    // a fifth in from the left edge: the centre of the first hotspot (the 302 locker) lies under the h_test_rect draft
+    const c = a.length === 4 && typeof a[0] === 'number' ? [a[0] + (a[2] - a[0]) * 0.2, (a[1] + a[3]) / 2] : a[0]
     const [ex, ey] = await frameToScreen(c[0], c[1])
     // the hotspot panel covers the left side: tap through the overlay only where it is visible
     const covered = await page.evaluate(([x, y]) => {

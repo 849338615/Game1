@@ -11,6 +11,7 @@
  * Videos are listed most-needed first: the renderer keeps up to 6 video elements and its preload pass keeps the head
  * of the list, skipping a tail that does not fit (VideoPool.preloadList) instead of evicting the exit clips.
  * - Neighbours one hop away (exits, turns, close-ups, back, CCTV feeds): still, depth, dark edit, ambient mask.
+ * - Last, the loops of the views a turn reaches (they only get the video slots left over).
  * - Views two hops away are kept (not released) but not actively loaded. Everything else may be released.
  * - Sounds: cue sounds of those clips, plus the ambience / one-shots / view sounds of neighbouring locations
  *   (voice line ids are included: the audio engine preloads both).
@@ -111,6 +112,12 @@ export function planPreload(index: ContentIndex, current: ResolvedViewEx, resolv
       if (loc) for (const s of locationSounds(loc)) sounds.add(s)
       for (const s of v.sounds) sounds.add(s.sound)
     }
+  }
+  // the loops of the views a turn reaches, last: they take only the video slots left over (a turn has no clip to
+  // cover the loop's first frame, so a cold loop fades in after the picture lands)
+  for (const id of [current.turns.left, current.turns.right, current.turns.back]) {
+    const v = id && id !== current.id ? resolve(id) : null
+    if (v?.loop) add(v.loop.file)
   }
   // two hops: keep whatever is cached, but don't fetch
   for (const id of twoHop) {

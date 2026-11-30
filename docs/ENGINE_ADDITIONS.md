@@ -4,6 +4,11 @@ This plan merges the two gap analyses (story/state/phone/UI and presentation) in
 implement it in parallel: **WP-CORE** and **WP-PRES**. Content authors use the last section, §8, which also feeds
 the authoring guide.
 
+*Sections 1–9 and the implementation notes record the additions phase as it was planned and built. The engine changes
+of the polish rounds (new `Clip` fields, the `hum` light pattern, new dissolve rules) are summarised in the last
+section, "Polish-round engine changes". Where the excerpts below differ from `src/content/schema.ts`, the schema and
+docs/CONTENT_GUIDE.md describe the engine as it now is.*
+
 **Rules (from the lead):**
 - Additive changes only: new optional fields, new enum or union members, new optional methods or parameters, and
   new trigger events.
@@ -2184,3 +2189,46 @@ New and changed APIs (all additive): `StoryRuntime.halt()` and `placeMinute(m)`;
 last parameter of `StoryHost.choice` / `trace` / `doc` / `card`; `UI.dismiss?(kind)`; `GameState.condEdges?`;
 `VideoPool.preloadList(paths)`; `STRING_PLACEHOLDERS` and `stripPlaceholders` in `scripts/lib/lint.ts`;
 `debug().cctv.splitDrawn` on the renderer. The sample content is unchanged and still validates.
+
+## Polish-round engine changes
+
+All additive, in the same spirit as §1 (no renames, no removals). docs/CONTENT_GUIDE.md has the authoring details;
+the numbers below are the engine defaults.
+
+**Clips** (`Clip`, `ResolvedClipRef`, `render/director.ts`, `core/resolve.ts`, `core/game.ts`):
+- **Start dissolve.** A clip (transition, or base-layer `playClip` from a view) is decoded and held on frame 0, the view
+  dissolves into it, and then it runs; `onStart` / cue t0 is when it runs. New `Clip.startFade` (s, default 0.15, at most
+  2) is that dissolve; new `Clip.startZoom` (0.95–1.1, default 1) pushes the view in to frame 0's tighter framing during
+  it (eased ahead of the dissolve).
+- **End crossfade.** An `endFade` of at most 0.3 s (`END_OVERLAP_MAX`; the default 0.13 included) now starts that long
+  before the clip ends, over its last moving frames; a longer one still starts from the last frame; 0 is a hard cut.
+- **Reveal dissolves.** `revealOnArrival`: when a transition's arrival resolves to another still than the one `Clip.to`
+  names (a view or variant), the last frame is held and dissolves over at least 0.6 s (`REVEAL_END_FADE`).
+  `revealOnDeparture`: when the departing picture is another still than `Clip.from` names, the start dissolve is at
+  least 0.5 s (`REVEAL_START_FADE`). An explicit 0 stays a cut. Applied by `Game.arrivalRef` for exits, `goto` and back
+  clips.
+- **`Clip.dark`.** Already-dark footage (cut from a `DRK_` edit): as an overlay on a dark view it replaces the dark
+  layer after the grade instead of being graded again; the beam still shows the lit still (`S_NET_SIL`).
+- **Clip ramps on image-mode dark views** grade to the level measured from the `DRK_` still (`render/darkmatch.ts`),
+  not the view's `level`.
+- **Overlays across a same-view swap.** A `playClip` overlay goes on every live picture of the view, so a variant
+  dissolve during the clip (the basin landing under `S_BASIN`) keeps it; such a dissolve also keeps unchanged text up.
+
+**Scene layers** (`render/layers.ts`, `render/shaders.ts`):
+- A view that comes on screen out of a clip ramps its active layers in from nothing (at most 0.4 s, `LayerSet.arrive`).
+- New light pattern **`hum`** (default `rate` 2): a healthy tube, 0.96–1.0 shimmer and, in one slot in 20, a 150 ms
+  dip to 0.72. `flicker` stays the failing tube.
+- Steam: in lit views a wisp mixes toward its colour by at most 0.9 (was 0.6); in dark views the wisps are also added
+  after the dark grade, brighter where the beam crosses them. Layer strength above 1 adds nothing to steam.
+- Frost from an edge grows with a slight fan and a slow wobble along its front instead of a straight line.
+- The breath puff (`effect breath`) is lit by the picture and fades out on black frames.
+
+**Preloading** (`core/preload.ts`): last in the pass, the loops of the views the current view's turns reach.
+
+**UI and fonts:** `Doc.paper` `slip` (a small landscape torn-off note); the reader sets `data-doc` on `.ui-doc` (the red
+notebook draws a bound page with a red spine); hint-mode chevrons move off areas where another zone wins the tap;
+CCTV quadrant labels and timestamps keep clear of the HUD; a recalled chat message reads “名字”撤回了一条消息;
+`core/fonts.ts` draws 时, 韩 and 敏 in 韩's hand (LongCang) from Ma Shan Zheng at 90 %, since LongCang draws them as
+時, 韓 and a malformed 敏.
+
+**Tests:** `tests/render/polish-r1.test.ts`, `polish-r2.test.ts` and `polish-r3.test.ts`.

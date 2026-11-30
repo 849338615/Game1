@@ -70,6 +70,20 @@ export function revealOnArrival(ref: ResolvedClipRef, endStill: string | undefin
   return { ...ref, endFade: Math.max(ref.endFade ?? 0.13, REVEAL_END_FADE) }
 }
 
+/** startFade (s) for a clip that starts from a different picture than the one on screen */
+export const REVEAL_START_FADE = 0.5
+
+/**
+ * A transition clip starts on the still it was made from (Clip.from), and its frame 0 always shows that picture.
+ * When the departing view on screen is another still (a variant: the erased pink slippers, the 6th pair, wet
+ * prints), the default 150 ms start dissolve pops the variant detail away; dissolve over REVEAL_START_FADE instead.
+ * A clip's own longer startFade, or a startFade of 0 (a deliberate hard cut), is kept.
+ */
+export function revealOnDeparture(ref: ResolvedClipRef, startStill: string | undefined, departStill: string | undefined): ResolvedClipRef {
+  if (!startStill || !departStill || startStill === departStill || ref.startFade === 0) return ref
+  return { ...ref, startFade: Math.max(ref.startFade ?? 0.15, REVEAL_START_FADE) }
+}
+
 function upsert<T extends { id: string }>(list: T[], items: readonly T[] | undefined): void {
   for (const it of items ?? []) {
     if (!it) continue

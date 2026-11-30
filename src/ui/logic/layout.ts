@@ -14,6 +14,8 @@ export const PAPER_ASPECT: Readonly<Record<Paper, number>> = {
   photo: 1.24,
   card: 1.58,
   screen: 1.333,
+  /** a torn-off note (the window slip): small and landscape */
+  slip: 1.6,
 }
 
 /** largest on-screen width per paper (small things stay small) */
@@ -22,6 +24,7 @@ export const PAPER_MAX_W: Readonly<Partial<Record<Paper, number>>> = {
   photo: 920,
   screen: 1000,
   ledger: 1180,
+  slip: 620,
 }
 
 export function paperMaxW(p: string | undefined): number {

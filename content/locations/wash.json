@@ -70,6 +70,17 @@
         {"id": "h_wr_cups_note", "area": [0.135, 0.42, 0.45, 0.6], "when": {"hour": {"gte": "00:00"}}},
         {"id": "h_wr_tap", "area": [0.25, 0.585, 0.33, 0.71]}
       ],
+      "text": [
+        {
+          "id": "t_wc_sign",
+          "quad": [[0.8, 0.25], [0.855, 0.212], [0.855, 0.282], [0.8, 0.31]],
+          "text": "厕所\n→",
+          "hand": "print",
+          "size": 0.36,
+          "bg": "#e8e4da",
+          "color": "#1d1b18"
+        }
+      ],
       "layers": [
         {
           "id": "tube",
@@ -217,9 +228,11 @@
         {
           "id": "stallglow",
           "kind": "light",
-          "rect": [0.36, 0.8, 0.47, 0.84],
+          "shape": "ellipse",
+          "rect": [0.345, 0.775, 0.445, 0.865],
           "color": "#bcd4ff",
-          "strength": 0.8,
+          "strength": 1.6,
+          "glow": 0.5,
           "when": {"flag": "xy_in_stall"}
         },
         {

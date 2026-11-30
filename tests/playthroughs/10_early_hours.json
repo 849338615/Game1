@@ -9,8 +9,8 @@
     { "hotspot": "h_locker_rules", "expectSeen": ["D_RULES"], "expectFlag": { "rules_photo": true, "photo_count8": null } },
     { "back": true, "expectView": "V_302_DOOR" },
     { "advance": 8, "expectMinute": 0, "expectFlag": { "lights_out": true }, "expectChat": ["PM_2255"] },
-    { "choose": 0, "expectFlag": { "rollcall_2300": "answered", "rc2300_over": true, "erasure": 0, "del_joined": true } },
-    { "real": 12, "expectChat": ["GC_2300_DELJOIN", "GC_2302", "G3_2302_A", "G3_2306"] },
+    { "choose": 0, "expectFlag": { "rollcall_2300": "answered", "rc2300_over": true, "erasure": 0 } },
+    { "real": 18, "expectFlag": { "del_joined": true }, "expectChat": ["GC_2300_DELJOIN", "GC_2302", "G3_2302_A", "G3_2306"] },
     { "turn": "left", "expectView": "V_302_RIGHT" },
     { "hotspot": "h_302_bed4" },
     { "choose": 0, "expectView": "V_302_LYING", "expectFlag": { "lying": true } },
@@ -45,7 +45,7 @@
     { "exit": "x_st_gate_c3", "expectView": "V_C_WEST" },
     { "turn": "left", "expectView": "V_C_DOOR" },
     { "exit": "x_c_door_in", "expectView": "V_302_WINDOW" },
-    { "real": 7, "expectFlag": { "sleeptalk_done": true, "door_left_open": true } },
-    { "real": 545, "expectHour": "02:00", "expectFlag": { "mem_0100": true, "erasure": 0, "call_0110": "heard" } }
+    { "real": 413, "expectFlag": { "sleeptalk_done": true, "door_left_open": true } },
+    { "real": 139, "expectHour": "02:00", "expectFlag": { "mem_0100": true, "erasure": 0, "call_0110": "heard" } }
   ]
 }

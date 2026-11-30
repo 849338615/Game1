@@ -209,7 +209,10 @@ Still pixels to fractions: a 2048×1536 still has `x = px / 2048`, `y = py / 153
 `ZhiMangXing`, `LiuJianMaoCao`. A family name must match `^[\w -]+$`. Keep one hand on **`LXGWWenKai`**: the trace
 guide glyphs and the pencil marks in the document reader are drawn in that family, and fonts are only loaded for
 families some hand names. Two hands may share a font (`print`/`book`, `xu`/`zn`): handwriting comparison compares
-hand **ids**, not fonts. Give a shared font a different look with `color`, `size` and `fx` (§14).
+hand **ids**, not fonts. Give a shared font a different look with `color`, `size` and `fx` (§14). Glyph fixes:
+LongCang draws 时 as 時, 韩 as 韓 and 敏 wrongly, so `src/core/fonts.ts` draws those three characters in 韩's hand
+from Ma Shan Zheng (scaled to 90 %); the substitute 时 is heavier than her other strokes, so 韩's documents write
+times as 二十三点 / 一点十分 rather than with 时.
 
 ### 5.1 Strings
 
@@ -414,13 +417,20 @@ return stack (arriving in any `scene` view clears it). Backing out (the UI back 
 of the screen when the close-up has no `turns.back`) goes to `back`, else the top of the return stack, else the
 location's first scene view.
 
-`backClip` names the **forward** interaction clip; when backing out the engine plays the clip whose
-`derive.reverseOf` is that id, so define the reversed clip too:
+Without a `backClip`, backing out is a 450 ms crossfade. `backClip` names the **forward** interaction clip; when
+backing out the engine plays the clip whose `derive.reverseOf` is that id. A reversed clip walks the camera
+backwards, so the game uses none (POLISH_TODO 1): give the close-up no `backClip` and play the closing sound from a
+`leaveView` trigger instead.
 
 ```json
 { "id": "C_LOCKER", "kind": "closeup", "yaw": 0, "still": "assets/img/c_locker.webp", "depth": "assets/depth/c_locker.png",
-  "dark": { "mode": "shader", "level": 0.92 }, "back": "V_302_DOOR", "backClip": "I_LOCKER",
-  "hotspots": [{ "id": "h_rules", "area": [0.22, 0.10, 0.78, 0.86], "doc": "D_RULES" }] }
+  "dark": { "mode": "shader", "level": 0.9, "glow": 0.5 },
+  "hotspots": [{ "id": "h_locker_rules", "area": [0.54, 0.16, 0.85, 0.70], "doc": "D_RULES" }] }
+```
+
+```json
+{ "id": "sys_locker_close", "on": "leaveView", "target": "C_LOCKER", "once": false, "background": true,
+  "actions": [{ "do": "sound", "sound": "DR_LOCKER", "at": { "az": 340, "el": -10, "dist": 0.8 } }] }
 ```
 
 ### 6.6 CCTV views
@@ -581,6 +591,12 @@ A view with no `dark` is lit. Loops and overlays are graded with the still. A tr
 level and glow from its start view's values to its end view's over the clip, so a clip between two dark views
 stays dark. A variant's `dark` replaces the whole spec.
 
+For `mode: "image"`, `level` grades only the loop and overlay delta over the `DRK_` still (the still itself is shown
+as it is). Clips into or out of such a view do not use `level`: they grade to the level measured from the `DRK_`
+still itself (the shader level that makes the lit still look as dark as the edit: 302 with the silhouette about
+0.9, `V_BAL` / `V_ROOF` about 0.6), so `level` does not need to approximate the picture. An overlay clip cut from
+the `DRK_` edit itself is marked `"dark": true` on the clip (§12) and is not graded at all.
+
 ### 9.2 The flashlight
 
 The player switches it from the phone's quick button; a drag moves the beam (and so does a tap on empty space).
@@ -642,7 +658,8 @@ board, the framed rules. Never bake story text into a still.
 
 In a dark view, ordinary text shows at 12 % opacity outside the beam and fully inside it; `glow` text is always full;
 `lightOnly` text exists only in the beam. Text inside a `light` layer is not lit by it: use `"effect": "glow"` for a lit
-sign. Text is hidden during moves and dissolves and in CCTV mode. Keep quads inside the visible frame (§8).
+sign. Text is hidden during moves and dissolves and in CCTV mode; a same-view dissolve to a variant that paints exactly
+the same text (the basin falling, frost thawing) keeps it up. Keep quads inside the visible frame (§8).
 
 Fading a door-card line and replacing it with □□ (erasure feedback) is two upserts of the same id:
 
@@ -673,7 +690,14 @@ full frame). Both play continuously, blended over the still inside a feathered r
 one of each. `loop` should name a `kind: "loop"` clip (warning otherwise). A variant replaces either one, or removes
 it with `null`; removing a seamless loop shows the still, which matches the loop's first frame, so `"loop": null` is
 how a moving thing freezes (the tree at 01:00). A `playClip` on the `overlay` layer temporarily takes the overlay
-slot.
+slot. If the view is replaced by another picture of itself while the overlay clip loads or plays (a variant
+dissolve), the overlay goes on every live picture of the view and survives the swap.
+
+**Dark footage** (`Clip.dark: true`, §12): a clip cut from a `DRK_` edit is already dark. Played as an overlay on a
+dark view it replaces the dark layer inside its region as it is, after the grade, instead of being mixed into the
+lit picture and graded again (which crushes it to a black rectangle); the beam still shows the lit still there, like
+the `DRK_` edit itself. `S_NET_SIL` (the seated silhouette lifting its head on `V_302_RIGHT` at 01:00) is the one
+such clip. The flag lives on the clip; the `playClip` action has no `dark` field.
 
 ### 11.2 Scene layers
 
@@ -694,21 +718,30 @@ Procedural light and weather drawn by the renderer, no image assets.
 | `rect` | Area (default full frame). |
 | `when` | The layer is active while it holds. |
 | `in`, `out` | Seconds of ramp when it switches on / off (default 0.4 / 0.4). |
-| `strength` | 0..2, default 1: light intensity, snow and dust density, steam opacity, frost coverage. |
+| `strength` | 0..2, default 1: light intensity, snow and dust density, steam opacity (capped at 1: above 1 adds nothing), frost coverage. |
 | `color` | Hex tint (light default white; the others have soft built-in tints). |
 | `glow` | Light only, 0..2: an additive bloom halo that reaches a little past the rect. |
-| `pattern` | Light only: `steady`, `flicker`, `pulse`, `strobe`, `dead` (darkens the area by 70 % × strength, even under the beam). |
-| `rate` | Hz for flicker / pulse / strobe (defaults 9 / 0.6 / 8). |
+| `pattern` | Light only: `steady`; `hum` (a healthy fluorescent tube: a faint shimmer, and about once every 10 s a 150 ms dip to about 70 %); `flicker` (a failing tube: random dropouts); `pulse`; `strobe`; `dead` (darkens the area by 70 % × strength, even under the beam). |
+| `rate` | Hz for flicker / pulse / strobe / hum (defaults 9 / 0.6 / 8 / 2). For `hum`, one slot in 20 dips, so a higher rate dips more often. |
 | `shape` | Light only: `rect` (default) or `ellipse` (soft edged). |
 | `to`, `dur` | Light only: the rect glides to `to` over `dur` seconds after the layer activates (beam sweeps, a flare). |
 | `wind` | Snow, steam, dust: horizontal drift −1..1 (snow 0 falls straight). |
-| `from` | Frost: where it grows from (`top`, `bottom`, `left`, `right`, `center`, `all`). Frost grows as its in-ramp goes 0 → 1, so `"in": 8` grows it over 8 s. |
+| `from` | Frost: where it grows from (`top`, `bottom`, `left`, `right`, `center`, `all`). Frost grows as its in-ramp goes 0 → 1, so `"in": 8` grows it over 8 s. An edge origin grows with a slight fan and a slow wobble along its front, not a straight line. |
 
 Behaviour: layers listed when the view is shown appear at once; one that appears later ramps in with `in`; an
-`active` flip ramps from its current alpha; a layer that leaves the list fades with its last `out`. Turning away and
+`active` flip ramps from its current alpha; a layer that leaves the list fades with its last `out`. A view that
+comes on screen out of a clip (the end of a transition, or the view shown after a base-layer `playClip`) ramps its
+active layers in from nothing over their `in`, at most 0.4 s (`"in": 0` still shows at once), because clips draw no
+layers; layers that are off or fading out stay hidden, and sweeps restart on arrival. Turning away and
 back restarts the view's layers (a sweep replays). Variants upsert layers by id, merged field by field. A
 layer-only change never dissolves the view. In a dark view a `light` lights its area with its tint; in a lit view a
-light whose intensity drops below 1 (flicker, pulse, strobe) dims its area. `dust` shows mostly inside the beam.
+light whose intensity drops below 1 (hum, flicker, pulse, strobe) dims its area. Use `hum` on healthy lit tubes (the lit
+corridor states `ST_C_EAST_LIT` / `ST_C_DOOR_LIT`, the hall at dawn) and keep `flicker` for a tube that is meant to be
+failing (the 水房 tube, the far tube in `V_C_WEST`). `dust`
+shows mostly inside the beam. `steam` in a lit view mixes the picture toward its colour (at most 90 %, so give pale
+wisps over a pale wall a grey `color` such as `#9aa4ae`); in a dark view the dark grade would crush the wisps, so
+they are also added back after the grade, faintly outside the beam and brighter where the beam crosses them (the
+office tea at 01:00 and 04:44 runs at strength 1 in a tight rect above the rim).
 Layers are not drawn during clips, in CCTV mode or on the DOM fallback renderer. **At most 8 layer ids per view**
 (base plus all variants); more is a warning and the extra ones are ignored. Steam and frost cost fill rate: keep
 their rects tight. Every layer needs an `id`.
@@ -723,7 +756,10 @@ There is no breath layer. Use a periodic background condition trigger (the same 
   "actions": [{ "do": "effect", "kind": "breath" }, { "do": "timer", "id": "breath" }] }
 ```
 
-Start the `breath` timer in the night's `start` trigger.
+Start the `breath` timer in the night's `start` trigger. The game's `sys_breath_puff` fires every 7 s everywhere
+except the warm office while erasure is below 2 (DESIGN §5: breath fog is the erasure-0 marker in every room). The
+puff is lit by the picture behind it, so it fades out on black frames (lap blackouts, fade-to-black clips, `black`
+moves) and needs no condition for them.
 
 ### 11.4 Preloading
 
@@ -732,8 +768,9 @@ overlay; its exits' transition clips, its hotspots' interaction clips and the re
 the applied variants' `addPreload`; its CCTV feeds; the media of every trigger that targets the view, its location,
 its current hotspots or its current exits (`playClip`, `goto` and `jumpScare` clips, `jumpScare` images and sounds,
 following `run` into sequences); the stills of views one hop away; and the ambience and pools of neighbouring
-locations. At most 6 videos hold a decoder (loop, overlay and 4 preloaded clips), so keep **at most 4 clip exits
-or hotspot clips per view state**.
+locations; last, with whatever video slots are left, the loops of the views its turns reach (a turn has no clip to
+cover a cold loop). At most 6 videos hold a decoder (loop, overlay and 4 preloaded clips), so keep **at most 4 clip
+exits or hotspot clips per view state**.
 
 **Not warmed automatically:** sounds played by `sound` actions and voice lines played by `say`. A one-shot sound
 whose file is not decoded within 0.3 s of its start is skipped, and a voice line not loaded within 2.5 s plays as
@@ -764,14 +801,30 @@ must be used somewhere else in the content, or the check warns).
 | `from`, `to` | First / last frame ids (a view, variant or SHOTLIST id) for the frame-match report. Transitions and interactions without them warn. |
 | `region` | The frame region the file covers (masked loops and overlays); the file is cropped to it. Use the same region in the view's `LoopRef`. |
 | `cues` | Sounds on the audio clock, `t` seconds after the first frame is shown (`at`, `gain` optional). They play for exits, `goto`, back clips, hotspot clips, `playClip` and jump-scare clips. |
-| `footsteps` | Default true: an exit through this clip also plays procedural footsteps (`step_<surface>`, about 1.7 per second). `false` when the cues carry the steps (the stair clips). |
-| `endFade` | Seconds of the final crossfade from the clip's last frame into the arrival view (default 0.13; `0` = hard cut). |
+| `footsteps` | Default true: an exit through this clip also plays procedural footsteps (`step_<surface>`, about 1.7 per second). `false` when the cues carry the steps (no current clip does: the stair clips use `step_stairs` from the stairwell's `surface`). |
+| `endFade` | Seconds of the final crossfade into the arrival view (default 0.13; `0` = hard cut). An `endFade` of at most 0.3 s (the default included) **starts that long before the clip ends**, while its last frames still play, so a clip still moving at its end does not halt before the dissolve. A longer one (a darkness handoff, the lap blackout) starts from the clip's last frame. |
+| `startFade` | Seconds of the dissolve from the view into the clip's frame 0 (default 0.15, at most 2). Longer for a clip that starts on black (`T_ST_UP_G` 0.4) or to let glows dim with the move (the corridor and stair walks 0.35). |
+| `startZoom` | 0.95..1.1, default 1: how much tighter frame 0 is framed than the start still (1.02 = 2 % zoomed in). During the start dissolve the view pushes in to the clip's framing (eased ahead of the dissolve), so the two pictures line up instead of double-exposing. Measure it on frame 0 against the still (the current values run from 1.006 on the stair clips to 1.032 on `T_C_TO_ST`). |
+| `dark` | The footage is already dark (cut from a `DRK_` edit): as an overlay on a dark view it replaces the dark layer as it is, after the grade (§11.1). Only `S_NET_SIL`. |
 | `essential` | Metadata; the engine ignores it. |
 | `derive` | Built from another clip at asset time (below). |
 
-A transition plays full frame, then crossfades into the target view; its last frame must match the target still.
-If its file cannot start within about 1.5 s the move falls back to a walk. Audio turns to the new view's yaw over the
-clip's duration.
+**Start.** A clip (a transition, or a base-layer `playClip` from a view) is decoded and held on frame 0; the view
+dissolves into it over `startFade` (pushing in by `startZoom`), and only then does it run. `onStart` and cue `t` 0
+are when it starts running. Frame 0 must keep matching the start still. When the departing picture on screen is not
+the still the clip was made from (`from` names a view or variant whose still differs: the erased pink slippers, the
+sixth pair, wet prints), the start dissolve is at least 0.5 s, so the variant detail fades instead of popping away
+(an explicit `"startFade": 0` stays a cut).
+
+**End.** A transition (an exit or a `goto` with a clip, a back clip) plays full frame, then crossfades into the
+target view; its last frame must match the target
+still. When the arrival resolves to another still than the one the clip ends on (`to` names a view or variant; the
+arrival is a variant such as `VAR_ST_UP_6F_OPEN`, `VAR_ST_DOWN_PRINTS`, `VAR_WR_TAPS_CUP6`, `VAR_OFF_BACK_NOKEY`,
+`VAR_C_EAST_PRINTS`), the engine holds the clip's last frame and dissolves over at least 0.6 s, so the change reads as
+a reveal rather than a morph. A longer own `endFade` is kept and `"endFade": 0` stays a hard cut; no content is
+needed, but keep `from` / `to` accurate, since both reveal dissolves read them. The arrival view's layers ramp in
+(§11.2). If the file cannot start within about 1.5 s the move falls back to a walk. Audio turns to the new view's yaw
+over the clip's duration.
 
 ### 12.1 Derived clips
 
@@ -779,13 +832,18 @@ Derived clips cost nothing to generate: `npm run assets:build` makes them from t
 
 ```json
 [
-  { "id": "I_LOCKER_R", "kind": "interaction", "file": "assets/video/i_locker_r.mp4", "duration": 1.6, "derive": { "reverseOf": "I_LOCKER" } },
-  { "id": "T_ST_DOWN_FAST", "kind": "transition", "file": "assets/video/t_st_down_fast.mp4", "duration": 2.2, "derive": { "retimeOf": "T_ST_DOWN" }, "footsteps": false },
-  { "id": "T_C_WALK_W_LAP", "kind": "transition", "file": "assets/video/t_c_walk_w_lap.mp4", "duration": 1.6, "derive": { "retimeOf": "T_C_WALK_W", "trim": [0, 1.6] } },
-  { "id": "T_DOOR_IN_G", "kind": "transition", "file": "assets/video/t_door_in_g.mp4", "duration": 2.4, "endFade": 0.6,
-    "derive": { "gradeOf": "T_DOOR_IN", "grade": { "exposure": -2.4, "saturation": 0.35, "tint": [0.85, 0.95, 1.15], "fadeOut": 0.6 } } },
-  { "id": "S_TURN_G", "kind": "story", "file": "assets/video/s_turn_g.mp4", "duration": 2.0,
-    "derive": { "gradeOf": "S_TURN", "grade": { "exposure": -2.0, "saturation": 0.4 } } }
+  { "id": "L_302_TREE_SLOW", "kind": "loop", "file": "assets/video/l_302_tree_slow.mp4", "duration": 6.0, "region": [0.3725, 0.2651, 0.6075, 0.6847],
+    "derive": { "retimeOf": "L_302_TREE" } },
+  { "id": "L_BED6_NET_PP", "kind": "loop", "file": "assets/video/l_bed6_net_pp.mp4", "duration": 8.0, "region": [0.06, 0.06, 0.54, 0.5421],
+    "derive": { "pingpongOf": "L_BED6_NET" } },
+  { "id": "T_ST_DOWN_FAST", "kind": "transition", "file": "assets/video/t_st_down_fast.mp4", "duration": 2.2, "startZoom": 1.006, "startFade": 0.35,
+    "derive": { "retimeOf": "T_ST_DOWN" } },
+  { "id": "T_C_WALK_W_LAP", "kind": "transition", "file": "assets/video/t_c_walk_w_lap.mp4", "duration": 1.6, "startFade": 0.35, "endFade": 0.8,
+    "derive": { "retimeOf": "T_C_WALK_W", "trim": [0, 1.6], "grade": { "fadeOut": 0.4 } } },
+  { "id": "T_DOOR_OUT_N", "kind": "transition", "file": "assets/video/t_door_out_n.mp4", "duration": 2.6, "endFade": 0.6,
+    "derive": { "gradeOf": "T_DOOR_OUT", "grade": { "fadeOut": 0.5 } } },
+  { "id": "S_CCTV_1999_M", "kind": "story", "file": "assets/video/s_cctv_1999_m.mp4", "duration": 5.0,
+    "derive": { "gradeOf": "S_CCTV_1999", "grade": { "tint": [1.08, 1.08, 1.11], "saturation": 0.93 } } }
 ]
 ```
 
@@ -799,11 +857,20 @@ Derived clips cost nothing to generate: `npm run assets:build` makes them from t
 Rules: a derived clip needs its own `file`; it may derive from a derived clip (a grade of a trim is fine); a source
 with a `region` needs the same `region` on the derived clip. Cues: a derived clip without its own `cues` inherits its
 source's (mirrored for `reverseOf`, rescaled to the new duration, shifted and filtered by `trim`). Never generate a
-derived file yourself.
+derived file yourself. A retime that slows the source down by more than 10 % is frame-blended (no repeated frames),
+and a trimmed or retimed derived loop gets the same 8-frame seam blend as a built loop (a ping-pong needs none).
+Every built loop's frame 0 is then matched in brightness to its still (§22).
 
-**Darkness handoff** (a clip into an unlit place): grade the reuse dark with `"fadeOut": 0.6`, set `"endFade": 0.6`,
-and give the arrival view `"dark": { "mode": "shader", … }` so it comes up under the flashlight. **Back clips**: a
-close-up's `backClip` names the forward clip; define its `reverseOf` copy (the engine plays that).
+**No reversed walks or rewinding loops** (POLISH_TODO 1–2): a reversed clip shows the camera walking backwards and a
+ping-pong of anything but breathing visibly rewinds, so the game uses neither (`L_BED6_NET_PP` is the one ping-pong).
+Leave a place with a forward clip or a procedural walk and its door sound; slow a loop with `retimeOf` instead.
+
+**Darkness handoff** (a clip into a place that should come up darker than the clip's last frame): grade the reuse
+with a `fadeOut` (0.4–0.6 s), set a matching longer `endFade` (0.6–0.8), and give the arrival view its `dark` spec so
+it comes up under the flashlight (`T_DOOR_OUT_N`, `T_DOOR_IN_N`, `T_ST_DOWN_1F`, the lap blackout `T_C_WALK_W_LAP`).
+**Back clips**: a close-up's `backClip` names the forward clip, and the engine plays the clip whose
+`derive.reverseOf` is that id when backing out. No close-up uses one now: `C_LOCKER` backs out with the 450 ms
+crossfade, and a `leaveView` trigger plays `DR_LOCKER` (`sys_locker_close`).
 
 ---
 
@@ -913,13 +980,17 @@ that they are unused.
   { "id": "player_breath", "files": ["assets/audio/br_player_calm.m4a"], "bus": "sfx", "loop": true, "positional": false },
   { "id": "player_breath_tense", "files": ["assets/audio/br_player_tense.m4a"], "bus": "sfx", "loop": true, "positional": false },
   { "id": "turn", "files": ["assets/audio/mv_cloth_turn.m4a"], "bus": "sfx", "positional": false },
-  { "id": "step_tile", "files": ["assets/audio/fs_slipper_tile.m4a"], "bus": "sfx", "positional": false },
-  { "id": "step_stairs", "files": ["assets/audio/fs_stairs_up.m4a", "assets/audio/fs_stairs_down.m4a"], "bus": "sfx", "positional": false },
-  { "id": "step_wet", "files": ["assets/audio/fs_wet_tile.m4a"], "bus": "sfx", "positional": false },
-  { "id": "step_dust", "files": ["assets/audio/fs_dust_step.m4a"], "bus": "sfx", "positional": false },
-  { "id": "step_snow", "files": ["assets/audio/fs_snow_crunch.m4a"], "bus": "sfx", "positional": false }
+  { "id": "step_tile", "files": ["assets/audio/step_tile.m4a"], "bus": "sfx", "gain": 0.6 },
+  { "id": "step_stairs", "files": ["assets/audio/step_stairs.m4a"], "bus": "sfx", "gain": 0.6 },
+  { "id": "step_concrete", "files": ["assets/audio/step_concrete.m4a"], "bus": "sfx", "gain": 0.6 }
 ]
 ```
+
+A `step_<surface>` file must be **one** footstep: the engine repeats it. The six the game uses (`step_tile`,
+`step_stairs`, `step_wet`, `step_dust`, `step_snow`, `step_concrete`) are cut at build time out of the generated
+step sequences (`FS_SLIPPER_TILE`, `FS_STAIRS_UP`, `FS_WET_TILE`, `FS_DUST_STEP`, `FS_SNOW_CRUNCH`,
+`FS_STAIRS_DOWN`; `scripts/lib/derived-audio.ts` › `AUDIO_CUTS`, docs/ASSET_CONVENTIONS.md). Pointing a `step_` id at
+a whole sequence plays several steps per step.
 
 ### 13.7 Voice lines
 
@@ -992,7 +1063,7 @@ timer (`duration`, else an estimate from the text). Remember to preload voice li
 | `Doc` field | Meaning |
 |---|---|
 | `title` | Shown in the reader and in Notes (linted). |
-| `paper` | `laminated`, `lined`, `ledger`, `plain`, `form`, `old`, `photo`, `card`, `screen` (each is styled by CSS; the base text size differs: ledger is smallest). |
+| `paper` | `laminated`, `lined`, `ledger`, `plain`, `form`, `old`, `photo`, `card`, `screen`, `slip` (each is styled by CSS; the base text size differs: ledger is smallest). `slip` is a small landscape torn-off note (the window slip), so a few lines do not float on a full sheet; `photo` draws a photo box and `card` has the 学籍卡 rule. |
 | `pages` | At least one. A page is `{ blocks, image? }`; `image` draws a picture on the paper (a photo, a screenshot). Long documents (the red notebook, a month of the ledger) are one entry per page; only the current page and its neighbours are mounted. |
 | `keep` | Added to Notes the first time it is opened. |
 | `section` | Notes section id for the kept copy. |
@@ -1840,13 +1911,13 @@ queues them; stepping onto the balcony bursts them out in order, 0.6 s apart.
 
 ```json
 [
-  { "id": "I_LOCKER", "kind": "interaction", "file": "assets/video/i_locker.mp4", "duration": 1.6, "from": "V_302_DOOR", "to": "C_LOCKER",
-    "cues": [{ "t": 0.1, "sound": "DR_LOCKER", "at": { "az": 340, "dist": 1.2 } }] },
-  { "id": "I_LOCKER_R", "kind": "interaction", "file": "assets/video/i_locker_r.mp4", "duration": 1.6, "derive": { "reverseOf": "I_LOCKER" } }
+  { "id": "I_LOCKER", "kind": "interaction", "file": "assets/video/i_locker.mp4", "duration": 2.0, "from": "V_302_DOOR", "to": "C_LOCKER",
+    "cues": [{ "t": 0.8, "sound": "DR_LOCKER" }], "startZoom": 1.018, "endFade": 0.3 }
 ]
 ```
 
-`C_LOCKER` is the close-up in §6.5 (`backClip: "I_LOCKER"`, hotspot `h_rules` with `"doc": "D_RULES"`), and
+`C_LOCKER` is the close-up in §6.5 (no `backClip`: backing out crossfades and `sys_locker_close` plays the door;
+hotspot `h_locker_rules` with `"doc": "D_RULES"`), and
 `D_RULES` has `"keep": true`. The auto-photo on first read:
 
 ```json
@@ -2202,7 +2273,8 @@ Extensions must match the kind (`check:content` errors otherwise) and should be 
    them, builds derived clips from real sources, and writes the frame-match report (docs/reports/frame-match.md).
 4. Engine crop close-ups (`C_BOARD`, the door card, the key board, the lying view …) are cut from 4K raws listed in
    `assets/crops.json` by `npm run assets:crops` (rect 4:3 in pixels; `"overlay": "TX_CURTAIN"` composites a texture;
-   one entry per variant still the crop must follow), then built by `assets:build`.
+   `"depthFrom"` borrows another view's depth map; one entry per variant still the crop must follow), then built by
+   `assets:build`. After a re-crop, re-measure every quad, hotspot and region of that close-up on the new picture.
 5. `npm run assets:check` lists every referenced asset as real / placeholder / missing and cross-checks SHOTLIST,
    VIDEOLIST and AUDIOLIST against the content (by id, path or file stem).
 6. `npm run fonts` after any text change: it subsets each hand's font to the characters the content uses. A character
@@ -2210,6 +2282,14 @@ Extensions must match the kind (`check:content` errors otherwise) and should be 
 
 Variant "patches" in WORLD are composited into full-frame variant stills at asset time (§7). Graded dark reuses of
 clips are derived clips (§12.1).
+
+**What the build does on top of the conversion** (all from existing files; docs/ASSET_CONVENTIONS.md has the
+details): every image role is centre-cropped to 4:3, so a still, its variants, dark edit and light-only cut-outs stay
+registered; build-time clean-ups (`scripts/lib/retouch.ts`) remove generation faults from listed stills and clips and
+build composite stills that have no raw of their own (two patch edits shown together); every loop's frame 0 is
+matched in brightness to its still's region; and a few audio files are cut out of longer raws or given a built
+pre-roll (`scripts/lib/derived-audio.ts`: the `step_*` sounds, A01 from 后半夜, V17's breath). Content refers to all
+of these by their game paths like any other file.
 
 ---
 
@@ -2409,6 +2489,10 @@ Sound is needed**. Ignore older notes in this guide that mention the alias.
   still).
 - A jump scare's sound is never PA-routed; a jump scare without clip or image is a white flash.
 - `Exit.arrow`, `Clip.essential`, `Sound.essential` and `derive.speed` are ignored.
+- A clip's `from` / `to` are not only for the report: they decide the reveal dissolves at a clip's start and end
+  (§12), so keep them naming the views or variants the frames really show.
+- `dark` belongs on the clip (`Clip.dark`), not on the `playClip` action (the action schema is strict).
+- A `step_<surface>` file is one footstep; the engine repeats it.
 - The trace sheet cannot be dismissed: offer it from a choice.
 - A save made while a foreground trigger runs holds the state from before it; a background trigger can be saved
   halfway.
