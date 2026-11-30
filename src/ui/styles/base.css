@@ -39,9 +39,21 @@ body {
   --sab: env(safe-area-inset-bottom, 0px);
   --sal: env(safe-area-inset-left, 0px);
   --edge: 18px;
+  /* the largest corner button when the HUD sits in a side gutter (index.tsx applyGutters) */
+  --gb-max: 60px;
   --ink-ui: #d8dadc;
   --dim: rgba(216, 218, 220, 0.56);
   --line: rgba(216, 218, 220, 0.18);
+}
+
+/* phones in landscape (short screens, logic/screen.ts SHORT_MAX_H): compact sizes throughout the UI (each stylesheet
+   has its own max-height: 500px section) */
+@media (max-height: 500px) {
+  .ui-root,
+  .ui-layers {
+    --edge: 12px;
+    --gb-max: 50px;
+  }
 }
 
 .ui-root *,
@@ -90,6 +102,18 @@ body {
 
 .ui-root [data-scroll]::-webkit-scrollbar {
   display: none;
+}
+
+.ui-probe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+  padding: var(--sat) var(--sar) var(--sab) var(--sal);
+  margin: 0 var(--frame-right, 0px) 0 var(--frame-left, 0px);
 }
 
 .ui-glyph {

@@ -822,3 +822,199 @@
   font-size: 16px;
   letter-spacing: 0.15em;
 }
+
+.ui-doc-hint-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ================================================================ phones in landscape: reading mode
+
+   (DocReader `reading`, logic/screen.ts readingLayout) One page at its reading size in a scroller between the top
+   edge and the bottom bar; pinch or 整页 / 放大 zoom; the page arrows and the count sit in the bar. The scroller pans
+   vertically (sideways swipes turn the page) unless the sheet is wider than the screen (.pans: it pans both ways). */
+
+.ui-doc.reading {
+  /* the sheet fills the screen: a darker room behind it keeps the bar clear of the scene's markers */
+  background: rgba(0, 0, 0, 0.97);
+}
+
+.ui-doc-scroll {
+  position: absolute;
+  top: max(4px, var(--sat));
+  left: var(--sal);
+  right: var(--sar);
+  bottom: calc(max(6px, var(--sab)) + 54px);
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.ui-root .ui-doc-scroll[data-scroll] {
+  overflow: auto;
+  touch-action: pan-y;
+}
+
+.ui-root .ui-doc-scroll.pans[data-scroll] {
+  touch-action: pan-x pan-y;
+}
+
+.ui-doc-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.ui-doc.reading .ui-paper-content[data-scroll] {
+  /* a page's own scroll (text past the sheet, rare) hands the drag on to the reader's scroller */
+  overscroll-behavior: auto;
+}
+
+.ui-doc-canvas {
+  position: relative;
+  /* the sheet's tape and shadow stop at the canvas: they must not widen the scroll area */
+  overflow: hidden;
+}
+
+.ui-doc-slot.reading {
+  position: absolute;
+  will-change: transform;
+}
+
+.ui-doc.reading .ui-doc-bar {
+  bottom: max(6px, var(--sab));
+  height: 50px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  column-gap: 10px;
+  padding: 0 max(10px, var(--sar)) 0 max(10px, var(--sal));
+}
+
+.ui-doc.reading .ui-doc-hint {
+  min-width: 0;
+  max-width: 100%;
+  gap: 6px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.ui-doc.reading .ui-doc-hint-text {
+  min-width: 0;
+  gap: 5px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ui-doc.reading .ui-compare-toggle {
+  flex: none;
+  min-height: 44px;
+  padding: 0 13px 0 calc(13px + 0.2em);
+  font-size: 14px;
+  letter-spacing: 0.2em;
+}
+
+.ui-doc.reading .ui-doc-close {
+  min-width: 100px;
+  min-height: 46px;
+  padding: 0 18px 0 calc(18px + 0.3em);
+  font-size: 15px;
+  letter-spacing: 0.3em;
+}
+
+.ui-doc-pager {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.ui-doc.reading .ui-doc-arrow {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+}
+
+.ui-doc.reading .ui-doc-arrow svg {
+  width: 24px;
+  height: 24px;
+}
+
+.ui-doc.reading .ui-doc-arrow.next {
+  order: 3;
+}
+
+.ui-doc.reading .ui-doc-pager .ui-doc-dots {
+  order: 2;
+  display: flex;
+  gap: 7px;
+  padding: 0 4px;
+}
+
+.ui-doc-count {
+  order: 2;
+  min-width: 3.6em;
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(216, 218, 220, 0.62);
+}
+
+.ui-doc.reading .ui-compare-sheet {
+  padding: 0 max(10px, var(--sar)) calc(max(6px, var(--sab)) + 58px) max(10px, var(--sal));
+}
+
+.ui-doc.reading .ui-compare-list {
+  gap: 8px;
+  max-width: 100%;
+}
+
+.ui-doc.reading .ui-compare-sample {
+  min-height: 46px;
+  padding: 0 16px;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+}
+
+/* a notification over an open document on a phone: one compact line, so it covers less of the sheet */
+@media (max-height: 500px) {
+  .ui-doc ~ .ui-banners .ui-banner {
+    min-height: 44px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+
+  .ui-doc ~ .ui-banners .ui-banner-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .ui-doc ~ .ui-banners .ui-banner-text {
+    -webkit-line-clamp: 1;
+  }
+}
+
+/* the smallest phones (568–640 px wide): the bar's left group keeps 对照, 整页 and the pencil hint on one line */
+@media (max-height: 500px) and (max-width: 640px) {
+  .ui-doc.reading .ui-doc-bar {
+    column-gap: 8px;
+  }
+
+  .ui-doc.reading .ui-compare-toggle {
+    padding: 0 10px 0 calc(10px + 0.2em);
+  }
+
+  .ui-doc.reading .ui-doc-hint {
+    gap: 5px;
+    letter-spacing: 0.02em;
+  }
+
+  .ui-doc.reading .ui-doc-close {
+    min-width: 92px;
+  }
+}

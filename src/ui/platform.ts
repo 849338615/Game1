@@ -1,6 +1,6 @@
 /**
- * Platform helpers for iPad Safari (and other browsers): fullscreen, wake lock, motion permission, gesture
- * prevention, orientation, audio session. Every function is safe to call anywhere: unsupported APIs degrade to a
+ * Platform helpers for iPad and iPhone Safari (and other browsers): fullscreen, orientation lock, wake lock, motion
+ * permission, gesture prevention, orientation, audio session. Every function is safe to call anywhere: unsupported APIs degrade to a
  * no-op and nothing throws. Functions that need a user gesture must be called synchronously inside the handler.
  */
 import { assetUrl } from '../core/assets'
@@ -42,6 +42,19 @@ export function isIOS(): boolean {
   }
 }
 
+/**
+ * an iPhone or iPod touch: Safari there has no element fullscreen (only video), so the game offers no 全屏 button and
+ * points to 添加到主屏幕 instead (the Home Screen app runs without browser bars)
+ */
+export function isIPhone(): boolean {
+  if (!hasWindow()) return false
+  try {
+    return /iPhone|iPod/.test(navigator.userAgent || '')
+  } catch {
+    return false
+  }
+}
+
 /** running from the home screen (or as an installed PWA) */
 export function isStandalone(): boolean {
   if (!hasWindow()) return false
@@ -58,7 +71,7 @@ export function isStandalone(): boolean {
 // ================================================================ fullscreen
 
 export function fullscreenSupported(): boolean {
-  if (!hasWindow()) return false
+  if (!hasWindow() || isIPhone()) return false
   const d = document as AnyDoc
   const el = document.documentElement as AnyEl
   const enabled = d.fullscreenEnabled ?? d.webkitFullscreenEnabled ?? true
@@ -71,26 +84,54 @@ export function isFullscreen(): boolean {
   return !!(d.fullscreenElement || d.webkitFullscreenElement)
 }
 
-/** must run inside a user gesture; resolves true if the page went (or already was) fullscreen */
+/**
+ * Must run inside a user gesture; resolves true if the page went (or already was) fullscreen. Once fullscreen, the
+ * screen is also locked to landscape where the browser allows it (Android Chrome; elsewhere it fails silently).
+ * iPhone Safari has no element fullscreen: resolves false without trying.
+ */
 export function requestFullscreen(el?: HTMLElement): Promise<boolean> {
-  if (!hasWindow()) return Promise.resolve(false)
-  if (isFullscreen()) return Promise.resolve(true)
+  if (!hasWindow() || isIPhone()) return Promise.resolve(false)
+  if (isFullscreen()) {
+    void lockLandscape()
+    return Promise.resolve(true)
+  }
   const target = (el ?? document.documentElement) as AnyEl
+  const locked = (on: boolean) => {
+    if (on) void lockLandscape()
+    return on
+  }
   try {
     if (typeof target.requestFullscreen === 'function') {
       const p = target.requestFullscreen({ navigationUI: 'hide' } as FullscreenOptions)
-      if (p && typeof p.then === 'function') return p.then(() => true, e => { warn('fullscreen refused', e); return false })
-      return Promise.resolve(true)
+      if (p && typeof p.then === 'function') return p.then(() => locked(true), e => { warn('fullscreen refused', e); return false })
+      return Promise.resolve(locked(true))
     }
     const legacy = target.webkitRequestFullscreen ?? target.webkitRequestFullScreen
     if (typeof legacy === 'function') {
       legacy.call(target)
-      return new Promise(resolve => setTimeout(() => resolve(isFullscreen()), 350))
+      return new Promise(resolve => setTimeout(() => resolve(locked(isFullscreen())), 350))
     }
   } catch (e) {
     warn('fullscreen failed', e)
   }
   return Promise.resolve(false)
+}
+
+/**
+ * Lock the screen to landscape (Screen Orientation API). Android Chrome allows it only in fullscreen or in an
+ * installed app; Safari and desktop browsers reject it. Never throws; resolves true when locked.
+ */
+export function lockLandscape(): Promise<boolean> {
+  if (!hasWindow()) return Promise.resolve(false)
+  try {
+    const so = (screen as Screen & { orientation?: { lock?: (o: string) => Promise<void> } }).orientation
+    if (!so || typeof so.lock !== 'function') return Promise.resolve(false)
+    const p = so.lock.call(so, 'landscape')
+    if (!p || typeof p.then !== 'function') return Promise.resolve(true)
+    return p.then(() => true, () => false)
+  } catch {
+    return Promise.resolve(false)
+  }
 }
 
 export function exitFullscreen(): Promise<void> {
@@ -291,11 +332,13 @@ export function requestMotionPermission(): Promise<MotionPermission> {
 
 let gestureDisposer: (() => void) | null = null
 
+/** the touch is inside a `data-scroll` element that can scroll (nested ones: any of them, e.g. a page inside the
+ * document reader's scroller) */
 function inScrollable(target: EventTarget | null): boolean {
   let el = target instanceof Element ? target : null
   while (el && el !== document.body) {
     if (el instanceof HTMLElement && el.dataset.scroll !== undefined) {
-      return el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1
+      if (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) return true
     }
     el = el.parentElement
   }

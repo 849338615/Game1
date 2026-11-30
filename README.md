@@ -1,8 +1,8 @@
 # 应到六人 · 大寒点名
 
-A first-person, point-and-click Chinese horror game for iPad, in Simplified Chinese. It runs as a full-screen web app (PWA).
+A first-person, point-and-click Chinese horror game for iPad, in Simplified Chinese, also fully playable on phones held sideways (landscape). It runs as a full-screen web app (PWA).
 
-**Play:** https://849338615.github.io/Game1/ (on an iPad: Share → Add to Home Screen, then open it from the Home Screen for full screen). Headphones are strongly recommended.
+**Play:** https://849338615.github.io/Game1/ (on an iPad or iPhone: Share → Add to Home Screen, then open it from the Home Screen for full screen; iPhone Safari has no full-screen mode of its own, so the title screen shows that hint instead of a 全屏 button. On Android Chrome the first tap on 开始 goes full screen and locks landscape). Headphones are strongly recommended.
 
 On the night of 大寒, 周宁 lies awake in room 302 of Building 7, the old girls' dorm, the winter before it is torn down. At 23:00 the 宿管 calls the roll over the PA. Five girls live in 302. Six voices answer 到. Between 23:00 and 05:30 the building replays a night from 1999, hour by hour. Three endings (the second in two variants), plus a loop night that remembers what you learned. 60–90 minutes for a first night, 25–40 for a loop night. No game over, three earned jump scares (they can be switched off), a great deal of silence.
 
@@ -26,6 +26,10 @@ A new night opens with a few black title cards (tap to move on after a second) a
 | Settings | The 菜单 button, top right: five volume sliders, subtitles (字幕), jump scares (惊吓镜头), interaction hints (常显互动提示: on = every marker always; off = navigation markers, object badges only on arriving or after a tap on empty space), motion parallax (体感视差), quality (画质: 自动 / 高 / 中 / 低), full screen, back to title (回到标题) |
 
 The game saves on its own. 继续 on the title screen continues the night where you left it.
+
+### On a phone
+
+Hold the phone sideways (portrait shows 请把设备横过来). The picture keeps its 4:3 shape and leaves dark bars at the sides on most phones; the corner buttons move into them (菜单 top right, 手电 and 手机 bottom right, the clock top left, 返回 bottom left), clear of the notch / Dynamic Island and the Home indicator. The phone opens as a full-height panel on the right. Documents open at a reading size (the smallest handwriting at least 11 px): scroll with a finger, pinch to zoom, 整页 shows the whole sheet and 放大 goes back; the page arrows and the page count sit in the bottom bar, and a sideways swipe still turns the page. Pencil marks and 对照 work as on the iPad. The 照着写 sheet fills the screen so the writing box is big enough for a finger.
 
 ## Dev mode
 
@@ -59,7 +63,8 @@ node tests/e2e/smoke.mjs   # Playwright iPad smoke test against the dev server a
 
 - `src/`: the engine. TypeScript, Preact UI, WebGL2 compositor (cover-fit 4:3 stills, depth parallax, a dark layer revealed by the flashlight, region loops, procedural snow / dust / steam / frost / tube light, CCTV), a Web Audio engine (HRTF 3D sources, occlusion, ducking, voice lines with subtitles), and a data-driven story engine (triggers, conditions, actions, timers, the beats clock).
 - `content/`: the whole game as JSON: locations and views, story triggers per hour, documents, chat, voice lines, sounds and clips. `docs/CONTENT_GUIDE.md` is the authoring reference.
-- `docs/`: `DESIGN.md` (story and rules), `WORLD.md` (the building), `CONTENT_PLAN.md` (the ID registry), `ENGINE_ADDITIONS.md`, `CONTENT_ISSUES.md` (review log), `IPAD_TESTING.md`.
+- `docs/`: `DESIGN.md` (story and rules), `WORLD.md` (the building), `CONTENT_PLAN.md` (the ID registry), `ENGINE_ADDITIONS.md`, `CONTENT_ISSUES.md` (review log), `IPAD_TESTING.md` (iPad and phone checklist).
+- Phones: the UI switches to compact sizes below 500 px of height (`src/ui/logic/screen.ts`, the `max-height: 500px` sections of `src/ui/styles/*.css`) and reads the renderer's frame layout (`--frame-left` / `--frame-right` / `--frame-width` and `data-gutter` on `<html>`) to put the HUD into wide side gutters.
 - `tests/playthroughs/`: scripted routes run headless against the real content in `npm test`.
 
 ### Asset pipeline

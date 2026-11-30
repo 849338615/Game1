@@ -55,6 +55,9 @@ export const DEFAULT_STRINGS: Readonly<Record<string, string>> = {
   'notes.empty': '没有备忘录',
   'doc.close': '放下',
   'doc.mark': '用铅笔标记',
+  /** phones: the document reader's zoom button (the whole page / back to the reading size) */
+  'doc.wholePage': '整页',
+  'doc.zoomIn': '放大',
   'mark.true': '真',
   'mark.false': '假',
   'mark.unknown': '?',

@@ -27,6 +27,7 @@ import { Trace } from './components/Trace'
 import { clampInt } from './logic/clock'
 import { findMember, memberName, mergeThreads, upsertMessage } from './logic/chat'
 import { isMark, type Mark } from './logic/marks'
+import { cssPx, gutterLayout, type GutterLayout } from './logic/screen'
 import {
   isFullscreen, onFullscreenChange, preventDefaultGestures, requestFullscreen, requestMotionPermission,
   setAudioSessionPlayback, watchOrientation,
@@ -157,6 +158,7 @@ class UIController implements UI {
     const size = () => {
       container.style.setProperty('--app-w', `${window.innerWidth}px`)
       container.style.setProperty('--app-h', `${window.innerHeight}px`)
+      this.scheduleGutters()
     }
     size()
     window.addEventListener('resize', size)
@@ -165,6 +167,15 @@ class UIController implements UI {
       window.removeEventListener('resize', size)
       window.removeEventListener('orientationchange', size)
     })
+    // the renderer publishes its picture frame on <html> (--frame-left / --frame-right, data-gutter): follow it
+    try {
+      const mo = new MutationObserver(() => this.scheduleGutters())
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'data-gutter'] })
+      this.disposers.push(() => mo.disconnect())
+    } catch (e) {
+      warnOnce('gutter-observer', 'cannot watch the picture frame; the HUD stays in the corners', e)
+    }
+    this.disposers.push(() => { if (this.gutterRaf) cancelAnimationFrame(this.gutterRaf); this.gutterRaf = 0 })
     try {
       this.disposers.push(bus.on('state:view', p => {
         const kind = p?.view?.kind
@@ -174,6 +185,52 @@ class UIController implements UI {
       warnOnce('bus-on', 'could not subscribe to the bus', e)
     }
     render(<App ui={this} />, container)
+    this.scheduleGutters()
+  }
+
+  // ================================================================ side gutters (wide screens)
+
+  private gutterRaf = 0
+  private gutter: GutterLayout = { left: false, right: false, leftW: 0, rightW: 0 }
+
+  private scheduleGutters(): void {
+    if (this.gutterRaf || typeof requestAnimationFrame !== 'function') return
+    this.gutterRaf = requestAnimationFrame(() => {
+      this.gutterRaf = 0
+      this.applyGutters()
+    })
+  }
+
+  /**
+   * On screens wider than the picture the renderer leaves dark side gutters; when they are wide the corner controls
+   * move into them (the menu, torch and phone on the right, the clock and the close-up back button on the left), so
+   * they no longer cover the picture. The probe element (ui.css .ui-probe) resolves the safe-area insets and the
+   * frame variables to px. Classes gut-l / gut-r and --gut-lw / --gut-rw on the UI root drive the CSS.
+   */
+  private applyGutters(): void {
+    const c = this.container
+    const probe = c?.querySelector('.ui-probe') as HTMLElement | null
+    if (!c || !probe) return
+    let next: GutterLayout
+    try {
+      const cs = getComputedStyle(probe)
+      next = gutterLayout({
+        gutter: document.documentElement.dataset.gutter ?? null,
+        frameLeft: cssPx(cs.marginLeft),
+        frameRight: cssPx(cs.marginRight),
+        sal: cssPx(cs.paddingLeft),
+        sar: cssPx(cs.paddingRight),
+      })
+    } catch {
+      return
+    }
+    const g = this.gutter
+    if (g.left === next.left && g.right === next.right && g.leftW === next.leftW && g.rightW === next.rightW) return
+    this.gutter = next
+    c.classList.toggle('gut-l', next.left)
+    c.classList.toggle('gut-r', next.right)
+    c.style.setProperty('--gut-lw', `${next.leftW}px`)
+    c.style.setProperty('--gut-rw', `${next.rightW}px`)
   }
 
   private unmount(): void {
@@ -184,6 +241,7 @@ class UIController implements UI {
     }
     this.container = null
     this.root = null
+    this.gutter = { left: false, right: false, leftW: 0, rightW: 0 }
   }
 
   private get mounted(): boolean {
@@ -778,6 +836,8 @@ function App({ ui: c }: { ui: UIController }) {
   const t = a.t
   return (
     <div class={`ui-layers${s.inputBlocked ? ' blocked' : ''}`}>
+      {/* resolves the safe-area insets and the renderer's frame variables to px (side gutters, applyGutters) */}
+      <i class="ui-probe" aria-hidden="true" />
       <Hud state={s} actions={a} />
       <Phone phone={s.phone} actions={a} covered={!!s.doc} />
       {s.doc ? <DocReader key={s.doc.key} state={s.doc} actions={a} /> : null}

@@ -822,3 +822,393 @@
   padding-left: 0.12em;
   color: rgba(214, 218, 222, 0.82);
 }
+
+/* ================================================================ phones in landscape (short screens) */
+
+@media (max-height: 500px) {
+  /* corner controls: 46–50 px (never under a 44 px tap target), labels 10 px */
+  .ui-hbtn {
+    width: 48px;
+    height: 48px;
+  }
+
+  .ui-hbtn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .ui-hlabel {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    margin-right: -0.08em;
+  }
+
+  .ui-menu {
+    top: max(8px, var(--sat));
+    right: max(8px, var(--sar));
+    width: 46px;
+    height: 46px;
+  }
+
+  .ui-menu svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .ui-hud-br {
+    right: max(var(--edge), var(--sar));
+    bottom: max(10px, var(--sab));
+  }
+
+  .ui-phonebtn {
+    width: 50px;
+    height: 50px;
+  }
+
+  .ui-phonebtn svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .ui-flash {
+    width: 48px;
+    height: 48px;
+  }
+
+  .ui-dot {
+    top: 8px;
+    right: 9px;
+    width: 8px;
+    height: 8px;
+  }
+
+  .ui-back {
+    height: 44px;
+    padding: 0 16px 0 12px;
+    border-radius: 22px;
+    bottom: max(10px, calc(var(--sab) + 4px));
+  }
+
+  .ui-back svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .ui-back .ui-hlabel {
+    font-size: 14px;
+  }
+
+  /* subtitles: above the bottom-right buttons (48 px from the bottom edge), a little smaller, wider lines */
+  .ui-subs {
+    bottom: calc(max(var(--edge), var(--sab)) + 60px);
+    padding: 0 max(8vw, calc(var(--sal) + 12px)) 0 max(8vw, calc(var(--sar) + 12px));
+  }
+
+  .ui-sub {
+    font-size: clamp(15px, 4.3vh, 18px);
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+  }
+
+  .ui-doc ~ .ui-subs {
+    bottom: calc(max(6px, var(--sab)) + 58px);
+  }
+
+  .ui-choice ~ .ui-subs {
+    bottom: calc(max(10px, var(--sab)) + 2vh + var(--choice-h, 200px) + 10px);
+  }
+
+  /* notifications: clear of the menu button in the top-right corner */
+  .ui-banners {
+    top: max(8px, var(--sat));
+    width: min(440px, calc(100vw - 150px));
+    margin-left: calc(min(440px, calc(100vw - 150px)) / -2);
+    gap: 6px;
+  }
+
+  .ui-banner {
+    min-height: 46px;
+    gap: 10px;
+    padding: 7px 14px 7px 9px;
+    border-radius: 13px;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .ui-banner-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+
+  .ui-banner-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* choice: compact buttons so four options and the prompt fit in 320 px */
+  .ui-choice {
+    padding: 0 max(16px, var(--sar)) calc(max(10px, var(--sab)) + 2vh) max(16px, var(--sal));
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.62) 50%, rgba(0, 0, 0, 0) 88%);
+  }
+
+  .ui-choice-inner {
+    width: min(560px, 80vw);
+  }
+
+  .ui-choice-prompt {
+    margin: 0 0 10px;
+    font-size: 15px;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+  }
+
+  .ui-choice-timer {
+    margin: -2px 0 12px;
+  }
+
+  .ui-choice-options {
+    gap: 7px;
+  }
+
+  .ui-choice-opt {
+    min-height: 46px;
+    padding: 7px 20px;
+    font-size: 16px;
+    letter-spacing: 0.1em;
+    line-height: 1.4;
+  }
+
+  /* loading and rotate prompt (the rotate prompt shows in portrait: a short screen only on very small phones) */
+  .ui-loading-label {
+    font-size: 14px;
+  }
+
+  /* settings: one sheet filling the screen, title and buttons in one header row, two columns that scroll */
+  .ui-settings {
+    padding: max(8px, var(--sat)) max(8px, var(--sar)) max(8px, var(--sab)) max(8px, var(--sal));
+  }
+
+  .ui-settings-panel {
+    position: relative;
+    width: min(860px, 100%);
+    height: 100%;
+  }
+
+  .ui-settings-title {
+    flex: none;
+    padding: 0 18px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    font-size: 16px;
+    letter-spacing: 0.35em;
+  }
+
+  .ui-settings-body {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 28px;
+    align-content: start;
+    padding: 0 18px 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .ui-srow {
+    gap: 12px;
+    min-height: 48px;
+  }
+
+  .ui-slabel {
+    min-width: 4.6em;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+  }
+
+  .ui-slider {
+    height: 44px;
+  }
+
+  .ui-toggle {
+    min-height: 44px;
+    font-size: 13px;
+  }
+
+  .ui-seg button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+
+  /* the foot's buttons move into the header row, right-aligned */
+  .ui-settings-foot {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 56px;
+    align-items: center;
+    gap: 6px;
+    padding: 0 10px;
+    border-top: 0;
+  }
+
+  .ui-sbtn {
+    min-height: 44px;
+    min-width: 88px;
+    padding: 0 14px;
+    font-size: 14px;
+    letter-spacing: 0.14em;
+  }
+
+  .ui-sbtn.quiet {
+    margin-right: 0;
+  }
+
+  /* HUD clock */
+  .ui-hudclock {
+    top: max(12px, calc(var(--sat) + 6px));
+    left: max(14px, calc(var(--sal) + 6px));
+    font-size: 14px;
+  }
+
+  /* hour card and the prologue: the sentence line stays readable in 360 px */
+  .ui-card-inner {
+    max-width: min(86vw, 720px);
+  }
+
+  .ui-card-text {
+    font-size: clamp(28px, 8.5vh, 40px);
+    letter-spacing: 0.24em;
+    padding-left: 0.24em;
+  }
+
+  .ui-card-sub {
+    margin-top: 1em;
+    font-size: clamp(14px, 4.4vh, 17px);
+    line-height: 1.65;
+    letter-spacing: 0.08em;
+    padding-left: 0.08em;
+  }
+}
+
+@media (max-height: 500px) and (max-width: 640px) {
+  .ui-settings-body {
+    column-gap: 18px;
+  }
+
+  .ui-slabel {
+    min-width: 4em;
+  }
+}
+
+/* ================================================================ HUD in the side gutters (wide screens)
+
+   The renderer leaves dark gutters beside the picture on screens wider than it; when they are wide enough
+   (index.tsx applyGutters: html[data-gutter=wide] and a 44 px button fits inside the safe area) the corner controls
+   move into them: menu at the top and torch + phone stacked at the bottom of the right gutter, the clock at the top and
+   the close-up back button at the bottom of the left one. --gut-lw / --gut-rw are the free gutter widths (px). */
+
+.ui-root.gut-r {
+  --gbr: clamp(44px, calc(var(--gut-rw, 0px) - 8px), var(--gb-max));
+  /* the button's right edge: centred in the free part of the gutter */
+  --gxr: calc(var(--sar) + (var(--gut-rw, 0px) - var(--gbr)) / 2);
+}
+
+.ui-root.gut-l {
+  --gbl: clamp(44px, calc(var(--gut-lw, 0px) - 8px), var(--gb-max));
+  --gxl: calc(var(--sal) + (var(--gut-lw, 0px) - var(--gbl)) / 2);
+}
+
+.ui-root.gut-r .ui-menu {
+  top: max(12px, calc(var(--sat) + 8px));
+  right: var(--gxr);
+  width: var(--gbr);
+  height: var(--gbr);
+}
+
+.ui-root.gut-r .ui-hud-br {
+  right: var(--gxr);
+  bottom: max(12px, calc(var(--sab) + 6px));
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ui-root.gut-r .ui-hud-br .ui-hbtn {
+  width: var(--gbr);
+  height: var(--gbr);
+}
+
+.ui-root.gut-l .ui-hudclock {
+  left: var(--sal);
+  width: var(--gut-lw);
+  top: max(16px, calc(var(--sat) + 12px));
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
+/* the close-up back button: a round button like the others, at the bottom of the left gutter */
+.ui-root.gut-l .ui-back {
+  left: var(--gxl);
+  bottom: max(12px, calc(var(--sab) + 6px));
+  width: var(--gbl);
+  height: var(--gbl);
+  padding: 0;
+  flex-direction: column;
+  gap: 1px;
+  border-radius: 50%;
+  transform: none;
+}
+
+.ui-root.gut-l .ui-back:active {
+  transform: scale(0.92);
+}
+
+.ui-root.gut-l .ui-back.gone {
+  transform: scale(0.9);
+}
+
+.ui-root.gut-l .ui-back svg {
+  width: 20px;
+  height: 20px;
+}
+
+.ui-root.gut-l .ui-back .ui-hlabel {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  margin-right: -0.12em;
+  color: rgba(236, 238, 240, 0.82);
+}
+
+/* subtitles keep to the picture between the gutters (clear of the gutter buttons) */
+.ui-root.gut-l .ui-subs {
+  left: var(--frame-left, 0px);
+}
+
+.ui-root.gut-r .ui-subs {
+  right: var(--frame-right, 0px);
+}
+
+.ui-root.gut-l .ui-subs,
+.ui-root.gut-r .ui-subs {
+  padding: 0 3vw;
+}
+
+@media (max-height: 500px) {
+  /* the side turn pills stand at mid-height in the gutters: the bottom pair keeps a little closer to the edge */
+  .ui-root.gut-r .ui-menu {
+    top: max(10px, calc(var(--sat) + 6px));
+  }
+
+  .ui-root.gut-r .ui-hud-br,
+  .ui-root.gut-l .ui-back {
+    bottom: max(10px, calc(var(--sab) + 4px));
+  }
+
+  .ui-root.gut-r .ui-hud-br {
+    gap: 8px;
+  }
+
+  .ui-root.gut-l .ui-hudclock {
+    top: max(14px, calc(var(--sat) + 10px));
+  }
+}

@@ -1,6 +1,6 @@
-# Testing on a real iPad
+# Testing on a real iPad (and phones)
 
-A checklist for the developer. Automated tests cover the logic, every ending route (headless) and an iPad-sized browser smoke test, but not real hardware: audio routing, Safari quirks, memory and touch feel only show on the device. Use headphones.
+A checklist for the developer. Section 8 covers phones in landscape. Automated tests cover the logic, every ending route (headless) and an iPad-sized browser smoke test, but not real hardware: audio routing, Safari quirks, memory and touch feel only show on the device. Use headphones.
 
 URL: https://849338615.github.io/Game1/ (add `?dev` for the jump tools)
 
@@ -69,4 +69,19 @@ The service worker (`vite-plugin-pwa`, auto-update, `skipWaiting` + `clientsClai
 - [ ] A saved night from the old version still continues. If the save no longer fits (a newer save version, or its view was removed), 继续 is simply not offered and 开始 starts a new night; there is no message.
 - [ ] Offline after one full play: the app opens and plays rooms already visited.
 
-Write down any problem with the iPad model, iPadOS version, the hour and view (with `?dev`, the dev overlay's jump panel shows them; toggle it with the DEV button or a three-finger tap) and a screenshot.
+## 8. Phones in landscape (iPhone, Android)
+The game is laid out for the iPad; on a phone (any screen under 500 px tall in landscape) the UI switches to compact sizes, the picture keeps its 4:3 shape with dark side bars, and the corner buttons move into the bars when they are wide enough. Test at least one small phone (iPhone SE, 667×375) and one with a Dynamic Island (iPhone 15 / Pro Max), plus an Android phone.
+- [ ] **iPhone Safari**: the title shows no 全屏 chip, only the hint 「在分享菜单里选“添加到主屏幕”，就能全屏玩」. Share → Add to Home Screen → the icon and the name 应到六人; opened from the Home Screen there are no Safari bars and no hint.
+- [ ] **Android Chrome**: the first tap on 开始 / 继续 goes full screen and the screen stays in landscape when the phone is turned (orientation lock); the 全屏 chip is shown before that. Installed from Chrome's menu (添加到主屏幕 / Install app) it opens full screen in landscape.
+- [ ] Portrait shows the rotate prompt; turning back to landscape (both directions, the notch on the left and on the right) restores the view.
+- [ ] Nothing sits under the notch / Dynamic Island, the rounded corners or the Home indicator: 菜单 at the top and 手电 / 手机 at the bottom of the right bar, the clock at the top and 返回 at the bottom of the left bar (on the iPhone SE, whose bars are narrow, they stay in the corners over the picture). Every button is easy to hit with a thumb.
+- [ ] Subtitles, chat banners and the choice buttons are readable and do not overlap the buttons; a four-option choice fits.
+- [ ] The opening title cards and the hour cards: the sentence line fits and reads easily.
+- [ ] The phone opens as a panel on the right: chat bubbles read without effort, the reply chips are big enough, notes (also the handwritten ones) are legible; 返回 in each app goes back up (there is no home bar); tapping the picture beside the panel closes it.
+- [ ] Documents: the 宿舍守则 opens at reading size; the smallest pencil lines (程露's notes, 许静's faint lines) and the 仃 in 「响仃了也不要下楼」 are readable without zooming on the iPhone SE. Scroll with a finger; pinch zooms smoothly and the text is sharp after the pinch; 整页 shows the whole sheet, 放大 returns. Pencil marks (tap a line), 对照 (pick a sample, read the verdict) and the page arrows / swipes on the duty log and the red notebook (page count 1 / 21) all work.
+- [ ] 照着写: the sheet fills the screen, the writing box is big enough to trace with a finger, 重写 works, and the name is accepted.
+- [ ] Settings: every control is reachable (the sheet scrolls if the screen is very short); 回到标题 and 返回 are in the top row.
+- [ ] The ending: heading, every line, the credits and 回到标题 fit without overlapping.
+- [ ] In Safari with the bars showing (not installed), nothing at the bottom is cut off by the toolbar.
+
+Write down any problem with the iPad or phone model, OS version, the hour and view (with `?dev`, the dev overlay's jump panel shows them; toggle it with the DEV button or a three-finger tap) and a screenshot.

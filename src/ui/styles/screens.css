@@ -508,3 +508,138 @@
   opacity: 0;
   transition: filter 2.4s ease-in, opacity 2.4s ease-in;
 }
+
+/* ================================================================ phones in landscape (short screens) */
+
+@media (max-height: 500px) {
+  /* title: a smaller name, the three buttons in a row, the notes in one compact foot */
+  .ui-title-main {
+    margin-top: -16vh;
+  }
+
+  .ui-title-name {
+    font-size: clamp(40px, 13vh, 58px);
+  }
+
+  .ui-title-sub {
+    margin-top: 2vh;
+    font-size: clamp(13px, 3.8vh, 16px);
+    letter-spacing: 0.7em;
+    padding-left: 0.7em;
+  }
+
+  .ui-title-buttons {
+    margin-top: 5vh;
+    flex-direction: row;
+    gap: 6px;
+  }
+
+  .ui-tbtn {
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 18px 0 calc(18px + 0.45em);
+    font-size: 17px;
+    letter-spacing: 0.45em;
+  }
+
+  .ui-tbtn.confirm {
+    padding-left: calc(18px + 0.12em);
+    letter-spacing: 0.12em;
+  }
+
+  .ui-title-foot {
+    bottom: max(10px, var(--sab));
+    gap: 6px;
+    padding: 0 max(16px, var(--sar)) 0 max(16px, var(--sal));
+  }
+
+  .ui-title-phones {
+    gap: 8px;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+  }
+
+  .ui-title-phones .ui-glyph {
+    width: 17px;
+    height: 17px;
+  }
+
+  .ui-title-extras {
+    gap: 8px;
+  }
+
+  .ui-chip {
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+  }
+
+  .ui-title-note {
+    max-width: 92vw;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: rgba(203, 207, 210, 0.5);
+  }
+
+  /* ending: the heading, eight lines, the credits and the button all inside 320 px */
+  .ui-ending {
+    padding: 0 max(20px, var(--sar)) 0 max(20px, var(--sal));
+  }
+
+  .ui-ending-heading {
+    font-size: clamp(32px, 10vh, 48px);
+    letter-spacing: 0.45em;
+    padding-left: 0.45em;
+  }
+
+  .ui-ending-lines {
+    max-width: min(760px, 88vw);
+    max-height: calc(100% - 96px - var(--sab));
+    margin-bottom: calc(40px + var(--sab));
+  }
+
+  .ui-ending-lines p {
+    margin: 0 0 0.3em;
+    font-size: clamp(13px, 4vh, 16px);
+    line-height: 1.6;
+    letter-spacing: 0.06em;
+  }
+
+  .ui-ending-credits {
+    gap: 0.9em;
+    padding-bottom: 48px;
+  }
+
+  .ui-ending-credits p {
+    padding: 0 0 0 0.2em;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-align: center;
+  }
+
+  .ui-ending-btn {
+    bottom: max(14px, calc(var(--sab) + 6px));
+    min-width: 150px;
+    min-height: 46px;
+    margin-left: -75px;
+    font-size: 15px;
+  }
+
+  /* trace: the sheet fills the screen under the prompt (Trace.tsx), the prompt and the button shrink */
+  .ui-trace {
+    gap: 8px;
+  }
+
+  .ui-trace-prompt {
+    font-size: 14px;
+    letter-spacing: 0.24em;
+  }
+
+  .ui-trace-clear {
+    min-height: 44px;
+    padding: 0 14px 0 calc(14px + 0.24em);
+    font-size: 14px;
+    letter-spacing: 0.24em;
+  }
+}

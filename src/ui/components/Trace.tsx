@@ -4,12 +4,13 @@
  * when the ink covers ≥ 55% of the glyph's pixels (both rasterised on small offscreen canvases); then the next.
  * With `fade` (writing from memory), the ink blurs and fades away over 2.4 s after the last character, then resolves.
  */
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { TraceState, UIActions } from '../types'
 import { fitBox } from '../logic/layout'
+import { isShortScreen } from '../logic/screen'
 import { fontStack } from '../logic/text'
 import { alphaMask, coverage, maskCount, maskPoints, shouldAccept, traceChars } from '../logic/trace'
-import { useViewport } from '../hooks'
+import { readSafeAreas, useViewport } from '../hooks'
 import { uiDebug, warnOnce } from '../store'
 
 interface Props {
@@ -96,8 +97,17 @@ export function Trace({ state, actions }: Props) {
   } | null>(null)
 
   const dpr = Math.min(2, Math.max(1, typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1))
-  const sheet = fitBox(vp.w - 56, vp.h - 150, 1.46, 1100)
-  const box = Math.floor(Math.min(sheet.h * 0.74, sheet.w * 0.47))
+  // phones in landscape: the sheet takes the whole screen below the prompt, so the writing box is as big as a finger
+  // needs (about 250 px); the ledger bands keep the iPad's proportions (--u from the shorter side)
+  const short = isShortScreen(vp.h)
+  const sheet = useMemo(() => {
+    if (!short) return fitBox(vp.w - 56, vp.h - 150, 1.46, 1100)
+    const sa = readSafeAreas()
+    const side = Math.max(12, sa.left, sa.right)
+    return { w: Math.floor(Math.min(1100, vp.w - side * 2)), h: Math.floor(vp.h - 46 - Math.max(8, sa.top) - Math.max(8, sa.bottom)) }
+  }, [vp.w, vp.h, short])
+  const unit = short ? Math.min(sheet.w, sheet.h * 1.46) / 100 : sheet.w / 100
+  const box = Math.floor(short ? Math.min(sheet.h * 0.8, sheet.w * 0.48) : Math.min(sheet.h * 0.74, sheet.w * 0.47))
 
   // nothing to write: finish at once
   useEffect(() => {
@@ -285,7 +295,7 @@ export function Trace({ state, actions }: Props) {
   return (
     <div class={`ui-trace${leaving ? ' leaving' : ''}${fading ? ' fading' : ''}`} role="dialog" data-ui="trace" data-fading={fading ? '1' : undefined}>
       <p class="ui-trace-prompt">{state.prompt ?? t('trace.prompt')}</p>
-      <div class="ui-trace-sheet" style={{ width: `${sheet.w}px`, height: `${sheet.h}px`, '--u': `${sheet.w / 100}px` }}>
+      <div class="ui-trace-sheet" style={{ width: `${sheet.w}px`, height: `${sheet.h}px`, '--u': `${unit}px` }}>
         <div class="ui-trace-ledger">
           <div class="ui-trace-head" />
           <div class="ui-trace-rows" />

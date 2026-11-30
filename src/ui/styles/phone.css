@@ -34,6 +34,9 @@
 .ui-phone-device {
   --ph-h: min(calc(var(--app-h, 100vh) - 56px - var(--sat) - var(--sab)), 780px);
   --pu: calc(var(--ph-h) / 62);
+  /* status bar and home bar heights (the phone panel on short screens sets its own) */
+  --ps-h: calc(var(--pu) * 3.1);
+  --ph-hb: max(44px, calc(var(--pu) * 2.6));
   position: absolute;
   top: 50%;
   right: calc(max(var(--sar), 20px) + 7vw);
@@ -110,7 +113,7 @@
   position: relative;
   z-index: 4;
   flex: none;
-  height: calc(var(--pu) * 3.1);
+  height: var(--ps-h);
   padding: 0 calc(var(--pu) * 1.8);
   display: flex;
   align-items: center;
@@ -192,8 +195,8 @@
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
-  margin-top: calc(var(--pu) * -3.1);
-  padding-top: calc(var(--pu) * 3.1);
+  margin-top: calc(var(--ps-h) * -1);
+  padding-top: var(--ps-h);
   display: flex;
   flex-direction: column;
 }
@@ -204,7 +207,7 @@
   right: 0;
   bottom: 0;
   z-index: 9;
-  height: max(44px, calc(var(--pu) * 2.6));
+  height: var(--ph-hb);
   display: grid;
   place-items: center;
   background: transparent;
@@ -350,8 +353,8 @@
   inset: 0;
   display: flex;
   flex-direction: column;
-  padding-top: calc(var(--pu) * 3.1);
-  padding-bottom: max(44px, calc(var(--pu) * 2.6));
+  padding-top: var(--ps-h);
+  padding-bottom: var(--ph-hb);
   background: #0f1113;
   animation: ui-ph-in 0.22s ease-out both;
 }
@@ -1033,4 +1036,235 @@ button.ui-ph-title.tappable::after {
   line-height: 1.6;
   color: rgba(227, 230, 232, 0.66);
   text-align: center;
+}
+
+/* ================================================================ phones in landscape (short screens)
+
+   The device frame scaled to a 320–430 px tall screen would print chat at 6–8 px. Instead the phone becomes a
+   full-height panel on the right (its screen only, a thin bezel on the left), sized in px: chat bubbles 13 px, reply
+   chips 44 px tall, notes 13 px (handwritten ones larger). The home bar is dropped (every app's 返回 goes back up) and
+   so is the decorative message input. --ph-panel-w is the screen's width without the right safe area. */
+
+@media (max-height: 500px) {
+  .ui-layers {
+    --ph-panel-w: min(420px, 56vw);
+  }
+
+  .ui-phone-device {
+    --pu: 10.8px;
+    --ps-h: 26px;
+    --ph-hb: 0px;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: calc(var(--ph-panel-w) + var(--sar) + 6px);
+    height: auto;
+    margin-top: 0;
+    padding: max(6px, var(--sat)) var(--sar) max(6px, var(--sab)) 6px;
+    border-radius: 20px 0 0 20px;
+    box-shadow: -20px 0 60px rgba(0, 0, 0, 0.6), 0 0 0 1px #2b2e33, inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    transform: translateX(calc(100% + 40px));
+  }
+
+  .ui-phone-device::before,
+  .ui-phone-device::after,
+  .ui-phone-cam,
+  .ui-phone-homebar,
+  .ui-convo-input {
+    display: none;
+  }
+
+  .ui-phone-screen {
+    border-radius: 15px;
+    font-size: 13px;
+  }
+
+  .ui-phone-status {
+    padding: 0 14px;
+    font-size: 11px;
+  }
+
+  .ui-ps-pct,
+  .ui-ps-noservice {
+    font-size: 11px;
+  }
+
+  .ui-phone-app {
+    padding-bottom: 0;
+  }
+
+  .ui-phone-header {
+    height: 46px;
+  }
+
+  .ui-ph-back {
+    font-size: 13px;
+  }
+
+  button.ui-ph-title.tappable {
+    align-self: stretch;
+  }
+
+  .ui-ph-title {
+    font-size: 14px;
+  }
+
+  /* home: clock and the three apps in 320 px */
+  .ui-phone-home {
+    padding: 34px 18px 20px;
+  }
+
+  .ui-home-time {
+    font-size: 48px;
+  }
+
+  .ui-home-date {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+
+  .ui-home-apps {
+    padding: 12px 6px;
+    gap: 8px;
+  }
+
+  .ui-app-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 13px;
+  }
+
+  .ui-app-label {
+    font-size: 12px;
+  }
+
+  .ui-badge {
+    min-width: 17px;
+    height: 17px;
+    padding: 0 5px;
+    font-size: 11px;
+    line-height: 17px;
+  }
+
+  /* chat */
+  .ui-thread {
+    min-height: 60px;
+    padding: 8px 14px;
+  }
+
+  .ui-thread-name {
+    font-size: 14px;
+  }
+
+  .ui-thread-preview {
+    font-size: 12px;
+  }
+
+  .ui-thread-time,
+  .ui-msg-time,
+  .ui-msg-name,
+  .ui-msg-system {
+    font-size: 11px;
+  }
+
+  .ui-bubble {
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+
+  .ui-convo {
+    padding: 8px 12px 12px;
+  }
+
+  .ui-chat-img img {
+    max-width: 150px;
+    max-height: 120px;
+  }
+
+  .ui-chips {
+    gap: 6px;
+    padding: 6px 10px;
+  }
+
+  .ui-chip-reply {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 22px;
+    font-size: 14px;
+  }
+
+  /* notes */
+  .ui-note-row {
+    min-height: 56px;
+    padding: 8px 16px;
+  }
+
+  .ui-note-title {
+    font-size: 14px;
+  }
+
+  .ui-note-preview {
+    font-size: 12px;
+  }
+
+  .ui-note-section {
+    padding: 12px 16px 4px;
+    font-size: 11px;
+  }
+
+  .ui-note-page {
+    padding: 12px 18px 24px;
+  }
+
+  .ui-note-page h3 {
+    font-size: 16px;
+  }
+
+  .ui-note-text {
+    --nl: 24px;
+    font-size: 13.5px;
+    line-height: var(--nl);
+    background-image: linear-gradient(to bottom, transparent calc(var(--nl) - 1px), rgba(255, 255, 255, 0.06) calc(var(--nl) - 1px));
+    background-size: 100% var(--nl);
+  }
+
+  .ui-note-text.hand {
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  /* torch and the incoming call */
+  .ui-torch-btn {
+    width: 104px;
+    height: 104px;
+  }
+
+  .ui-phone-call {
+    padding-top: 36px;
+  }
+
+  .ui-call-avatar {
+    margin-top: 34px;
+    width: 76px;
+    height: 76px;
+  }
+
+  .ui-sheet-title,
+  .ui-member,
+  .ui-profile-lines p {
+    font-size: 13px;
+  }
+
+  /* notifications while the phone is open move to the room on its left, off the panel's header */
+  .ui-phone-layer.open:not(.covered) ~ .ui-banners {
+    left: max(10px, var(--sal));
+    margin-left: 0;
+    width: min(440px, calc(100vw - var(--ph-panel-w) - var(--sar) - 26px - max(10px, var(--sal))));
+  }
+
+  /* a subtitle said while the phone is open keeps to the room on its left */
+  .ui-phone-layer.open:not(.covered) ~ .ui-subs {
+    right: calc(var(--ph-panel-w) + var(--sar) + 18px);
+    padding: 0 3vw 0 max(3vw, calc(var(--sal) + 8px));
+  }
 }

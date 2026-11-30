@@ -7,6 +7,13 @@
  * `at` are placed absolutely on the sheet (out of the fitted flow) and `fx` adds paper effects (tape, smear, offset
  * print, emboss, pencil). With handwriting samples in hand (ctx.samples), 对照 turns block taps into comparisons:
  * pick a sample, read the verdict under the block (ctx.onCompare reports it).
+ *
+ * Phones in landscape (short screens) read in a different mode: the whole page would print the text at 6–9 px, so the
+ * sheet is laid out at its reading size (logic/screen.ts readingLayout: the smallest hand ≥ 11 px, about the screen's
+ * width) in a scroller, one page at a time. Pinch zooms between the whole page and 2.5x; the 整页 / 放大 button switches
+ * between the whole page and the reading size; the page arrows and the page count move into the bottom bar. Marks,
+ * 对照 and swipes between pages work as on the iPad (a sideways swipe turns the page unless the sheet is wider than
+ * the screen, when it pans).
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { CSSProperties } from 'preact'
@@ -18,6 +25,7 @@ import { IconBack, IconNext, IconPencil, PencilRing } from '../icons'
 import { canCompare, compareVerdict, verdictsFor, type VerdictLine } from '../logic/compare'
 import { absPlacement, classifyRelease, fitBox, fxClasses, pageMounted, paperAspect, paperMaxW } from '../logic/layout'
 import { isMark, markKey, nextMark, type Mark } from '../logic/marks'
+import { clampZoomW, isShortScreen, readingLayout } from '../logic/screen'
 import { fontStack, num, safeColor } from '../logic/text'
 import { useViewport } from '../hooks'
 import { warnOnce } from '../store'
@@ -33,6 +41,8 @@ const BASE_FS: Record<string, number> = {
 }
 
 const MARK_HAND = 'LXGWWenKai'
+/** reading mode (phones): clear space around the sheet inside the scroller (px) */
+const READ_PAD = 10
 
 export function blockKey(doc: Doc, page: number, index: number, b: DocBlock): string {
   return b.id ?? `${doc.id}:${page}:${index}`
@@ -75,6 +85,16 @@ export function DocReader({ state, actions }: Props) {
     return m
   })
 
+  // phone reading mode: the scroller's size, the zoom (paper width; null = the reading size), a pinch in progress
+  const reading = isShortScreen(vp.h)
+  const scroller = useRef<HTMLDivElement>(null)
+  const slot = useRef<HTMLDivElement>(null)
+  const [stage, setStage] = useState<{ w: number; h: number } | null>(null)
+  const [zoomW, setZoomW] = useState<number | null>(null)
+  const pinch = useRef<{ d0: number; w0: number; fx: number; fy: number; mx: number; my: number; s: number } | null>(null)
+  /** after a zoom: keep this slot point (px at the new size) under this client point */
+  const anchor = useRef<{ fx: number; fy: number; mx: number; my: number } | null>(null)
+
   const lit = !!ctx.lit
   const evaluate = (c?: DocBlock['when']) => (ctx.evaluate ? ctx.evaluate(c) : true)
   const hasMarkable = useMemo(() => pages.some(pg => pg.blocks?.some(b => b.markable)), [doc])
@@ -87,13 +107,130 @@ export function DocReader({ state, actions }: Props) {
   }, [doc])
 
   // ---------------------------------------------------------------- layout
-  const sideRoom = multi ? 76 : 28
-  const availW = vp.w - sideRoom * 2
-  const availH = vp.h - 64 - 96
   const aspect = paperAspect(doc.paper)
-  const { w, h } = fitBox(availW, availH, aspect, paperMaxW(doc.paper))
+  /** the smallest block size on the document (the reading size makes it legible) */
+  const minSize = useMemo(() => {
+    let m = 1
+    for (const pg of pages) for (const b of pg.blocks ?? []) m = Math.min(m, num(b.size, 1, 0.3, 4))
+    return m
+  }, [doc])
+  const rl = reading
+    ? readingLayout({
+      stageW: stage?.w ?? vp.w - 24,
+      stageH: stage?.h ?? vp.h - 70,
+      aspect,
+      maxW: paperMaxW(doc.paper),
+      baseFs: BASE_FS[doc.paper] ?? 3.4,
+      minSize,
+      pad: READ_PAD,
+    })
+    : null
+  let w: number
+  let h: number
+  if (rl) {
+    w = clampZoomW(zoomW ?? rl.read.w, rl)
+    h = Math.floor(w / aspect)
+  } else {
+    const sideRoom = multi ? 76 : 28
+    const fitted = fitBox(vp.w - sideRoom * 2, vp.h - 64 - 96, aspect, paperMaxW(doc.paper))
+    w = fitted.w
+    h = fitted.h
+  }
   // neighbouring pages wait just off-screen and slide in with the swipe
   const gap = Math.round(Math.max(w * 0.14 + 40, (vp.w - w) / 2 + 24))
+  // reading mode: the scrolled canvas (at least the stage) and the sheet's place on it
+  const stageW = stage?.w ?? vp.w
+  const stageH = stage?.h ?? vp.h
+  const canvasW = Math.max(stageW, w + READ_PAD * 2)
+  const canvasH = Math.max(stageH, h + READ_PAD * 2)
+  const slotX = Math.round((canvasW - w) / 2)
+  const slotY = Math.round(Math.max(READ_PAD, (canvasH - h) / 2))
+  /** the sheet is wider than the stage: sideways drags pan instead of turning the page */
+  const pans = !!rl && w + READ_PAD * 2 > stageW + 1
+  const zoomable = !!rl && rl.page.w < rl.read.w
+  const zoomedOut = !!rl && w < rl.read.w * 0.98
+
+  // measure the scroller (reading mode)
+  useLayoutEffect(() => {
+    const el = scroller.current
+    if (!reading || !el) return
+    const measure = () => {
+      const r = el.getBoundingClientRect()
+      const n = { w: Math.round(r.width), h: Math.round(r.height) }
+      setStage(o => (o && o.w === n.w && o.h === n.h ? o : n))
+    }
+    measure()
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
+    ro?.observe(el)
+    return () => ro?.disconnect()
+  }, [reading])
+
+  // after a zoom, keep the pinched point where the fingers were; on a new page start at its top
+  useLayoutEffect(() => {
+    const el = scroller.current
+    const a = anchor.current
+    if (!reading || !el || !a) return
+    anchor.current = null
+    const r = el.getBoundingClientRect()
+    el.scrollLeft = Math.max(0, slotX + a.fx - (a.mx - r.left))
+    el.scrollTop = Math.max(0, slotY + a.fy - (a.my - r.top))
+  }, [w, reading])
+  useLayoutEffect(() => {
+    const el = scroller.current
+    if (!reading || !el) return
+    el.scrollTop = 0
+    el.scrollLeft = Math.max(0, (el.scrollWidth - el.clientWidth) / 2)
+  }, [page, reading])
+
+  /** 整页 / 放大: the whole page, or back to the reading size (centred on the middle of what is on screen) */
+  const toggleZoom = () => {
+    if (!rl) return
+    const el = scroller.current
+    const next = zoomedOut ? rl.read.w : rl.page.w
+    if (el) {
+      const r = el.getBoundingClientRect()
+      const k = next / w
+      const cx = el.scrollLeft + el.clientWidth / 2 - slotX
+      const cy = zoomedOut ? 0 : el.scrollTop + el.clientHeight / 2 - slotY
+      anchor.current = { fx: cx * k, fy: cy * k, mx: r.left + el.clientWidth / 2, my: zoomedOut ? r.top + READ_PAD : r.top + el.clientHeight / 2 }
+    }
+    setZoomW(next)
+  }
+
+  // pinch: scale the sheet with a transform while the fingers move, lay it out at the new size when they lift
+  const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY)
+  const onTouchStart = (e: TouchEvent) => {
+    if (!rl || e.touches.length !== 2 || closing) return
+    const sl = slot.current
+    if (!sl) return
+    drag.current = null
+    const r = sl.getBoundingClientRect()
+    const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2
+    const my = (e.touches[0].clientY + e.touches[1].clientY) / 2
+    pinch.current = { d0: Math.max(1, dist(e.touches)), w0: w, fx: mx - r.left, fy: my - r.top, mx, my, s: 1 }
+    sl.style.transformOrigin = `${mx - r.left}px ${my - r.top}px`
+  }
+  const onTouchMove = (e: TouchEvent) => {
+    const p = pinch.current
+    const sl = slot.current
+    if (!p || !sl || !rl || e.touches.length < 2) return
+    if (e.cancelable) e.preventDefault()
+    p.s = clampZoomW(p.w0 * (dist(e.touches) / p.d0), rl) / p.w0
+    sl.style.transform = `scale(${p.s})`
+  }
+  const onTouchEnd = (e: TouchEvent) => {
+    const p = pinch.current
+    if (!p || e.touches.length >= 2) return
+    pinch.current = null
+    drag.current = null
+    const sl = slot.current
+    if (sl) { sl.style.transform = ''; sl.style.transformOrigin = '' }
+    if (Math.abs(p.s - 1) < 0.02) return
+    const nw = Math.round(p.w0 * p.s)
+    const k = nw / p.w0
+    anchor.current = { fx: p.fx * k, fy: p.fy * k, mx: p.mx, my: p.my }
+    setZoomW(nw)
+  }
 
   const close = () => {
     if (picking) { setPicking(null); return }
@@ -116,7 +253,7 @@ export function DocReader({ state, actions }: Props) {
 
   const placeTrack = (dx: number, animate: boolean) => {
     const el = track.current
-    if (!el) return
+    if (!el || reading) return
     el.style.transition = animate ? 'transform .34s cubic-bezier(.2,.8,.2,1)' : 'none'
     el.style.transform = `translate3d(${-page * (w + gap) + dx}px,0,0)`
   }
@@ -136,7 +273,7 @@ export function DocReader({ state, actions }: Props) {
 
   // ---------------------------------------------------------------- pointer: tap / swipe
   const onDown = (e: PointerEvent) => {
-    if (!e.isPrimary || closing) return
+    if (!e.isPrimary || closing || pinch.current) return
     const target = e.target as Element | null
     if (target?.closest('button')) return
     drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, horiz: null, onPaper: !!target?.closest('.ui-paper'), target }
@@ -201,9 +338,35 @@ export function DocReader({ state, actions }: Props) {
   }
   const verdictLabel = (v: VerdictLine) => `${v.title}：${t(v.verdict === 'same' ? 'compare.same' : 'compare.diff')}`
 
+  const paperFor = (pg: (typeof pages)[number], pi: number) => (
+    <Paper
+      doc={doc}
+      pageIndex={pi}
+      blocks={pg.blocks ?? []}
+      image={pg.image}
+      w={w}
+      h={h}
+      lit={lit}
+      evaluate={evaluate}
+      hands={ctx.hands ?? {}}
+      marks={marks}
+      margin={hasMarkable}
+      markLabel={(m: Mark) => t(markKey(m))}
+      active={pi === page}
+      fits={fits.current}
+      verdicts={(id, hand) => verdictsFor(id, hand, made, samples).map(verdictLabel)}
+    />
+  )
+  const pageArrows = multi ? (
+    <>
+      <button class="ui-doc-arrow prev" data-ui="doc-prev" disabled={page === 0} aria-label="" onClick={tapBtn(() => go(-1))}><IconBack /></button>
+      <button class="ui-doc-arrow next" data-ui="doc-next" disabled={page === pages.length - 1} aria-label="" onClick={tapBtn(() => go(1))}><IconNext /></button>
+    </>
+  ) : null
+
   return (
     <div
-      class={`ui-doc${closing ? ' closing' : ''}${comparing ? ' comparing' : ''}`}
+      class={`ui-doc${closing ? ' closing' : ''}${comparing ? ' comparing' : ''}${reading ? ' reading' : ''}`}
       role="dialog"
       aria-label={doc.title}
       data-ui="doc"
@@ -214,51 +377,62 @@ export function DocReader({ state, actions }: Props) {
       onPointerUp={onUp}
       onPointerCancel={onCancel}
     >
-      <div class="ui-doc-stage">
-        <div class="ui-doc-track" ref={track} style={{ width: `${w}px`, height: `${h}px` }}>
-          {pages.map((pg, pi) => (
-            <div key={pi} class="ui-doc-slot" data-page={pi} style={{ left: `${pi * (w + gap)}px`, width: `${w}px`, height: `${h}px` }}>
-              {pageMounted(pi, page) ? (
-                <Paper
-                  doc={doc}
-                  pageIndex={pi}
-                  blocks={pg.blocks ?? []}
-                  image={pg.image}
-                  w={w}
-                  h={h}
-                  lit={lit}
-                  evaluate={evaluate}
-                  hands={ctx.hands ?? {}}
-                  marks={marks}
-                  margin={hasMarkable}
-                  markLabel={(m: Mark) => t(markKey(m))}
-                  active={pi === page}
-                  fits={fits.current}
-                  verdicts={(id, hand) => verdictsFor(id, hand, made, samples).map(verdictLabel)}
-                />
-              ) : null}
+      {reading ? (
+        <div
+          class={`ui-doc-scroll${pans ? ' pans' : ''}`}
+          ref={scroller}
+          data-scroll
+          data-ui="doc-scroll"
+          onTouchStart={onTouchStart}
+          onTouchMove={onTouchMove}
+          onTouchEnd={onTouchEnd}
+          onTouchCancel={onTouchEnd}
+        >
+          <div class="ui-doc-canvas" style={{ width: `${canvasW}px`, height: `${canvasH}px` }}>
+            <div key={page} ref={slot} class="ui-doc-slot reading" data-page={page} style={{ left: `${slotX}px`, top: `${slotY}px`, width: `${w}px`, height: `${h}px` }}>
+              {paperFor(pages[page] ?? { blocks: [] }, page)}
             </div>
-          ))}
+          </div>
         </div>
-      </div>
-      {multi ? (
-        <>
-          <button class="ui-doc-arrow prev" data-ui="doc-prev" disabled={page === 0} aria-label="" onClick={tapBtn(() => go(-1))}><IconBack /></button>
-          <button class="ui-doc-arrow next" data-ui="doc-next" disabled={page === pages.length - 1} aria-label="" onClick={tapBtn(() => go(1))}><IconNext /></button>
-        </>
-      ) : null}
+      ) : (
+        <div class="ui-doc-stage">
+          <div class="ui-doc-track" ref={track} style={{ width: `${w}px`, height: `${h}px` }}>
+            {pages.map((pg, pi) => (
+              <div key={pi} class="ui-doc-slot" data-page={pi} style={{ left: `${pi * (w + gap)}px`, width: `${w}px`, height: `${h}px` }}>
+                {pageMounted(pi, page) ? paperFor(pg, pi) : null}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      {!reading ? pageArrows : null}
       <div class="ui-doc-bar">
         <div class="ui-doc-hint">
           {showCompare ? (
             <button class={`ui-compare-toggle${comparing ? ' on' : ''}`} data-ui="compare-toggle" aria-pressed={comparing}
               onClick={tapBtn(() => { setComparing(c => !c); setPicking(null) })}>{t('compare.toggle')}</button>
           ) : null}
-          {pageHasMarkable && !comparing ? <><IconPencil class="ui-glyph" />{t('doc.mark')}</> : null}
+          {zoomable ? (
+            <button class="ui-compare-toggle ui-doc-zoom" data-ui="doc-zoom" data-zoom={zoomedOut ? 'page' : 'read'}
+              onClick={tapBtn(toggleZoom)}>{t(zoomedOut ? 'doc.zoomIn' : 'doc.wholePage')}</button>
+          ) : null}
+          {pageHasMarkable && !comparing ? <span class="ui-doc-hint-text"><IconPencil class="ui-glyph" />{t('doc.mark')}</span> : null}
         </div>
         <button class="ui-doc-close" data-ui="doc-close" onClick={tapBtn(close)}>{t('doc.close')}</button>
-        <div class="ui-doc-dots">
-          {multi ? pages.map((_, i) => <i key={i} class={i === page ? 'on' : ''} />) : null}
-        </div>
+        {reading ? (
+          <div class="ui-doc-pager">
+            {pageArrows}
+            {multi ? (
+              pages.length > 6
+                ? <span class="ui-doc-count" data-ui="doc-count">{page + 1} / {pages.length}</span>
+                : <span class="ui-doc-dots">{pages.map((_, i) => <i key={i} class={i === page ? 'on' : ''} />)}</span>
+            ) : null}
+          </div>
+        ) : (
+          <div class="ui-doc-dots">
+            {multi ? pages.map((_, i) => <i key={i} class={i === page ? 'on' : ''} />) : null}
+          </div>
+        )}
       </div>
       {picking ? (
         <div class="ui-compare-sheet" data-ui="compare-sheet"
