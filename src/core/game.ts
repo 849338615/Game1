@@ -976,7 +976,8 @@ export class Game implements StoryHost {
     // markers are always drawn; the setting only chooses how much (full: every badge; subtle: navigation, and hotspot
     // badges on arrival or after a tap on nothing)
     safely(() => this.renderer.setHintLevel?.(this.settings.hints ? 'full' : 'subtle'))
-    if (!cur || !this.running) {
+    // no markers while a cutscene or the ending holds the input (a goto inside it must not bring them back)
+    if (!cur || !this.running || this.cutsceneBlocked || this.endingActive) {
       safely(() => this.renderer.setHints(false, []))
       return
     }
@@ -1474,8 +1475,13 @@ export class Game implements StoryHost {
   // ================================================================ ActionHost
 
   setInputBlocked(blocked: boolean): void {
+    const was = this.cutsceneBlocked
     this.cutsceneBlocked = blocked
     safely(() => this.ui.setInputBlocked(blocked), this.warn, 'ui.setInputBlocked')
+    // the markers say what a tap does: none while a cutscene holds the input (the ending's door, coda and rules sheet,
+    // the jump scares); they come back with the input
+    if (blocked && !was) safely(() => this.renderer.setHints(false, []), this.warn, 'renderer.setHints')
+    else if (!blocked && was) this.updateHints()
     if (blocked && this.pointer) {
       const p = this.pointer
       this.endPointer(p)
