@@ -4,32 +4,38 @@ A first-person, point-and-click Chinese horror game for iPad, in Simplified Chin
 
 **Play:** https://849338615.github.io/Game1/ (on an iPad: Share → Add to Home Screen, then open it from the Home Screen for full screen). Headphones are strongly recommended.
 
-On the night of 大寒, 周宁 lies awake in room 302 of Building 7, the old girls' dorm, the winter before it is torn down. At 23:00 the 宿管 calls the roll over the PA. Five girls live in 302. Six voices answer 到. Between 23:00 and 05:30 the building replays a night from 1999, hour by hour. Three endings, plus a loop night that remembers what you learned. 60–90 minutes. No game over, three earned jump scares (they can be switched off), a great deal of silence.
+On the night of 大寒, 周宁 lies awake in room 302 of Building 7, the old girls' dorm, the winter before it is torn down. At 23:00 the 宿管 calls the roll over the PA. Five girls live in 302. Six voices answer 到. Between 23:00 and 05:30 the building replays a night from 1999, hour by hour. Three endings (the second in two variants), plus a loop night that remembers what you learned. 60–90 minutes for a first night, 25–40 for a loop night. No game over, three earned jump scares (they can be switched off), a great deal of silence.
+
+## How to play
+
+A new night opens with a few black title cards (tap to move on after a second) and starts at 22:50 in room 302. Look around, read the 宿舍守则 and everything else you find, and keep an eye on the phone: the group chat, the teacher's messages and your notes (备忘录) carry half the clues. Time moves as you act (each walk, close-up and idle minute), and each hour the building asks something of you: answer the roll, be in bed for the check, decide whether to open a door or answer a voice. Some of the rules are true and some were planted; the pencil marks (真 / 假 / ？) and the handwriting comparison (对照) in the document reader help you sort them. What you do decides who is counted at 05:30. You cannot die and there is no game over. Ending 3 sends you into a loop night that keeps what you learned (pencil notes, skips through hours you already solved).
 
 ## Controls
 
 | Do | How |
 |---|---|
 | Look at / use something | Tap it |
-| Turn left / right | Tap the left or right edge of the screen |
-| Turn around | Tap the bottom-centre strip |
-| Leave a close-up | The back arrow at the bottom centre |
-| Flashlight | The button bottom right (or the phone's flashlight app). Drag to move the beam |
-| Phone (chat, notes, flashlight) | The phone button bottom right |
+| Turn left / right | Tap the left or right edge of the screen (the arrow markers at mid-height) |
+| Turn around | Tap the 转身 pill at the bottom centre |
+| Walk somewhere | Tap the marker on a doorway, corridor or stair (前进, 上楼, 下楼, 开门 …) |
+| Leave a close-up | The 返回 button at the bottom centre |
+| Flashlight | The 手电 button bottom right (or 手电筒 in the phone). Drag a finger to move the beam |
+| Phone (chat, notes, flashlight) | The 手机 button bottom right |
+| Read a document | Tap it to open; 用铅笔标记 marks a line 真 / 假 / ？, 对照 compares handwriting, 放下 closes it |
 | Answer a roll call / make a choice | Tap one of the buttons when they appear. Staying silent is also a choice |
-| Settings | The menu button, top right: volumes, subtitles, jump scares (惊吓镜头), show interactive areas (显示可互动区域), motion parallax, quality, full screen, back to title |
+| Settings | The 菜单 button, top right: five volume sliders, subtitles (字幕), jump scares (惊吓镜头), interaction hints (常显互动提示: on = every marker always; off = navigation markers, object badges only on arriving or after a tap on empty space), motion parallax (体感视差), quality (画质: 自动 / 高 / 中 / 低), full screen, back to title (回到标题) |
 
 The game saves on its own. 继续 on the title screen continues the night where you left it.
 
 ## Dev mode
 
-Add `?dev` to the URL (`…/Game1/?dev`). It installs `window.__dorm7` (state, flags, clock, jump to any view or hour, tap emulation) and a dev overlay (toggle with the backtick key on a keyboard):
+Add `?dev` to the URL (`…/Game1/?dev`, or `http://localhost:5173/?dev`). It installs `window.__dorm7` (state, flags, clock, jump to any view or hour, tap emulation; see `src/core/devhooks.ts`) and a dev overlay in English. Toggle it with the small DEV button at the top left, a three-finger tap on the iPad, or the backtick key on a keyboard:
 
 - **jump**: any location, view or hour
 - **flags**: read and set story flags
 - **hotspots**: draw and edit hotspot / exit areas over the real picture, copy them as JSON
 - **radar**: the 3D audio sources around the listener
-- **assets**: which assets are real or placeholder
+- **assets**: which assets are real or placeholder, plus renderer stats (fps, textures, texture MB, videos, quality)
 
 Production players never download the dev chunk.
 
@@ -47,6 +53,8 @@ npm run deploy         # build and publish dist/ to the gh-pages branch (GitHub 
 node tests/e2e/smoke.mjs   # Playwright iPad smoke test against the dev server and the production build
 ```
 
+`node tests/e2e/smoke.mjs` builds into `dist/` and starts its own servers on ports 5310 and 5311. To test servers that are already running instead (and leave `dist/` alone), pass `SMOKE_DEV_URL=… SMOKE_PROD_URL=…`; `--dev` / `--prod` run one half. The production run's screenshots go to `docs/screenshots/`. `npm run deploy` needs push access to the repository; GitHub Pages serves the `gh-pages` branch.
+
 ## How it is built
 
 - `src/`: the engine. TypeScript, Preact UI, WebGL2 compositor (cover-fit 4:3 stills, depth parallax, a dark layer revealed by the flashlight, region loops, procedural snow / dust / steam / frost / tube light, CCTV), a Web Audio engine (HRTF 3D sources, occlusion, ducking, voice lines with subtitles), and a data-driven story engine (triggers, conditions, actions, timers, the beats clock).
@@ -58,7 +66,9 @@ node tests/e2e/smoke.mjs   # Playwright iPad smoke test against the dev server a
 
 Stills, depth maps, video clips, sounds and voice lines were generated once and are recorded in `assets/manifest/{images,video,audio}.json` (prompt, model, creation id). The raw files live in `assets/src/assets/` (git-ignored); the game files in `public/assets/` are committed.
 
-`npm run assets:build` turns raw files into game files: WebP 2048×1536 stills, H.264 clips, normalised AAC audio. It also builds the derived files from existing raws only: retimed, trimmed, graded and seam-blended loops, close-up crops (`assets/crops.json`, `npm run assets:crops`), retouched stills and clips (`scripts/lib/retouch.ts`), composite variants, footsteps cut from longer recordings, and voice pre-rolls. It is incremental: a second run rebuilds nothing. See `docs/ASSET_CONVENTIONS.md`.
+`npm run assets:build` turns raw files into game files: WebP 2048×1536 stills, H.264 clips, normalised AAC audio. It also builds the derived files from existing raws only: retimed, trimmed, graded and seam-blended loops, close-up crops (`assets/crops.json`, `npm run assets:crops`), retouched stills and clips (`scripts/lib/retouch.ts`), composite variants, footsteps cut from longer recordings, and voice pre-rolls. It is incremental: a second run rebuilds nothing. See `docs/ASSET_CONVENTIONS.md`. `npm run assets:check -- --release` must pass before a deploy. Generation is finished: fixes are made by processing existing files (ffmpeg, sharp), never by generating new ones.
+
+On the device, the service worker precaches the app shell and fonts and caches media on first use, in caches named after a hash of `public/assets`: a deploy that changes any media file gets fresh media caches, and the old ones are deleted on the next launch (`src/core/mediaCache.ts`).
 
 ## Credits
 
