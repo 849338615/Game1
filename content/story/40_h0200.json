@@ -875,6 +875,17 @@
       "cutscene": true,
       "actions": [
         {
+          "do": "if",
+          "when": {
+            "any": [
+              {"flag": "key_4f", "eq": "taken"},
+              {"flag": "frontdoor_0200", "eq": "answered"},
+              {"flag": "frontdoor_0200", "eq": "silent"}
+            ]
+          },
+          "then": [{"do": "set", "flag": "mem_0200", "value": true}]
+        },
+        {
           "do": "set",
           "flag": "knock_below",
           "value": false

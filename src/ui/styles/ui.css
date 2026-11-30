@@ -225,7 +225,9 @@
   line-height: 1.6;
   letter-spacing: 0.06em;
   color: #e7e9eb;
-  text-shadow: 0 0 2px #000, 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 20px rgba(0, 0, 0, 0.75);
+  /* a tight dark halo as well as the soft one: lines said over bright stills (the snow at the porch, the dawn hall
+     tiles) stay readable without a backing box */
+  text-shadow: 0 0 2px #000, 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.8), 0 0 24px rgba(0, 0, 0, 0.6);
   animation: ui-fade-in 0.45s ease-out both;
   transition: opacity 0.45s ease;
 }

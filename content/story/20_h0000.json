@@ -440,7 +440,10 @@
       "on": "condition",
       "when": {"all": [{"hour": {"eq": "00:00"}}, {"timer": "chapter", "gte": 840}]},
       "cutscene": true,
-      "actions": [{"do": "run", "seq": "hc_0100"}]
+      "actions": [
+        {"do": "if", "when": {"flag": "loop3f_broken"}, "then": [{"do": "set", "flag": "mem_0000", "value": true}]},
+        {"do": "run", "seq": "hc_0100"}
+      ]
     }
   ],
   "sequences": {

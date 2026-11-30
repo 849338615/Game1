@@ -332,6 +332,11 @@
         },
         {"do": "set", "flag": "phone_ringing", "value": false},
         {"do": "stopSound", "sound": "EL_PHONE_BELL_OLD", "fade": 0.5},
+        {
+          "do": "if",
+          "when": {"all": [{"flag": "call_0110", "eq": "heard"}, {"flag": "sleeptalk_done"}]},
+          "then": [{"do": "set", "flag": "mem_0100", "value": true}]
+        },
         {"do": "run", "seq": "hc_0200"}
       ]
     },

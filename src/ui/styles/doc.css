@@ -112,6 +112,12 @@
   to { opacity: 0.94; filter: blur(0); }
 }
 
+/* only markable blocks take taps: an overlay block (an underline, an indent impression, a ghost copy) placed over a
+   markable line must not swallow the tap meant for it */
+.ui-block:not(.markable) {
+  pointer-events: none;
+}
+
 .ui-block.markable {
   cursor: pointer;
 }
