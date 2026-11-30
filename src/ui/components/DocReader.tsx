@@ -407,6 +407,8 @@ function Block({ b, id, hands, mark, markLabel, paper, at, verdicts }: {
   if (b.lightOnly) cls.push('light-only')
   if (b.markable) cls.push('markable')
   cls.push(...fxClasses(b.fx))
+  // a line with 笔迹对照 verdicts is lifted above its neighbours so the verdicts written under it are not covered
+  if (verdicts?.length) cls.push('has-verdict')
   const tabbed = (paper === 'ledger' || paper === 'form') && b.text.includes('\t')
   const text = tabbed
     ? <span class="ui-cols">{b.text.split('\t').map((c, i) => <span key={i} class="ui-col">{c}</span>)}</span>
