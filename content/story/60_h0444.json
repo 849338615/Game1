@@ -255,63 +255,58 @@
         },
         {
           "do": "chat",
-          "message": "PL_CONF_01",
-          "force": true
-        },
-        {
-          "do": "chat",
-          "message": "PL_CONF_02",
-          "force": true
-        },
-        {
-          "do": "chat",
-          "message": "PL_CONF_03",
-          "force": true
-        },
-        {
-          "do": "chat",
-          "message": "PL_CONF_04",
-          "force": true
-        },
-        {
-          "do": "chat",
-          "message": "PL_CONF_05",
-          "force": true
-        },
-        {
-          "do": "chat",
-          "message": "PL_CONF_06",
-          "force": true
-        },
-        {
-          "do": "chat",
-          "message": "PL_CONF_07",
-          "force": true
-        },
-        {
-          "do": "chat",
-          "message": "PL_CONF_08",
-          "force": true
-        },
-        {
-          "do": "chat",
-          "message": "PL_CONF_09",
-          "force": true
-        },
-        {
-          "do": "chat",
-          "message": "PL_CONF_10",
-          "force": true
-        },
-        {
-          "do": "chat",
-          "message": "PL_CONF_11",
-          "force": true
-        },
-        {
-          "do": "chat",
           "message": "GC_DEL_0444"
         }
+      ]
+    },
+    {
+      "id": "h44_conf_push",
+      "on": "chapter",
+      "target": "04:44",
+      "background": true,
+      "actions": [
+        {"do": "wait", "sec": 12},
+        {"do": "chat", "message": "PL_CONF_01", "force": true},
+        {"do": "wait", "sec": 1.8},
+        {"do": "chat", "message": "PL_CONF_02", "force": true},
+        {"do": "wait", "sec": 1.8},
+        {"do": "chat", "message": "PL_CONF_03", "force": true},
+        {"do": "wait", "sec": 1.8},
+        {"do": "chat", "message": "PL_CONF_04", "force": true},
+        {"do": "wait", "sec": 1.8},
+        {"do": "chat", "message": "PL_CONF_05", "force": true},
+        {"do": "wait", "sec": 1.8},
+        {"do": "chat", "message": "PL_CONF_06", "force": true},
+        {"do": "wait", "sec": 1.8},
+        {"do": "chat", "message": "PL_CONF_07", "force": true},
+        {"do": "wait", "sec": 1.8},
+        {"do": "chat", "message": "PL_CONF_08", "force": true},
+        {"do": "wait", "sec": 1.8},
+        {"do": "chat", "message": "PL_CONF_09", "force": true},
+        {"do": "wait", "sec": 1.8},
+        {"do": "chat", "message": "PL_CONF_10", "force": true},
+        {"do": "wait", "sec": 1.8},
+        {"do": "chat", "message": "PL_CONF_11", "force": true}
+      ]
+    },
+    {
+      "id": "h44_conf_safety",
+      "on": "minute",
+      "target": "04:44",
+      "after": 348,
+      "background": true,
+      "actions": [
+        {"do": "chat", "message": "PL_CONF_01", "force": true},
+        {"do": "chat", "message": "PL_CONF_02", "force": true},
+        {"do": "chat", "message": "PL_CONF_03", "force": true},
+        {"do": "chat", "message": "PL_CONF_04", "force": true},
+        {"do": "chat", "message": "PL_CONF_05", "force": true},
+        {"do": "chat", "message": "PL_CONF_06", "force": true},
+        {"do": "chat", "message": "PL_CONF_07", "force": true},
+        {"do": "chat", "message": "PL_CONF_08", "force": true},
+        {"do": "chat", "message": "PL_CONF_09", "force": true},
+        {"do": "chat", "message": "PL_CONF_10", "force": true},
+        {"do": "chat", "message": "PL_CONF_11", "force": true}
       ]
     },
     {

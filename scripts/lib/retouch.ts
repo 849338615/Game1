@@ -224,6 +224,15 @@ const PRINTS_FLOOR: Retouch = {
   poly: [[0.0, 0.83], [0.78, 0.83], [0.78, 1.0], [0.0, 1.0]],
 }
 /**
+ * 302 bed-4 side with the hot-water bottle under bed 6's net: the same red bottle still stands on desk 4 in those
+ * edits (it cannot be in two places). The green wall and desk edge behind it are pasted from the ending-2a edit, whose
+ * desk 4 is empty in the same framing; `ring` fits that edit's colour to each image around the patch.
+ */
+const DESK4_BOTTLE_GONE: Retouch = {
+  op: 'pasteFrom', src: 'assets/src/assets/img/var_302_right_end2a.png', feather: 10, match: 'ring',
+  poly: [[0.706, 0.575], [0.762, 0.575], [0.762, 0.684], [0.706, 0.684]],
+}
+/**
  * The balcony's dark edit was generated separately and hangs other laundry than v_bal, L_BAL_CLOTHES and T_BAL_DOOR.
  * It is rebuilt from v_bal, relit to the dark edit's light (porch lamp pool, black silhouettes).
  */
@@ -260,13 +269,13 @@ export const RETOUCH: Record<string, Retouch[]> = {
   'assets/img/v_302_right.webp': CABLE_RIGHT,
   'assets/img/var_302_right_net.webp': CABLE_RIGHT,
   'assets/img/var_302_right_netdown.webp': CABLE_RIGHT,
-  'assets/img/var_302_right_bottle.webp': CABLE_RIGHT,
-  'assets/img/var_302_right_bottle_prints.webp': [PRINTS_FLOOR, ...CABLE_RIGHT],
+  'assets/img/var_302_right_bottle.webp': [...CABLE_RIGHT, DESK4_BOTTLE_GONE],
+  'assets/img/var_302_right_bottle_prints.webp': [PRINTS_FLOOR, ...CABLE_RIGHT, DESK4_BOTTLE_GONE],
   'assets/img/var_302_right_netdown_prints.webp': [PRINTS_FLOOR, ...CABLE_RIGHT],
   'assets/img/var_302_right_prints.webp': [BED6_NET, ...CABLE_RIGHT],
   'assets/img/var_302_right_bed4shut.webp': [BED6_NET],
   'assets/img/var_302_right_dawn.webp': CABLE_RIGHT_RELIT,
-  'assets/img/var_302_right_dawn_bottle.webp': CABLE_RIGHT_RELIT,
+  'assets/img/var_302_right_dawn_bottle.webp': [...CABLE_RIGHT_RELIT, DESK4_BOTTLE_GONE],
   'assets/img/drk_302_right_sil.webp': CABLE_RIGHT_RELIT,
   'assets/img/var_wr_mirror_two.webp': [MIRROR_HEAD, MIRROR_BODY],
 }

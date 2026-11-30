@@ -290,6 +290,7 @@
       "on": "minute",
       "target": "03:00",
       "after": 250,
+      "background": true,
       "actions": [
         {
           "do": "set",
@@ -300,42 +301,52 @@
           "do": "chat",
           "message": "PL_CONF_01"
         },
+        {"do": "wait", "sec": 1.8},
         {
           "do": "chat",
           "message": "PL_CONF_02"
         },
+        {"do": "wait", "sec": 1.8},
         {
           "do": "chat",
           "message": "PL_CONF_03"
         },
+        {"do": "wait", "sec": 1.8},
         {
           "do": "chat",
           "message": "PL_CONF_04"
         },
+        {"do": "wait", "sec": 1.8},
         {
           "do": "chat",
           "message": "PL_CONF_05"
         },
+        {"do": "wait", "sec": 1.8},
         {
           "do": "chat",
           "message": "PL_CONF_06"
         },
+        {"do": "wait", "sec": 1.8},
         {
           "do": "chat",
           "message": "PL_CONF_07"
         },
+        {"do": "wait", "sec": 1.8},
         {
           "do": "chat",
           "message": "PL_CONF_08"
         },
+        {"do": "wait", "sec": 1.8},
         {
           "do": "chat",
           "message": "PL_CONF_09"
         },
+        {"do": "wait", "sec": 1.8},
         {
           "do": "chat",
           "message": "PL_CONF_10"
         },
+        {"do": "wait", "sec": 1.8},
         {
           "do": "chat",
           "message": "PL_CONF_11"
