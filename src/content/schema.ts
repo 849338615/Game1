@@ -131,7 +131,7 @@ export type Action =
   | { do: 'jumpScare'; id: string; clip?: string; image?: string; sound: string; fallback: Action[] }
   | { do: 'effect'; kind: 'flash' | 'shake' | 'breath' | 'blackout' | 'glitch' | 'heartbeat' | 'fadeIn' | 'fadeOut'; dur?: number; strength?: number }
   | { do: 'flashlight'; on?: boolean; flicker?: number; disabled?: boolean }
-  | { do: 'phone'; open?: boolean; app?: 'home' | 'chat' | 'notes'; ring?: boolean; /** open this chat thread */ thread?: string; /** incoming-call name */ caller?: string }
+  | { do: 'phone'; open?: boolean; app?: 'home' | 'chat' | 'notes'; ring?: boolean; /** open this chat thread */ thread?: string; /** incoming-call name */ caller?: string; /** discard messages still waiting for signal */ dropQueued?: boolean }
   | { do: 'cctv'; open: boolean; feed?: string }
   | { do: 'ending'; id: 'counted' | 'erased' | 'loop'; /** looks up Game.endings["<id>.<variant>"] */ variant?: string }
   | { do: 'if'; when: Condition; then: Action[]; else?: Action[] }
@@ -173,7 +173,7 @@ export const Action: z.ZodType<Action> = z.lazy(() =>
     z.object({ do: z.literal('jumpScare'), id: z.string(), clip: z.string().optional(), image: z.string().optional(), sound: z.string(), fallback: z.array(Action) }).strict(),
     z.object({ do: z.literal('effect'), kind: z.enum(['flash', 'shake', 'breath', 'blackout', 'glitch', 'heartbeat', 'fadeIn', 'fadeOut']), dur: z.number().optional(), strength: z.number().optional() }).strict(),
     z.object({ do: z.literal('flashlight'), on: z.boolean().optional(), flicker: z.number().optional(), disabled: z.boolean().optional() }).strict(),
-    z.object({ do: z.literal('phone'), open: z.boolean().optional(), app: z.enum(['home', 'chat', 'notes']).optional(), ring: z.boolean().optional(), thread: z.string().optional(), caller: z.string().optional() }).strict(),
+    z.object({ do: z.literal('phone'), open: z.boolean().optional(), app: z.enum(['home', 'chat', 'notes']).optional(), ring: z.boolean().optional(), thread: z.string().optional(), caller: z.string().optional(), dropQueued: z.boolean().optional() }).strict(),
     z.object({ do: z.literal('cctv'), open: z.boolean(), feed: z.string().optional() }).strict(),
     z.object({ do: z.literal('ending'), id: z.enum(['counted', 'erased', 'loop']), variant: z.string().optional() }).strict(),
     z.object({ do: z.literal('if'), when: Condition, then: z.array(Action), else: z.array(Action).optional() }).strict(),

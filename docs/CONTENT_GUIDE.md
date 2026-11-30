@@ -1231,7 +1231,8 @@ roommates 1. Once any defined signal has been shown, a place where signal is uns
 `{ "do": "phone", "open": true, "app": "notes" }` opens it (`home`, `chat`, `notes`; with `thread`, straight into a
 thread); `"open": false` closes it; `"ring": true, "caller": "孙婷"` shows the incoming-call screen (visual only:
 there is no answer button) until `"ring": false`. A call is `ring`, `wait`, `ring: false`, then a voice line with
-`"fx": "phone"`. Story opens raise no events: `phoneOpen` (target `home` / `chat` / `notes`) fires when the **player**
+`"fx": "phone"`. `"dropQueued": true` discards every message still waiting for signal (§15.4); `eval_0530` uses it so
+an ending never flushes stale 04:44 chatter when the player reaches signal again. Story opens raise no events: `phoneOpen` (target `home` / `chat` / `notes`) fires when the **player**
 opens the phone or switches app, `chatOpen` (target = thread id) when the player opens a thread. The player cannot
 open the phone during a cutscene.
 

@@ -632,6 +632,9 @@ export function createStoryEngine(content: ContentBundle, host: StoryHost, bus: 
       case 'effect': void Promise.resolve(host.effect(a.kind, a.dur, a.strength)).catch(() => {}); return
       case 'flashlight': host.flashlight(a.on, a.flicker, a.disabled); return
       case 'phone':
+        // dropQueued: messages still waiting for signal are discarded (an ending must not flush stale 04:44 chatter)
+        if (a.dropQueued && state.chatQueue?.length) state.chatQueue.length = 0
+        if (a.open === undefined && a.app === undefined && a.ring === undefined && a.thread === undefined && a.caller === undefined) return
         if (a.thread !== undefined || a.caller !== undefined) {
           host.phone(a.open, a.app, a.ring, { ...(a.thread !== undefined ? { thread: a.thread } : {}), ...(a.caller !== undefined ? { caller: a.caller } : {}) })
         } else host.phone(a.open, a.app, a.ring)

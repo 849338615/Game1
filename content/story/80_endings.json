@@ -154,6 +154,7 @@
   ],
   "sequences": {
     "eval_0530": [
+      {"do": "phone", "dropQueued": true},
       {
         "do": "if",
         "when": {
