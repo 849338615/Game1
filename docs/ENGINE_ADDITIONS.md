@@ -2334,7 +2334,7 @@ numbers plus `gutter` and the fit.
 - **Hint markers** (`hints.ts`): side turn pills stand centred in their gutter when it holds them (pill + 4 px each
   side; the part under a safe-area inset is skipped when there is room), else 30 px from the screen edge as before.
   Badges are clamped to the picture window (not the screen). On viewports under 560 px tall everything is drawn smaller
-  (`markerScale`, down to 0.86: captions 13 → 11.2 px), with badges held at ≥ 34 px across (`badgeScale`); there a badge
+  (`markerScale`, down to 0.86: captions 11.5 → 9.9 px), with badges held at ≥ 24 px across (`badgeScale`); there a badge
   may go down to the screen's bottom edge (floor objects) except over the back pill, where it moves to the nearest free
   point of its own area beside the pill. iPad marker positions are unchanged.
 - **CCTV labels** (`cctv.ts place`): the label roots cover the picture window; the font scales with its width
@@ -2344,3 +2344,17 @@ numbers plus `gutter` and the fit.
   the video pool stays at 6.
 - **Tests**: `tests/render/phone-fit.test.ts` (crop limit, gutters, iPad identity, window fit, screenToFrame null in the
   gutters, clamped drag, zones, marker geometry and scale, the content guard).
+
+## Quieter markers (hints.ts, styles.ts)
+
+- Badges shrank (radius 15 exit / 13 hotspot, was 20 / 18; side pills 38 × 64, back pill 92 × 36) and went see-through:
+  a 24 % tint, a 1.3 px outline, the glyph with a soft shadow, resting opacity 0.66, 0.95 while flashing; exit captions
+  11.5 px.
+- `Renderer.setHints(on, areas, clear?)`: `clear` is the view's scene-text quads (game.ts passes `view.text`). A badge
+  that would cover one moves to a free point of its own area, else to just outside the area's box (`offText`).
+- `besideSmall`: a hotspot whose screen box is under 4.4 × 3.2 badge radii puts its badge beside the object (below,
+  above, right, left; the first spot on the picture clear of other areas, text and the back pill).
+- `Renderer.hintAt(x, y)` / `HintsLayer.hitBadge`: a tap on a visible badge that misses every area counts for that badge's
+  area (game.ts `handleTap`), so a badge moved outside its area still works. The torch lit test reads the area's centre
+  when the badge stands outside it.
+

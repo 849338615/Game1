@@ -7,29 +7,32 @@ const CSS = `
   -webkit-backface-visibility:hidden;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;
   overflow:visible;box-sizing:border-box}
 .r7-hints{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-/* interaction markers (render/hints.ts): a dark translucent backing + white outline read on bright and dark stills;
-   hotspots warm (use / look / read), exits cool (go), turns as edge pills */
-.r7-hints .r7-mk{transition:opacity .45s ease;opacity:.9}
+/* interaction markers (render/hints.ts): small and see-through at rest (a light tint, a thin outline, the glyph with
+   a soft shadow) so the picture stays the picture; brighter while flashing (arrival, a tap on nothing). Hotspots warm
+   (use / look / read), exits cool (go), turns as faint edge pills */
+.r7-hints .r7-mk{transition:opacity .45s ease;opacity:.66}
 .r7-hints .r7-mk.off{opacity:0}
-.r7-hints[data-level=subtle] .r7-mk-turn,.r7-hints[data-level=subtle] .r7-mk-exit{opacity:.7}
-.r7-hints.r7-flash .r7-mk{opacity:1}
+.r7-hints[data-level=subtle] .r7-mk-turn,.r7-hints[data-level=subtle] .r7-mk-exit{opacity:.55}
+.r7-hints.r7-flash .r7-mk{opacity:.95}
 .r7-hints.r7-flash .r7-mk.off{opacity:0}
-.r7-hints[data-level=subtle].r7-flash .r7-mk-hotspot:not(.off){opacity:1}
-.r7-hints .r7-badge{fill:rgba(10,12,14,.62);stroke-width:2}
-.r7-hints .r7-mk-hotspot .r7-badge{stroke:rgba(255,226,170,.95)}
-.r7-hints .r7-mk-exit .r7-badge{stroke:rgba(200,226,255,.98)}
-.r7-hints .r7-ring{fill:none;stroke-width:1.5;opacity:0}
-.r7-hints .r7-mk-hotspot .r7-ring{stroke:rgba(255,226,170,.8)}
-.r7-hints .r7-mk-exit .r7-ring{stroke:rgba(200,226,255,.8)}
-.r7-hints .r7-glyph{fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.r7-hints[data-level=subtle].r7-flash .r7-mk-hotspot:not(.off){opacity:.95}
+.r7-hints .r7-badge{fill:rgba(12,14,16,.24);stroke-width:1.3}
+.r7-hints .r7-mk-hotspot .r7-badge{stroke:rgba(255,226,170,.85)}
+.r7-hints .r7-mk-exit .r7-badge{stroke:rgba(205,228,255,.88)}
+.r7-hints .r7-ring{fill:none;stroke-width:1.2;opacity:0}
+.r7-hints .r7-mk-hotspot .r7-ring{stroke:rgba(255,226,170,.7)}
+.r7-hints .r7-mk-exit .r7-ring{stroke:rgba(205,228,255,.7)}
+.r7-hints .r7-glyph{fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 .r7-hints .r7-mk-hotspot .r7-glyph{stroke:#fff3dc}
-.r7-hints .r7-pill{fill:rgba(10,12,14,.5);stroke:rgba(255,255,255,.55);stroke-width:1.5}
-.r7-hints .r7-mk-turn .r7-glyph{stroke-width:2.8}
-.r7-hints .r7-cap{fill:#f4f6f8;font-size:13px;font-weight:600;letter-spacing:.12em;paint-order:stroke;stroke:rgba(0,0,0,.78);
-  stroke-width:3.5px;stroke-linejoin:round;font-family:"PingFang SC","Heiti SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
-.r7-hints .r7-cap-in{font-size:15px;stroke:none;letter-spacing:.2em}
-.r7-hints .r7-mk-in{filter:drop-shadow(0 1px 3px rgba(0,0,0,.75))}
-.r7-hints .r7-lock circle{fill:#1c1d1f;stroke:rgba(255,255,255,.85);stroke-width:1.3}
+.r7-hints .r7-pill{fill:rgba(12,14,16,.22);stroke:rgba(255,255,255,.38);stroke-width:1.2}
+.r7-hints .r7-mk-turn .r7-glyph{stroke-width:2.6}
+.r7-hints .r7-cap{fill:#f4f6f8;font-size:11.5px;font-weight:500;letter-spacing:.1em;paint-order:stroke;stroke:rgba(0,0,0,.62);
+  stroke-width:3px;stroke-linejoin:round;font-family:"PingFang SC","Heiti SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+.r7-hints .r7-mk-exit .r7-cap{opacity:.85}
+.r7-hints.r7-flash .r7-mk-exit .r7-cap{opacity:1}
+.r7-hints .r7-cap-in{font-size:13px;stroke:none;letter-spacing:.18em}
+.r7-hints .r7-mk-in{filter:drop-shadow(0 0 2px rgba(0,0,0,.7))}
+.r7-hints .r7-lock circle{fill:rgba(28,29,31,.8);stroke:rgba(255,255,255,.75);stroke-width:1.2}
 .r7-hints .r7-lock path{fill:none;stroke:#fff;stroke-width:1.4;stroke-linejoin:round}
 .r7-hints .r7-mk.locked .r7-badge{stroke:rgba(200,206,214,.7)}
 /* the ring breathes outward while the markers are flashing (arrival, a tap on nothing) */

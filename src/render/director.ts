@@ -1213,8 +1213,13 @@ export class Director implements Renderer {
     this.parallax.setInput(x, y)
   }
 
-  setHints(on: boolean, areas: HintMark[]): void {
-    this.hints?.set(!!on, Array.isArray(areas) ? areas : [])
+  setHints(on: boolean, areas: HintMark[], clear?: Area[]): void {
+    this.hints?.set(!!on, Array.isArray(areas) ? areas : [], Array.isArray(clear) ? clear : [])
+  }
+
+  hintAt(x: number, y: number): Area | null {
+    const r = this.layer.getBoundingClientRect()
+    return this.hints?.hitBadge(x - r.left, y - r.top) ?? null
   }
 
   setHintLevel(level: 'full' | 'subtle'): void {

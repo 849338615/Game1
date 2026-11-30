@@ -2326,8 +2326,14 @@ Every view draws a marker for each interactive thing (src/render/hints.ts), so t
 | HUD pill ‹ 返回 | close-ups and the CCTV monitor | leave |
 
 - **Always set `arrow` on a new exit.** Without it the marker falls back to 上楼／下楼 from an `inc floor` action, else 前进.
+- Markers are small and see-through at rest (a light tint, a thin outline, the glyph; about 26–30 px across) so they
+  do not hide the picture; they brighten for 2.6 s on arriving in a view and after a tap on empty space.
 - A badge stands at its area's centre, or at the nearest point of the area that no smaller winning area covers, so tapping
   the badge always does what it shows. Large areas put the badge in their middle; keep areas tight around the object.
+- A badge never covers the view's scene `text` (signs, name cards, notices): it moves to a free point of its own area,
+  or, when the text fills the area, to just outside its edge. A hotspot on a small object (a sign, a label, a speaker)
+  gets its badge just beside the object (below, else above, right, left) so the object stays visible. A tap on a badge
+  that stands outside its area still counts as a tap on that area.
 - `needsLight` hotspots show their badge only while the torch lights that point.
 - Setting 常显互动提示 (default on) keeps every badge visible. Off: the turn pills and exits stay, hotspot badges show for
   2.6 s on arriving in a view and after a tap on empty space. Every tap leaves a short ripple.

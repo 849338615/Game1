@@ -232,7 +232,10 @@ export interface Renderer {
   /** -1..1 parallax input (gyro or touch); the renderer smooths and clamps */
   setParallaxInput(x: number, y: number): void
   /** interaction markers: a badge per hotspot / exit saying what a tap does, edge pills for turns */
-  setHints(on: boolean, areas: HintMark[]): void
+  /** `clear`: frame areas no badge may cover (the view's scene text) */
+  setHints(on: boolean, areas: HintMark[], clear?: Area[]): void
+  /** the area of the marker badge under a screen point (a badge may stand just outside its area), or null */
+  hintAt?(x: number, y: number): Area | null
   /** 'full': every marker stays visible; 'subtle': hotspot badges only while flashing */
   setHintLevel?(level: 'full' | 'subtle'): void
   /** brighten the markers for `ms` (arrival in a view) */

@@ -12,7 +12,7 @@ import {
   computeFit, edgeFade, EDGE_FADE, FRAME_ASPECT, frameLayout, frameToScreen, frameWindow, gutterClass, MAX_CROP,
   screenToFrame, screenToFrameClamped, visibleFrame, windowFit, fitUniform, type Fit, type ParallaxMap, type Pt,
 } from '../../src/render/fit'
-import { badgeScale, clampBadge, clampLow, markerGeo, markerScale, MIN_BADGE, underBackPill, zoneGrid } from '../../src/render/hints'
+import { badgeScale, CAP_DY, clampBadge, clampLow, markerGeo, markerScale, MIN_BADGE, R_EXIT, R_HOTSPOT, underBackPill, zoneGrid } from '../../src/render/hints'
 import { focusUv } from '../../src/render/math'
 import { OVERSCAN_ZOOM } from '../../src/render/parallax'
 
@@ -193,16 +193,16 @@ describe('turn zones with gutters', () => {
 })
 
 describe('hint markers on phones', () => {
-  it('scale down on short viewports only, keeping badges ≥ 34 px and captions ≥ 11 px', () => {
+  it('scale down on short viewports only, keeping badges ≥ 24 px and captions ≥ 9.8 px', () => {
     expect(markerScale(820)).toBe(1)
     expect(markerScale(768)).toBe(1)
     expect(markerScale(560)).toBe(1)
     for (const [, , h] of PHONES) {
       const s = markerScale(h)
       expect(s).toBeLessThan(1)
-      expect(13 * s).toBeGreaterThanOrEqual(11)
-      expect(2 * 20 * badgeScale('exit', s)).toBeGreaterThanOrEqual(MIN_BADGE - 1e-9)
-      expect(2 * 18 * badgeScale('hotspot', s)).toBeGreaterThanOrEqual(MIN_BADGE - 1e-9)
+      expect(11.5 * s).toBeGreaterThanOrEqual(9.8)
+      expect(2 * R_EXIT * badgeScale('exit', s)).toBeGreaterThanOrEqual(MIN_BADGE - 1e-9)
+      expect(2 * R_HOTSPOT * badgeScale('hotspot', s)).toBeGreaterThanOrEqual(MIN_BADGE - 1e-9)
     }
   })
 
@@ -218,9 +218,9 @@ describe('hint markers on phones', () => {
     // the notch: the pill moves to the part of the gutter beside the safe-area inset
     const n = markerGeo(f, [59, 59])
     expect(n.pillX[0]).toBeCloseTo((59 + f.ox) / 2, 6)
-    expect(n.pillX[0] - 23 * n.s).toBeGreaterThanOrEqual(59)
-    expect(n.pillX[0] + 23 * n.s).toBeLessThanOrEqual(f.ox)
-    // iPhone SE: the narrow gutter (~48 px) still holds the scaled pill (46 × 0.86 + 8)
+    expect(n.pillX[0] - 19 * n.s).toBeGreaterThanOrEqual(59)
+    expect(n.pillX[0] + 19 * n.s).toBeLessThanOrEqual(f.ox)
+    // iPhone SE: the narrow gutter (~48 px) still holds the scaled pill (38 × 0.86 + 8)
     const se = markerGeo(computeFit(667, 375))
     expect(se.pillsInGutter).toBe(true)
   })
@@ -238,7 +238,7 @@ describe('hint markers on phones', () => {
     expect(a[0]).toBeGreaterThan(x0)
     expect(b[0]).toBeLessThan(x1)
     // the badge's ring stays on the picture
-    expect(a[0] - 26 * badgeScale('exit', g.s)).toBeGreaterThanOrEqual(x0)
+    expect(a[0] - (R_EXIT + 5) * badgeScale('exit', g.s)).toBeGreaterThanOrEqual(x0)
   })
 })
 
@@ -250,13 +250,13 @@ describe('low badges on phones', () => {
     // far from the back pill: down to the screen's bottom edge, the badge still on screen
     const side = clampLow([250, 392], 'hotspot', g)
     expect(side[1]).toBeGreaterThan(393 - 100 * g.s)
-    expect(side[1] + 18 * badgeScale('hotspot', g.s)).toBeLessThanOrEqual(393)
+    expect(side[1] + R_HOTSPOT * badgeScale('hotspot', g.s)).toBeLessThanOrEqual(393)
     expect(underBackPill(side, 'hotspot', g)).toBe(false)
     // over the back pill (bottom centre): flagged, so markerSpot moves it beside the pill
     expect(underBackPill(clampLow([426, 392], 'hotspot', g), 'hotspot', g)).toBe(true)
     // an exit keeps room for its caption
     const ex = clampLow([250, 392], 'exit', g)
-    expect(ex[1] + (20 + 19) * badgeScale('exit', g.s)).toBeLessThanOrEqual(393)
+    expect(ex[1] + (R_EXIT + CAP_DY + 4) * badgeScale('exit', g.s)).toBeLessThanOrEqual(393)
     // no back pill: nothing to avoid
     expect(underBackPill([426, 380], 'hotspot', markerGeo(f))).toBe(false)
   })

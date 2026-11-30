@@ -7,8 +7,11 @@
  *  - turns: a dark pill at the screen edge (centred in the side gutter when the frame has gutters wide enough, as on
  *    phones) with a bold chevron (left / right) or a U-turn arrow at the bottom (turn around). Close-ups have the HUD
  *    返回 button instead, so no back marker is drawn there.
- * On short viewports (phones in landscape) every marker is drawn smaller (markerScale), never below 34 px across for a
- * badge or 11 px for a caption. Badges stay inside the picture window (the screen minus the gutters).
+ * The markers are small and see-through at rest (a light tint, a thin outline, the glyph) so the picture stays the
+ * picture; they brighten while flashing (arrival, a tap on nothing). A badge never sits on scene text (signs, name
+ * cards, notices): it moves to a free point of its own area, or just outside the area's edge (set()'s `clear`).
+ * On short viewports (phones in landscape) every marker is drawn smaller (markerScale), never below 24 px across for a
+ * badge or 10 px for a caption. Badges stay inside the picture window (the screen minus the gutters).
  * Levels: 'full' (setting on) keeps every marker visible; 'subtle' keeps the navigation markers and shows hotspot
  * badges only during a flash (arrival, or a tap on nothing). Hotspots that need the torch show only while lit.
  * Taps leave a short ripple (tap()).
@@ -46,6 +49,9 @@ interface Item {
   g: SVGGElement
   /** frame point the marker stands on (for the lit test) */
   at: Pt | null
+  /** where the badge is drawn (screen px, layer coordinates) and its scale; null for turns */
+  pos: Pt | null
+  k: number
   last: string
   shown: number
 }
@@ -75,16 +81,18 @@ const CAPTION: Partial<Record<HintGlyph, string>> = {
 }
 
 /** badge radii (exit / hotspot), side pill and back pill sizes at scale 1, px */
-const R_EXIT = 20
-const R_HOTSPOT = 18
-const PILL_SIDE: Pt = [46, 76]
-const PILL_BACK: Pt = [108, 44]
+export const R_EXIT = 15
+export const R_HOTSPOT = 13
+const PILL_SIDE: Pt = [38, 64]
+const PILL_BACK: Pt = [92, 36]
+/** an exit caption's baseline below the badge centre, beyond the radius, px at scale 1 */
+export const CAP_DY = 13
 /** the smallest a badge may be drawn (px across) */
-export const MIN_BADGE = 34
+export const MIN_BADGE = 24
 
 /**
  * Marker scale for a viewport `h` px tall: 1 from 560 px up (iPad, desktop), down to 0.86 on phones in landscape
- * (captions 13 px → 11.2 px; badges are held at MIN_BADGE across, see badgeScale).
+ * (captions 11.5 px → 9.9 px; badges are held at MIN_BADGE across, see badgeScale).
  */
 export function markerScale(h: number): number {
   if (!(h > 0) || h >= 560) return 1
@@ -146,6 +154,8 @@ export class HintsLayer {
   private flashUntil = 0
   private lastFit: Fit | null = null
   private scale = 1
+  /** frame polygons a badge must not sit on (scene text) */
+  private clear: Pt[][] = []
   /** reads env(safe-area-inset-left / -right) */
   private safeProbe: HTMLDivElement | null = null
 
@@ -183,10 +193,14 @@ export class HintsLayer {
     this.svg.dataset.level = this.level
   }
 
-  set(on: boolean, areas: HintArea[]): void {
+  /** `clear`: frame areas no badge may cover (the view's scene text: signs, name cards, notices) */
+  set(on: boolean, areas: HintArea[], clear: Area[] = []): void {
     this.on = on
     this.g.textContent = ''
     this.items = []
+    this.clear = on && Array.isArray(clear)
+      ? clear.filter(a => Array.isArray(a) && a.length >= 3).map(a => polygonOf(a as number[] | [number, number][]))
+      : []
     if (on) {
       for (const h of areas) {
         if (!h || !Array.isArray(h.area) || h.area.length < 3) continue
@@ -194,7 +208,7 @@ export class HintsLayer {
         const glyph = h.glyph ?? (h.kind === 'hotspot' ? 'use' : h.kind === 'exit' ? 'forward' : turnGlyph(poly))
         const g = buildMarker(h, glyph)
         this.g.appendChild(g)
-        this.items.push({ h, glyph, poly, size: polyArea(poly), g, at: null, last: '', shown: -1 })
+        this.items.push({ h, glyph, poly, size: polyArea(poly), g, at: null, pos: null, k: 1, last: '', shown: -1 })
       }
     }
     this.lastFit = null
@@ -242,6 +256,7 @@ export class HintsLayer {
     if (changed) {
       this.lastFit = fit
       const geo = markerGeo(fit, this.safeInsets(), this.items.some(it => it.glyph === 'turnBack'))
+      const clearProj = this.clear.map(poly => poly.map(p => frameToScreen(fit, map, p[0], p[1])))
       this.scale = geo.s
       this.items.forEach((it, i) => {
         // areas that win a tap over this marker's point: hotspots beat exits and turns, exits beat turns, the
@@ -253,10 +268,14 @@ export class HintsLayer {
           if (o2.h.kind === 'hotspot' && it.h.kind === 'exit') { blockers.push(proj[j]!); return }
           if (o2.h.kind === it.h.kind && o2.size < it.size) blockers.push(proj[j]!)
         })
-        const p = markerSpot(it, proj[i]!, fit, map, blockers, geo)
+        const p = markerSpot(it, proj[i]!, fit, map, blockers, geo, clearProj)
         const k = it.h.kind === 'turn' ? geo.s : badgeScale(it.h.kind, geo.s)
         it.g.setAttribute('transform', `translate(${p[0].toFixed(1)},${p[1].toFixed(1)})${k !== 1 ? ` scale(${+k.toFixed(3)})` : ''}`)
-        it.at = it.h.kind === 'turn' ? null : screenToFrameApprox(fit, map, it.poly, p)
+        // the lit test reads the object: the badge's own point, or the area's centre when the badge stands beside it
+        it.at = it.h.kind === 'turn' ? null
+          : inPoly(proj[i]!, p[0], p[1]) ? screenToFrameApprox(fit, map, it.poly, p) : centroid(it.poly)
+        it.pos = it.h.kind === 'turn' ? null : p
+        it.k = k
       })
     }
     // visibility per marker: subtle mode hides hotspot badges unless flashing; torch-only hotspots need the beam
@@ -269,6 +288,23 @@ export class HintsLayer {
         it.g.classList.toggle('off', show === 0)
       }
     }
+  }
+
+  /**
+   * The area of the badge under a layer point (a badge can stand just outside its own area, off a sign): the nearest
+   * visible hotspot or exit badge within its ring, else null. The area is the one given to set() (same object).
+   */
+  hitBadge(x: number, y: number): Area | null {
+    if (!this.on || this.opacity <= 0 || !Number.isFinite(x) || !Number.isFinite(y)) return null
+    let best: Item | null = null
+    let bd = Infinity
+    for (const it of this.items) {
+      if (!it.pos || it.shown === 0 || it.h.kind === 'turn') continue
+      const r = ((it.h.kind === 'exit' ? R_EXIT : R_HOTSPOT) + 7) * it.k
+      const d = Math.hypot(x - it.pos[0], y - it.pos[1])
+      if (d <= r && d < bd) { best = it; bd = d }
+    }
+    return best ? best.h.area : null
   }
 
   dispose(): void {
@@ -302,28 +338,28 @@ function buildMarker(h: HintArea, glyph: HintGlyph): SVGGElement {
     const [w, hh] = back ? PILL_BACK : PILL_SIDE
     inner.appendChild(el('rect', { class: 'r7-pill', x: String(-w / 2), y: String(-hh / 2), width: String(w), height: String(hh), rx: String(Math.min(w, hh) / 2) }))
     if (back) {
-      inner.appendChild(el('path', { class: 'r7-glyph', d: ICON[glyph], transform: 'translate(-26,0) scale(0.95) translate(-12,-12)' }))
-      const t = el('text', { class: 'r7-cap r7-cap-in', x: '12', y: '0.5', 'dominant-baseline': 'middle', 'text-anchor': 'middle' })
+      inner.appendChild(el('path', { class: 'r7-glyph', d: ICON[glyph], transform: 'translate(-22,0) scale(0.78) translate(-12,-12)' }))
+      const t = el('text', { class: 'r7-cap r7-cap-in', x: '10', y: '0.5', 'dominant-baseline': 'middle', 'text-anchor': 'middle' })
       t.textContent = CAPTION.turnBack!
       inner.appendChild(t)
     } else {
-      inner.appendChild(el('path', { class: 'r7-glyph', d: ICON[glyph], transform: 'scale(1.15) translate(-12,-12)' }))
+      inner.appendChild(el('path', { class: 'r7-glyph', d: ICON[glyph], transform: 'scale(0.95) translate(-12,-12)' }))
     }
     return g
   }
   const r = h.kind === 'exit' ? R_EXIT : R_HOTSPOT
-  inner.appendChild(el('circle', { class: 'r7-ring', r: String(r + 6) }))
+  inner.appendChild(el('circle', { class: 'r7-ring', r: String(r + 5) }))
   inner.appendChild(el('circle', { class: 'r7-badge', r: String(r) }))
-  inner.appendChild(el('path', { class: 'r7-glyph', d: ICON[glyph], transform: 'scale(0.95) translate(-12,-12)' }))
+  inner.appendChild(el('path', { class: 'r7-glyph', d: ICON[glyph], transform: `scale(${h.kind === 'exit' ? 0.74 : 0.7}) translate(-12,-12)` }))
   if (h.locked) {
-    const lk = el('g', { class: 'r7-lock', transform: `translate(${r * 0.72},${r * 0.62})` })
+    const lk = el('g', { class: 'r7-lock', transform: `translate(${r * 0.78},${r * 0.66}) scale(0.8)` })
     lk.appendChild(el('circle', { r: '7.5' }))
     lk.appendChild(el('path', { d: LOCK }))
     inner.appendChild(lk)
   }
   const cap = h.kind === 'exit' ? (h.locked ? '锁着' : CAPTION[glyph]) : undefined
   if (cap) {
-    const t = el('text', { class: 'r7-cap', x: '0', y: String(r + 16), 'text-anchor': 'middle' })
+    const t = el('text', { class: 'r7-cap', x: '0', y: String(r + CAP_DY), 'text-anchor': 'middle' })
     t.textContent = cap
     inner.appendChild(t)
   }
@@ -331,8 +367,9 @@ function buildMarker(h: HintArea, glyph: HintGlyph): SVGGElement {
 }
 
 /** where a marker stands: turns at their screen zone (side edges or gutters at mid height, the bottom centre);
- * hotspots and exits at the area's centre, or the nearest point of their own area that no winning area covers */
-function markerSpot(it: Item, pts: Pt[], fit: Fit, map: ParallaxMap, blockers: Pt[][], geo: MarkerGeo): Pt {
+ * hotspots and exits at the area's centre, or the nearest point of their own area that no winning area covers; off
+ * any scene text (`clear`, screen polygons) */
+function markerSpot(it: Item, pts: Pt[], fit: Fit, map: ParallaxMap, blockers: Pt[][], geo: MarkerGeo, clear: Pt[][] = []): Pt {
   const s = geo.s
   if (it.h.kind === 'turn') {
     if (it.glyph === 'turnBack') return [fit.w / 2, fit.h - 34 * s]
@@ -350,6 +387,8 @@ function markerSpot(it: Item, pts: Pt[], fit: Fit, map: ParallaxMap, blockers: P
     c = chevronSpot(c, cands, blockers, [16 * s, 16 * s])
   }
   const kind = it.h.kind === 'exit' ? 'exit' : 'hotspot'
+  if (clear.length) c = offText(c, kind, it, pts, fit, map, blockers, geo, clear)
+  if (kind === 'hotspot' && inPoly(pts, c[0], c[1])) c = besideSmall(c, pts, blockers, geo, clear)
   if (s >= 1) return clampBadge(c, kind, geo)
   // short viewports: the badge may go down to the screen's bottom edge (floor objects: slippers, a doorsill) except
   // over the back pill, where it moves to another free point of its own area beside the pill
@@ -361,6 +400,88 @@ function markerSpot(it: Item, pts: Pt[], fit: Fit, map: ParallaxMap, blockers: P
   return best ?? clampBadge(c, kind, geo)
 }
 
+/** the points a badge at c (and an exit's caption under it) covers, screen px */
+export function badgeFootprint(c: Pt, kind: 'hotspot' | 'exit', k: number): Pt[] {
+  const r = ((kind === 'exit' ? R_EXIT : R_HOTSPOT) + 2) * k
+  const out: Pt[] = [c]
+  for (let a = 0; a < 8; a++) out.push([c[0] + r * Math.cos((a * Math.PI) / 4), c[1] + r * Math.sin((a * Math.PI) / 4)])
+  if (kind === 'exit') {
+    const y = c[1] + (R_EXIT + CAP_DY - 4) * k
+    out.push([c[0], y], [c[0] - 13 * k, y], [c[0] + 13 * k, y])
+  }
+  return out
+}
+
+/** a badge at c would cover part of one of the `clear` polygons (screen px) */
+export function coversText(c: Pt, kind: 'hotspot' | 'exit', k: number, clear: Pt[][]): boolean {
+  if (!clear.length) return false
+  const foot = badgeFootprint(c, kind, k)
+  const r = ((kind === 'exit' ? R_EXIT : R_HOTSPOT) + 2) * k
+  return clear.some(poly => foot.some(q => inPoly(poly, q[0], q[1]))
+    || poly.some(v => Math.hypot(v[0] - c[0], v[1] - c[1]) < r))
+}
+
+/**
+ * Move a badge off scene text: the nearest free point of its own area (no text, no winning area); else the nearest
+ * point just outside the area's box (a pin on its edge, on the side closest to its centre) that covers no text and no
+ * other marker's area; else where it was.
+ */
+function offText(c: Pt, kind: 'hotspot' | 'exit', it: Item, pts: Pt[], fit: Fit, map: ParallaxMap, blockers: Pt[][],
+  geo: MarkerGeo, clear: Pt[][]): Pt {
+  const k = badgeScale(kind, geo.s)
+  if (!coversText(c, kind, k, clear)) return c
+  const covered = (q: Pt) => blockers.some(b => inPoly(b, q[0], q[1]))
+  const [x0, y0, x1, y1] = geo.win
+  const onPic = (q: Pt) => q[0] > x0 && q[0] < x1 && q[1] > y0 && q[1] < y1
+  const near = (a: Pt[]) => a.sort((p, q) => Math.hypot(p[0] - c[0], p[1] - c[1]) - Math.hypot(q[0] - c[0], q[1] - c[1]))[0]
+  const inner = gridIn(it.poly).map(q => frameToScreen(fit, map, q[0], q[1]))
+    .filter(q => !covered(q) && !coversText(q, kind, k, clear))
+  const a = near(inner)
+  if (a) return a
+  const xs = pts.map(p => p[0])
+  const ys = pts.map(p => p[1])
+  const r = ((kind === 'exit' ? R_EXIT : R_HOTSPOT) + 3) * k
+  const bx0 = Math.min(...xs) - r * 0.35
+  const bx1 = Math.max(...xs) + r * 0.35
+  const by0 = Math.min(...ys) - r * 0.35
+  const by1 = Math.max(...ys) + r * 0.35
+  const ring: Pt[] = []
+  for (let i = 0; i <= 6; i++) {
+    const t = i / 6
+    ring.push([bx0 + (bx1 - bx0) * t, by0], [bx0 + (bx1 - bx0) * t, by1], [bx0, by0 + (by1 - by0) * t], [bx1, by0 + (by1 - by0) * t])
+  }
+  const outer = ring.filter(q => onPic(q) && !covered(q) && !coversText(q, kind, k, clear))
+  return near(outer) ?? c
+}
+
+/**
+ * A hotspot on a small object (a sign, a label, a speaker, a mug): the badge would hide most of it, so it stands just
+ * beside the object instead (below, above, right, left: the first spot on the picture that covers no other area and no
+ * text). Objects big enough to show around the badge keep it at their centre.
+ */
+export function besideSmall(c: Pt, pts: Pt[], blockers: Pt[][], geo: MarkerGeo, clear: Pt[][] = []): Pt {
+  const k = badgeScale('hotspot', geo.s)
+  const r = (R_HOTSPOT + 2) * k
+  const xs = pts.map(p => p[0])
+  const ys = pts.map(p => p[1])
+  const bx0 = Math.min(...xs)
+  const bx1 = Math.max(...xs)
+  const by0 = Math.min(...ys)
+  const by1 = Math.max(...ys)
+  if (bx1 - bx0 >= 4.4 * r && by1 - by0 >= 3.2 * r) return c
+  const gap = r + 3 * k
+  const mx = (bx0 + bx1) / 2
+  const my = (by0 + by1) / 2
+  const [x0, y0, x1, y1] = geo.win
+  const top = y0 + (geo.hudInGutters ? r + 8 * k : 56 * geo.s)
+  const bot = y1 - (geo.s >= 1 ? 100 * geo.s : r + 4 * k)
+  const ok = (q: Pt) => q[0] - r > x0 && q[0] + r < x1 && q[1] >= top && q[1] <= bot
+    && !badgeFootprint(q, 'hotspot', k).some(f => blockers.some(b => inPoly(b, f[0], f[1])))
+    && !coversText(q, 'hotspot', k, clear) && !underBackPill(q, 'hotspot', geo)
+  const cands: Pt[] = [[mx, by1 + gap], [mx, by0 - gap], [bx1 + gap, my], [bx0 - gap, my]]
+  return cands.find(ok) ?? c
+}
+
 /** short viewports: inside the picture window as clampBadge, from the top HUD margin (none when the HUD has the
  * gutters) down to where the badge (and an exit's caption) still fits on screen */
 export function clampLow(p: Pt, kind: 'hotspot' | 'exit', geo: MarkerGeo): Pt {
@@ -369,7 +490,7 @@ export function clampLow(p: Pt, kind: 'hotspot' | 'exit', geo: MarkerGeo): Pt {
   const k = badgeScale(kind, geo.s)
   const r = (kind === 'exit' ? R_EXIT : R_HOTSPOT) * k
   const top = geo.hudInGutters ? y0 + r + 8 * k : y0 + 56 * geo.s
-  const bot = y1 - (kind === 'exit' ? (R_EXIT + 21) * k : r + 4 * k)
+  const bot = y1 - (kind === 'exit' ? (R_EXIT + CAP_DY + 6) * k : r + 4 * k)
   return [x, top <= bot ? Math.min(bot, Math.max(top, p[1])) : y]
 }
 
@@ -378,9 +499,9 @@ export function underBackPill(p: Pt, kind: 'hotspot' | 'exit', geo: MarkerGeo): 
   if (!geo.back) return false
   const s = geo.s
   const k = badgeScale(kind, s)
-  const ring = ((kind === 'exit' ? R_EXIT : R_HOTSPOT) + 6) * k
-  // an exit's caption: baseline r + 16 below the centre, plus its descent
-  const cap = kind === 'exit' ? (R_EXIT + 19) * k : 0
+  const ring = ((kind === 'exit' ? R_EXIT : R_HOTSPOT) + 5) * k
+  // an exit's caption: baseline r + CAP_DY below the centre, plus its descent
+  const cap = kind === 'exit' ? (R_EXIT + CAP_DY + 4) * k : 0
   const pillTop = geo.h - 34 * s - (PILL_BACK[1] / 2) * s
   return Math.abs(p[0] - geo.w / 2) < (PILL_BACK[0] / 2) * s + ring + 4 && p[1] + Math.max(ring, cap) > pillTop - 4
 }
@@ -480,6 +601,13 @@ function inPoly(pts: Pt[], x: number, y: number): boolean {
     if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi || 1e-12) + xi) inside = !inside
   }
   return inside
+}
+
+function centroid(pts: Pt[]): Pt {
+  let x = 0
+  let y = 0
+  for (const p of pts) { x += p[0]; y += p[1] }
+  return [x / pts.length, y / pts.length]
 }
 
 function polyArea(pts: Pt[]): number {

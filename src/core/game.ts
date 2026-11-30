@@ -570,6 +570,15 @@ export class Game implements StoryHost {
       const ex = pickSmallest(cur.exits, e => e.area, fx, fy)
       if (ex) { feedback(true); void this.takeExit(ex); return }
     }
+    // a marker badge standing just outside its area (moved off a sign) still takes the tap
+    let ba: unknown = null
+    safely(() => { ba = this.renderer.hintAt?.(x, y) ?? null })
+    if (ba) {
+      const hb = cur.hotspots.find(h => h.area === ba)
+      if (hb) { feedback(true); void this.useHotspot(hb); return }
+      const eb = cur.exits.find(e => e.area === ba)
+      if (eb) { feedback(true); void this.takeExit(eb); return }
+    }
     if (zone && zone !== 'back' && cur.turns[zone]) { feedback(true); void this.turn(zone); return }
     if (zone === 'back') {
       if (cur.turns.back) { feedback(true); void this.turn('back'); return }
@@ -1002,7 +1011,9 @@ export class Game implements StoryHost {
       // turning around in a scene gets the U-turn pill; a close-up's way back is the HUD 返回 button
       if (cur.turns.back && cur.kind === 'scene') areas.push({ area: ZONE_RECTS.back, kind: 'turn', glyph: 'turnBack' })
     }
-    safely(() => this.renderer.setHints(true, areas), this.warn, 'renderer.setHints')
+    // badges keep off the view's scene text (signs, name cards, notices)
+    const clear = this.cctvState ? [] : cur.text.map(t => t.quad)
+    safely(() => this.renderer.setHints(true, areas, clear), this.warn, 'renderer.setHints')
     // a new view: show its markers clearly for a moment
     if (cur.id !== this.hintView) {
       this.hintView = cur.id
