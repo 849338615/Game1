@@ -371,6 +371,11 @@ Subtotal: Essential 19 × 145 = **2,755**; Nice 2 × 145 = **290**. The first re
 | VAR_302_RIGHT_NET | assets/img/var_302_right_net.webp | E | NB2.1 edit, 2K 3:4 crop | crop of V_302_RIGHT, VAR_302_WIN_NET (net look) | 65 |
 | DRK_302_RIGHT_SIL | assets/img/drk_302_right_sil.webp | E | NB2.1 edit, 2K 3:4 crop | crop of V_302_RIGHT + VAR_302_RIGHT_NET, DRK_302_WIN_SIL | 65 |
 | VAR_302_RIGHT_PRINTS | assets/img/var_302_right_prints.webp | E | NB2.1 edit, 2K 21:9 crop | crop of V_302_RIGHT | 65 |
+| VAR_302_DOOR_SLIP6_NOPINK | assets/img/var_302_door_slip6_nopink.webp | derived | built by `assets:build` (`COMPOSITE_BASE` in scripts/lib/retouch.ts), no generation | the slipdoor raw, pink pair removed by a paste from VAR_302_DOOR_NOPINK | 0 |
+| VAR_302_DOOR_SLIPDOOR_NOPINK | assets/img/var_302_door_slipdoor_nopink.webp | derived | built by `assets:build` (`COMPOSITE_BASE`), no generation | the slip6 raw, pink pair covered with its own floor (`pasteFrom offset`) | 0 |
+| VAR_302_RIGHT_BOTTLE_PRINTS | assets/img/var_302_right_bottle_prints.webp | derived | built by `assets:build` (`COMPOSITE_BASE`), no generation | VAR_302_RIGHT_BOTTLE raw + the prints from VAR_302_RIGHT_PRINTS | 0 |
+| VAR_302_RIGHT_NETDOWN_PRINTS | assets/img/var_302_right_netdown_prints.webp | derived | built by `assets:build` (`COMPOSITE_BASE`), no generation | VAR_302_RIGHT_NETDOWN raw + the prints from VAR_302_RIGHT_PRINTS | 0 |
+| VAR_C_BED6_NETDOWN | assets/img/c_bed6_netdown.webp | derived | crop by `assets:crops` (assets/crops.json `C_BED6_NETDOWN`), no generation | crop of VAR_302_RIGHT_NETDOWN, depth from V_302_RIGHT | 0 |
 | VAR_302_RIGHT_NETDOWN | assets/img/var_302_right_netdown.webp | E | NB2.1 edit, 2K 3:4 crop | crop of V_302_RIGHT, VAR_302_WIN_NETDOWN | 65 |
 | VAR_302_RIGHT_BED4SHUT | assets/img/var_302_right_bed4shut.webp | E | NB2.1 edit, 2K 4:5 crop | crop of V_302_RIGHT | 65 |
 | VAR_C_EAST_GATEOPEN | assets/img/var_c_east_gateopen.webp | E | NB2.1 edit, 2K 3:4 crop | crop of V_C_EAST | 65 |
