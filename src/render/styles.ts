@@ -43,7 +43,7 @@ const CSS = `
 @media (prefers-reduced-motion:reduce){.r7-hints .r7-ring,.r7-hints .r7-ripple{animation:none}}
 .r7-cctv{position:absolute;inset:0;pointer-events:none;color:rgba(214,236,214,.9);
   font-family:"PingFang SC","Heiti SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
-  font-variant-numeric:tabular-nums;font-size:clamp(14px,2.05vw,28px);letter-spacing:.07em;
+  font-variant-numeric:tabular-nums;font-size:clamp(14px,calc(var(--r7-win-w,100vw)*.0205),28px);letter-spacing:.07em;
   text-shadow:0 0 6px rgba(150,255,170,.35),0 0 1px rgba(0,0,0,.9)}
 .r7-cctv-name{position:absolute;left:calc(6.5% + env(safe-area-inset-left,0px));top:calc(7% + env(safe-area-inset-top,0px));white-space:pre}
 /* the timestamps stay left of the HUD's torch and phone buttons (bottom right, 144 px wide with their margin) and the
@@ -51,11 +51,17 @@ const CSS = `
 .r7-cctv-time{position:absolute;right:calc(6.5% + 96px + env(safe-area-inset-right,0px));bottom:calc(7.5% + env(safe-area-inset-bottom,0px));white-space:pre}
 .r7-cctv-rec{color:rgba(255,70,60,.95);text-shadow:0 0 6px rgba(255,60,50,.6);margin-right:.5em;animation:r7-rec 1.2s steps(1,end) infinite}
 .r7-nosignal .r7-cctv-rec{visibility:hidden}
-.r7-cctv-split{font-size:clamp(10px,1.15vw,16px)}
+.r7-cctv-split{font-size:clamp(10px,calc(var(--r7-win-w,100vw)*.0115),16px)}
 .r7-cctv-q{position:absolute;width:50%;height:50%}
 .r7-cctv-q .r7-cctv-name{left:calc(9% + 4px);top:calc(7% + 12px)}
 .r7-cctv-q .r7-cctv-time{right:calc(9% + 4px);bottom:7%}
 .r7-cctv-q:nth-child(4) .r7-cctv-time{right:max(calc(9% + 4px),calc(166px + env(safe-area-inset-right,0px)))}
+/* wide side gutters (phones, html[data-gutter=wide]): the labels sit on the picture window, the HUD buttons and the
+   notch live in the gutters, so no HUD / safe-area clearance is needed */
+[data-gutter=wide] .r7-cctv-name{left:6.5%;top:calc(7% + env(safe-area-inset-top,0px))}
+[data-gutter=wide] .r7-cctv-time{right:6.5%}
+[data-gutter=wide] .r7-cctv-q .r7-cctv-name{left:calc(9% + 4px);top:7%}
+[data-gutter=wide] .r7-cctv-q .r7-cctv-time,[data-gutter=wide] .r7-cctv-q:nth-child(4) .r7-cctv-time{right:calc(9% + 4px);bottom:7%}
 .r7-text.r7-fx-emboss{color:rgba(40,36,32,.5);text-shadow:.04em .05em 0 rgba(255,250,240,.32),-.03em -.035em 0 rgba(0,0,0,.55)}
 .r7-text.r7-fx-scratch{color:rgba(232,226,212,.62);letter-spacing:.03em;text-shadow:0 .05em 0 rgba(0,0,0,.65),.02em 0 0 rgba(255,255,255,.18);filter:blur(.15px)}
 .r7-text.r7-fx-fog{color:rgba(22,28,32,.5);text-shadow:0 0 .14em rgba(214,224,228,.4),0 .1em .18em rgba(12,16,20,.35);filter:blur(.45px)}
@@ -63,6 +69,7 @@ const CSS = `
 @keyframes r7-rec{0%{opacity:1}50%{opacity:.15}}
 .r7-videos{position:fixed;left:0;top:0;width:64px;height:48px;overflow:hidden;pointer-events:none;opacity:1;z-index:-2147483647}
 .r7-videos>video{position:absolute;left:0;top:0;width:64px;height:48px;object-fit:cover}
+.r7-gutter{position:fixed;inset:0;background:#050607;pointer-events:none}
 .r7-stage{position:fixed;inset:0;overflow:hidden;background:#000;pointer-events:none;contain:strict}
 .r7-stage *{pointer-events:none}
 .r7-scene{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform,opacity}

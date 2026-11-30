@@ -6,6 +6,8 @@
  *              A split CCTV monitor renders up to four feeds into quadrant viewports of target A.
  *  post pass   composites A/B (crossfade, whip-pan slide + directional blur + roll, walk zoom + radial blur),
  *              then CCTV look, effects, flash image, vignette, chroma fringe and film grain → canvas.
+ *              Both passes draw the picture window only (webgl.ts): vUv is window uv. With side gutters (phones) the
+ *              rest of the canvas is cleared to the gutter colour and the picture's side edges fade into it.
  *  text warp   (gltext.ts) one overlay's box canvas → the frame-space text layer (albedo / emissive / aux, MRT).
  *  shade       (gltext.ts) a small mipmapped luminance copy of the still: the local light the text sits in.
  * Texture convention: every texture's row 0 is the TOP of the image; uv (0,0) = top-left everywhere.
@@ -517,6 +519,8 @@ uniform float uStatic;
 uniform vec3 uPost;     // grain, vignette, chroma
 uniform float uTime;
 uniform float uFrame;
+uniform vec2 uEdge;     // side-edge fade into the gutters: width (window uv), strength (0 = no gutters)
+uniform vec3 uGutter;   // the gutter colour as drawn this frame (after white / fade / brightness)
 
 ${COMMON}
 
@@ -638,6 +642,12 @@ void main() {
   float l = lum(col);
   float gr = hash2(vUv * uRes, uFrame) + hash2(vUv * uRes + 0.5, uFrame + 3.0) - 1.0;
   col += gr * uPost.x * (0.55 - 0.42 * l) * (1.0 - fade);
+  // side gutters: the picture's left / right edges fade softly into the gutter colour (fixed on screen: shakes,
+  // glitches and turns move the picture under it)
+  if (uEdge.y > 0.0) {
+    float e = smoothstep(0.0, uEdge.x, vUv.x) * smoothstep(0.0, uEdge.x, 1.0 - vUv.x);
+    col = mix(uGutter, col, mix(1.0, e * e * (3.0 - 2.0 * e), uEdge.y));
+  }
   outColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
 `

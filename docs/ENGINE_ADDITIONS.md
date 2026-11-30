@@ -2264,3 +2264,83 @@ canvas (`render/gltext.ts`, `render/textraster.ts`, `shaders.ts`). The DOM fallb
   `additions.e2e.mjs` P3 (reveal wipe by pixels, bg, glow in the dark, light-only only in the beam);
   `render.e2e.mjs` (compositor text on WebGL, DOM text kept on the fallback).
 
+
+## Phone layout: the frame fit with a crop limit and side gutters
+
+Phones in landscape (iPhone SE 667×375 … Pro Max 932×430, Android ≈ 740×360 … 915×412 CSS px, and the smaller
+viewports of mobile Safari with its bars) are about 2:1. A cover fit of the 4:3 frame there hid ~38 % of its height
+(beds, slippers, floor exits, the stairwell floor numbers). The fit now crops at most `MAX_CROP` of the frame height.
+
+- **Fit rule** (`computeFit`, `src/render/fit.ts`; the constant and `frameGutter` live in `src/core/zones.ts` so the
+  pure turn-zone maths can use them): on a screen wider than 4:3 the frame is cover-fitted while that crops at most
+  `MAX_CROP` = **0.125** of its height (split top / bottom). Past that (aspect > 4/3 ÷ 0.875 ≈ 1.524) the crop stays at
+  0.125 and the rest of the width becomes two equal **side gutters** (`fit.ox > 0`). 4:3 and taller screens, and every
+  iPad in full screen (1024×768, 1180×820, 1194×834, 1366×1024, the iPad mini 1133×744), are cover-fitted exactly as
+  before (unit-tested equal to the old formula).
+- **Why 0.125** (from `content/locations/*.json`, views and variants: 118 hotspots, 40 exits, 163 text quads; visibility
+  measured in the drawn frame, i.e. with the 3.9 % parallax overscan): the largest crop that keeps every hotspot and exit
+  at least 60 % on screen is 0.127; the limits are bottom-edge areas: the turn-back exits at y 0.80–1.00 (V_BAL
+  `x_bal_in`, V_LAUNDRY `x_laundry_back`, V_4F_WEST/ST_4F_WEST_FINAL `x_4f_west_turnback`, V_C_WEST/VAR_C_WEST_1999
+  `x_c_west_turnback`: 60.5 % visible at 0.125; the bottom 10 % back turn zone covers them too), V_302_DOOR
+  `h_302_sliprow` / `h_302_sliprow_note` (y 0.86–0.96, 61 %) and C_414_DESK6 `h_desk6_mug` (y 0.02–0.18, 63 %). At rest
+  the visible band is y 0.079–0.921. Every text line stays on screen up to 0.15. Only the strict "whole text quad" test is tighter (0.105): the
+  stairwell floor-number quads (V_ST_UP* `t_floornum`, V_HALL_ST_UP `t_floornum1`) are strongly skewed and only their
+  empty top-left corner (y 0.070) leaves the screen; the digit itself starts at y ≈ 0.09. 0.125 also keeps the iPad mini
+  gutter-free. `tests/render/phone-fit.test.ts` re-checks the content at `MAX_CROP` (areas ≥ 60 %, text lines and text
+  backgrounds fully visible), so new content near the edges fails the test instead of falling off phones.
+- **Typical gutters** (each side): iPhone SE 667×375 47.8 px (narrow), iPhone 15 852×393 126.6 px, Pro Max 932×430
+  138.4 px, Pixel 7 915×412 143.6 px, Galaxy S9+ 740×360 95.7 px; mobile Safari viewports with bars (Playwright
+  descriptors) 40–157 px; a 1440×900 desktop 34 px.
+
+### The layout contract for the UI (CSS custom properties on `<html>`)
+
+Set by the renderer on every resize / fit change (`Director.publishLayout`), in CSS px, rounded to 0.01:
+
+| Property | Meaning |
+|---|---|
+| `--frame-left` | width of the left gutter (≥ 0; 0 without gutters) |
+| `--frame-right` | width of the right gutter (≥ 0) |
+| `--frame-width` | width of the picture on screen (= screen width − both gutters; the screen width on a cover fit) |
+| `--frame-crop-top` | frame px hidden above the screen (cover / crop) |
+| `--frame-crop-bottom` | frame px hidden below the screen |
+| `data-gutter` | `document.documentElement.dataset.gutter`: `'wide'` when each gutter is ≥ 64 px, `'narrow'` when 1–63 px, absent without gutters |
+
+The canvas covers the viewport, so the picture spans `left: var(--frame-left)` to `right: var(--frame-right)`
+horizontally and the full height. The gutters are free for HUD controls: with `data-gutter="wide"` the renderer assumes
+the HUD (clock, menu, torch, phone, close-up back) lives in the gutters, and its CCTV labels drop their HUD /
+safe-area clearance (the labels sit on the monitor picture, `styles.ts [data-gutter=wide] .r7-cctv-*`). The safe-area
+insets (the notch) fall inside the gutters on notched phones. Dev / tests: `renderer.debug().layout` gives the same
+numbers plus `gutter` and the fit.
+
+### What follows the picture window
+
+- **Compositor** (`webgl.ts`): the scene targets are the size of the picture window and both passes draw only that
+  window of the canvas (`gl.viewport`), so dissolves, turns (the whip-pan slides inside the window), walk zooms
+  (`focusUv` in window uv), clips, the flash image, CCTV (single and split4: quadrants inside the window), effects,
+  vignette and grain behave exactly as full screen on a 4:3 screen. The rest of the canvas is cleared to the gutter
+  colour **#050607**, which follows the white flash, fades and the picture's brightness like the picture. The picture's
+  left / right edges fade into it over 3 % of the frame width (`EDGE_FADE`; strength ramps up with the gutter, so a
+  screen just past the limit gets no step). On a cover fit the window is the whole canvas and the fit is used bit for
+  bit as before (no clear, no fade).
+- **Parallax**: the window spans the frame's full width (cover coords 0..1), where the overscan zoom already hides the
+  edges, so no frame edge shows; vertically the crop hides more than the parallax travel.
+- **DOM fallback** (`dom.ts`, `?render=dom`): the stage covers the picture window; a `.r7-gutter` backdrop shows the
+  gutter colour (following fades / white / brightness) and two gradient strips fade the picture edges.
+- **Geometry**: `screenToFrame` returns `null` in the gutters (a tap there falls through to the turn zones);
+  `frameToScreen` is unchanged; a torch drag into a gutter holds the beam at the picture's edge
+  (`screenToFrameClamped`). The beam radius is in frame widths, so it scales with the displayed frame.
+- **Turn zones** (`zones.ts zoneAt`): each side zone is the whole gutter plus 12 % of the picture's width (12 % of the
+  screen without gutters, as before): tapping a gutter turns. The hint candidates (`zoneGrid`) follow.
+- **Hint markers** (`hints.ts`): side turn pills stand centred in their gutter when it holds them (pill + 4 px each
+  side; the part under a safe-area inset is skipped when there is room), else 30 px from the screen edge as before.
+  Badges are clamped to the picture window (not the screen). On viewports under 560 px tall everything is drawn smaller
+  (`markerScale`, down to 0.86: captions 13 → 11.2 px), with badges held at ≥ 34 px across (`badgeScale`); there a badge
+  may go down to the screen's bottom edge (floor objects) except over the back pill, where it moves to the nearest free
+  point of its own area beside the pill. iPad marker positions are unchanged.
+- **CCTV labels** (`cctv.ts place`): the label roots cover the picture window; the font scales with its width
+  (`--r7-win-w`).
+- **Quality**: unchanged and adequate on phones: the backing store is CSS size × min(dpr, 2) × quality scale (a dpr-3
+  phone draws at 2×), the scene targets shrink to the window, text layers are frame-space (still density, ≤ 2048 px),
+  the video pool stays at 6.
+- **Tests**: `tests/render/phone-fit.test.ts` (crop limit, gutters, iPad identity, window fit, screenToFrame null in the
+  gutters, clamped drag, zones, marker geometry and scale, the content guard).

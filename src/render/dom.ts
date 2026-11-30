@@ -2,10 +2,11 @@
  * DOM fallback backend (no WebGL2): stills and videos as layered elements, darkness as a cold multiply layer
  * with a CSS-mask hole for the flashlight, light-only edits masked to the beam, no parallax. It reads the
  * same FrameState as the WebGL backend, so every Director feature (turns, transitions, CCTV, effects) works,
- * in a simplified look.
+ * in a simplified look. The stage covers the picture window (fit.ts frameWindow): with side gutters (phones) the
+ * gutters show a backdrop in the gutter colour and the picture's edges fade into it, as in the WebGL backend.
  */
 import { assetUrl } from '../core/assets'
-import type { Fit } from './fit'
+import { edgeFade, frameWindow, GUTTER_RGB, windowFit, type Fit } from './fit'
 import { ImageStore } from './images'
 import { regionMapping, type Backend, type FrameState, type Scene } from './scene'
 import { setMask } from './styles'
@@ -40,12 +41,18 @@ export class DomBackend implements Backend {
   private grain!: HTMLCanvasElement
   private grainCtx: CanvasRenderingContext2D | null = null
   private grainData: ImageData | null = null
+  /** the gutter colour behind the stage, and the picture's side-edge fades into it */
+  private backdrop!: HTMLDivElement
+  private edgeL!: HTMLDivElement
+  private edgeR!: HTMLDivElement
   private pool!: VideoPool
   private doms = new Map<Scene, SceneDom>()
   private order: SceneDom[] = []
   private cssW = 1
   private cssH = 1
   private last: Record<string, string> = {}
+  /** this frame's fit relative to the picture window (the stage) */
+  private wfit: Fit = { w: 1, h: 1, fw: 1, fh: 1, ox: 0, oy: 0 }
 
   constructor() {
     this.images = new ImageStore<string>({
@@ -64,6 +71,9 @@ export class DomBackend implements Backend {
     this.stage = document.createElement('div')
     this.stage.className = 'r7-stage'
     const parent = canvas.parentNode ?? document.body
+    this.backdrop = document.createElement('div')
+    this.backdrop.className = 'r7-gutter'
+    parent.insertBefore(this.backdrop, canvas.parentNode ? canvas : null)
     parent.insertBefore(this.stage, canvas.parentNode ? canvas : null)
     const overlay = (bg: string, extra = '') => {
       const d = document.createElement('div')
@@ -83,7 +93,10 @@ export class DomBackend implements Backend {
     this.grainCtx = this.grain.getContext('2d')
     this.white = overlay('#fff')
     this.shade = overlay('#000')
-    this.stage.append(this.scan, this.breath, this.flashImg, this.vignette, this.grain, this.white, this.shade)
+    const g = GUTTER_RGB.map(c => Math.round(c * 255)).join(',')
+    this.edgeL = overlay(`linear-gradient(to right, rgb(${g}), rgba(${g},0))`, 'inset:0 auto 0 0;width:0')
+    this.edgeR = overlay(`linear-gradient(to left, rgb(${g}), rgba(${g},0))`, 'inset:0 0 0 auto;width:0')
+    this.stage.append(this.scan, this.breath, this.flashImg, this.vignette, this.grain, this.edgeL, this.edgeR, this.white, this.shade)
   }
 
   resize(cssW: number, cssH: number): void {
@@ -115,7 +128,10 @@ export class DomBackend implements Backend {
   }
 
   draw(f: FrameState): void {
-    const fit = f.fit
+    // everything is laid out in the picture window (the stage); fit is relative to it
+    const fit = windowFit(f.fit)
+    this.wfit = fit
+    this.layoutStage(f)
     const needB = !!f.b && (f.slide || f.mix > 0.0001)
     const shown: SceneDom[] = []
     if (f.a) shown.push(this.sceneDom(f.a))
@@ -167,8 +183,34 @@ export class DomBackend implements Backend {
     if (f.frame % 2 === 0) this.noise()
   }
 
+  /** the stage over the picture window, the gutter backdrop and the edge fades */
+  private layoutStage(f: FrameState): void {
+    const [x0, y0, x1, y1] = frameWindow(f.fit)
+    const key = `${x0}|${y0}|${x1}|${y1}|${f.fit.fw}`
+    if (this.last['stage'] !== key) {
+      this.last['stage'] = key
+      Object.assign(this.stage.style, { left: px(x0), top: px(y0), width: px(x1 - x0), height: px(y1 - y0), right: 'auto', bottom: 'auto' })
+      const [ew, strength] = edgeFade(f.fit)
+      const w = px(ew * (x1 - x0))
+      for (const e of [this.edgeL, this.edgeR]) {
+        e.style.width = w
+        e.style.opacity = strength.toFixed(3)
+        e.style.display = strength > 0 ? '' : 'none'
+      }
+    }
+    // the gutters follow the white flash, fades and the picture's brightness as the picture does
+    const fx = f.fx
+    const k = 1 - Math.min(1, Math.max(0, fx.fade))
+    const white = Math.min(1, Math.max(0, fx.white))
+    const bg = `rgb(${GUTTER_RGB.map(c => Math.round((c * f.bright + (1 - c * f.bright) * white) * k * 255)).join(',')})`
+    if (this.last['gutter'] !== bg) {
+      this.last['gutter'] = bg
+      this.backdrop.style.background = bg
+    }
+  }
+
   private drawScene(s: Scene, d: SceneDom, f: FrameState, off: [number, number], zoom: number, roll: number, opacity: number, blurPx: number): void {
-    const fit = f.fit
+    const fit = this.wfit
     const tr = `translate(${px(off[0] * fit.w)},${px(off[1] * fit.h)}) rotate(${roll.toFixed(4)}rad) scale(${zoom.toFixed(4)})`
     this.key(d, 'tr', tr, () => { d.root.style.transform = tr })
     this.key(d, 'op', opacity.toFixed(3), () => { d.root.style.opacity = opacity.toFixed(3) })
@@ -293,7 +335,7 @@ export class DomBackend implements Backend {
   }
 
   private place(img: HTMLImageElement, fit: Fit): void {
-    const key = `${fit.fw}|${fit.fh}`
+    const key = `${fit.fw}|${fit.fh}|${fit.ox}|${fit.oy}`
     if (this.last['flashfit'] === key) return
     this.last['flashfit'] = key
     Object.assign(img.style, { left: px(fit.ox), top: px(fit.oy), width: px(fit.fw), height: px(fit.fh) })
@@ -380,6 +422,7 @@ export class DomBackend implements Backend {
   dispose(): void {
     for (const s of [...this.doms.keys()]) this.forget(s)
     this.stage?.remove()
+    this.backdrop?.remove()
     this.images.clear()
   }
 }

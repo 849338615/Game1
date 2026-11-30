@@ -1,6 +1,9 @@
 /**
  * Geometry shared by both backends (pure, no DOM):
- *  - COVER fit of the 4:3 frame onto the screen (fills the screen, crops the overflow),
+ *  - the fit of the 4:3 frame onto the screen: COVER (fills the screen, crops the overflow) while that crops at most
+ *    MAX_CROP of the frame height; on wider screens (phones in landscape) the crop stays at MAX_CROP and the rest of
+ *    the width becomes side gutters (ox > 0),
+ *  - the picture window (the visible part of the frame on screen) that both backends draw into,
  *  - the parallax mapping (overscan zoom + depth-weighted offset) and its inverse,
  *  - backing-store sizing,
  *  - quad → CSS matrix3d homography for perspective-mapped text.
@@ -8,32 +11,43 @@
  * Coordinate systems:
  *  screen  CSS px, origin top-left of the canvas
  *  s       screen uv 0..1
+ *  w       window uv 0..1 over the picture window (= screen uv when there are no gutters)
  *  c       "cover" frame coords 0..1 (frame point under a screen point, ignoring zoom/parallax)
  *  f       frame coords 0..1 after zoom + parallax: the content point actually drawn there
  */
+import { FRAME_ASPECT, MAX_CROP } from '../core/zones'
 
-export const FRAME_ASPECT = 4 / 3
+export { FRAME_ASPECT, MAX_CROP }
 
 export interface Fit {
   /** screen size, CSS px */
   w: number
   h: number
-  /** displayed frame size, CSS px (>= screen in both axes) */
+  /** displayed frame size, CSS px (>= screen height; >= screen width unless there are side gutters) */
   fw: number
   fh: number
-  /** frame origin on screen, CSS px (<= 0 when cropped) */
+  /** frame origin on screen, CSS px (<= 0 when cropped; ox > 0 = side gutters of ox px) */
   ox: number
   oy: number
 }
 
-export function computeFit(w: number, h: number): Fit {
+export function computeFit(w: number, h: number, maxCrop = MAX_CROP): Fit {
   const W = Math.max(1, w)
   const H = Math.max(1, h)
   let fw: number
   let fh: number
   if (W / H >= FRAME_ASPECT) {
-    fw = W
-    fh = W / FRAME_ASPECT
+    const cover = W / FRAME_ASPECT
+    const cap = H / (1 - Math.min(0.9, Math.max(0, maxCrop)))
+    if (cover <= cap) {
+      // cover (iPad, 4:3): unchanged
+      fw = W
+      fh = cover
+    } else {
+      // crop limit reached: keep the crop, gutters at the sides
+      fh = cap
+      fw = cap * FRAME_ASPECT
+    }
   } else {
     fh = H
     fw = H * FRAME_ASPECT
@@ -48,7 +62,71 @@ export function fitUniform(fit: Fit): [number, number, number, number] {
 
 /** visible part of the frame in cover coords [x0, y0, x1, y1] */
 export function visibleFrame(fit: Fit): [number, number, number, number] {
-  return [-fit.ox / fit.fw, -fit.oy / fit.fh, (fit.w - fit.ox) / fit.fw, (fit.h - fit.oy) / fit.fh]
+  return [
+    Math.max(0, -fit.ox / fit.fw), Math.max(0, -fit.oy / fit.fh),
+    Math.min(1, (fit.w - fit.ox) / fit.fw), Math.min(1, (fit.h - fit.oy) / fit.fh),
+  ]
+}
+
+/** the picture window: the part of the screen the frame covers [x0, y0, x1, y1], CSS px (the whole screen when cover) */
+export function frameWindow(fit: Fit): [number, number, number, number] {
+  return [
+    Math.max(0, fit.ox), Math.max(0, fit.oy),
+    Math.min(fit.w, fit.ox + fit.fw), Math.min(fit.h, fit.oy + fit.fh),
+  ]
+}
+
+/**
+ * The fit relative to a window of the screen (CSS px rect x0, y0, x1, y1; default the picture window): a "screen"
+ * that is just the window, with the same frame on it. Backends draw into the window with this fit.
+ */
+export function windowFit(fit: Fit, win: [number, number, number, number] = frameWindow(fit)): Fit {
+  const [x0, y0, x1, y1] = win
+  return { w: Math.max(1e-6, x1 - x0), h: Math.max(1e-6, y1 - y0), fw: fit.fw, fh: fit.fh, ox: fit.ox - x0, oy: fit.oy - y0 }
+}
+
+/** what the UI needs of the layout (CSS px): side gutters, the picture's width on screen, frame hidden top / bottom */
+export interface FrameLayout {
+  left: number
+  right: number
+  width: number
+  cropTop: number
+  cropBottom: number
+}
+
+export function frameLayout(fit: Fit): FrameLayout {
+  const [x0, , x1] = frameWindow(fit)
+  return {
+    left: x0,
+    right: Math.max(0, fit.w - x1),
+    width: Math.max(0, x1 - x0),
+    cropTop: Math.max(0, -fit.oy),
+    cropBottom: Math.max(0, fit.oy + fit.fh - fit.h),
+  }
+}
+
+/** gutter class for `data-gutter`: 'wide' when each gutter is ≥ 64 px, 'narrow' when 1–63 px, null without gutters */
+export function gutterClass(fit: Fit): 'wide' | 'narrow' | null {
+  const l = frameLayout(fit)
+  const g = Math.round(Math.min(l.left, l.right))
+  return g >= 64 ? 'wide' : g >= 1 ? 'narrow' : null
+}
+
+/** soft dark fade at the picture's side edges (only with gutters): its width in frame widths */
+export const EDGE_FADE = 0.03
+/** the gutter colour (#050607), 0..1 */
+export const GUTTER_RGB: [number, number, number] = [5 / 255, 6 / 255, 7 / 255]
+
+/**
+ * The side-edge fade of the picture: [width in window uv, strength 0..1]. Strength grows with the gutter (full once
+ * the gutter is as wide as the fade), so a screen just past the crop limit gets no hard step; 0 without gutters.
+ */
+export function edgeFade(fit: Fit): [number, number] {
+  const l = frameLayout(fit)
+  const g = Math.min(l.left, l.right)
+  if (!(g > 0) || !(l.width > 0)) return [0, 0]
+  const fadePx = EDGE_FADE * fit.fw
+  return [fadePx / l.width, Math.min(1, g / Math.max(1, fadePx))]
 }
 
 /** depth lookup: 0 = far, 1 = near; undefined grid = flat (0.5) */
@@ -100,14 +178,26 @@ export function frameToCover(p: ParallaxMap, fx: number, fy: number): [number, n
   return [0.5 + (zx - 0.5) * p.zoom, 0.5 + (zy - 0.5) * p.zoom]
 }
 
-/** screen px → frame coords; null if outside the frame */
+/** screen px → frame coords; null if outside the frame (the side gutters included) */
 export function screenToFrame(fit: Fit, p: ParallaxMap, x: number, y: number): [number, number] | null {
   const cx = (x - fit.ox) / fit.fw
   const cy = (y - fit.oy) / fit.fh
+  // the gutters show no picture: a tap there is not on the frame (it falls through to the turn zones)
+  if (fit.ox > 0 && (cx < 0 || cx > 1)) return null
   const [fx, fy] = coverToFrame(p, cx, cy)
   const e = 0.002
   if (fx < -e || fy < -e || fx > 1 + e || fy > 1 + e) return null
   return [Math.min(1, Math.max(0, fx)), Math.min(1, Math.max(0, fy))]
+}
+
+/**
+ * screen px → frame coords, with the point first pulled into the picture window (a finger dragging the torch into a
+ * gutter keeps the beam at the picture's edge); null only if the frame is not on screen
+ */
+export function screenToFrameClamped(fit: Fit, p: ParallaxMap, x: number, y: number): [number, number] | null {
+  const [x0, y0, x1, y1] = frameWindow(fit)
+  if (!(x1 > x0) || !(y1 > y0)) return null
+  return screenToFrame(fit, p, Math.min(x1, Math.max(x0, x)), Math.min(y1, Math.max(y0, y)))
 }
 
 /** frame coords → screen px */

@@ -11,7 +11,10 @@ import type {
   CctvFeedView, ClipPlayOptions, EffectKind, EventBus, HintMark, RenderStats, Renderer, ResolvedClipRef, ResolvedView, TurnDir,
 } from '../core/contracts'
 import { Effects, type FxUniforms } from './effects'
-import { computeFit, distFrame, frameToScreen as fitFrameToScreen, IDENTITY_PARALLAX, screenToFrame as fitScreenToFrame, type Fit, type ParallaxMap } from './fit'
+import {
+  computeFit, distFrame, frameLayout, frameToScreen as fitFrameToScreen, frameWindow, gutterClass, IDENTITY_PARALLAX,
+  screenToFrame as fitScreenToFrame, screenToFrameClamped, windowFit, type Fit, type ParallaxMap,
+} from './fit'
 import { BEAM_RADIUS, Flashlight, type Beam } from './flashlight'
 import { HintsLayer } from './hints'
 import type { ImageHandle } from './images'
@@ -266,7 +269,9 @@ export class Director implements Renderer {
 
     this.disposers.push(this.bus.on('input:drag', p => {
       if (!p || p.phase === 'end') return
-      const f = this.screenToFrame(p.x, p.y)
+      // a finger in a side gutter holds the beam at the picture's edge
+      if (this.resizeDirty && this.canvas) this.applySize()
+      const f = screenToFrameClamped(this.screenFit, this.mapFor(this.d.a ?? this.current), p.x, p.y)
       if (f) this.beam.moveTo(f[0], f[1])
     }))
     this.disposers.push(this.bus.on('ui:settings', s => {
@@ -282,6 +287,38 @@ export class Director implements Renderer {
     this.fit = computeFit(w, h)
     this.screenFit = { ...this.fit, ox: this.fit.ox + r.left, oy: this.fit.oy + r.top }
     this.backend?.resize(w, h, window.devicePixelRatio || 1, this.quality.scale)
+    this.publishLayout()
+  }
+
+  private layoutKey = ''
+
+  /**
+   * The frame layout for the UI (docs/ENGINE_ADDITIONS.md, phone layout): CSS custom properties on <html>
+   * (--frame-left / --frame-right: side gutter widths, --frame-width: the picture's width on screen,
+   * --frame-crop-top / --frame-crop-bottom: frame px hidden above / below the screen) and data-gutter = 'wide' |
+   * 'narrow' (absent without gutters). The CCTV labels follow the picture window.
+   */
+  private publishLayout(): void {
+    const l = frameLayout(this.fit)
+    const g = gutterClass(this.fit)
+    const r2 = (v: number) => String(Math.round(v * 100) / 100)
+    const key = [l.left, l.right, l.width, l.cropTop, l.cropBottom].map(r2).join('|') + '|' + (g ?? '')
+    if (key === this.layoutKey) return
+    this.layoutKey = key
+    try {
+      const root = document.documentElement
+      const st = root.style
+      st.setProperty('--frame-left', `${r2(l.left)}px`)
+      st.setProperty('--frame-right', `${r2(l.right)}px`)
+      st.setProperty('--frame-width', `${r2(l.width)}px`)
+      st.setProperty('--frame-crop-top', `${r2(l.cropTop)}px`)
+      st.setProperty('--frame-crop-bottom', `${r2(l.cropBottom)}px`)
+      if (g) root.dataset.gutter = g
+      else delete root.dataset.gutter
+    } catch { /* no document */ }
+    const win = frameWindow(this.screenFit)
+    this.label?.place(win)
+    this.splitLabels?.place(win)
   }
 
   // ================================================================ frame loop
@@ -666,7 +703,7 @@ export class Director implements Renderer {
       this.d.slide = false
       this.syncPlayback()
       // zoom about the focus point (its screen position stays fixed while the picture grows around it)
-      const c = focusUv(this.fit, opts?.focus)
+      const c = focusUv(windowFit(this.fit), opts?.focus)
       this.d.radialC = c
       await this.animate(850, t => {
         this.d.zoomA = 1 + 0.24 * easeInQuad(t)
@@ -838,7 +875,7 @@ export class Director implements Renderer {
    */
   private clipIn(clip: ResolvedClipRef): Promise<void> {
     const z = startZoomOf(clip)
-    const c = focusUv(this.fit, [0.5, 0.5])
+    const c = focusUv(windowFit(this.fit), [0.5, 0.5])
     return this.animate(startFadeMs(clip), t => {
       this.d.mix = easeInOutSine(t)
       if (z !== 1) {
@@ -1235,6 +1272,8 @@ export class Director implements Renderer {
     display: { a: string | null; b: string | null; mix: number; slide: boolean; zoomA: number; offA: [number, number] }
     current: string | null
     backing: [number, number]
+    /** the frame layout (CSS px): side gutters, picture width, crop; and the fit itself */
+    layout: ReturnType<typeof frameLayout> & { gutter: string | null; fit: Fit }
     cctv: { on: boolean; split: number; splitDrawn: boolean; static: number; overlay: boolean; label: string | null; splitLabels: (string | null)[] }
     layers: { id: string; kind: string; alpha: number; active: boolean; removed: boolean }[]
     text: { revealed: string[]; gl: { layers: number; bytes: number; boxes: number; overlays: string[] } | null }
@@ -1251,6 +1290,7 @@ export class Director implements Renderer {
       display: { a: this.d.a?.spec.key ?? null, b: this.d.b?.spec.key ?? null, mix: this.d.mix, slide: this.d.slide, zoomA: this.d.zoomA, offA: [this.d.offA[0], this.d.offA[1]] },
       current: this.current?.spec.key ?? null,
       backing: [this.canvas?.width ?? 0, this.canvas?.height ?? 0],
+      layout: { ...frameLayout(this.fit), gutter: gutterClass(this.fit), fit: { ...this.fit } },
       cctv: {
         on: !!cs && this.d.a === cs,
         split: this.cctvQuads ? this.cctvQuads.filter(Boolean).length : 0,

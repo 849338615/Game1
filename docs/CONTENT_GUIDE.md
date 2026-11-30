@@ -539,9 +539,9 @@ here are illustrative; use the ones the asset team records):
 3. **Hotspots** under the finger: the one with the smallest area wins (ties: the later one in the list).
    `needsLight` hotspots count only where the scene is lit.
 4. Otherwise **exits** under the finger, the same way.
-5. Otherwise the **turn zones**, which are screen-relative: the left 12 % and right 12 % of the screen width, and the
-   bottom 10 % of its height (back; this one wins in the corners). A close-up without `turns.back` backs out from the
-   bottom zone.
+5. Otherwise the **turn zones**, which are screen-relative: the left 12 % and right 12 % of the screen width (on a
+   phone: the whole side gutter plus 12 % of the picture's width), and the bottom 10 % of its height (back; this one
+   wins in the corners). A close-up without `turns.back` backs out from the bottom zone.
 6. Otherwise, with the flashlight on, the beam moves to the tap.
 
 Hotspots and exits beat turn zones, so an area inside a turn strip steals the turn there. Expressed as frame
@@ -549,9 +549,11 @@ fractions on landscape iPads, the side strips are x < 0.134 and x > 0.866, and t
 (1180×820), 0.885 (4:3 iPads), 0.84 (iPad mini) or 0.82 (Safari with its bars). Leave part of every strip free, or
 cover a strip on purpose to replace a turn with a clip (§20.8).
 
-**What is visible.** The 4:3 still is drawn **cover-fit** (it fills the screen and the overflow is cropped), then
-zoomed by 3.9 % so parallax never shows an edge, and shifted by parallax up to 1.5 % of the width. Visible frame
-fractions:
+**What is visible.** The 4:3 still is drawn **cover-fit** (it fills the screen and the overflow is cropped) as long as
+that crops at most 12.5 % of its height (`MAX_CROP`, `src/core/zones.ts`); on wider screens (phones in landscape,
+16:10 desktops, Safari with its bars) the crop stays at 12.5 % (split top / bottom) and the rest of the width shows as
+dark side gutters, with the whole width of the still on screen. The still is then zoomed by 3.9 % so parallax never
+shows an edge, and shifted by parallax up to 1.5 % of the width. Visible frame fractions:
 
 | Screen (CSS px, landscape) | Visible x | Visible y |
 |---|---|---|
@@ -559,10 +561,11 @@ fractions:
 | iPad 10th gen / Air 11 (1180×820) | 0.02–0.98 | 0.054–0.946 |
 | iPad Pro 11 (1194×834) | 0.02–0.98 | 0.052–0.948 |
 | iPad mini (1133×744) | 0.02–0.98 | 0.079–0.921 |
-| any iPad in Safari with toolbars (about 1.6:1) | 0.02–0.98 | ≈0.10–0.90 |
+| anything wider than 1.524:1: phones in landscape (iPhone SE … Pro Max, Android), Safari with toolbars, 16:10 | 0.02–0.98 (+ side gutters) | 0.079–0.921 |
 
 Keep everything the player must see or tap inside **x 0.04–0.96, y 0.10–0.90**. Text quads and story detail near
-the top or bottom edge may be cropped. Areas use the full still's coordinates; they are never relative to the
+the top or bottom edge may be cropped. `tests/render/phone-fit.test.ts` checks the content at the crop limit: every
+hotspot and exit at least 60 % on screen, every text line (and painted text background) fully on screen. Areas use the full still's coordinates; they are never relative to the
 visible part.
 
 **Writing areas.** A rect `[x0, y0, x1, y1]` is fastest; use a polygon for slanted or irregular objects (a door in

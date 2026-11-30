@@ -1,8 +1,11 @@
 /**
- * WebGL2 backend: scene passes into two screen-sized FBOs, one post pass to the canvas. In-scene text is drawn
- * inside the scene pass from per-scene frame-space text layers (gltext.ts).
+ * WebGL2 backend: scene passes into two FBOs the size of the picture window, one post pass into that window of the
+ * canvas. The window is the whole canvas unless the frame has side gutters (phones in landscape, fit.ts): then the
+ * gutters are cleared to the gutter colour, and every pass (parallax, dissolves, turns, walk zooms, CCTV, flash images,
+ * effects, vignette) works in window coordinates exactly as it does full screen on a 4:3 screen. In-scene text is
+ * drawn inside the scene pass from per-scene frame-space text layers (gltext.ts).
  */
-import { backingSize, fitUniform } from './fit'
+import { backingSize, edgeFade, fitUniform, frameWindow, GUTTER_RGB, windowFit, type Fit } from './fit'
 import { Program, solidTexture, createTexture, Target } from './gl'
 import { ImageStore, type Decoded, type ImageKind } from './images'
 import { warnOnce } from './log'
@@ -50,6 +53,10 @@ export class GLBackend implements Backend {
   private bh = 1
   private cssW = 1
   private cssH = 1
+  /** the picture window in backing px (x0, y0 from the top, w, h) and the fit relative to it (fit.ts windowFit) */
+  private win: [number, number, number, number] = [0, 0, 1, 1]
+  private winFit: Fit = { w: 1, h: 1, fw: 1, fh: 1, ox: 0, oy: 0 }
+  private winKey = ''
   private sweepAt = 0
   private lastProbe: { mean: number; max: number } | null = null
   private listeners: (() => void)[] = []
@@ -166,9 +173,35 @@ export class GLBackend implements Backend {
     }
     if (this.canvas.width !== this.bw) this.canvas.width = this.bw
     if (this.canvas.height !== this.bh) this.canvas.height = this.bh
-    if (this.lost) return
-    for (const t of this.targets) t.resize(this.bw, this.bh)
+    // the targets follow the picture window (sized in draw)
+    this.winKey = ''
   }
+
+  /**
+   * The picture window of this frame's fit in backing px (rounded to whole pixels), the fit relative to it, and the
+   * targets sized to it.
+   */
+  private updateWindow(fit: Fit): void {
+    const key = `${fit.w}|${fit.h}|${fit.fw}|${fit.fh}|${fit.ox}|${fit.oy}|${this.bw}|${this.bh}`
+    if (key === this.winKey) return
+    this.winKey = key
+    const rx = this.bw / Math.max(1e-6, fit.w)
+    const ry = this.bh / Math.max(1e-6, fit.h)
+    const [cx0, cy0, cx1, cy1] = frameWindow(fit)
+    const x0 = Math.min(this.bw - 1, Math.max(0, Math.round(cx0 * rx)))
+    const y0 = Math.min(this.bh - 1, Math.max(0, Math.round(cy0 * ry)))
+    const x1 = Math.max(x0 + 1, Math.min(this.bw, Math.round(cx1 * rx)))
+    const y1 = Math.max(y0 + 1, Math.min(this.bh, Math.round(cy1 * ry)))
+    this.win = [x0, y0, x1 - x0, y1 - y0]
+    // the exact (rounded) window in CSS px, so the picture lines up with frameToScreen to within a device pixel; a
+    // window covering the whole canvas (cover fit: iPad, 4:3) uses the fit itself, bit for bit as before
+    const full = x0 === 0 && y0 === 0 && x1 === this.bw && y1 === this.bh
+    this.winFit = full ? { ...fit } : windowFit(fit, [x0 / rx, y0 / ry, x1 / rx, y1 / ry])
+    if (!this.lost) for (const t of this.targets) t.resize(x1 - x0, y1 - y0)
+  }
+
+  /** test / stats: the picture window in backing px [x0, y0 from the top, w, h] */
+  windowPx(): [number, number, number, number] { return [...this.win] }
 
   backing(): [number, number] { return [this.bw, this.bh] }
 
@@ -247,6 +280,7 @@ export class GLBackend implements Backend {
     if (this.lost || !this.gl) return
     const gl = this.gl
     if (gl.isContextLost()) return
+    this.updateWindow(f.fit)
     const needB = !!f.b && (f.slide || f.mix > 0.0001)
     const split = f.split && f.a ? f.split : null
     for (const s of [...(split ?? [f.a]), needB ? f.b : null]) {
@@ -267,7 +301,19 @@ export class GLBackend implements Backend {
     if (needB && f.b) this.renderScene(f.b, this.targets[1]!, f)
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-    gl.viewport(0, 0, this.bw, this.bh)
+    const [wx, wy, ww, wh] = this.win
+    // the gutter colour follows the white flash, fades and the picture's brightness as the picture does
+    const fx = f.fx
+    const gk = (1 - Math.min(1, Math.max(0, fx.fade)))
+    const white = Math.min(1, Math.max(0, fx.white))
+    const gut = GUTTER_RGB.map(c => (c * f.bright + (1 - c * f.bright) * white) * gk) as [number, number, number]
+    if (ww !== this.bw || wh !== this.bh) {
+      gl.disable(gl.SCISSOR_TEST)
+      gl.clearColor(gut[0], gut[1], gut[2], 1)
+      gl.clear(gl.COLOR_BUFFER_BIT)
+    }
+    // GL window y grows upwards
+    gl.viewport(wx, this.bh - wy - wh, ww, wh)
     const p = this.postProg
     p.use()
     gl.activeTexture(gl.TEXTURE0)
@@ -277,8 +323,8 @@ export class GLBackend implements Backend {
     gl.activeTexture(gl.TEXTURE2)
     const flashTex = (f.flash?.img.value as GLTex | null | undefined)?.tex
     gl.bindTexture(gl.TEXTURE_2D, flashTex ?? this.neutral)
-    p.f2('uRes', this.bw, this.bh)
-    p.f1('uAspect', f.fit.w / f.fit.h)
+    p.f2('uRes', ww, wh)
+    p.f1('uAspect', this.winFit.w / this.winFit.h)
     p.i1('uHasA', f.a ? 1 : 0)
     p.i1('uHasB', needB ? 1 : 0)
     p.i1('uSlide', f.slide ? 1 : 0)
@@ -296,8 +342,11 @@ export class GLBackend implements Backend {
     p.f4('uFx1', f.fx.white, f.fx.fade, f.fx.glitch, f.fx.heart)
     p.f4('uFx2', f.fx.shakeX, f.fx.shakeY, f.fx.breath, f.fx.breathT)
     p.f1('uFlashA', flashTex ? (f.flash?.alpha ?? 0) : 0)
-    const fu = fitUniform(f.fit)
+    const fu = fitUniform(this.winFit)
     p.f4('uFlashFit', fu[0], fu[1], fu[2], fu[3])
+    const ef = edgeFade(f.fit)
+    p.f2('uEdge', ef[0], ef[1])
+    p.f3('uGutter', gut[0], gut[1], gut[2])
     p.f1('uCctv', f.cctv)
     p.f1('uStatic', f.cctvStatic)
     p.f3('uPost', f.post.grain, f.post.vignette, f.post.chroma)
@@ -353,7 +402,7 @@ export class GLBackend implements Backend {
       p.f1('uZoom', 1)
       p.f2('uPar', 0, 0)
     } else {
-      const fu = fitUniform(f.fit)
+      const fu = fitUniform(this.winFit)
       p.f4('uFit', fu[0], fu[1], fu[2], fu[3])
       p.f1('uZoom', OVERSCAN_ZOOM)
       const mul = s.spec.parallax
@@ -479,17 +528,18 @@ export class GLBackend implements Backend {
     gl.bindTexture(gl.TEXTURE_2D, tex)
   }
 
+  /** mean / max brightness of 7 rows of the picture window (the gutters are not the picture) */
   private readProbe(): { mean: number; max: number } | null {
     const gl = this.gl
     const rows = 7
-    const w = this.bw
+    const [wx, wy, w, wh] = this.win
     const buf = new Uint8Array(w * 4)
     let sum = 0
     let max = 0
     let count = 0
     for (let r = 0; r < rows; r++) {
-      const y = Math.floor(((r + 0.5) / rows) * this.bh)
-      gl.readPixels(0, y, w, 1, gl.RGBA, gl.UNSIGNED_BYTE, buf)
+      const y = this.bh - wy - wh + Math.floor(((r + 0.5) / rows) * wh)
+      gl.readPixels(wx, y, w, 1, gl.RGBA, gl.UNSIGNED_BYTE, buf)
       for (let i = 0; i < w; i += 4) {
         const v = (buf[i * 4]! + buf[i * 4 + 1]! + buf[i * 4 + 2]!) / 3
         sum += v

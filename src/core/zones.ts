@@ -68,19 +68,57 @@ export function pickSmallest<T>(items: readonly T[], area: (t: T) => Area | unde
   return best
 }
 
+// ---------------------------------------------------------------- the frame on screen
+
+/** the picture's aspect ratio */
+export const FRAME_ASPECT = 4 / 3
+
+/**
+ * On a screen wider than 4:3 the frame is cover-fitted while that crops at most this fraction of its height (split
+ * top / bottom); beyond that (phones in landscape) it keeps this crop and the rest of the screen width becomes side
+ * gutters. 4:3 and taller screens are cover-fitted as before. 0.125 keeps every hotspot and exit at least 60 % visible
+ * (with the parallax overscan; the limits, at 0.127, are bottom-edge areas: the turn-back exits at y 0.80..1.00 and
+ * V_302_DOOR's slipper row) and every text line on screen; it also keeps the iPad mini (1133×744) gutter-free. See
+ * docs/ENGINE_ADDITIONS.md (phone layout); tests/render/phone-fit.test.ts re-checks the content.
+ */
+export const MAX_CROP = 0.125
+
+/**
+ * Width (px) of each side gutter of the frame on a `width` × `height` screen: 0 while a cover fit crops at most
+ * `maxCrop` of the frame height (4:3, iPad, taller screens), else (width − displayed frame width) / 2.
+ */
+export function frameGutter(width: number, height: number, maxCrop = MAX_CROP): number {
+  if (!(width > 0) || !(height > 0)) return 0
+  const cover = width / FRAME_ASPECT
+  const cap = height / (1 - Math.min(0.9, Math.max(0, maxCrop)))
+  if (width / height < FRAME_ASPECT || cover <= cap) return 0
+  return Math.max(0, (width - cap * FRAME_ASPECT) / 2)
+}
+
+// ---------------------------------------------------------------- turn zones
+
 export type Zone = 'left' | 'right' | 'back' | null
 
-/** screen-relative turn zones: left / right 12 % of the width, bottom 10 % of the height (back) */
+/**
+ * Screen turn zones: left / right = the side gutter (phones; none on 4:3 screens) plus 12 % of the picture's width,
+ * bottom 10 % of the height (back). On a gutter-free screen that is the side 12 % of the width, as before.
+ */
 export const ZONE_SIDE = 0.12
 export const ZONE_BOTTOM = 0.1
 
+/** width (px) of each side turn zone on a `width` × `height` screen: the gutter + `side` of the picture's width */
+export function zoneSideWidth(width: number, height: number, side = ZONE_SIDE): number {
+  const g = frameGutter(width, height)
+  return g + side * Math.max(0, width - 2 * g)
+}
+
 export function zoneAt(x: number, y: number, width: number, height: number, side = ZONE_SIDE, bottom = ZONE_BOTTOM): Zone {
   if (!(width > 0) || !(height > 0)) return null
-  const u = x / width
   const v = y / height
   if (v >= 1 - bottom) return 'back'
-  if (u <= side) return 'left'
-  if (u >= 1 - side) return 'right'
+  const zw = zoneSideWidth(width, height, side)
+  if (x <= zw) return 'left'
+  if (x >= width - zw) return 'right'
   return null
 }
 

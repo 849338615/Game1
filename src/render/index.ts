@@ -5,7 +5,10 @@
  *   await renderer.init(canvas, overlayRoot)
  *
  * - One WebGL2 canvas (DOM fallback when WebGL2 is unavailable or the context is lost for good). The 4:3
- *   frame is COVER-fitted; screenToFrame / frameToScreen include the fit and the live parallax offset.
+ *   frame is COVER-fitted while that crops at most MAX_CROP (fit.ts) of its height; wider screens (phones in
+ *   landscape) keep that crop and show side gutters. screenToFrame / frameToScreen include the fit and the live
+ *   parallax offset; screenToFrame is null in the gutters. The layout is published as CSS custom properties on
+ *   <html> (--frame-left / --frame-right / --frame-width / --frame-crop-top / --frame-crop-bottom, data-gutter).
  * - `hands` maps a TextOverlay `hand` id to its CSS font-family (= the font name in game.json hands).
  * - The renderer listens on the bus for `input:drag` (moves the flashlight beam, screen px) and
  *   `ui:settings` (quality). It never turns the flashlight on or off by itself: call setFlashlight.

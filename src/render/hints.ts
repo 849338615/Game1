@@ -4,14 +4,18 @@
  *  - hotspots: a warm round badge with a glyph: magnifier = look closer, page = read, pointing hand = use;
  *  - exits: a cool round badge with the way you will go: an arrow (forward / left / right), a U-turn (back), stairs
  *    with ↑ / ↓, or a door; a small padlock when the exit is locked;
- *  - turns: a dark pill at the screen edge with a bold chevron (left / right) or a U-turn arrow at the bottom (turn
- *    around). Close-ups have the HUD 返回 button instead, so no back marker is drawn there.
+ *  - turns: a dark pill at the screen edge (centred in the side gutter when the frame has gutters wide enough, as on
+ *    phones) with a bold chevron (left / right) or a U-turn arrow at the bottom (turn around). Close-ups have the HUD
+ *    返回 button instead, so no back marker is drawn there.
+ * On short viewports (phones in landscape) every marker is drawn smaller (markerScale), never below 34 px across for a
+ * badge or 11 px for a caption. Badges stay inside the picture window (the screen minus the gutters).
  * Levels: 'full' (setting on) keeps every marker visible; 'subtle' keeps the navigation markers and shows hotspot
  * badges only during a flash (arrival, or a tap on nothing). Hotspots that need the torch show only while lit.
  * Taps leave a short ripple (tap()).
  */
 import type { Area } from '../content/schema'
-import { frameToScreen, polygonOf, type Fit, type ParallaxMap, type Pt } from './fit'
+import { zoneSideWidth } from '../core/zones'
+import { frameToScreen, frameWindow, gutterClass, polygonOf, type Fit, type ParallaxMap, type Pt } from './fit'
 
 const NS = 'http://www.w3.org/2000/svg'
 
@@ -70,6 +74,67 @@ const CAPTION: Partial<Record<HintGlyph, string>> = {
   forward: '前进', left: '左边', right: '右边', back: '往回走', up: '上楼', down: '下楼', door: '开门', turnBack: '转身',
 }
 
+/** badge radii (exit / hotspot), side pill and back pill sizes at scale 1, px */
+const R_EXIT = 20
+const R_HOTSPOT = 18
+const PILL_SIDE: Pt = [46, 76]
+const PILL_BACK: Pt = [108, 44]
+/** the smallest a badge may be drawn (px across) */
+export const MIN_BADGE = 34
+
+/**
+ * Marker scale for a viewport `h` px tall: 1 from 560 px up (iPad, desktop), down to 0.86 on phones in landscape
+ * (captions 13 px → 11.2 px; badges are held at MIN_BADGE across, see badgeScale).
+ */
+export function markerScale(h: number): number {
+  if (!(h > 0) || h >= 560) return 1
+  return Math.max(0.86, h / 560)
+}
+
+/** a badge's own scale: the marker scale, but never under MIN_BADGE px across */
+export function badgeScale(kind: 'hotspot' | 'exit', s: number): number {
+  const r = kind === 'exit' ? R_EXIT : R_HOTSPOT
+  return Math.min(1, Math.max(s, MIN_BADGE / (2 * r)))
+}
+
+/** where the markers may go on this screen */
+export interface MarkerGeo {
+  /** the picture window [x0, y0, x1, y1] (CSS px) */
+  win: [number, number, number, number]
+  /** marker scale (markerScale) */
+  s: number
+  /** side turn pills' x (left, right) */
+  pillX: [number, number]
+  /** the side pills sit in the gutters (not over the picture) */
+  pillsInGutter: boolean
+  /** both gutters are 'wide' (≥ 64 px, html[data-gutter=wide]): the HUD lives in them, not over the picture's corners */
+  hudInGutters: boolean
+  /** screen size, CSS px */
+  w: number
+  h: number
+  /** a back (turn around) pill is drawn at the bottom centre */
+  back: boolean
+}
+
+/**
+ * Marker geometry for a fit: a side pill is centred in its gutter when the gutter holds it (with 4 px either side; the
+ * part of the gutter under a safe-area inset, e.g. the notch, is skipped when there is room), else it stands 30 px
+ * from the screen edge as on a gutter-free screen. `safe` = safe-area insets [left, right], px.
+ */
+export function markerGeo(fit: Fit, safe: [number, number] = [0, 0], back = false): MarkerGeo {
+  const win = frameWindow(fit)
+  const s = markerScale(fit.h)
+  const pw = PILL_SIDE[0] * s
+  const gl = win[0]
+  const gr = fit.w - win[2]
+  const need = pw + 8
+  const inL = gl >= need
+  const inR = gr >= need
+  const left = inL ? (Math.max(0, Math.min(safe[0], gl - need)) + gl) / 2 : 30 * s
+  const right = inR ? fit.w - (Math.max(0, Math.min(safe[1], gr - need)) + gr) / 2 : fit.w - 30 * s
+  return { win, s, pillX: [left, right], pillsInGutter: inL && inR, hudInGutters: gutterClass(fit) === 'wide', w: fit.w, h: fit.h, back }
+}
+
 export class HintsLayer {
   private svg: SVGSVGElement
   private g: SVGGElement
@@ -80,6 +145,9 @@ export class HintsLayer {
   private opacity = -1
   private flashUntil = 0
   private lastFit: Fit | null = null
+  private scale = 1
+  /** reads env(safe-area-inset-left / -right) */
+  private safeProbe: HTMLDivElement | null = null
 
   constructor(parent: HTMLElement) {
     this.svg = document.createElementNS(NS, 'svg')
@@ -90,6 +158,24 @@ export class HintsLayer {
     this.svg.append(this.g, this.fx)
     this.svg.style.display = 'none'
     parent.appendChild(this.svg)
+    try {
+      const d = document.createElement('div')
+      d.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;'
+        + 'padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)'
+      parent.appendChild(d)
+      this.safeProbe = d
+    } catch { /* no DOM */ }
+  }
+
+  private safeInsets(): [number, number] {
+    const d = this.safeProbe
+    if (!d) return [0, 0]
+    try {
+      const cs = getComputedStyle(d)
+      return [parseFloat(cs.paddingLeft) || 0, parseFloat(cs.paddingRight) || 0]
+    } catch {
+      return [0, 0]
+    }
   }
 
   setLevel(level: HintLevel): void {
@@ -127,7 +213,7 @@ export class HintsLayer {
     const c = document.createElementNS(NS, 'circle')
     c.setAttribute('cx', x.toFixed(1))
     c.setAttribute('cy', y.toFixed(1))
-    c.setAttribute('r', '22')
+    c.setAttribute('r', (22 * this.scale).toFixed(1))
     c.setAttribute('class', `r7-ripple${hit ? ' hit' : ''}`)
     this.fx.appendChild(c)
     this.svg.style.display = ''
@@ -155,6 +241,8 @@ export class HintsLayer {
     })
     if (changed) {
       this.lastFit = fit
+      const geo = markerGeo(fit, this.safeInsets(), this.items.some(it => it.glyph === 'turnBack'))
+      this.scale = geo.s
       this.items.forEach((it, i) => {
         // areas that win a tap over this marker's point: hotspots beat exits and turns, exits beat turns, the
         // smaller area wins among its kind
@@ -165,8 +253,9 @@ export class HintsLayer {
           if (o2.h.kind === 'hotspot' && it.h.kind === 'exit') { blockers.push(proj[j]!); return }
           if (o2.h.kind === it.h.kind && o2.size < it.size) blockers.push(proj[j]!)
         })
-        const p = markerSpot(it, proj[i]!, fit, map, blockers)
-        it.g.setAttribute('transform', `translate(${p[0].toFixed(1)},${p[1].toFixed(1)})`)
+        const p = markerSpot(it, proj[i]!, fit, map, blockers, geo)
+        const k = it.h.kind === 'turn' ? geo.s : badgeScale(it.h.kind, geo.s)
+        it.g.setAttribute('transform', `translate(${p[0].toFixed(1)},${p[1].toFixed(1)})${k !== 1 ? ` scale(${+k.toFixed(3)})` : ''}`)
         it.at = it.h.kind === 'turn' ? null : screenToFrameApprox(fit, map, it.poly, p)
       })
     }
@@ -182,7 +271,10 @@ export class HintsLayer {
     }
   }
 
-  dispose(): void { this.svg.remove() }
+  dispose(): void {
+    this.svg.remove()
+    this.safeProbe?.remove()
+  }
 }
 
 function turnGlyph(poly: Pt[]): HintGlyph {
@@ -207,8 +299,7 @@ function buildMarker(h: HintArea, glyph: HintGlyph): SVGGElement {
   if (h.kind === 'turn') {
     const back = glyph === 'turnBack'
     // pill: tall at the side edges, wide at the bottom (icon + 转身)
-    const w = back ? 108 : 46
-    const hh = back ? 44 : 76
+    const [w, hh] = back ? PILL_BACK : PILL_SIDE
     inner.appendChild(el('rect', { class: 'r7-pill', x: String(-w / 2), y: String(-hh / 2), width: String(w), height: String(hh), rx: String(Math.min(w, hh) / 2) }))
     if (back) {
       inner.appendChild(el('path', { class: 'r7-glyph', d: ICON[glyph], transform: 'translate(-26,0) scale(0.95) translate(-12,-12)' }))
@@ -220,7 +311,7 @@ function buildMarker(h: HintArea, glyph: HintGlyph): SVGGElement {
     }
     return g
   }
-  const r = h.kind === 'exit' ? 20 : 18
+  const r = h.kind === 'exit' ? R_EXIT : R_HOTSPOT
   inner.appendChild(el('circle', { class: 'r7-ring', r: String(r + 6) }))
   inner.appendChild(el('circle', { class: 'r7-badge', r: String(r) }))
   inner.appendChild(el('path', { class: 'r7-glyph', d: ICON[glyph], transform: 'scale(0.95) translate(-12,-12)' }))
@@ -239,26 +330,78 @@ function buildMarker(h: HintArea, glyph: HintGlyph): SVGGElement {
   return g
 }
 
-/** where a marker stands: turns at their screen zone (side edges at mid height, the bottom centre); hotspots and
- * exits at the area's centre, or the nearest point of their own area that no winning area covers */
-function markerSpot(it: Item, pts: Pt[], fit: Fit, map: ParallaxMap, blockers: Pt[][]): Pt {
+/** where a marker stands: turns at their screen zone (side edges or gutters at mid height, the bottom centre);
+ * hotspots and exits at the area's centre, or the nearest point of their own area that no winning area covers */
+function markerSpot(it: Item, pts: Pt[], fit: Fit, map: ParallaxMap, blockers: Pt[][], geo: MarkerGeo): Pt {
+  const s = geo.s
   if (it.h.kind === 'turn') {
-    if (it.glyph === 'turnBack') return [fit.w / 2, fit.h - 34]
-    return it.glyph === 'turnLeft' ? [30, fit.h * 0.5] : [fit.w - 30, fit.h * 0.5]
+    if (it.glyph === 'turnBack') return [fit.w / 2, fit.h - 34 * s]
+    return it.glyph === 'turnLeft' ? [geo.pillX[0], fit.h * 0.5] : [geo.pillX[1], fit.h * 0.5]
   }
   let cx = 0
   let cy = 0
   for (const p of pts) { cx += p[0]; cy += p[1] }
   cx /= pts.length
   cy /= pts.length
-  // keep badges inside the screen, clear of the edge turn pills
-  const clamp = (p: Pt): Pt => [Math.min(fit.w - 74, Math.max(74, p[0])), Math.min(fit.h - 100, Math.max(56, p[1]))]
   let c: Pt = [cx, cy]
-  if (blockers.some(b => inPoly(b, c[0], c[1])) || !inPoly(pts, c[0], c[1])) {
+  const covered = (q: Pt) => blockers.some(b => inPoly(b, q[0], q[1]))
+  if (covered(c) || !inPoly(pts, c[0], c[1])) {
     const cands = gridIn(it.poly).map(p => frameToScreen(fit, map, p[0], p[1]))
-    c = chevronSpot(c, cands, blockers, [16, 16])
+    c = chevronSpot(c, cands, blockers, [16 * s, 16 * s])
   }
-  return clamp(c)
+  const kind = it.h.kind === 'exit' ? 'exit' : 'hotspot'
+  if (s >= 1) return clampBadge(c, kind, geo)
+  // short viewports: the badge may go down to the screen's bottom edge (floor objects: slippers, a doorsill) except
+  // over the back pill, where it moves to another free point of its own area beside the pill
+  const p = clampLow(c, kind, geo)
+  if (!underBackPill(p, kind, geo)) return p
+  const best = gridIn(it.poly).map(q => clampLow(frameToScreen(fit, map, q[0], q[1]), kind, geo))
+    .filter(q => !underBackPill(q, kind, geo) && !covered(q))
+    .sort((a, b) => Math.hypot(a[0] - c[0], a[1] - c[1]) - Math.hypot(b[0] - c[0], b[1] - c[1]))[0]
+  return best ?? clampBadge(c, kind, geo)
+}
+
+/** short viewports: inside the picture window as clampBadge, from the top HUD margin (none when the HUD has the
+ * gutters) down to where the badge (and an exit's caption) still fits on screen */
+export function clampLow(p: Pt, kind: 'hotspot' | 'exit', geo: MarkerGeo): Pt {
+  const [x, y] = clampBadge(p, kind, geo)
+  const [, y0, , y1] = geo.win
+  const k = badgeScale(kind, geo.s)
+  const r = (kind === 'exit' ? R_EXIT : R_HOTSPOT) * k
+  const top = geo.hudInGutters ? y0 + r + 8 * k : y0 + 56 * geo.s
+  const bot = y1 - (kind === 'exit' ? (R_EXIT + 21) * k : r + 4 * k)
+  return [x, top <= bot ? Math.min(bot, Math.max(top, p[1])) : y]
+}
+
+/** a badge (with its ring and an exit's caption) at p would touch the back pill */
+export function underBackPill(p: Pt, kind: 'hotspot' | 'exit', geo: MarkerGeo): boolean {
+  if (!geo.back) return false
+  const s = geo.s
+  const k = badgeScale(kind, s)
+  const ring = ((kind === 'exit' ? R_EXIT : R_HOTSPOT) + 6) * k
+  // an exit's caption: baseline r + 16 below the centre, plus its descent
+  const cap = kind === 'exit' ? (R_EXIT + 19) * k : 0
+  const pillTop = geo.h - 34 * s - (PILL_BACK[1] / 2) * s
+  return Math.abs(p[0] - geo.w / 2) < (PILL_BACK[0] / 2) * s + ring + 4 && p[1] + Math.max(ring, cap) > pillTop - 4
+}
+
+/**
+ * Keep a badge inside the picture window: clear of its side edges by the badge's ring (and, when the side pills
+ * stand at the screen edge, by 74 px × scale from the screen edge, clear of them), 56 px × scale below the top and
+ * 100 px × scale above the bottom (the back pill and the exit caption).
+ */
+export function clampBadge(p: Pt, kind: 'hotspot' | 'exit', geo: MarkerGeo): Pt {
+  const [x0, y0, x1, y1] = geo.win
+  const s = geo.s
+  const k = badgeScale(kind, s)
+  const ring = ((kind === 'exit' ? R_EXIT : R_HOTSPOT) + 10) * k
+  const lo = geo.pillsInGutter ? x0 + ring : Math.max(x0 + ring, 74 * s)
+  const hi = geo.pillsInGutter ? x1 - ring : Math.min(x1 - ring, geo.pillX[1] - 44 * s)
+  const xs = lo <= hi ? Math.min(hi, Math.max(lo, p[0])) : (x0 + x1) / 2
+  const top = y0 + 56 * s
+  const bot = y1 - 100 * s
+  const ys = top <= bot ? Math.min(bot, Math.max(top, p[1])) : (y0 + y1) / 2
+  return [xs, ys]
 }
 
 /** the frame point under a screen point, interpolated from the area's own projection (cheap, parallax-aware enough
@@ -297,18 +440,20 @@ export function gridIn(poly: Pt[]): Pt[] {
   return out
 }
 
-/** candidate points in a turn's screen zone (left / right: the side 12 %, back: the bottom 10 %), as a 9×3 grid along
- * the zone; the back row stays clear of the corner HUD buttons */
+/** candidate points in a turn's screen zone (left / right: the side zone of zones.ts, i.e. the gutter + 12 % of the
+ * picture, the side 12 % without gutters; back: the bottom 10 %), as a 9×3 grid along the zone; the back row stays
+ * clear of the corner HUD buttons */
 export function zoneGrid(dir: 'left' | 'right' | 'up' | 'down', fit: Fit): Pt[] {
   const out: Pt[] = []
   const { w, h } = fit
+  const zw = zoneSideWidth(w, h)
   for (let a = 0; a < 9; a++) {
     for (let b = 0; b < 3; b++) {
       const t = (a + 0.5) / 9
       const u = (b + 0.5) / 3
       if (dir === 'down') out.push([w * (0.15 + 0.7 * t), h * (0.9 + 0.1 * u)])
-      else if (dir === 'left') out.push([w * 0.12 * u, h * (0.15 + 0.7 * t)])
-      else if (dir === 'right') out.push([w * (1 - 0.12 * u), h * (0.15 + 0.7 * t)])
+      else if (dir === 'left') out.push([zw * u, h * (0.15 + 0.7 * t)])
+      else if (dir === 'right') out.push([w - zw * u, h * (0.15 + 0.7 * t)])
     }
   }
   return out

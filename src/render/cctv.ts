@@ -1,7 +1,8 @@
 /**
  * CCTV labels: feed name top-left and a ticking digital timestamp bottom-right. A label can alternate between two
  * ticking stamps (the 1999 / 2019 flicker), or hold a fixed text for a dead channel. A split monitor shows one small
- * label per quadrant. The clock maths (StampClock, splitViewport) is pure.
+ * label per quadrant. The labels cover the picture window (place(): the screen minus any side gutters), so they stay
+ * on the monitor picture on phones. The clock maths (StampClock, splitViewport) is pure.
  */
 const STAMP = /^(\d{4})-(\d{1,2})-(\d{1,2})[ T]+(\d{1,2}):(\d{2}):(\d{2})$/
 const CLOCK = /^(\d{1,2}):(\d{2}):(\d{2})$/
@@ -104,6 +105,14 @@ export interface LabelFeed extends StampOptions {
   time: string
 }
 
+/** put a label root over the picture window (CSS px rect x0, y0, x1, y1 in the layer); --r7-win-w sizes the font */
+function placeRoot(root: HTMLElement, win: [number, number, number, number]): void {
+  const [x0, y0, x1, y1] = win
+  const w = Math.max(0, x1 - x0)
+  Object.assign(root.style, { left: `${x0.toFixed(1)}px`, top: `${y0.toFixed(1)}px`, width: `${w.toFixed(1)}px`, height: `${Math.max(0, y1 - y0).toFixed(1)}px`, right: 'auto', bottom: 'auto' })
+  root.style.setProperty('--r7-win-w', `${w.toFixed(1)}px`)
+}
+
 function setName(el: HTMLElement, name: string): void {
   el.textContent = ''
   const rec = document.createElement('span')
@@ -148,6 +157,9 @@ export class CctvLabel {
   }
 
   get visible(): boolean { return this.root.style.display !== 'none' }
+
+  /** cover the picture window (CSS px) */
+  place(win: [number, number, number, number]): void { placeRoot(this.root, win) }
 
   update(now: number, opacity: number): void {
     if (!this.visible || !this.clock) return
@@ -194,6 +206,9 @@ export class CctvSplitLabels {
   }
 
   get visible(): boolean { return this.on }
+
+  /** cover the picture window (CSS px) */
+  place(win: [number, number, number, number]): void { placeRoot(this.root, win) }
 
   /** feeds[i] = quadrant i (null = black, no label) */
   show(feeds: (LabelFeed | null)[], now: number): void {
