@@ -1,5 +1,11 @@
 {
   "triggers": [
+    {"id": "sys_floor_caption_1", "on": "flag", "target": "floor", "once": false, "when": {"all": [{"flag": "floor", "eq": 1}, {"at": "st"}]}, "actions": [{"do": "subtitle", "text": "一楼", "dur": 1.8}]},
+    {"id": "sys_floor_caption_2", "on": "flag", "target": "floor", "once": false, "when": {"all": [{"flag": "floor", "eq": 2}, {"at": "st"}]}, "actions": [{"do": "subtitle", "text": "二楼", "dur": 1.8}]},
+    {"id": "sys_floor_caption_3", "on": "flag", "target": "floor", "once": false, "when": {"all": [{"flag": "floor", "eq": 3}, {"at": "st"}]}, "actions": [{"do": "subtitle", "text": "三楼", "dur": 1.8}]},
+    {"id": "sys_floor_caption_4", "on": "flag", "target": "floor", "once": false, "when": {"all": [{"flag": "floor", "eq": 4}, {"at": "st"}]}, "actions": [{"do": "subtitle", "text": "四楼", "dur": 1.8}]},
+    {"id": "sys_floor_caption_5", "on": "flag", "target": "floor", "once": false, "when": {"all": [{"flag": "floor", "eq": 5}, {"at": "st"}]}, "actions": [{"do": "subtitle", "text": "五楼", "dur": 1.8}]},
+    {"id": "sys_floor_caption_6", "on": "flag", "target": "floor", "once": false, "when": {"all": [{"flag": "floor", "eq": 6}, {"at": "st"}]}, "actions": [{"do": "subtitle", "text": "六楼", "dur": 1.8}]},
     {
       "id": "sys_start",
       "on": "start",
