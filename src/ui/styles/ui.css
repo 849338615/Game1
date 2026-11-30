@@ -199,6 +199,13 @@
   transition: bottom 0.3s ease;
 }
 
+/* the phone is open (and not under a document): the subtitle keeps to the room on its left instead of running across
+   the device (its right edge and width as in phone.css) */
+.ui-phone-layer.open:not(.covered) ~ .ui-subs {
+  right: calc(max(var(--sar), 20px) + 7vw + min(calc(var(--app-h, 100vh) - 56px - var(--sat) - var(--sab)), 780px) * 0.484 + 16px);
+  padding: 0 3vw;
+}
+
 /* a document is open: the paper fills the stage down to the 放下 bar, so the subtitle sits on the paper's bottom margin,
    just above the button, on a dark backing (light text with only a shadow is hard to read over pale paper) */
 .ui-doc ~ .ui-subs {
